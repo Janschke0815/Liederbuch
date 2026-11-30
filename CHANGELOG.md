@@ -8,6 +8,16 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.1 – 30.11.2026 · Akkorde über Gitarren-Tabs
+
+- **Akkorde über Tabs:** Im Tab-Abschnitt darf jetzt eine Zeile nur mit Akkorden stehen, z. B. `G       C` über
+  `e|---3---0---|`. Die Akkorde erscheinen in Akkordfarbe genau in ihrer Spalte, werden mit transponiert,
+  bekommen Griffbilder und verschwinden bei „Gitarren-Akkorde aus“. Der Tab selbst bleibt unverändert.
+- Das gilt auch für Akkorde im Grid (`{start_of_grid}`), die jetzt ebenfalls mit transponiert werden.
+- **Einfügen:** Steht beim Einfügen (z. B. aus Ultimate Guitar) eine Akkordzeile direkt über einem Tab, kommt
+  sie mit in den Tab-Abschnitt, statt als eigene Zeile davor zu landen.
+- Beim Teilen (transponierte ChordPro-Datei oder Text) werden die Akkorde über Tabs ebenfalls transponiert.
+
 ## 2.11.0 – 30.11.2026 · Lied aus Bild oder PDF
 
 - **Liedblatt als Foto, Scan oder PDF übernehmen:** im Einfügen-Dialog **Aus Bild oder PDF …** (am Handy

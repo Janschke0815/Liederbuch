@@ -1,6 +1,6 @@
 import { describe, it, expect } from './runner.js';
 import { parseChordPro } from '../src/core/chordpro.js';
-import { renderSong, songKey } from '../src/render/song-view.js';
+import { renderSong, songKey, usedChords } from '../src/render/song-view.js';
 
 const render = (src, opts) => {
   const host = document.createElement('div');
@@ -91,5 +91,26 @@ describe('Tonart-Anzeige', () => {
   it('schätzt die Tonart aus dem ersten Akkord', () => {
     expect(songKey(parseChordPro('[Am7]la [G]li'), { transpose: 2 })).toEqual({ key: 'Bm', guessed: true });
     expect(songKey(parseChordPro('nur Text'))).toBe(null);
+  });
+});
+
+describe('Vorschau: Akkorde über Gitarren-Tabs', () => {
+  const src = '{key: G}\n{sot: Intro}\nG       C\ne|---3---0---|\n{eot}';
+  it('zeigt die Akkorde transponiert in ihrer Spalte, der Tab bleibt', () => {
+    const host = render(src, { transpose: 2 });
+    const pre = host.querySelector('pre.tab');
+    expect(pre.textContent).toBe('A       D\ne|---3---0---|\n');
+    expect([...pre.querySelectorAll('.tab-chords .chord')].map((c) => c.textContent)).toEqual(['A', 'D']);
+  });
+
+  it('die Akkorde bekommen Griffbilder', () => {
+    expect(usedChords(parseChordPro(src))).toEqual(['G', 'C']);
+  });
+
+  it('Gitarren-Akkorde aus: die Akkordzeile verschwindet, der Tab bleibt', () => {
+    const host = render(src);
+    host.dataset.chords = 'hide';
+    expect(getComputedStyle(host.querySelector('.tab-chords')).display).toBe('none');
+    host.remove();
   });
 });

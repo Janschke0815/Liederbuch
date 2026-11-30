@@ -554,7 +554,19 @@ Unter *Meine Harps* kreuzt du an, welche du hast. Für die gewählte Harp gibt e
 Wird das Lied transponiert, wandert die passende Harp mit („Harp D“ statt „Harp C“). Nur für die normale
 10-Kanal-Harp (Richter-Stimmung).
 
-Gitarren-Tabs stehen wie bisher in `{start_of_tab}` … `{end_of_tab}`.
+Gitarren-Tabs stehen wie bisher in `{start_of_tab}` … `{end_of_tab}`. **Akkorde über dem Tab:** Eine Zeile, die nur
+aus Akkorden besteht (auch `[G]`, Taktstriche `|` oder „x2“ dürfen dabei sein), gilt als Akkordzeile:
+
+    {start_of_tab: Intro}
+    G       C       D
+    e|---3---0-------2---|
+    B|---0---1-------3---|
+    {end_of_tab}
+
+Die Akkorde stehen in ihrer Spalte in Akkordfarbe, werden mit transponiert (längere Namen wie „G#“ schieben nur
+so weit wie nötig), bekommen Griffbilder und verschwinden bei „Gitarren-Akkorde aus“ – der Tab selbst bleibt
+unverändert. Das gilt auch im Grid (`{start_of_grid}`). Beim Einfügen aus Ultimate Guitar & Co. kommt eine
+Akkordzeile direkt über einem Tab mit in den Tab-Abschnitt.
 
 Beide lassen sich getrennt ausblenden – unter **Einstellungen → Anzeigen**, per
 Rechtsklick auf die Vorschau → *Anzeigen* oder im Spielmodus mit **Harp** / **Tab** (H / T).

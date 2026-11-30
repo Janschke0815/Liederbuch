@@ -334,9 +334,12 @@ export function ugToChordPro(input, meta = {}) {
       continue;
     }
 
-    if (isTabLine(line)) {
+    // Tab – samt Akkordzeilen direkt über Tab-Zeilen („G     C“ über „e|---3---“), Spalten bleiben
+    const tabPart = (k) => lines[k] !== undefined && lines[k].trim() !== '' &&
+      (isTabLine(lines[k]) || (isChordLine(lines[k]) && !isHarpRow(lines[k]) && isTabLine(lines[k + 1] ?? '')));
+    if (tabPart(i)) {
       const block = [];
-      while (i < lines.length && lines[i].trim() !== '' && isTabLine(lines[i])) block.push(lines[i++]);
+      while (i < lines.length && tabPart(i)) block.push(lines[i++]);
       i--;
       closeSection();
       const tabLabel = pendingSection ? `: ${pendingSection.label}` : '';

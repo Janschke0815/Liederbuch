@@ -6,14 +6,14 @@ Song-Modell -> DOM. Wird für Vorschau und später für den Druck verwendet.
 
 Akkorde stehen über der richtigen Silbe, ohne Monospace: jedes Akkord-Segment ist ein inline-block aus Akkord (oben) und dem ersten Wort darunter. Der restliche Text des Segments läuft als normaler Text weiter, damit lange Zeilen umbrechen können.
 
-**Benutzt:** [`core/abc.js`](../core/abc.md), [`core/chords.js`](../core/chords.md), [`core/harp.js`](../core/harp.md), [`core/playable.js`](../core/playable.md), [`core/repeat.js`](../core/repeat.md), [`core/song-order.js`](../core/song-order.md), [`render/chord-diagram.js`](chord-diagram.md)  
+**Benutzt:** [`core/abc.js`](../core/abc.md), [`core/chordpro.js`](../core/chordpro.md), [`core/chords.js`](../core/chords.md), [`core/harp.js`](../core/harp.md), [`core/playable.js`](../core/playable.md), [`core/repeat.js`](../core/repeat.md), [`core/song-order.js`](../core/song-order.md), [`render/chord-diagram.js`](chord-diagram.md)  
 **Benutzt von:** [`play-mode.js`](../play-mode.md), [`print/songbook.js`](../print/songbook.md), [`settings-ui.js`](../settings-ui.md), [`ui/capo-help.js`](../ui/capo-help.md), [`ui/chord-filter.js`](../ui/chord-filter.md), [`ui/chord-tap.js`](../ui/chord-tap.md), [`ui/harp-from-notes.js`](../ui/harp-from-notes.md), [`ui/harp-help.js`](../ui/harp-help.md), [`ui/notes-import.js`](../ui/notes-import.md), [`ui/paste.js`](../ui/paste.md), [`ui/song.js`](../ui/song.md)
 
 ## Exportiert
 
 ### `usedChords(song)`
 
-Alle Akkordnamen des Liedes in Reihenfolge des ersten Auftretens (ohne Anmerkungen).
+Alle Akkordnamen des Liedes in Reihenfolge des ersten Auftretens (ohne Anmerkungen, mit denen über Tabs).
 
 ### `songKey(song, opts = {})`
 
@@ -67,6 +67,7 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `harpSpan(raw, map)` – Mundharmonika-Tab: wird nie transponiert (mehrere Löcher als „(7 8)“). Mit map (Harp-Hilfe, Weg B)
 - `chordSpan(s, chordName)` – Akkord, Anmerkung oder Mundharmonika-Tab über dem Text.
 - `renderLyricsLineBody(line, chordName)`
+- `renderTabChords(tokens, chordName)` – Akkordzeile über einem Tab bzw. im Grid: Akkorde in ihrer Spalte (transponiert), in Akkordfarbe.
 - `renderLine(line, chordName)`
 - `renderAbcBlock(section, block, chordName, ctx)` – Notenabschnitt: nur ein Platzhalter mit dem (vervollständigten) ABC-Text. Gezeichnet wird er
 - `chorusAgain(ref, chordName, ctx)` – {chorus} ausgeschrieben: der letzte Refrain noch einmal ganz (Vorschau, Spielmodus). Name aus dem

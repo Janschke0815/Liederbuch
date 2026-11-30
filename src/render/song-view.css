@@ -136,6 +136,9 @@
   overflow-x: auto;
   break-inside: avoid;
 }
+/* Akkorde über einem Tab: Farbe und Stärke wie Akkorde, aber Schrift des Tabs, damit die Spalten passen */
+.tab .chord { font-family: inherit; font-size: inherit; line-height: inherit; padding-right: 0; }
+.songbook[data-chords='hide'] .tab-chords { display: none; }
 .new-page { break-after: page; }
 .column-break { break-after: column; }
 

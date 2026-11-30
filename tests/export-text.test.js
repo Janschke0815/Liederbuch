@@ -21,3 +21,16 @@ describe('Lied teilen: Text', () => {
     expect(back.trim()).toBe('Oh my [C]darling, oh my [G]darling');
   });
 });
+
+describe('Akkorde über Gitarren-Tabs beim Teilen', () => {
+  const src = '{key: G}\n{sot}\nG       [C]\ne|---3---0---|\n{eot}';
+  it('ChordPro transponiert: Akkordzeile mit, Tab-Zeile unverändert, Klammern bleiben', () => {
+    expect(transposeChordPro(src, 2)).toBe('{key: A}\n{sot}\nA       [D]\ne|---3---0---|\n{eot}');
+  });
+  it('ohne Transposition bleibt der Text genau gleich', () => {
+    expect(transposeChordPro(src, 0)).toBe(src);
+  });
+  it('als Text: Akkorde transponiert über dem Tab', () => {
+    expect(chordproToText(src, 2)).toContain('A       D\ne|---3---0---|');
+  });
+});

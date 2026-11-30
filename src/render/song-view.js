@@ -11,6 +11,7 @@ import { chordKey } from '../core/playable.js';
 import { arrangeSong, orderTokens } from '../core/song-order.js';
 import { harpLabel, harpNotes } from '../core/harp.js';
 import { abcChords, abcTempo, completeAbc } from '../core/abc.js';
+import { layoutTabChords } from '../core/chordpro.js';
 
 const DEFAULT_LABELS = { chorus: 'Refrain', bridge: 'Bridge', abc: 'Melodie' };
 
@@ -151,6 +152,22 @@ function renderLyricsLineBody(line, chordName) {
   return div;
 }
 
+/**
+ * Akkordzeile über einem Tab bzw. im Grid: Akkorde in ihrer Spalte (transponiert), in Akkordfarbe.
+ * Die ganze Zeile samt Zeilenumbruch verschwindet, wenn Gitarren-Akkorde aus sind.
+ */
+function renderTabChords(tokens, chordName) {
+  const row = el('span', 'tab-chords');
+  let col = 0;
+  for (const t of layoutTabChords(tokens, chordName)) {
+    if (t.pos > col) row.append(' '.repeat(t.pos - col));
+    row.append(t.before, t.chord ? el('span', 'chord', t.text) : t.text, t.after);
+    col = t.pos + t.before.length + t.text.length + t.after.length;
+  }
+  row.append('\n');
+  return row;
+}
+
 function renderLine(line, chordName) {
   switch (line.type) {
     case 'lyrics': return renderLyricsLine(line, chordName);
@@ -161,7 +178,7 @@ function renderLine(line, chordName) {
       if (times) p.append(' ', repeatBadge(times));
       return p;
     }
-    case 'tab': return document.createTextNode(line.text + '\n');
+    case 'tab': return line.chords ? renderTabChords(line.chords, chordName) : document.createTextNode(line.text + '\n');
     case 'new-page': return el('div', 'new-page');
     case 'column-break': return el('div', 'column-break');
     default: return null;
@@ -258,13 +275,15 @@ function renderBlock(block, chordName, ctx = {}) {
   return section;
 }
 
-/** Alle Akkordnamen des Liedes in Reihenfolge des ersten Auftretens (ohne Anmerkungen). */
+/** Alle Akkordnamen des Liedes in Reihenfolge des ersten Auftretens (ohne Anmerkungen, mit denen über Tabs). */
 export function usedChords(song) {
   const seen = new Set();
   for (const b of song.blocks)
-    for (const l of b.lines)
+    for (const l of b.lines) {
       if (l.type === 'lyrics')
         for (const s of l.segments) if (s.chord && !s.annotation && parseChord(s.chord)) seen.add(s.chord);
+      if (l.type === 'tab' && l.chords) for (const t of l.chords) if (t.chord) seen.add(t.text);
+    }
   return [...seen];
 }
 

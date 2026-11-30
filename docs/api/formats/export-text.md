@@ -12,8 +12,9 @@ Lied exportieren: transponierter ChordPro-Text und "Akkorde über dem Text" (z. 
 ### `transposeChordPro(text, steps = 0, accidentals = 'auto')`
 
 ChordPro-Text mit transponierten Akkorden und angepasster {key:}. Tabs und Noten bleiben, wie sie
-sind; Noten ohne eigene Tonart (K:) bekommen die ursprüngliche ausdrücklich dazu – sonst läsen sie
-sich nach der geänderten {key:} in der falschen Tonart.
+sind – nur Akkordzeilen über Tabs bzw. im Grid werden mit transponiert (Spalten bleiben). Noten
+ohne eigene Tonart (K:) bekommen die ursprüngliche ausdrücklich dazu – sonst läsen sie sich nach der
+geänderten {key:} in der falschen Tonart.
 
 ### `chordproToText(text, steps = 0, accidentals = 'auto', { harpLayout = 'inline' } = {})`
 

@@ -20,17 +20,55 @@ Line:
     src: Nummer der Zeile im Text (ab 0) – zum Setzen von Akkorden per Antippen (chord-place.js)
     harp: Mundharmonika-Tab wie [-4] statt Akkord (siehe harp.js)
   { type: 'comment', text, style: 'normal'|'italic'|'box' }
-  { type: 'tab', text }            – Zeile in Tab/Grid-Block, unverändert
+  { type: 'tab', text, chords? }   – Zeile in Tab/Grid-Block, unverändert; besteht sie nur aus Akkorden
+                                     (z. B. „G       C“ über dem Tab), stehen sie in chords (tabChordTokens)
   { type: 'abc', text }            – Zeile in einem Notenabschnitt {start_of_abc} (kind 'abc'), unverändert
   { type: 'chorus-ref', label }    – {chorus} = Refrain wiederholen
   { type: 'repeat-start', label } | { type: 'repeat-end' }  – {start_of_repeat: 2×} … {end_of_repeat}
   { type: 'empty' } | { type: 'new-page' } | { type: 'column-break' }
 ```
 
-**Benutzt:** [`core/harp.js`](harp.md)  
-**Benutzt von:** [`core/chord-place.js`](chord-place.md), [`formats/export-text.js`](../formats/export-text.md), [`formats/paste-import.js`](../formats/paste-import.md), [`live-ui.js`](../live-ui.md), [`play-mode.js`](../play-mode.md), [`print/songbook.js`](../print/songbook.md), [`settings-ui.js`](../settings-ui.md), [`storage/repository.js`](../storage/repository.md), [`ui/capo-help.js`](../ui/capo-help.md), [`ui/chord-filter.js`](../ui/chord-filter.md), [`ui/chord-tap.js`](../ui/chord-tap.md), [`ui/harp-from-notes.js`](../ui/harp-from-notes.md), [`ui/harp-help.js`](../ui/harp-help.md), [`ui/notes-import.js`](../ui/notes-import.md), [`ui/paste.js`](../ui/paste.md), [`ui/snippets.js`](../ui/snippets.md), [`ui/song.js`](../ui/song.md)
+**Benutzt:** [`core/chords.js`](chords.md), [`core/harp.js`](harp.md)  
+**Benutzt von:** [`core/chord-place.js`](chord-place.md), [`formats/export-text.js`](../formats/export-text.md), [`formats/paste-import.js`](../formats/paste-import.md), [`live-ui.js`](../live-ui.md), [`play-mode.js`](../play-mode.md), [`print/songbook.js`](../print/songbook.md), [`render/song-view.js`](../render/song-view.md), [`settings-ui.js`](../settings-ui.md), [`storage/repository.js`](../storage/repository.md), [`ui/capo-help.js`](../ui/capo-help.md), [`ui/chord-filter.js`](../ui/chord-filter.md), [`ui/chord-tap.js`](../ui/chord-tap.md), [`ui/harp-from-notes.js`](../ui/harp-from-notes.md), [`ui/harp-help.js`](../ui/harp-help.md), [`ui/notes-import.js`](../ui/notes-import.md), [`ui/paste.js`](../ui/paste.md), [`ui/snippets.js`](../ui/snippets.md), [`ui/song.js`](../ui/song.md)
 
 ## Exportiert
+
+### `tabChordTokens(text)`
+
+Zeile in einem Tab- oder Grid-Abschnitt, die nur aus Akkorden (und Füllzeichen wie „|“) besteht –
+z. B. „G       C       D“ über den Tab-Zeilen. Akkorde dürfen auch in eckigen Klammern stehen („[G]“).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | die Zeile |
+
+**Rückgabe:** `{pos: number, text: string, chord: boolean, open?: string, close?: string}[] | null` Teile mit Spalte (open/close: Klammern um den Akkord im Text); null = keine Akkordzeile
+
+### `layoutTabChords(tokens, name = (c)`
+
+Akkordzeile über einem Tab neu setzen, z. B. transponiert: jeder Teil bleibt in seiner Spalte; wird ein
+Akkord länger („G“ → „G#“), rücken nur die folgenden Teile, bis wieder ein Leerzeichen dazwischen ist.
+Runde Klammern bleiben sichtbar, eckige nur mit brackets (im ChordPro-Text; angezeigt werden sie nicht).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `tokens` | `{pos: number, text: string, chord: boolean, open?: string, close?: string}[]` | aus tabChordTokens |
+| `[name]` | `(chord: string) => string` | Akkordname für die Anzeige |
+| `[brackets]` | `boolean` | eckige Klammern mitzählen (Text bleibt ChordPro) |
+
+**Rückgabe:** `{pos: number, text: string, chord: boolean, before: string, after: string}[]` neue Spalte, Akkordname und die Klammern davor/dahinter
+
+### `tabChordText(tokens, name, brackets = false)`
+
+Akkordzeile über einem Tab als Text (z. B. transponiert).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `tokens` | `{pos: number, text: string, chord: boolean}[]` | aus tabChordTokens |
+| `[name]` | `(chord: string) => string` |  |
+| `[brackets]` | `boolean` | eckige Klammern behalten (für ChordPro-Text) |
+
+**Rückgabe:** `string`
 
 ### `parseLyricsLine(line)`
 

@@ -325,3 +325,11 @@ describe('UG-Import: ganze Lieder', () => {
     ]);
   });
 });
+
+describe('Einfügen: Akkordzeile über einem Tab', () => {
+  it('kommt mit in den Tab-Abschnitt und behält ihre Spalten', () => {
+    const out = ugToChordPro(['[Intro]', 'G         C', 'e|---3-----0---|', 'B|---0-----1---|', '', '[Verse]', 'G        C', 'Hello my friend'].join('\n'));
+    expect(out).toContain('{start_of_tab: Intro}\nG         C\ne|---3-----0---|\nB|---0-----1---|\n{end_of_tab}');
+    expect(out).toContain('[G]Hello my [C]friend');
+  });
+});

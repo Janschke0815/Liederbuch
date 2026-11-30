@@ -1,7 +1,7 @@
 // Lied exportieren: transponierter ChordPro-Text und "Akkorde über dem Text" (z. B. für
 // Nachrichten oder Foren). Reine Funktionen, kein DOM.
 
-import { parseChordPro } from '../core/chordpro.js';
+import { parseChordPro, tabChordText, tabChordTokens } from '../core/chordpro.js';
 import { transposeChord, shouldUseFlats, parseChord } from '../core/chords.js';
 import { harpLabel } from '../core/harp.js';
 import { completeAbc } from '../core/abc.js';
@@ -29,21 +29,29 @@ const ABC_START = /^\s*\{\s*(start_of_abc|soa)\b/i;
 
 /**
  * ChordPro-Text mit transponierten Akkorden und angepasster {key:}. Tabs und Noten bleiben, wie sie
- * sind; Noten ohne eigene Tonart (K:) bekommen die ursprüngliche ausdrücklich dazu – sonst läsen sie
- * sich nach der geänderten {key:} in der falschen Tonart.
+ * sind – nur Akkordzeilen über Tabs bzw. im Grid werden mit transponiert (Spalten bleiben). Noten
+ * ohne eigene Tonart (K:) bekommen die ursprüngliche ausdrücklich dazu – sonst läsen sie sich nach der
+ * geänderten {key:} in der falschen Tonart.
  */
 export function transposeChordPro(text, steps = 0, accidentals = 'auto') {
   const song = parseChordPro(text);
   const map = chordMapper(song, steps, accidentals);
   const out = [];
   let verbatim = null; // { abc, lines } innerhalb eines unveränderten Abschnitts
+  const changes = steps || accidentals !== 'auto';
+  const tabLine = (l) => {
+    const t = changes && tabChordTokens(l);
+    return t ? tabChordText(t, map, true) : l;
+  };
   for (const line of String(text).split('\n')) {
     if (verbatim) {
       if (!VERBATIM_END.test(line)) {
         verbatim.lines.push(line);
         continue;
       }
-      const body = verbatim.abc && steps ? completeAbc(verbatim.lines.join('\n'), song.meta).split('\n') : verbatim.lines;
+      const body = verbatim.abc
+        ? (steps ? completeAbc(verbatim.lines.join('\n'), song.meta).split('\n') : verbatim.lines)
+        : verbatim.lines.map(tabLine);
       out.push(...body, line);
       verbatim = null;
       continue;
@@ -134,7 +142,7 @@ export function chordproToText(text, steps = 0, accidentals = 'auto', { harpLayo
       if (l.type === 'lyrics') out.push(...lyricsToText(l, map, harpLayout));
       else if (l.type === 'comment') out.push(`(${l.text})`);
       else if (l.type === 'chorus-ref') out.push(`→ ${l.label || 'Refrain'}`);
-      else if (l.type === 'tab') out.push(l.text);
+      else if (l.type === 'tab') out.push(l.chords ? tabChordText(l.chords, map) : l.text);
       else if (l.type === 'empty') out.push('');
     }
   }

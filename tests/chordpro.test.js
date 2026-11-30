@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { parseChordPro, parseLyricsLine } from '../src/core/chordpro.js';
+import { parseChordPro, parseLyricsLine, tabChordText, tabChordTokens } from '../src/core/chordpro.js';
 import { ugToChordPro } from '../src/formats/ug-import.js';
 import { isChord, transposeChord, shouldUseFlats } from '../src/core/chords.js';
 
@@ -112,5 +112,26 @@ describe('Akkorde und Transposition', () => {
     expect(shouldUseFlats('auto', 'Am', 2)).toBe(false); // Hm
     expect(shouldUseFlats('sharp', 'F', 0)).toBe(false);
     expect(shouldUseFlats('flat', 'G', 0)).toBe(true);
+  });
+});
+
+describe('Akkorde über Gitarren-Tabs', () => {
+  it('erkennt eine Akkordzeile im Tab, auch mit [Klammern], Taktstrichen und „x2“', () => {
+    const s = parseChordPro('{sot}\nG       C   |  [D7]  x2\ne|---3---0---|\n{eot}');
+    const [chords, tab] = s.blocks[0].lines;
+    expect(chords.chords.filter((t) => t.chord).map((t) => [t.pos, t.text])).toEqual([[0, 'G'], [8, 'C'], [15, 'D7']]);
+    expect(tab.chords).toBe(undefined);
+    expect(tab.text).toBe('e|---3---0---|');
+  });
+
+  it('Tab-Zeilen und Zeilen mit Text sind keine Akkordzeilen', () => {
+    for (const l of ['e|---3---|', 'A|-0-2-|', 'Riff in G', '', '| | |']) expect(tabChordTokens(l)).toBe(null);
+  });
+
+  it('beim Transponieren bleiben die Spalten; längere Akkorde schieben nur so weit wie nötig', () => {
+    const t = tabChordTokens('G C   D'); // D bleibt in Spalte 6, C# rückt eins weiter
+    expect(tabChordText(t, (c) => transposeChord(c, 1, false))).toBe('G# C# D#');
+    expect(tabChordText(tabChordTokens('[G]   (Am)'), (c) => c, true)).toBe('[G]   (Am)');
+    expect(tabChordText(tabChordTokens('[G]   (Am)'), (c) => c)).toBe('G     (Am)');
   });
 });

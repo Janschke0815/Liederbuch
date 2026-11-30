@@ -10,13 +10,15 @@
 //     src: Nummer der Zeile im Text (ab 0) – zum Setzen von Akkorden per Antippen (chord-place.js)
 //     harp: Mundharmonika-Tab wie [-4] statt Akkord (siehe harp.js)
 //   { type: 'comment', text, style: 'normal'|'italic'|'box' }
-//   { type: 'tab', text }            – Zeile in Tab/Grid-Block, unverändert
+//   { type: 'tab', text, chords? }   – Zeile in Tab/Grid-Block, unverändert; besteht sie nur aus Akkorden
+//                                      (z. B. „G       C“ über dem Tab), stehen sie in chords (tabChordTokens)
 //   { type: 'abc', text }            – Zeile in einem Notenabschnitt {start_of_abc} (kind 'abc'), unverändert
 //   { type: 'chorus-ref', label }    – {chorus} = Refrain wiederholen
 //   { type: 'repeat-start', label } | { type: 'repeat-end' }  – {start_of_repeat: 2×} … {end_of_repeat}
 //   { type: 'empty' } | { type: 'new-page' } | { type: 'column-break' }
 
 import { isHarpTab } from './harp.js';
+import { isChord } from './chords.js';
 
 const ALIASES = {
   t: 'title', st: 'subtitle', c: 'comment', ci: 'comment_italic', cb: 'comment_box',
@@ -34,6 +36,72 @@ const SINGLE_META = new Set([
 
 const VERBATIM_KINDS = new Set(['tab', 'grid', 'abc']);
 const FILLER_TEXT = /^[\s|/%.:\-()x×\d*]*$/i;
+
+/** Füllzeichen einer Akkordzeile über einem Tab bzw. im Grid: Taktstriche, Punkte, „x2“, „N.C.“ … */
+const TAB_FILLER = /^(\|{1,2}:?|:?\|{1,2}|\/|-+|%|\.|:|\*|[x×]\d+|\d+[x×]|\([x×]?\d+[x×]?\)|N\.?C\.?|\.{2,3})$/i;
+
+/**
+ * Zeile in einem Tab- oder Grid-Abschnitt, die nur aus Akkorden (und Füllzeichen wie „|“) besteht –
+ * z. B. „G       C       D“ über den Tab-Zeilen. Akkorde dürfen auch in eckigen Klammern stehen („[G]“).
+ * @param {string} text  die Zeile
+ * @returns {{pos: number, text: string, chord: boolean, open?: string, close?: string}[] | null}
+ *   Teile mit Spalte (open/close: Klammern um den Akkord im Text); null = keine Akkordzeile
+ */
+export function tabChordTokens(text) {
+  const out = [];
+  const re = /\S+/g;
+  let m;
+  let chords = 0;
+  while ((m = re.exec(text))) {
+    const raw = m[0];
+    const br = /^\[([^\]*][^\]]*)\]$/.exec(raw);
+    const par = !br && /^\((.+)\)$/.exec(raw);
+    const inner = br?.[1] ?? (par ? par[1] : raw);
+    if (isChord(inner)) {
+      const wrap = br ? { open: '[', close: ']' } : par ? { open: '(', close: ')' } : {};
+      out.push({ pos: m.index, text: inner, chord: true, ...wrap });
+      chords++;
+    } else if (TAB_FILLER.test(raw)) out.push({ pos: m.index, text: raw, chord: false });
+    else return null;
+  }
+  return chords ? out : null;
+}
+
+/**
+ * Akkordzeile über einem Tab neu setzen, z. B. transponiert: jeder Teil bleibt in seiner Spalte; wird ein
+ * Akkord länger („G“ → „G#“), rücken nur die folgenden Teile, bis wieder ein Leerzeichen dazwischen ist.
+ * Runde Klammern bleiben sichtbar, eckige nur mit brackets (im ChordPro-Text; angezeigt werden sie nicht).
+ * @param {{pos: number, text: string, chord: boolean, open?: string, close?: string}[]} tokens  aus tabChordTokens
+ * @param {(chord: string) => string} [name]  Akkordname für die Anzeige
+ * @param {boolean} [brackets]  eckige Klammern mitzählen (Text bleibt ChordPro)
+ * @returns {{pos: number, text: string, chord: boolean, before: string, after: string}[]}
+ *   neue Spalte, Akkordname und die Klammern davor/dahinter
+ */
+export function layoutTabChords(tokens, name = (c) => c, brackets = false) {
+  let end = 0;
+  return tokens.map((t, i) => {
+    const text = t.chord ? name(t.text) : t.text;
+    const show = t.open === '(' || (brackets && t.open);
+    const before = show ? t.open : '';
+    const after = show ? t.close : '';
+    const pos = i ? Math.max(t.pos, end + 1) : t.pos;
+    end = pos + before.length + text.length + after.length;
+    return { ...t, pos, text, before, after };
+  });
+}
+
+/**
+ * Akkordzeile über einem Tab als Text (z. B. transponiert).
+ * @param {{pos: number, text: string, chord: boolean}[]} tokens  aus tabChordTokens
+ * @param {(chord: string) => string} [name]
+ * @param {boolean} [brackets]  eckige Klammern behalten (für ChordPro-Text)
+ * @returns {string}
+ */
+export function tabChordText(tokens, name, brackets = false) {
+  let s = '';
+  for (const t of layoutTabChords(tokens, name, brackets)) s = s.padEnd(t.pos) + t.before + t.text + t.after;
+  return s;
+}
 
 /**
  * Eine Textzeile mit [Akkorden] in Segmente zerlegen.
@@ -117,7 +185,11 @@ export function parseChordPro(src) {
         current = null;
         loose = null;
       } else {
-        current.lines.push({ type: current.kind === 'abc' ? 'abc' : 'tab', text: line });
+        if (current.kind === 'abc') current.lines.push({ type: 'abc', text: line });
+        else {
+          const chords = tabChordTokens(line);
+          current.lines.push(chords ? { type: 'tab', text: line, chords } : { type: 'tab', text: line });
+        }
       }
       continue;
     }
