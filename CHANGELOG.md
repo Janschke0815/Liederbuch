@@ -20,6 +20,9 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 - Alles geschieht auf dem Gerät, Bild und Text gehen nicht ins Netz. Die Texterkennung wird beim ersten
   Foto geladen (gut 8 MB) und funktioniert danach auch offline.
 - Mehrere Dateien auf einmal werden mehrere Lieder.
+- **Zweispaltige Liedblätter** (wie in vielen Liederbüchern) werden erkannt: erst die linke Spalte von oben
+  nach unten, dann die rechte. Titel und Interpret über den Spalten bleiben oben.
+- Typische Lesefehler bei Akkorden auf Fotos werden gerichtet, z. B. „(“ oder „[0“ statt „C“, „am“ statt „Am“.
 
 ## 2.10.2 – 30.11.2026 · Liedinfo übersichtlicher
 

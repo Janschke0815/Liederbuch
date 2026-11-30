@@ -210,7 +210,9 @@ Einfügen-Dialog – dort prüfen und korrigieren, dann anlegen. Mehrere Dateien
   (pdf.js). Seitenzahlen fallen weg, mehrere Seiten werden aneinandergehängt.
 - **Foto, Scan, PDF ohne Text:** Texterkennung (Tesseract, Deutsch und Englisch). Blatt gerade und hell
   aufnehmen; die Akkorde danach besonders prüfen – kleine oder verschnörkelte Schrift wird leicht falsch
-  gelesen. Zweispaltige Blätter werden zeilenweise über beide Spalten gelesen.
+  gelesen; offensichtliche Lesefehler in Akkordzeilen („(“ oder „[0“ statt „C“, „am“) richtet die App.
+- **Zwei Spalten** auf einer Seite (wie in vielen Liederbüchern) erkennt die App an der senkrechten Lücke in
+  der Mitte: erst die linke Spalte von oben nach unten, dann die rechte; Titel und Interpret darüber bleiben oben.
 - Alles läuft im Browser auf dem Gerät, nichts geht ins Netz. Die Texterkennung (gut 8 MB) kommt beim ersten
   Foto aus der App selbst (`ocr/`, kein fremder Server) und ist danach offline da.
 - Logik: `src/formats/page-layout.js` (Wörter mit Lage → „Akkorde über dem Text“), Oberfläche
@@ -985,7 +987,8 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
     („Oft gespielt“)
 32. ✅ Lied aus Bild oder PDF (2.11): Foto, Scan, Bildschirmfoto oder PDF im Einfügen-Dialog, per Ziehen,
     *Datei öffnen* oder Strg+V; PDF-Text direkt (pdf.js), sonst Texterkennung im Browser (Tesseract, Dateien in
-    `ocr/`); Akkorde werden über die x-Lage auf den Buchstaben darunter gesetzt (auch bei Proportionalschrift)
+    `ocr/`); Akkorde werden über die x-Lage auf den Buchstaben darunter gesetzt (auch bei Proportionalschrift);
+    zweispaltige Seiten Spalte für Spalte, Lesefehler in Akkordzeilen werden gerichtet
 33. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
     zuerst Englisch; Sprache folgt dem Browser und ist unter Einstellungen → App umstellbar. Schrittweise nach
     Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen

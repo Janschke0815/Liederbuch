@@ -6,6 +6,7 @@
 // gleichbreit, Leerzeichen sagen also nichts über die Spalte. Deshalb wird jeder Akkord über die
 // x-Position auf den Buchstaben der Textzeile darunter gesetzt, über dem er steht.
 
+import { isChord } from '../core/chords.js';
 import { isChordLine } from './ug-import.js';
 import { isHarpRow } from './harp-import.js';
 
@@ -75,6 +76,33 @@ function dropPageNumbers(lines) {
 const plain = (words) => words.map((w) => w.text).join(' ');
 const isTokenLine = (words) => isChordLine(plain(words)) || isHarpRow(plain(words));
 
+// Typische Lesefehler der Texterkennung bei Akkorden: „C“ als „(“, „[0“ oder „O“, „G“ als „6“, „am“ klein
+const OCR_FIRST = { 0: 'C', O: 'C', o: 'C', '(': 'C', '[': 'C', '{': 'C', '<': 'C', 6: 'G', 8: 'B' };
+
+/** Ein Wort, das fast ein Akkord ist, zum Akkord machen – sonst null. */
+function repairChord(text) {
+  if (isChord(text)) return null;
+  const t = text.replace(/^[\[({|'"`]+(?=[^\s])/, (m) => (m.length === text.length ? m : '')).replace(/[\])}|'"`.,:;]+$/, '');
+  const tries = [t, (OCR_FIRST[t[0]] || t[0]?.toUpperCase() || '') + t.slice(1), OCR_FIRST[text[0]] ? OCR_FIRST[text[0]] + text.slice(1).replace(/^[0Oo]/, '') : ''];
+  return tries.find((c) => c && isChord(c)) || null;
+}
+
+/**
+ * Akkordzeilen mit einzelnen Lesefehlern richten: Ist mindestens die Hälfte der Wörter einer Zeile ein
+ * Akkord und lässt sich der Rest zu Akkorden lesen, wird er ersetzt (sonst bleibt die Zeile, wie sie ist).
+ * @param {PlacedWord[]} words
+ * @returns {PlacedWord[]}
+ */
+export function repairChordLine(words) {
+  const chords = words.filter((w) => isChord(w.text)).length;
+  if (!chords || chords * 2 < words.length || chords === words.length) return words;
+  const fixed = words.map((w) => {
+    const c = repairChord(w.text);
+    return c ? { ...w, text: c, edges: undefined } : w;
+  });
+  return isChordLine(plain(fixed)) ? fixed : words;
+}
+
 /** Breite eines Zeichens, geschätzt aus den Textzeilen (Median). */
 function charWidth(lines) {
   const widths = lines
@@ -105,9 +133,12 @@ function setTextLine(words, cw) {
 function charIndex(word, x, cw) {
   const len = word.text.length;
   if (word.edges?.length === len) {
-    let i = 0;
-    while (i + 1 < len && word.edges[i + 1] <= x + cw * 0.3) i++;
-    return i;
+    // nächstgelegener Buchstabenanfang (Texterkennung misst die Tinte, nicht genau den Anfang)
+    let best = 0;
+    word.edges.forEach((e, i) => {
+      if (Math.abs(e - x) < Math.abs(word.edges[best] - x)) best = i;
+    });
+    return best;
   }
   return Math.min(len - 1, Math.max(0, Math.floor(((x - word.x0) / (word.x1 - word.x0)) * len + 0.25)));
 }
@@ -123,6 +154,8 @@ function columnAt(x, set, cw) {
     if (x < word.x1) return col + charIndex(word, x, cw);
     const next = cols[i + 1];
     if (!next || x < next.word.x0) {
+      // knapp vor einem Wort: gehört zum Wort (Akkorde stehen am Silbenanfang)
+      if (next && next.word.x0 - x < cw * 0.6) return next.col;
       const c = col + len + Math.max(0, Math.round((x - word.x1) / cw));
       return next ? Math.min(c, next.col) : c;
     }
@@ -140,18 +173,126 @@ function placeTokens(words, colOf) {
   return text;
 }
 
+const lineHeight = (lines) => median(lines.map((l) => Math.max(...l.map((w) => w.y1 - w.y0))));
+const yTop = (l) => Math.min(...l.map((w) => w.y0));
+const yBottom = (l) => Math.max(...l.map((w) => w.y1));
+
+/**
+ * Senkrechte Lücke zwischen zwei Spalten suchen (Liedblatt oder Liederbuch zweispaltig): eine
+ * x-Stelle im mittleren Teil der Seite, die kaum eine Zeile kreuzt, mit Textzeilen links und rechts
+ * davon, die nebeneinander (auf gleicher Höhe) stehen. Ein einspaltiges Lied hat keine solche Stelle –
+ * seine Textzeilen laufen über die Mitte.
+ * @param {PlacedWord[][]} lines
+ * @param {number} cw  Breite eines Zeichens
+ * @returns {{x: number, top: number, end: number}|null}  x der Lücke; ab `top` stehen beide Spalten
+ *   nebeneinander, bei `end` endet die längere
+ */
+export function findGutter(lines, cw) {
+  if (lines.length < 4) return null;
+  const x0 = Math.min(...lines.flat().map((w) => w.x0));
+  const x1 = Math.max(...lines.flat().map((w) => w.x1));
+  const width = x1 - x0;
+  if (width < cw * 20) return null;
+  const pad = cw * 0.4;
+  const crosses = (l, x) => l.some((w) => w.x0 - pad < x && x < w.x1 + pad);
+  // erlaubt: Überschrift oder Fußzeile über die ganze Breite
+  const maxCross = Math.max(1, Math.floor(lines.length * 0.12));
+  let best = null;
+  let run = null;
+  const flush = () => {
+    if (run && (!best || run.to - run.from > best.to - best.from)) best = run;
+    run = null;
+  };
+  for (let x = x0 + width * 0.25; x <= x0 + width * 0.75; x += cw / 2) {
+    if (lines.filter((l) => crosses(l, x)).length <= maxCross) {
+      if (run) run.to = x;
+      else run = { from: x, to: x };
+    } else flush();
+  }
+  flush();
+  if (!best) return null;
+  const gx = (best.from + best.to) / 2;
+  // Textzeilen (keine Akkordzeilen) auf beiden Seiten, und die Spalten stehen nebeneinander
+  const columnRows = lines.filter((l) => !crosses(l, gx));
+  const side = (pick) => columnRows.map((l) => l.filter(pick)).filter((l) => l.length);
+  const leftAll = side((w) => w.x1 <= gx);
+  const rightAll = side((w) => w.x0 >= gx);
+  // auf beiden Seiten richtiger Text, nicht nur Akkorde
+  if (leftAll.filter((l) => !isTokenLine(l)).length < 2 || rightAll.filter((l) => !isTokenLine(l)).length < 2) return null;
+  const top = Math.max(yTop(leftAll[0]), yTop(rightAll[0]));
+  const bottom = Math.min(yBottom(leftAll.at(-1)), yBottom(rightAll.at(-1)));
+  const span = Math.min(yBottom(leftAll.at(-1)) - yTop(leftAll[0]), yBottom(rightAll.at(-1)) - yTop(rightAll[0]));
+  const end = Math.max(yBottom(leftAll.at(-1)), yBottom(rightAll.at(-1)));
+  return bottom - top > span * 0.4 ? { x: gx, top, end } : null;
+}
+
+/**
+ * Zweispaltige Seite in Lesereihenfolge: was über den beiden Spalten steht (Titel, Interpret) und
+ * darunter (Fußzeile) bleibt, wie es ist; dazwischen erst die linke Spalte von oben nach unten, dann
+ * die rechte. Eine Zeile über die ganze Breite mitten auf der Seite (z. B. nächstes Lied) trennt ab.
+ * @param {PlacedWord[][]} lines
+ * @param {number} cw
+ * @returns {PlacedWord[][][]}  Abschnitte in Lesereihenfolge, je mit ihren Zeilen
+ */
+export function splitColumns(lines, cw) {
+  const gutter = findGutter(lines, cw);
+  if (!gutter) return [lines];
+  const { x: gx, top, end } = gutter;
+  const head = lines.filter((l) => yBottom(l) <= top);
+  const foot = lines.filter((l) => yTop(l) >= end);
+  lines = lines.filter((l) => !head.includes(l) && !foot.includes(l));
+  const pad = cw * 0.4;
+  const parts = head.length ? [head] : [];
+  let wide = []; // Zeilen über die ganze Breite (Titel und Interpret, Fußzeile) zusammenhalten
+  let left = [];
+  let right = [];
+  const flush = () => {
+    for (const part of [wide, left, right]) if (part.length) parts.push(part);
+    wide = [];
+    left = [];
+    right = [];
+  };
+  for (const l of lines) {
+    if (l.some((w) => w.x0 - pad < gx && gx < w.x1 + pad)) {
+      if (left.length || right.length) flush();
+      wide.push(l);
+      continue;
+    }
+    if (wide.length) {
+      parts.push(wide);
+      wide = [];
+    }
+    const a = l.filter((w) => w.x1 <= gx);
+    const b = l.filter((w) => w.x0 >= gx);
+    if (a.length) left.push(a);
+    if (b.length) right.push(b);
+  }
+  flush();
+  if (foot.length) parts.push(foot);
+  return parts;
+}
+
 /**
  * Zeilen einer Seite -> Text „Akkorde über dem Text“. Akkordzeilen (und Harp-Zeilen) werden über
  * der folgenden Textzeile ausgerichtet, große Abstände werden zu Leerzeilen (Strophen).
+ * Zweispaltige Seiten werden Spalte für Spalte gelesen (siehe splitColumns).
  * @param {PlacedWord[][]} lines  von oben nach unten, Wörter von links nach rechts
  * @returns {string}
  */
 export function layoutLines(lines) {
-  lines = dropPageNumbers(lines.filter((l) => l.length));
+  lines = dropPageNumbers(lines.filter((l) => l.length)).map(repairChordLine);
   if (!lines.length) return '';
   const cw = charWidth(lines);
+  const height = lineHeight(lines);
+  return splitColumns(lines, cw)
+    .map((part) => layoutBlock(part, cw, height))
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/** Zeilen einer Spalte (oder einer einspaltigen Seite) setzen. */
+function layoutBlock(lines, cw, height) {
   const left = Math.min(...lines.map((l) => l[0].x0));
-  const height = median(lines.map((l) => Math.max(...l.map((w) => w.y1 - w.y0))));
   const token = lines.map(isTokenLine);
 
   const out = [];

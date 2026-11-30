@@ -186,7 +186,10 @@ PDFs ohne Text mit Tesseract (Zeilen, Wörter und Buchstaben mit Kasten). Beide 
 `formats/page-layout.js` ist reine Logik: Zeilen bilden (`groupLines`), Seitenzahlen weglassen, große
 Abstände werden Leerzeilen. Akkord- und Harp-Zeilen werden nicht nach Leerzeichen, sondern nach x-Lage auf
 den Buchstaben der Textzeile darunter gesetzt (`columnAt`) – so stimmt die Lage auch bei
-Proportionalschrift. Das Ergebnis ist „Akkorde über dem Text“ und geht in den Einfügen-Dialog
+Proportionalschrift. Zweispaltige Seiten erkennt `findGutter` an einer senkrechten Lücke im mittleren
+Teil, die kaum eine Zeile kreuzt, mit Textzeilen links und rechts auf gleicher Höhe; `splitColumns` gibt
+dann Kopf, linke Spalte, rechte Spalte und Fuß in Lesereihenfolge. `repairChordLine` richtet typische
+Lesefehler in Zeilen, die schon überwiegend aus Akkorden bestehen. Das Ergebnis ist „Akkorde über dem Text“ und geht in den Einfügen-Dialog
 (`openImport`), also durch denselben Import wie kopierter Text.
 
 ## Noten (ABC-Notation)

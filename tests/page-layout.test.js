@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { groupLines, layoutLines, layoutPages, splitWords } from '../src/formats/page-layout.js';
+import { groupLines, layoutLines, layoutPages, repairChordLine, splitWords } from '../src/formats/page-layout.js';
 import { pastedToSongs } from '../src/formats/paste-import.js';
 
 // Proportionalschrift nachbilden: schmale und breite Buchstaben
@@ -68,6 +68,53 @@ describe('Bild/PDF: Text mit Positionen setzen', () => {
   it('Seitenzahl unten fällt weg, Seiten werden aneinandergehängt', () => {
     const page = [textLine('Erste Seite', 0), textLine('2', 300)];
     expect(layoutPages([page, [textLine('Zweite Seite', 0)]])).toBe('Erste Seite\n\nZweite Seite');
+  });
+
+  it('zwei Spalten: erst links von oben nach unten, dann rechts; Titel über beide bleibt oben', () => {
+    const L1 = 'Oh my darling, oh my darling';
+    const L2 = 'Lost and gone forever';
+    const R1 = 'In a cavern, in a canyon';
+    const R2 = 'Dwelt a miner forty-niner';
+    // Titel über die ganze Breite, darunter zwei Spalten auf gleicher Höhe
+    const title = textLine('Clementine – ein sehr altes amerikanisches Volkslied aus dem Westen', 0);
+    const rows = [
+      [chordLine(L1, [['C', 3]], 30), chordLine(R1, [['G', 5]], 30, 330)],
+      [textLine(L1, 42), textLine(R1, 42, 330)],
+      [chordLine(L2, [['F', 0]], 54), chordLine(R2, [['D', 6]], 54, 330)],
+      [textLine(L2, 66), textLine(R2, 66, 330)],
+    ].map(([a, b]) => [...a, ...b]);
+    const out = layoutLines([title, ...rows]).split('\n');
+    expect(out[0].startsWith('Clementine')).toBe(true);
+    expect(out.slice(2)).toEqual([
+      '   C', L1, 'F', L2, '',
+      '     G', R1, '      D', R2,
+    ]);
+  });
+
+  it('zwei Spalten: Titel und Unterzeile über den Spalten bleiben zusammen', () => {
+    const rows = [];
+    for (let k = 0; k < 3; k++) rows.push([...textLine(`Links Zeile ${k + 1}`, 40 + k * 12), ...textLine(`Rechts Zeile ${k + 1}`, 40 + k * 12, 330)]);
+    const out = layoutLines([textLine('Clementine', 0), textLine('Traditional, wie man es am Lagerfeuer in vielen Gruppen singt', 12), ...rows]);
+    expect(out.split('\n').slice(0, 3)).toEqual(['Clementine', 'Traditional, wie man es am Lagerfeuer in vielen Gruppen singt', '']);
+    expect(out.endsWith('Links Zeile 3\n\nRechts Zeile 1\nRechts Zeile 2\nRechts Zeile 3')).toBe(true);
+  });
+
+  it('Lesefehler in Akkordzeilen werden gerichtet, Text und Taktstriche bleiben', () => {
+    const fix = (...t) => repairChordLine(t.map((text) => ({ text, x0: 0, x1: 1, y0: 0, y1: 1 }))).map((w) => w.text).join(' ');
+    expect([fix('[0', 'G'), fix('am', 'G'), fix('C', '6'), fix('C', '|', 'G'), fix('C', '(2x)'), fix('A', 'day')]).toEqual([
+      'C G', 'Am G', 'C G', 'C | G', 'C (2x)', 'A day',
+    ]);
+  });
+
+  it('einspaltig mit weit auseinander stehenden Akkorden: keine Spalten', () => {
+    const t = 'Oh my darling, oh my darling, oh my darling Clementine';
+    const lines = [];
+    for (let k = 0; k < 4; k++) {
+      lines.push(chordLine(t, [['C', 0], ['G', 50]], k * 24), textLine(t, k * 24 + 12));
+    }
+    const out = layoutLines(lines).split('\n');
+    expect(out.length).toBe(8);
+    expect(out[1]).toBe(t);
   });
 
   it('PDF: Textstücke in Wörter teilen und zu Zeilen bündeln', () => {
