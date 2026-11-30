@@ -198,6 +198,16 @@ dann Kopf, linke Spalte, rechte Spalte und Fuß in Lesereihenfolge. `repairChord
 Lesefehler in Zeilen, die schon überwiegend aus Akkorden bestehen. Das Ergebnis ist „Akkorde über dem Text“ und geht in den Einfügen-Dialog
 (`openImport`), also durch denselben Import wie kopierter Text.
 
+Erprobt an einem echten Liederbuch (173 PDFs: 76 mit Text, 97 eingescannt, viele davon Notenblätter).
+Daraus kommen weitere Korrekturen:
+- `fixSpaceGlyphs`: Schriften ohne Unicode-Zuordnung liefern Leerzeichen als „!“ oder „%“. Das wird je Schrift erkannt, wenn kaum echte Leerzeichen da sind und ein Satzzeichen auffällig oft nach Wörtern steht.
+- `splitTitleLine`: „Titel – Interpret“ wird in zwei Zeilen geteilt. Der Einfügen-Dialog liest eine Strichzeile sonst als „Interpret – Titel“, wie bei Text aus dem Netz.
+- `repairChordLine` richtet zusätzlich „Cc“ zu C und „Arn“ zu Am und teilt zusammengelesene Akkorde („FCF“) mithilfe der Buchstabenkanten. Nach dem Teilen in Spalten läuft es noch einmal.
+- `repairTextLine` macht aus „|“ wieder „I“.
+- `isNoiseLine` lässt Zeichenmüll aus Notenlinien weg.
+
+Gemessen wird so: Text-PDFs als Bild rendern, erkennen und mit dem PDF-Text vergleichen. Nach allen Korrekturen stehen 75–77 % der Akkorde an genau der richtigen Stelle, weitere 7 % ein Zeichen daneben.
+
 ## Noten (ABC-Notation)
 
 Noten stehen als Abschnitt `{start_of_abc}` … `{end_of_abc}` im ChordPro-Text. Der Parser behandelt ihn

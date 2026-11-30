@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { groupLines, layoutLines, layoutPages, repairChordLine, splitWords } from '../src/formats/page-layout.js';
+import { fixSpaceGlyphs, groupLines, isNoiseLine, layoutLines, layoutPages, repairChordLine, repairTextLine, splitTitleLine, splitWords } from '../src/formats/page-layout.js';
 import { pastedToSongs } from '../src/formats/paste-import.js';
 
 // Proportionalschrift nachbilden: schmale und breite Buchstaben
@@ -104,6 +104,43 @@ describe('Bild/PDF: Text mit Positionen setzen', () => {
     expect([fix('[0', 'G'), fix('am', 'G'), fix('C', '6'), fix('C', '|', 'G'), fix('C', '(2x)'), fix('A', 'day')]).toEqual([
       'C G', 'Am G', 'C G', 'C | G', 'C (2x)', 'A day',
     ]);
+  });
+
+  it('Lesefehler: „Cc“, zusammengelesene Akkorde, „Arn“; „|“ statt „I“ im Text', () => {
+    const fix = (...t) => repairChordLine(t.map((text, i) => ({ text, x0: i * 100, x1: i * 100 + 30, y0: 0, y1: 1 })));
+    expect(fix('Cc', 'G', 'Am').map((w) => w.text)).toEqual(['C', 'G', 'Am']);
+    expect(fix('Cc').map((w) => w.text)).toEqual(['C']);
+    const split = fix('FCF', 'Am');
+    expect(split.map((w) => [w.text, w.x0])).toEqual([['F', 0], ['C', 10], ['F', 20], ['Am', 100]]);
+    expect(fix('Arn', 'G').map((w) => w.text)).toEqual(['Am', 'G']);
+    const t = (...x) => repairTextLine(x.map((text) => ({ text, x0: 0, x1: 1, y0: 0, y1: 1 }))).map((w) => w.text).join(' ');
+    expect([t('And', '|', 'know'), t('|’m', 'yours', 'now'), t('A', '|', 'G')]).toEqual(['And I know', 'I’m yours now', 'A | G']);
+  });
+
+  it('Zeichenmüll aus Notenlinien fällt weg, Tabs und Akkorde bleiben', () => {
+    const w = (...t) => t.map((text) => ({ text, x0: 0, x1: 1, y0: 0, y1: 1 }));
+    expect([w('£3', ':', '=', '==='), w('©', '—'), w('a', 'e'), w('e|---3---|'), w('Al', '-', 'most')].map(isNoiseLine)).toEqual([
+      true, true, false, false, false,
+    ]);
+  });
+
+  it('PDF: Leerzeichen als „!“ oder „%“ (Schrift ohne Unicode-Zuordnung) werden gerichtet', () => {
+    const items = [
+      { text: 'Well!I!don’t!wanna!hang!around', font: 'a' },
+      { text: '!!!!!!!!Bm!', font: 'a' },
+      { text: 'Verse%1%-%', font: 'b' },
+      { text: 'Hey! Ho! Let’s go!', font: 'c' },
+    ];
+    expect(fixSpaceGlyphs(items).map((i) => i.text)).toEqual(['Well I don’t wanna hang around', '        Bm ', 'Verse 1 - ', 'Hey! Ho! Let’s go!']);
+  });
+
+  it('Kopfzeile „Titel – Interpret“ wird zu zwei Zeilen (Titel zuerst)', () => {
+    expect(splitTitleLine('\nLet it be – Beatles\n\nC G')).toBe('\nLet it be\nBeatles\n\nC G');
+    expect(splitTitleLine('A-Team - Ed Sheeran\nx')).toBe('A-Team\nEd Sheeran\nx');
+    expect(splitTitleLine('Holland Road – Mumford – TAB')).toBe('Holland Road\nMumford, TAB');
+    expect(splitTitleLine('Am - G\nText')).toBe('Am - G\nText');
+    const song = pastedToSongs(splitTitleLine('Babel – Mumford and Sons\n\n(Capo 2)\nAm\nCos I know'))[0];
+    expect([song.title, song.artist]).toEqual(['Babel', 'Mumford and Sons']);
   });
 
   it('einspaltig mit weit auseinander stehenden Akkorden: keine Spalten', () => {

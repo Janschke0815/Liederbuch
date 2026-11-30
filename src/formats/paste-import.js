@@ -12,9 +12,11 @@ const ARTIST_LINE = /^\s*(?:artist|interpret|band|künstler|by|von)\s*:\s*(.+?)\
 const DASH = /^\s*([^\-–—]{1,60}?)\s+[-–—]\s+(.{1,80}?)\s*$/;
 // Zeilen, die nur zur Webseite gehören
 const JUNK = /^\s*(?:difficulty|schwierigkeit|author|tabbed by|transcribed by|ver(?:sion)?\s*\d+|rating|\d[\d.,]*\s*(?:views|aufrufe|ratings?)|strumming\s*:?$|chords?\s*$|tabs?\s*$|print|report bad tab|x\s*$)/i;
-const META = /^\s*(?:capo|key|tonart|tuning|stimmung|time|takt|tempo|bpm)\b/i;
+const META = /^\s*\(?\s*(?:(?:no|kein(?:en)?|ohne)\s+)?(?:capo|key|tonart|tuning|stimmung|time|takt|tempo|bpm)\b/i;
+// Abschnitt mit Inhalt in derselben Zeile („Intro: Am G“, „Verse 1 -“)
+const LABELLED = /^\s*(?:intro|outro|interlude|zwischenspiel|vers|verse|strophe|refrain|chorus|pre-?chorus|bridge|solo|riff)\b[^:]{0,12}[:\-–]/i;
 
-const isContent = (l) => isChordLine(l) || isTabLine(l) || sectionLabel(l) || META.test(l);
+const isContent = (l) => isChordLine(l) || isTabLine(l) || sectionLabel(l) || META.test(l) || LABELLED.test(l);
 
 /**
  * Kopfzeilen auswerten.
@@ -58,7 +60,7 @@ export function detectHeader(text) {
     title = lines[plain[0]].trim();
     drop.add(plain[0]);
     if (plain[1] !== undefined && !artist) {
-      artist = lines[plain[1]].trim();
+      artist = lines[plain[1]].trim().replace(/^[-–—]\s*/, ''); // „- Green Day“
       drop.add(plain[1]);
     }
   }

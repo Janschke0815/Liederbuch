@@ -5,7 +5,7 @@
 // Alles läuft auf dem Gerät; Bild und Text gehen nicht ins Netz. Beide Bibliotheken werden erst beim
 // ersten Gebrauch geladen (Tesseract aus ocr/, siehe vite.config.js).
 
-import { groupLines, layoutPages, splitWords } from '../formats/page-layout.js';
+import { fixSpaceGlyphs, groupLines, layoutPages, splitTitleLine, splitWords } from '../formats/page-layout.js';
 import { $, anyDialogOpen, closeOnBackdrop, isTyping, toast } from './dom.js';
 import { openImport } from './paste.js';
 
@@ -49,14 +49,14 @@ const measurer = (fontFamily) => (text) => {
 async function pdfPageWords(page) {
   const { height } = page.getViewport({ scale: 1 });
   const content = await page.getTextContent();
-  return content.items.flatMap((item) => {
+  const boxes = content.items.flatMap((item) => {
     if (!item.str?.trim()) return [];
     const [a, b, , , x, y] = item.transform;
     const size = item.height || Math.hypot(a, b) || 10;
     // Grundlinie y -> Kasten von Oberlänge bis Unterlänge
-    const box = { text: item.str, x0: x, x1: x + item.width, y0: height - y - size * 0.8, y1: height - y + size * 0.2 };
-    return splitWords(box, measurer(content.styles[item.fontName]?.fontFamily));
+    return [{ text: item.str, font: item.fontName, x0: x, x1: x + item.width, y0: height - y - size * 0.8, y1: height - y + size * 0.2 }];
   });
+  return fixSpaceGlyphs(boxes).flatMap((box) => splitWords(box, measurer(content.styles[box.font]?.fontFamily)));
 }
 
 /** PDF-Seite als Bild (für eingescannte PDFs ohne Text). */
@@ -175,7 +175,7 @@ export async function importScans(files) {
         const text = isPdf(file)
           ? await readPdf(file, async (img, name) => (await getOcr()).recognize(img, name))
           : layoutPages([await (await getOcr()).recognize(file, file.name)]);
-        if (text.trim()) texts.push(text);
+        if (text.trim()) texts.push(splitTitleLine(text));
         else failed.push(file.name);
       } catch (err) {
         if (err instanceof Cancelled) throw err;

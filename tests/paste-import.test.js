@@ -13,6 +13,12 @@ describe('Einfügen: Titel und Interpret erkennen', () => {
     ['Clementine\nTraditional\n\n' + BODY, 'Clementine', 'Traditional'],
     ['Clementine\n\n' + BODY, 'Clementine', ''],
   ];
+  it('Kopf aus Liederbuch-Blättern: „No Capo“, „(Capo 2)“, „Intro: …“ beenden ihn, „- Interpret“', () => {
+    for (const [head, rest] of [['Clementine\nTraditional\n', 'No Capo'], ['Clementine\n- Traditional\n', '(Capo 2)'], ['Clementine\nTraditional\n', 'Intro: C G C']]) {
+      const h = detectHeader(head + rest + '\n' + BODY);
+      expect([h.title, h.artist, h.body.startsWith(rest)]).toEqual(['Clementine', 'Traditional', true]);
+    }
+  });
   for (const [text, title, artist] of cases) {
     it(`„${text.split('\n')[0]}“`, () => {
       const h = detectHeader(text);

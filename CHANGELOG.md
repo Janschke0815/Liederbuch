@@ -8,6 +8,19 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.3 – 30.11.2026 · Bild/PDF: an einem echten Liederbuch erprobt
+
+- PDFs, deren Leerzeichen als „!“ oder „%“ ankamen („Well!I!don’t“), werden jetzt richtig gelesen (oft bei
+  PDFs aus Word oder Pages am Mac).
+- Eine Kopfzeile „Titel – Interpret“ ergibt Titel und Interpret in der richtigen Reihenfolge; weiche
+  Trennstriche verschwinden.
+- Titel und Interpret werden auch erkannt, wenn darunter „No Capo“, „(Capo 2)“ oder „Intro: …“ steht oder
+  der Interpret als „- Green Day“ geschrieben ist (auch beim Einfügen von Text).
+- Fotos und Scans: „C“ als „Cc“ gelesen, „Am“ als „Arn“, eng stehende Akkorde zu einem Wort zusammengelesen
+  („FCF“) und „I“ als „|“ – das wird jetzt gerichtet. Zeichenmüll aus Notenlinien fällt weg.
+- Ergebnis beim Test mit Liederbuch-Blättern: drei von vier Akkorden landen genau über der richtigen Silbe
+  (vorher drei von fünf).
+
 ## 2.11.2 – 30.11.2026 · Schneller mit vielen Liedern
 
 - **Große Liederbücher laufen flüssiger:** Ein Lied öffnen setzt in der Liste nur noch die Markierung um, statt

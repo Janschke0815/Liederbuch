@@ -7,7 +7,7 @@
 // x-Position auf den Buchstaben der Textzeile darunter gesetzt, über dem er steht.
 
 import { isChord } from '../core/chords.js';
-import { isChordLine } from './ug-import.js';
+import { isChordLine, isTabLine } from './ug-import.js';
 import { isHarpRow } from './harp-import.js';
 
 /**
@@ -61,6 +61,31 @@ export function splitWords(item, measure = (t) => t.length) {
   return out;
 }
 
+/**
+ * Kaputte Leerzeichen in PDFs richten: Manche PDFs (oft aus Word/Pages am Mac) haben Schriften ohne
+ * Zuordnung zu Unicode, dann kommt das Leerzeichen als „!“, „%“, „$“ o. ä. an („Well!I!don’t“).
+ * Erkennung je Schrift: kaum echte Leerzeichen, aber ein Satzzeichen auffällig oft zwischen Wörtern.
+ * @param {{text: string, font?: string}[]} items  Textstücke (werden geändert)
+ * @returns {typeof items}
+ */
+export function fixSpaceGlyphs(items) {
+  const byFont = new Map();
+  for (const it of items) byFont.set(it.font, (byFont.get(it.font) || '') + it.text + '\n');
+  for (const [font, text] of byFont) {
+    if (text.length < 8) continue;
+    const counts = {};
+    for (const ch of text.match(/[!"#$%&()*]/g) || []) counts[ch] = (counts[ch] || 0) + 1;
+    const [ch, n] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || [];
+    const spaces = text.split(' ').length - 1;
+    if (!ch || n < text.length * 0.05 || spaces > n * 0.2) continue;
+    // direkt nach einem Wort und nirgends ein echtes Leerzeichen – so steht ein echtes „!“ kaum je
+    const afterWord = text.split(ch).filter((part, i, all) => i && /[\p{L}\p{N}]$/u.test(all[i - 1])).length;
+    if (afterWord < 2) continue;
+    for (const it of items) if (it.font === font) it.text = it.text.split(ch).join(' ');
+  }
+  return items;
+}
+
 // Seitenzahlen und Fußzeilen
 const PAGE_NUMBER = /^(?:-\s*)?(?:(?:seite|page|s\.)\s*)?\d{1,3}(?:\s*(?:von|of|\/)\s*\d{1,3})?(?:\s*-)?$/i;
 
@@ -77,13 +102,36 @@ const plain = (words) => words.map((w) => w.text).join(' ');
 const isTokenLine = (words) => isChordLine(plain(words)) || isHarpRow(plain(words));
 
 // Typische Lesefehler der Texterkennung bei Akkorden: „C“ als „(“, „[0“ oder „O“, „G“ als „6“, „am“ klein
-const OCR_FIRST = { 0: 'C', O: 'C', o: 'C', '(': 'C', '[': 'C', '{': 'C', '<': 'C', 6: 'G', 8: 'B' };
+const OCR_FIRST = { 0: 'C', O: 'C', o: 'C', '(': 'C', '[': 'C', '{': 'C', '<': 'C', '¢': 'C', 6: 'G', 8: 'B' };
+
+/** Zusammengelesene Akkorde („FCF“ aus „F  C  F“) in Akkorde zerlegen – sonst null. */
+function splitChords(text) {
+  const out = [];
+  for (let i = 0; i < text.length; ) {
+    let j = text.length;
+    while (j > i && !isChord(text.slice(i, j))) j--;
+    if (j === i) return null;
+    out.push([i, text.slice(i, j)]);
+    i = j;
+  }
+  return out.length > 1 ? out : null;
+}
+
+/** Wort in seine Akkorde teilen, Lage aus den Buchstabenkanten (sonst gleichmäßig verteilt). */
+function splitChordWord(w) {
+  const parts = splitChords(w.text);
+  if (!parts) return null;
+  const at = (i) => (w.edges?.length === w.text.length ? w.edges[i] : w.x0 + ((w.x1 - w.x0) * i) / w.text.length);
+  return parts.map(([i, text], k) => ({ ...w, text, x0: at(i), x1: k + 1 < parts.length ? at(parts[k + 1][0]) : w.x1, edges: undefined }));
+}
 
 /** Ein Wort, das fast ein Akkord ist, zum Akkord machen – sonst null. */
 function repairChord(text) {
   if (isChord(text)) return null;
   const t = text.replace(/^[\[({|'"`]+(?=[^\s])/, (m) => (m.length === text.length ? m : '')).replace(/[\])}|'"`.,:;]+$/, '');
-  const tries = [t, (OCR_FIRST[t[0]] || t[0]?.toUpperCase() || '') + t.slice(1), OCR_FIRST[text[0]] ? OCR_FIRST[text[0]] + text.slice(1).replace(/^[0Oo]/, '') : ''];
+  const tries = [t, (OCR_FIRST[t[0]] || t[0]?.toUpperCase() || '') + t.slice(1), OCR_FIRST[text[0]] ? OCR_FIRST[text[0]] + text.slice(1).replace(/^[0Oo]/, '') : '',
+    t.replace(/^(\w)\1/i, '$1').replace(/^[a-h]/, (c) => c.toUpperCase()), // „Cc“ -> C
+    t.replace(/rn/, 'm')]; // „Arn“ -> Am
   return tries.find((c) => c && isChord(c)) || null;
 }
 
@@ -95,12 +143,39 @@ function repairChord(text) {
  */
 export function repairChordLine(words) {
   const chords = words.filter((w) => isChord(w.text)).length;
-  if (!chords || chords * 2 < words.length || chords === words.length) return words;
-  const fixed = words.map((w) => {
+  // allein stehendes Wort (z. B. „Cc“) nur, wenn kurz
+  const alone = words.length === 1 && words[0].text.length <= 3;
+  if ((!alone && chords * 2 < words.length) || !chords && !alone || chords === words.length) return words;
+  const fixed = words.flatMap((w) => {
     const c = repairChord(w.text);
-    return c ? { ...w, text: c, edges: undefined } : w;
+    if (c) return [{ ...w, text: c, edges: undefined }];
+    return (!isChord(w.text) && splitChordWord(w)) || [w];
   });
   return isChordLine(plain(fixed)) ? fixed : words;
+}
+
+/**
+ * Textzeile mit typischem Lesefehler richten: „I“ wird oft als „|“ gelesen („And | know“, „|'m“).
+ * @param {PlacedWord[]} words
+ * @returns {PlacedWord[]}
+ */
+export function repairTextLine(words) {
+  if (isTokenLine(words) || words.filter((w) => /\p{L}{2}/u.test(w.text)).length < 2) return words;
+  return words.map((w) => (/^\|(?:['’]\p{L}{1,2})?$/u.test(w.text) ? { ...w, text: 'I' + w.text.slice(1) } : w));
+}
+
+/**
+ * Zeichenmüll der Texterkennung, z. B. aus Notenlinien („£3  :  =  ===“, „©  —“): Zeilen, die
+ * überwiegend aus Zeichen ohne Buchstaben oder Ziffern bestehen (Tabulaturen bleiben).
+ * @param {PlacedWord[]} words
+ * @returns {boolean}
+ */
+export function isNoiseLine(words) {
+  const text = plain(words);
+  if (isTokenLine(words) || isTabLine(text)) return false;
+  const solid = text.replace(/\s/g, '');
+  const good = (solid.match(/[\p{L}\p{N}]/gu) || []).length;
+  return good < solid.length * 0.5;
 }
 
 /** Breite eines Zeichens, geschätzt aus den Textzeilen (Median). */
@@ -280,7 +355,7 @@ export function splitColumns(lines, cw) {
  * @returns {string}
  */
 export function layoutLines(lines) {
-  lines = dropPageNumbers(lines.filter((l) => l.length)).map(repairChordLine);
+  lines = dropPageNumbers(lines.filter((l) => l.length && !isNoiseLine(l))).map(repairChordLine);
   if (!lines.length) return '';
   const cw = charWidth(lines);
   const height = lineHeight(lines);
@@ -292,6 +367,8 @@ export function layoutLines(lines) {
 
 /** Zeilen einer Spalte (oder einer einspaltigen Seite) setzen. */
 function layoutBlock(lines, cw, height) {
+  // nach dem Teilen in Spalten nochmals: vorher konnte eine Zeile beide Spalten mischen
+  lines = lines.map(repairChordLine).map(repairTextLine);
   const left = Math.min(...lines.map((l) => l[0].x0));
   const token = lines.map(isTokenLine);
 
@@ -331,6 +408,23 @@ function layoutBlock(lines, cw, height) {
 }
 
 /**
+ * Kopfzeile „Titel – Interpret“ (so in Liederbüchern und Ausdrucken üblich) in zwei Zeilen teilen.
+ * Der Einfügen-Dialog liest zwei kurze Zeilen oben als Titel und Interpret; eine Zeile mit Strich
+ * würde er als „Interpret – Titel“ lesen (so bei kopiertem Text aus dem Netz).
+ * @param {string} text
+ * @returns {string}
+ */
+export function splitTitleLine(text) {
+  const lines = text.split('\n');
+  const i = lines.findIndex((l) => l.trim());
+  const line = lines[i]?.trim() || '';
+  const m = line.length <= 80 && !isTokenLine([{ text: line }]) && /^(.+?)(?:\s*[–—]\s*|\s+-\s+)(.+)$/.exec(line);
+  if (!m) return text;
+  lines.splice(i, 1, m[1].trim(), m[2].trim().replace(/\s+[-–—]\s+/g, ', ')); // „… – TAB“
+  return lines.join('\n');
+}
+
+/**
  * Mehrere Seiten -> ein Text (Seiten durch eine Leerzeile getrennt).
  * @param {PlacedWord[][][]} pages  je Seite die Zeilen
  * @returns {string}
@@ -339,5 +433,6 @@ export function layoutPages(pages) {
   return pages
     .map(layoutLines)
     .filter(Boolean)
-    .join('\n\n');
+    .join('\n\n')
+    .replace(/­/g, ''); // weiche Trennstriche
 }

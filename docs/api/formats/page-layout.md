@@ -40,6 +40,18 @@ Ein Textstück mit mehreren Wörtern (PDF: „Am      G“) in Wörter teilen. D
 
 **Rückgabe:** `PlacedWord[]`
 
+### `fixSpaceGlyphs(items)`
+
+Kaputte Leerzeichen in PDFs richten: Manche PDFs (oft aus Word/Pages am Mac) haben Schriften ohne
+Zuordnung zu Unicode, dann kommt das Leerzeichen als „!“, „%“, „$“ o. ä. an („Well!I!don’t“).
+Erkennung je Schrift: kaum echte Leerzeichen, aber ein Satzzeichen auffällig oft zwischen Wörtern.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `items` | `{text: string, font?: string}[]` | Textstücke (werden geändert) |
+
+**Rückgabe:** `typeof items`
+
 ### `repairChordLine(words)`
 
 Akkordzeilen mit einzelnen Lesefehlern richten: Ist mindestens die Hälfte der Wörter einer Zeile ein
@@ -50,6 +62,27 @@ Akkord und lässt sich der Rest zu Akkorden lesen, wird er ersetzt (sonst bleibt
 | `words` | `PlacedWord[]` |  |
 
 **Rückgabe:** `PlacedWord[]`
+
+### `repairTextLine(words)`
+
+Textzeile mit typischem Lesefehler richten: „I“ wird oft als „|“ gelesen („And | know“, „|'m“).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `words` | `PlacedWord[]` |  |
+
+**Rückgabe:** `PlacedWord[]`
+
+### `isNoiseLine(words)`
+
+Zeichenmüll der Texterkennung, z. B. aus Notenlinien („£3  :  =  ===“, „©  —“): Zeilen, die
+überwiegend aus Zeichen ohne Buchstaben oder Ziffern bestehen (Tabulaturen bleiben).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `words` | `PlacedWord[]` |  |
+
+**Rückgabe:** `boolean`
 
 ### `findGutter(lines, cw)`
 
@@ -90,6 +123,18 @@ Zweispaltige Seiten werden Spalte für Spalte gelesen (siehe splitColumns).
 
 **Rückgabe:** `string`
 
+### `splitTitleLine(text)`
+
+Kopfzeile „Titel – Interpret“ (so in Liederbüchern und Ausdrucken üblich) in zwei Zeilen teilen.
+Der Einfügen-Dialog liest zwei kurze Zeilen oben als Titel und Interpret; eine Zeile mit Strich
+würde er als „Interpret – Titel“ lesen (so bei kopiertem Text aus dem Netz).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` |  |
+
+**Rückgabe:** `string`
+
 ### `layoutPages(pages)`
 
 Mehrere Seiten -> ein Text (Seiten durch eine Leerzeile getrennt).
@@ -105,6 +150,8 @@ Mehrere Seiten -> ein Text (Seiten durch eine Leerzeile getrennt).
 Nicht exportiert – nur innerhalb des Moduls benutzt.
 
 - `dropPageNumbers(lines)` – Zeilen einer Seite ohne Seitenzahl oben oder unten.
+- `splitChords(text)` – Zusammengelesene Akkorde („FCF“ aus „F  C  F“) in Akkorde zerlegen – sonst null.
+- `splitChordWord(w)` – Wort in seine Akkorde teilen, Lage aus den Buchstabenkanten (sonst gleichmäßig verteilt).
 - `repairChord(text)` – Ein Wort, das fast ein Akkord ist, zum Akkord machen – sonst null.
 - `charWidth(lines)` – Breite eines Zeichens, geschätzt aus den Textzeilen (Median).
 - `setTextLine(words, cw)` – Textzeile setzen: Wörter mit einem Leerzeichen (große Lücken werden breiter, z. B. „Oh   oh“).
