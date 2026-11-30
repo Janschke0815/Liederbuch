@@ -61,5 +61,5 @@ Text im Editor ersetzen, als hätte man getippt (Vorschau, Speichern).
 
 Nicht exportiert – nur innerhalb des Moduls benutzt.
 
-- `showHarpChip(harp)` – „Harp C“ in der Leiste über der Vorschau (öffnet die Harp-Hilfe, ui/harp-help.js) – nur bei Liedern mit Tabs.
+- `showHarpChip(harp)` – „Harp C“ in der Leiste über der Vorschau und Feld „Harp“ in der Liedinfo (öffnen beide die Harp-Hilfe,
 - `fillMeta()`

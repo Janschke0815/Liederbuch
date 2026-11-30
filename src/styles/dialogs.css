@@ -99,8 +99,9 @@ kbd { font-family: inherit; font-size: .85em; border: 1px solid var(--border-str
 .capo-options .easy-all .capo-score { color: #3b8c4a; font-weight: 600; }
 /* Harp-Hilfe (ui/harp-help.js) */
 .hh-guess { font-weight: 400; color: var(--muted); }
-.hh-mine { display: flex; flex-direction: column; gap: .3em; margin: .2em 0; }
+.hh-mine { display: flex; flex-direction: column; gap: .3em; margin-top: .8em; padding-top: .6em; border-top: 1px solid var(--border); }
 .hh-mine-label { font-weight: 600; }
+.hh-mine-label small { font-weight: 400; color: var(--muted); }
 .hh-chips { display: flex; flex-wrap: wrap; gap: .3em; }
 .hh-chips button { min-width: 2.6em; min-height: 2rem; padding: 0 .5em; border-radius: 999px; font-weight: 600; }
 .hh-chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }

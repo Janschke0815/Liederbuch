@@ -287,17 +287,22 @@
           <label class="meta-wide">Titel <input data-meta="title" autocomplete="off"></label>
           <label class="meta-wide">Interpret <input data-meta="artist" autocomplete="off"></label>
           <label>Tonart <input data-meta="key" list="dl-keys" autocomplete="off" placeholder="z. B. G"></label>
-          <label>Capo
-            <select data-meta="capo">
+          <!-- Capo mit „Hilfe“ in der Überschrift; Harp nur bei Liedern mit Mundharmonika-Tabs (ui/song.js) -->
+          <div class="meta-field">
+            <span class="meta-cap"><label for="meta-capo">Capo</label>
+              <button type="button" id="btn-capo-help" class="link-btn meta-help" title="Capo-Hilfe: Capo-Lage mit möglichst einfachen Griffen vorschlagen">Hilfe</button></span>
+            <select id="meta-capo" data-meta="capo">
               <option value="">ohne</option>
               <option value="1">1. Bund</option><option value="2">2. Bund</option><option value="3">3. Bund</option>
               <option value="4">4. Bund</option><option value="5">5. Bund</option><option value="6">6. Bund</option>
               <option value="7">7. Bund</option><option value="8">8. Bund</option><option value="9">9. Bund</option>
               <option value="10">10. Bund</option><option value="11">11. Bund</option>
             </select>
-          </label>
-          <button type="button" id="btn-capo-help" class="link-btn capo-help" title="Capo-Lage mit möglichst einfachen Griffen vorschlagen">Capo-Hilfe …</button>
-          <button type="button" id="btn-harp-help" data-harp-tool class="link-btn capo-help" hidden title="Mundharmonika-Tabs auf einer Harp in anderer Tonart spielen">Harp-Hilfe …</button>
+          </div>
+          <div class="meta-field" id="meta-harp-field" data-harp-tool hidden>
+            <span class="meta-cap"><span>Harp</span></span>
+            <button type="button" id="btn-harp-help" class="meta-harp-btn" title="Harp-Hilfe: Mundharmonika-Tabs auf einer Harp in anderer Tonart spielen"></button>
+          </div>
           <label data-expert>Takt <input data-meta="time" list="dl-times" autocomplete="off" placeholder="z. B. 4/4"></label>
           <label data-expert>Tempo <input data-meta="tempo" type="number" min="20" max="320" step="1" placeholder="bpm"></label>
           <label data-expert title="Liedlänge in Minuten:Sekunden – so schnell scrollt der Spielmodus (ohne Angabe: 3 Minuten)">Dauer
@@ -1233,9 +1238,9 @@
       </header>
       <div class="dialog-body">
         <label class="harp-key-row"><span>Tabs sind für</span><select id="hh-from"></select><small id="hh-guess" class="hh-guess">geschätzt</small></label>
-        <div class="hh-mine"><span class="hh-mine-label">Meine Harps</span><div id="hh-mine" class="hh-chips" role="group" aria-label="Meine Harps"></div></div>
         <label class="harp-key-row"><span>Ich spiele auf</span><select id="hh-to"></select></label>
         <ul id="hh-options" class="capo-options hh-options"></ul>
+        <div class="hh-mine"><span class="hh-mine-label">Meine Harps <small>– werden unter „Ich spiele auf“ zuerst angeboten</small></span><div id="hh-mine" class="hh-chips" role="group" aria-label="Meine Harps"></div></div>
       </div>
       <footer class="dialog-foot">
         <button type="button" id="hh-write" hidden title="Die umgeschriebenen Tabs fest in den Liedtext schreiben">In den Liedtext übernehmen</button>

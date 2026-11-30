@@ -72,12 +72,17 @@ export function renderPreview() {
     (k && capo > 0 ? `\nGriffe in ${k.key}, klingt mit Capo ${capo} in ${transposeChord(k.key, capo)}` : '');
 }
 
-/** „Harp C“ in der Leiste über der Vorschau (öffnet die Harp-Hilfe, ui/harp-help.js) – nur bei Liedern mit Tabs. */
+/**
+ * „Harp C“ in der Leiste über der Vorschau und Feld „Harp“ in der Liedinfo (öffnen beide die Harp-Hilfe,
+ * ui/harp-help.js) – nur bei Liedern mit Tabs.
+ */
 function showHarpChip(harp) {
   const chip = $('#harp-chip');
   chip.hidden = !harp;
-  $('#btn-harp-help').hidden = !harp;
+  $('#meta-harp-field').hidden = !harp;
   if (!harp) return;
+  const btn = $('#btn-harp-help');
+  btn.textContent = `${harp.harp}-Harp${harp.map ? ' (umgeschrieben)' : ''} …`;
   chip.textContent = `Harp ${harp.harp}`;
   chip.classList.toggle('changed', Boolean(harp.map));
   chip.title = harp.map

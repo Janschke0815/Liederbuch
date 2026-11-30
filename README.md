@@ -481,7 +481,7 @@ Unter *Einstellungen → Anzeigen → Griffbilder* (oder Rechtsklick bzw. lang d
   Griffbild → *„G: kann ich“* nimmt den Griff zu deinen Griffen („Was kann ich spielen?“) und blendet ihn aus;
   dort lässt sich die Liste auch bearbeiten. Im Druck stehen immer alle Griffbilder.
 
-**Capo-Hilfe** (unter „Liedinfo“): schlägt Capo-Lagen vor, in denen möglichst viele Akkorde
+**Capo-Hilfe** (Liedinfo → *Hilfe* neben „Capo“): schlägt Capo-Lagen vor, in denen möglichst viele Akkorde
 ohne Barré greifbar sind – z. B. ein Lied in B-Dur mit Capo 3 und G-Griffen. Ein Klick setzt
 Capo und Transposition so, dass der Klang gleich bleibt.
 
@@ -519,7 +519,7 @@ für Vorschau, Spielmodus und Druck, und **Lied teilen → als Text** schreibt d
 in eine eigene Zeile (die sich wieder einfügen lässt).
 
 **Harp-Hilfe – andere Mundharmonika:** Hat ein Lied Tabs, steht über der Vorschau „Harp C“ – die Harp,
-auf der die Tabs gerade passen (auch unter *Liedinfo → Harp-Hilfe …* und per Rechtsklick auf die Vorschau).
+auf der die Tabs gerade passen (auch im Feld *Harp* der Liedinfo und per Rechtsklick auf die Vorschau).
 Für welche Harp die Tabs geschrieben sind, sagt `{harp: C}` im Lied; fehlt die Angabe, schätzt die App sie
 aus Tonart und Tabs (meist 2. Lage, z. B. G-Lied auf der C-Harp) – im Dialog lässt sie sich korrigieren.
 Unter *Meine Harps* kreuzt du an, welche du hast. Für die gewählte Harp gibt es zwei Wege:

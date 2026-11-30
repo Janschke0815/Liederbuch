@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.10.2 – 30.11.2026 · Liedinfo übersichtlicher
+
+- **Capo-Hilfe** steht jetzt als kleines **Hilfe** direkt neben „Capo“, statt als eigene Zeile.
+- **Harp** ist ein eigenes Feld neben Capo (nur bei Liedern mit Mundharmonika-Tabs): Es zeigt, auf welche
+  Harp die Tabs passen, z. B. „C-Harp“, und öffnet per Tipp die Harp-Hilfe.
+- Dadurch stehen Tonart, Capo, Harp, Takt, Tempo und Dauer wieder ordentlich in Reihen.
+- **Harp-Hilfe:** „Meine Harps“ steht jetzt unten – oben geht es direkt von „Tabs sind für“ zu „Ich spiele auf“.
+
 ## 2.10.1 – 30.11.2026 · Ideen aus SongbookPro, Teil 2
 
 - **Urheberrecht:** neues Feld in der Liedinfo unter „Erweitert“. Es steht klein unter dem Lied – in der Vorschau, im

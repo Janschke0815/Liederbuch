@@ -50,7 +50,14 @@
 .song-meta[open] .meta-more:not([open]) .meta-summary { display: inline; }
 .meta-more > .meta-grid { padding-bottom: .2em; }
 .meta-grid input:invalid { border-color: var(--accent); } /* z. B. Dauer „3,20“ statt „3:20“ */
-.capo-help { grid-column: span 2; justify-self: start; font-size: .85em; min-height: 1.6rem; padding: 0; }
+/* Feld mit kleiner Hilfe in der Überschrift (Capo) bzw. Knopf statt Eingabe (Harp) */
+.meta-field { display: flex; flex-direction: column; gap: .15em; min-width: 0; font-size: .78em; } /* wie .meta-grid label */
+.meta-cap { display: flex; align-items: baseline; gap: .5em; color: var(--muted); }
+.meta-grid .meta-cap label { display: inline; font-size: inherit; }
+/* größere Tippfläche per Polster, ohne die Zeile höher zu machen */
+.meta-help { font: inherit; line-height: inherit; min-height: 0; border: 0; padding: .35em .3em; margin: -.35em -.3em; white-space: nowrap; overflow: visible; flex: none; }
+.meta-harp-btn { min-height: 2rem; width: 100%; justify-content: flex-start; padding: .2em .5em; font-size: .95rem;
+  color: var(--harp-color, #1565c0); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Bildschirmgrößen ---------- */
 @media (max-width: 1200px) {
@@ -70,7 +77,7 @@
   .song-meta summary { min-height: 2.4rem; align-items: center; }
   .song-meta[open] .meta-grid { max-height: 42vh; overflow-y: auto; }
   .meta-grid input, .meta-grid select { font-size: 16px; }
-  .meta-grid select { min-height: 2.4rem; }
+  .meta-grid select, .meta-harp-btn { min-height: 2.4rem; }
 }
 .snippets .lbl-short { display: none; }
 @media (max-width: 400px) {
