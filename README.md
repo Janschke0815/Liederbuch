@@ -213,6 +213,10 @@ Einfügen-Dialog – dort prüfen und korrigieren, dann anlegen. Mehrere Dateien
   gelesen; offensichtliche Lesefehler in Akkordzeilen („(“ oder „[0“ statt „C“, „am“) richtet die App.
 - **Zwei Spalten** auf einer Seite (wie in vielen Liederbüchern) erkennt die App an der senkrechten Lücke in
   der Mitte: erst die linke Spalte von oben nach unten, dann die rechte; Titel und Interpret darüber bleiben oben.
+- **Notenblätter** (Noten mit Akkorden darüber, Silbentext darunter) erkennt die App an den Notenlinien. Sie
+  liest die Akkorde über jeder Notenzeile einzeln, fügt Silben zu Wörtern zusammen („Al - most“ → „Almost“) und
+  gibt mehrere Strophen unter den Noten nacheinander aus, jede mit ihren Akkorden. Die Noten selbst übernimmt sie
+  nicht; bei eng gesetzten Blättern bleibt mehr zu korrigieren.
 - Alles läuft im Browser auf dem Gerät, nichts geht ins Netz. Die Texterkennung (gut 8 MB) kommt beim ersten
   Foto aus der App selbst (`ocr/`, kein fremder Server) und ist danach offline da.
 - Logik: `src/formats/page-layout.js` (Wörter mit Lage → „Akkorde über dem Text“), Oberfläche

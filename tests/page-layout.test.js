@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { fixSpaceGlyphs, groupLines, isNoiseLine, layoutLines, layoutPages, repairChordLine, repairTextLine, splitTitleLine, splitWords } from '../src/formats/page-layout.js';
+import { bandChords, chordBand, findStaves, fixSpaceGlyphs, groupLines, isNoiseLine, joinSyllables, layoutLines, layoutPages, layoutSheet, repairChordLine, repairTextLine, splitTitleLine, splitWords } from '../src/formats/page-layout.js';
 import { pastedToSongs } from '../src/formats/paste-import.js';
 
 // Proportionalschrift nachbilden: schmale und breite Buchstaben
@@ -141,6 +141,45 @@ describe('Bild/PDF: Text mit Positionen setzen', () => {
     expect(splitTitleLine('Am - G\nText')).toBe('Am - G\nText');
     const song = pastedToSongs(splitTitleLine('Babel – Mumford and Sons\n\n(Capo 2)\nAm\nCos I know'))[0];
     expect([song.title, song.artist]).toEqual(['Babel', 'Mumford and Sons']);
+  });
+
+  it('Notenblatt: Systeme finden, Akkordstreifen auswerten', () => {
+    const dark = new Array(400).fill(0.02);
+    for (const top of [100, 250]) for (let k = 0; k < 5; k++) dark[top + k * 15] = dark[top + k * 15 + 1] = 0.6;
+    dark[380] = dark[381] = 0.5; // einzelne Linie: kein System
+    const staves = findStaves(dark);
+    expect(staves.map((s) => [s.top, s.bottom, s.s])).toEqual([[100.5, 160.5, 15], [250.5, 310.5, 15]]);
+    expect(chordBand(staves[0])).toEqual({ y0: 53, y1: 95 });
+    const staff = { ...staves[0], left: 20 };
+    const w = (text, x0, conf = 90) => ({ text, x0, x1: x0 + 20, y0: 60, y1: 80, conf });
+    const chords = bandChords([w('A', 25), w('G', 300), w('a', 400), w('Em', 500, 40), w('D,', 600), w('G', 302, 95), w('EM', 700)], staff);
+    expect(chords.map((c) => c.text)).toEqual(['G', 'D', 'Em']);
+  });
+
+  it('Notenblatt: Silben werden Wörter, Buchstabenlage bleibt', () => {
+    const words = [['1.', 0, 10], ['Al', 20, 40], ['-', 50, 55], ['most', 70, 110], ['Vir-', 130, 170], ['gin', 180, 210], ['-ia,__', 220, 280]];
+    const joined = joinSyllables(words.map(([text, x0, x1]) => ({ text, x0, x1, y0: 0, y1: 10 })));
+    expect(joined.map((j) => j.text)).toEqual(['1.', 'Almost', 'Virginia,']);
+    expect(joined[1].edges.slice(0, 3)).toEqual([20, 30, 70]);
+  });
+
+  it('Notenblatt: zwei Strophen unter den Systemen werden nacheinander gesetzt, mit Akkorden', () => {
+    const staff = (top) => ({ top, bottom: top + 60, s: 15, left: 0 });
+    const chord = (text, x0, top) => ({ text, x0, x1: x0 + 12, y0: top - 40, y1: top - 25 });
+    const systems = [
+      { staff: staff(100), chords: [chord('G', 100, 100), chord('C', 300, 100)] },
+      { staff: staff(300), chords: [chord('D', 100, 300)] },
+    ];
+    const lines = [
+      textLine('Titel', 0, 100),
+      textLine('1. Ein - mal hin und wie- der', 190, 40),
+      textLine('2. Zwei - mal ganz von vorn', 205, 40),
+      textLine('noch ein Stück', 390, 100),
+      textLine('und wie- der weg', 405, 100),
+    ];
+    const out = layoutSheet(lines, systems).split('\n');
+    expect(out.filter((l) => /\p{L}{3}/u.test(l) && !/^\s*[A-H]\s/.test(l))).toEqual(['Titel', 'Einmal hin und wieder', 'noch ein Stück', 'Zweimal ganz von vorn', 'und wieder weg']);
+    expect(out[out.indexOf('Zweimal ganz von vorn') - 1].trim().split(/\s+/)).toEqual(['G', 'C']);
   });
 
   it('einspaltig mit weit auseinander stehenden Akkorden: keine Spalten', () => {

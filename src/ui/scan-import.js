@@ -5,7 +5,7 @@
 // Alles läuft auf dem Gerät; Bild und Text gehen nicht ins Netz. Beide Bibliotheken werden erst beim
 // ersten Gebrauch geladen (Tesseract aus ocr/, siehe vite.config.js).
 
-import { fixSpaceGlyphs, groupLines, layoutPages, splitTitleLine, splitWords } from '../formats/page-layout.js';
+import { bandChords, chordBand, findStaves, fixSpaceGlyphs, groupLines, layoutPages, splitTitleLine, splitWords } from '../formats/page-layout.js';
 import { $, anyDialogOpen, closeOnBackdrop, isTyping, toast } from './dom.js';
 import { openImport } from './paste.js';
 
@@ -122,26 +122,88 @@ async function startOcr() {
   running = worker;
   // eine Spalte Text, Zeilen unterschiedlicher Größe – passt zu Akkord- und Textzeilen
   await worker.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' });
+  const read = async (image, mode) => {
+    await worker.setParameters({ tessedit_pageseg_mode: mode });
+    const { data } = await worker.recognize(image, {}, { blocks: true });
+    if (cancelled) throw new Cancelled();
+    return data;
+  };
   const recognize = async (image, name) => {
     label = name;
     show(`${name}: Text wird erkannt …`, 0);
-    const { data } = await worker.recognize(image, {}, { blocks: true });
-    if (cancelled) throw new Cancelled();
-    return ocrLines(data);
+    const canvas = await toCanvas(image);
+    const systems = await readSheetChords(canvas, read);
+    const lines = ocrLines(await read(canvas, '4'));
+    return systems.length >= 2 ? { lines, systems } : lines;
   };
   return { recognize, stop: () => worker.terminate() };
 }
 
+/** Bild (Datei oder Canvas) als Canvas. */
+async function toCanvas(image) {
+  if (image instanceof HTMLCanvasElement) return image;
+  const bitmap = await createImageBitmap(image);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  return canvas;
+}
+
+/**
+ * Notenblatt: Notensysteme suchen und die Akkorde darüber Streifen für Streifen lesen (einzeln
+ * stehende Buchstaben übersieht die Erkennung der ganzen Seite). Ohne Notensysteme: leer.
+ */
+async function readSheetChords(canvas, read) {
+  const W = canvas.width;
+  const H = canvas.height;
+  const px = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+  const isDark = (x, y) => px[(y * W + x) * 4] < 160;
+  const dark = [];
+  for (let y = 0; y < H; y++) {
+    let n = 0;
+    for (let x = 0; x < W; x++) if (isDark(x, y)) n++;
+    dark.push(n / W);
+  }
+  const staves = findStaves(dark);
+  if (staves.length < 2) return [];
+  const systems = [];
+  for (const st of staves) {
+    const y = Math.round(st.top);
+    let left = 0;
+    while (left < W && !isDark(left, y)) left++;
+    const staff = { ...st, left };
+    const { y0, y1 } = chordBand(staff);
+    const words = [];
+    // einfach und doppelt groß: jede Größe findet Akkorde, die die andere übersieht
+    for (const k of [1, 2]) {
+      const band = document.createElement('canvas');
+      band.width = W * k;
+      band.height = (y1 - y0) * k;
+      band.getContext('2d').drawImage(canvas, 0, y0, W, y1 - y0, 0, 0, W * k, (y1 - y0) * k);
+      for (const line of ocrLines(await read(band, '6'), 0)) {
+        for (const w of line) words.push({ ...w, x0: w.x0 / k, x1: w.x1 / k, y0: y0 + w.y0 / k, y1: y0 + w.y1 / k });
+      }
+    }
+    systems.push({ staff, chords: bandChords(words, staff) });
+  }
+  return systems;
+}
+
 /** Ergebnis der Texterkennung -> Zeilen mit Wörtern (Tesseract kennt die Zeilen schon). */
-function ocrLines(data) {
+function ocrLines(data, minConf = 15) {
   const lines = [];
   for (const block of data.blocks || []) {
     for (const para of block.paragraphs) {
       for (const line of para.lines) {
         const words = line.words
-          .filter((w) => w.text.trim() && w.confidence > 15)
+          .filter((w) => w.text.trim() && w.confidence > minConf)
           .map((w) => {
-            const word = { text: w.text.trim(), x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1 };
+            const word = { text: w.text.trim(), conf: w.confidence, x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1 };
             // Lage der einzelnen Buchstaben, wenn die Erkennung sie liefert
             if (w.symbols?.length === word.text.length) word.edges = w.symbols.map((s) => s.bbox.x0);
             return word;

@@ -36,4 +36,6 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `async pdfPageImage(page)` – PDF-Seite als Bild (für eingescannte PDFs ohne Text).
 - `async readPdf(file, ocr)`
 - `async startOcr()` – Texterkennung starten; liefert eine Funktion Bild -> Zeilen und eine zum Beenden.
-- `ocrLines(data)` – Ergebnis der Texterkennung -> Zeilen mit Wörtern (Tesseract kennt die Zeilen schon).
+- `async toCanvas(image)` – Bild (Datei oder Canvas) als Canvas.
+- `async readSheetChords(canvas, read)` – Notenblatt: Notensysteme suchen und die Akkorde darüber Streifen für Streifen lesen (einzeln
+- `ocrLines(data, minConf = 15)` – Ergebnis der Texterkennung -> Zeilen mit Wörtern (Tesseract kennt die Zeilen schon).

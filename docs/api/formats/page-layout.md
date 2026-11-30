@@ -16,6 +16,10 @@ Das Wichtigste ist die Lage der Akkorde: In PDFs und Fotos ist die Schrift meist
 Ein Wort mit seiner Lage auf der Seite (y wächst nach unten, Einheit egal). `edges`, wenn bekannt:
 linker Rand jedes Buchstabens (genauer als gleichmäßig verteilt).
 
+### `Staff`
+
+Ein Notensystem: y der obersten und untersten Linie, Linienabstand, linker Rand.
+
 ## Exportiert
 
 ### `groupLines(words)`
@@ -123,6 +127,62 @@ Zweispaltige Seiten werden Spalte für Spalte gelesen (siehe splitColumns).
 
 **Rückgabe:** `string`
 
+### `findStaves(dark)`
+
+Notensysteme (5 Linien mit gleichem Abstand) aus dem Anteil dunkler Punkte je Bildzeile finden.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `dark` | `number[]` | je Bildzeile der Anteil dunkler Punkte (0…1) |
+
+**Rückgabe:** `{top: number, bottom: number, s: number}[]`
+
+### `chordBand(staff)`
+
+Bildstreifen über einem System, in dem die Akkorde stehen.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `staff` | `{top: number, s: number}` |  |
+
+**Rückgabe:** `{y0: number, y1: number}`
+
+### `bandChords(words, staff)`
+
+Gelesene Wörter aus Akkordstreifen (mehrere Lesungen desselben Streifens) zu einer Akkordzeile:
+nur Akkorde, nicht der Notenschlüssel am Anfang, doppelt Gelesenes nur einmal.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `words` | `(PlacedWord & {conf?: number})[]` |  |
+| `staff` | `Staff` |  |
+
+**Rückgabe:** `PlacedWord[]`
+
+### `joinSyllables(words)`
+
+Silben einer Textzeile zu Wörtern verbinden („Al - most“, „Vir- gin - ia,__“ -> „Almost“, „Virginia,“).
+Die Lage der Buchstaben bleibt erhalten (für die Akkorde darüber).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `words` | `PlacedWord[]` |  |
+
+**Rückgabe:** `PlacedWord[]`
+
+### `layoutSheet(lines, systems)`
+
+Notenblatt-Seite setzen: je System die Akkordzeile über jede Textzeile darunter. Mehrere Textzeilen
+unter den Systemen sind Strophen: erst alle Systeme mit der ersten Zeile, dann mit der zweiten usw.
+Zeilen, die im Streifen oder System liegen (Notenlinien), fallen weg.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `lines` | `PlacedWord[][]` | erkannte Zeilen der Seite |
+| `systems` | `{staff: Staff, chords: PlacedWord[]}[]` | von oben nach unten |
+
+**Rückgabe:** `string`
+
 ### `splitTitleLine(text)`
 
 Kopfzeile „Titel – Interpret“ (so in Liederbüchern und Ausdrucken üblich) in zwei Zeilen teilen.
@@ -141,7 +201,7 @@ Mehrere Seiten -> ein Text (Seiten durch eine Leerzeile getrennt).
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
-| `pages` | `PlacedWord[][][]` | je Seite die Zeilen |
+| `pages` | `(PlacedWord[][] \| {lines: PlacedWord[][], systems: {staff: Staff, chords: PlacedWord[]}[]})[]` | je Seite die Zeilen; bei Notenblättern mit den Notensystemen (siehe layoutSheet) |
 
 **Rückgabe:** `string`
 

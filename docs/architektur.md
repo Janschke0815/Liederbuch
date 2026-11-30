@@ -206,6 +206,15 @@ Daraus kommen weitere Korrekturen:
 - `repairTextLine` macht aus „|“ wieder „I“.
 - `isNoiseLine` lässt Zeichenmüll aus Notenlinien weg.
 
+Notenblätter: Einzeln stehende Akkordbuchstaben über Notenlinien übersieht Tesseract auf der ganzen
+Seite fast immer.
+- `scan-import.js` misst deshalb je Bildzeile den Anteil dunkler Punkte. `findStaves` sucht darin fünf Linien mit gleichem Abstand.
+- Den Streifen darüber (`chordBand`) liest es einzeln mit PSM 6, einmal in einfacher und einmal in doppelter Größe.
+- `bandChords` behält davon nur Akkorde mit Großbuchstaben, ohne den Notenschlüssel am Zeilenanfang und ohne Doppelte.
+- `layoutSheet` verwirft Zeilen aus Streifen und Notensystem, verbindet Silben (`joinSyllables`, Buchstabenlage bleibt) und setzt die Akkordzeile über jede Textzeile darunter.
+- Mehrere Textzeilen unter aufeinanderfolgenden Systemen sind Strophen. Sie werden nacheinander ausgegeben.
+- Eine Zeile mit „3.“ oder „Refrain:“ beginnt einen neuen Block.
+
 Gemessen wird so: Text-PDFs als Bild rendern, erkennen und mit dem PDF-Text vergleichen. Nach allen Korrekturen stehen 75–77 % der Akkorde an genau der richtigen Stelle, weitere 7 % ein Zeichen daneben.
 
 ## Noten (ABC-Notation)

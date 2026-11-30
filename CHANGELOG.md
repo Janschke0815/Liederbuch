@@ -8,6 +8,15 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.4 – 30.11.2026 · Bild/PDF: Notenblätter
+
+- Eingescannte Notenblätter (Noten mit Akkorden darüber und Silbentext darunter) werden lesbar: Die App
+  erkennt die Notenlinien und liest die Akkorde über jeder Notenzeile einzeln. Vorher fehlten dort fast alle
+  Akkorde (z. B. 3 von 29 bei „Country Roads“, jetzt gut 25).
+- Silben werden zu Wörtern („Al - most hea - ven“ → „Almost heaven“), Haltestriche fallen weg.
+- Stehen mehrere Strophen unter den Noten, kommen sie nacheinander, jede mit ihren Akkorden; „Refrain:“ steht
+  in einer eigenen Zeile.
+
 ## 2.11.3 – 30.11.2026 · Bild/PDF: an einem echten Liederbuch erprobt
 
 - PDFs, deren Leerzeichen als „!“ oder „%“ ankamen („Well!I!don’t“), werden jetzt richtig gelesen (oft bei

@@ -407,6 +407,169 @@ function layoutBlock(lines, cw, height) {
   return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd();
 }
 
+// ---------- Notenblätter ----------
+//
+// Notensystem mit Akkorden darüber und Silbentext darunter („Al - most hea - ven“), oft mehrere
+// Strophen untereinander. Die Texterkennung liest einzelne Akkordbuchstaben über den Notenlinien
+// kaum; deshalb sucht die Bildseite (scan-import.js) die Systeme (findStaves), liest den Streifen
+// darüber einzeln (chordBand) und gibt beides an layoutSheet.
+
+/**
+ * Ein Notensystem: y der obersten und untersten Linie, Linienabstand, linker Rand.
+ * @typedef {{top: number, bottom: number, s: number, left: number}} Staff
+ */
+
+/**
+ * Notensysteme (5 Linien mit gleichem Abstand) aus dem Anteil dunkler Punkte je Bildzeile finden.
+ * @param {number[]} dark  je Bildzeile der Anteil dunkler Punkte (0…1)
+ * @returns {{top: number, bottom: number, s: number}[]}
+ */
+export function findStaves(dark) {
+  const lines = [];
+  for (let y = 0; y < dark.length; y++) {
+    if (dark[y] <= 0.18) continue;
+    let e = y;
+    while (e + 1 < dark.length && dark[e + 1] > 0.18) e++;
+    if (e - y < 8) lines.push((y + e) / 2); // dicker: Balken o. ä.
+    y = e;
+  }
+  const staves = [];
+  for (let i = 0; i + 4 < lines.length; i++) {
+    const gaps = [1, 2, 3, 4].map((k) => lines[i + k] - lines[i + k - 1]);
+    const s = gaps.reduce((a, b) => a + b) / 4;
+    if (s > 4 && gaps.every((g) => Math.abs(g - s) < s * 0.3)) {
+      staves.push({ top: lines[i], bottom: lines[i + 4], s });
+      i += 4;
+    }
+  }
+  return staves;
+}
+
+/**
+ * Bildstreifen über einem System, in dem die Akkorde stehen.
+ * @param {{top: number, s: number}} staff
+ * @returns {{y0: number, y1: number}}
+ */
+export function chordBand(staff) {
+  return { y0: Math.max(0, Math.round(staff.top - staff.s * 3.2)), y1: Math.round(staff.top - staff.s * 0.4) };
+}
+
+/**
+ * Gelesene Wörter aus Akkordstreifen (mehrere Lesungen desselben Streifens) zu einer Akkordzeile:
+ * nur Akkorde, nicht der Notenschlüssel am Anfang, doppelt Gelesenes nur einmal.
+ * @param {(PlacedWord & {conf?: number})[]} words
+ * @param {Staff} staff
+ * @returns {PlacedWord[]}
+ */
+export function bandChords(words, staff) {
+  const found = [];
+  for (const w of words) {
+    // klein geschriebene „a“, „e“ sind hier meist Notenköpfe
+    const raw = w.text.replace(/[-.,;:)|]+$/, '');
+    const text = /^[A-H]/.test(raw) && (isChord(raw) ? raw : repairChord(raw));
+    if (!text || (w.conf ?? 100) < 60 || w.x0 < staff.left + staff.s * 3.5) continue;
+    const same = found.find((f) => f.x0 < w.x1 && w.x0 < f.x1);
+    if (same && (same.conf ?? 100) >= (w.conf ?? 100)) continue;
+    if (same) found.splice(found.indexOf(same), 1);
+    found.push({ ...w, text: text.length === 2 && text[1] === 'M' ? text[0] + 'm' : text, edges: undefined });
+  }
+  return found.sort((a, b) => a.x0 - b.x0);
+}
+
+/**
+ * Silben einer Textzeile zu Wörtern verbinden („Al - most“, „Vir- gin - ia,__“ -> „Almost“, „Virginia,“).
+ * Die Lage der Buchstaben bleibt erhalten (für die Akkorde darüber).
+ * @param {PlacedWord[]} words
+ * @returns {PlacedWord[]}
+ */
+export function joinSyllables(words) {
+  const letters = (w) => {
+    const text = w.text;
+    const at = (i) => (w.edges?.length === text.length ? w.edges[i] : w.x0 + ((w.x1 - w.x0) * i) / text.length);
+    return [...text].map((ch, i) => ({ ch, x: at(i) })).filter(({ ch }) => !/[-–—_]/.test(ch));
+  };
+  const out = [];
+  let cur = null;
+  let glue = false; // nächste Silbe anhängen
+  for (const w of words) {
+    const hyphenBefore = /^[-–—]/.test(w.text);
+    const hyphenAfter = /[-–—]_*$/.test(w.text);
+    const chars = letters(w);
+    if (!chars.length) {
+      if (/[-–—]/.test(w.text)) glue = true; // „-“ allein
+      continue; // „__“ (Haltebogen) allein
+    }
+    if (cur && (glue || hyphenBefore)) {
+      cur.chars.push(...chars);
+      cur.x1 = w.x1;
+    } else {
+      if (cur) out.push(cur);
+      cur = { ...w, chars };
+    }
+    glue = hyphenAfter;
+  }
+  if (cur) out.push(cur);
+  return out.map(({ chars, ...w }) => ({ ...w, text: chars.map((c) => c.ch).join(''), x0: chars[0].x, edges: chars.map((c) => c.x) }));
+}
+
+/**
+ * Notenblatt-Seite setzen: je System die Akkordzeile über jede Textzeile darunter. Mehrere Textzeilen
+ * unter den Systemen sind Strophen: erst alle Systeme mit der ersten Zeile, dann mit der zweiten usw.
+ * Zeilen, die im Streifen oder System liegen (Notenlinien), fallen weg.
+ * @param {PlacedWord[][]} lines  erkannte Zeilen der Seite
+ * @param {{staff: Staff, chords: PlacedWord[]}[]} systems  von oben nach unten
+ * @returns {string}
+ */
+export function layoutSheet(lines, systems) {
+  const mid = (l) => median(l.map((w) => (w.y0 + w.y1) / 2)); // nicht vom Kasten eines Ausreißers verschoben
+  lines = lines.filter((l) => l.length && !isNoiseLine(l)).map(repairTextLine);
+  const zones = systems.map(({ staff }) => ({ y0: chordBand(staff).y0, y1: staff.bottom + staff.s * 1.2 }));
+  const inZone = (l) => zones.some((z) => mid(l) > z.y0 && mid(l) < z.y1);
+  const free = lines.filter((l) => !inZone(l));
+  const cw = charWidth(free);
+  const height = lineHeight(free);
+  const head = free.filter((l) => mid(l) < zones[0].y0);
+  const parts = [layoutLines(head)];
+
+  // Textzeilen je System: dicht untereinander direkt unter dem System; der Rest ist freier Text
+  const groups = systems.map(({ staff, chords }, i) => {
+    const end = i + 1 < zones.length ? zones[i + 1].y0 : Infinity;
+    const below = free.filter((l) => mid(l) > zones[i].y1 - staff.s && mid(l) < end);
+    let n = 0;
+    while (n < below.length && (!n || below[n][0].y0 - Math.max(...below[n - 1].map((w) => w.y1)) < height * 1.2)) n++;
+    return { chords, verses: below.slice(0, n), rest: below.slice(n) };
+  });
+
+  const set = (chords, lyric) => {
+    const words = joinSyllables(lyric);
+    const label = words.length > 1 && /^(?:\d+\.|\p{L}+:)$/u.test(words[0].text) ? words.shift().text : '';
+    const out = label && !/^\d/.test(label) ? [label] : [];
+    if (!words.length) return out;
+    const text = setTextLine(words, cw);
+    const cols = chords.map((w) => columnAt(w.x0, text, cw));
+    const indent = Math.max(0, -Math.min(0, ...cols));
+    if (chords.length) out.push(placeTokens(chords, (w) => cols[chords.indexOf(w)] + indent));
+    out.push(' '.repeat(indent) + text.text);
+    return out;
+  };
+
+  // aufeinanderfolgende Systeme mit gleich vielen Textzeilen gehören zusammen (Strophen)
+  for (let i = 0; i < groups.length; ) {
+    const n = groups[i].verses.length;
+    let j = i + 1;
+    const labelled = (g) => /^(?:\d+\.|\p{L}+:)/u.test(g.verses[0]?.[0]?.text || ''); // „3.“, „Refrain:“
+    while (j < groups.length && groups[j].verses.length === n && !groups[j - 1].rest.length && !labelled(groups[j])) j++;
+    for (let k = 0; k < Math.max(1, n); k++) {
+      const block = groups.slice(i, j).flatMap((g) => (g.verses[k] ? set(g.chords, g.verses[k]) : g.chords.length && !n ? [placeTokens(g.chords, (w) => Math.round((w.x0 - g.chords[0].x0) / cw))] : []));
+      parts.push(block.join('\n'));
+    }
+    const rest = groups[j - 1].rest;
+    if (rest.length) parts.push(layoutLines(rest));
+    i = j;
+  }
+  return parts.filter((p) => p.trim()).join('\n\n');
+}
+
 /**
  * Kopfzeile „Titel – Interpret“ (so in Liederbüchern und Ausdrucken üblich) in zwei Zeilen teilen.
  * Der Einfügen-Dialog liest zwei kurze Zeilen oben als Titel und Interpret; eine Zeile mit Strich
@@ -426,12 +589,13 @@ export function splitTitleLine(text) {
 
 /**
  * Mehrere Seiten -> ein Text (Seiten durch eine Leerzeile getrennt).
- * @param {PlacedWord[][][]} pages  je Seite die Zeilen
+ * @param {(PlacedWord[][] | {lines: PlacedWord[][], systems: {staff: Staff, chords: PlacedWord[]}[]})[]} pages
+ *   je Seite die Zeilen; bei Notenblättern mit den Notensystemen (siehe layoutSheet)
  * @returns {string}
  */
 export function layoutPages(pages) {
   return pages
-    .map(layoutLines)
+    .map((p) => (Array.isArray(p) ? layoutLines(p) : p.systems.length ? layoutSheet(p.lines, p.systems) : layoutLines(p.lines)))
     .filter(Boolean)
     .join('\n\n')
     .replace(/­/g, ''); // weiche Trennstriche
