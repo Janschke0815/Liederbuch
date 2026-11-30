@@ -15,7 +15,7 @@ Erkannt wird, was dort üblich ist:
 ```
 
 **Benutzt:** [`core/harp.js`](../core/harp.md)  
-**Benutzt von:** [`formats/ug-import.js`](ug-import.md)
+**Benutzt von:** [`formats/page-layout.js`](page-layout.md), [`formats/ug-import.js`](ug-import.md)
 
 ## Exportiert
 

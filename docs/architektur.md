@@ -175,6 +175,20 @@ export function transposeNote(note, steps, useFlats) { … }
 
 Oben in jeder Datei erklären ein paar `//`-Zeilen, wofür das Modul da ist – daraus entsteht die Übersicht.
 
+## Lied aus Bild oder PDF
+
+`ui/scan-import.js` holt Wörter mit ihrer Lage auf der Seite: aus einem PDF mit pdf.js (`getTextContent`;
+ein Textstück wird nach den gemessenen Buchstabenbreiten der Schrift in Wörter geteilt), aus Bildern und
+PDFs ohne Text mit Tesseract (Zeilen, Wörter und Buchstaben mit Kasten). Beide Bibliotheken werden per
+`import()` erst bei Bedarf geladen; Worker, WebAssembly-Kern und Sprachdaten von Tesseract stellt
+`vite.config.js` unter `ocr/` bereit (beim Entwickeln aus `node_modules`, beim Bauen nach `dist/ocr/`).
+
+`formats/page-layout.js` ist reine Logik: Zeilen bilden (`groupLines`), Seitenzahlen weglassen, große
+Abstände werden Leerzeilen. Akkord- und Harp-Zeilen werden nicht nach Leerzeichen, sondern nach x-Lage auf
+den Buchstaben der Textzeile darunter gesetzt (`columnAt`) – so stimmt die Lage auch bei
+Proportionalschrift. Das Ergebnis ist „Akkorde über dem Text“ und geht in den Einfügen-Dialog
+(`openImport`), also durch denselben Import wie kopierter Text.
+
 ## Noten (ABC-Notation)
 
 Noten stehen als Abschnitt `{start_of_abc}` … `{end_of_abc}` im ChordPro-Text. Der Parser behandelt ihn

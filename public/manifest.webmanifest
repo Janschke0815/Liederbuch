@@ -20,6 +20,7 @@
       "action": "./",
       "accept": {
         "application/json": [".json"],
+        "application/pdf": [".pdf"],
         "text/plain": [".cho", ".chordpro", ".chopro", ".crd", ".pro"]
       }
     }

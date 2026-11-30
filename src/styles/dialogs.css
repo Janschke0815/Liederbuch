@@ -45,6 +45,8 @@ dialog::backdrop { background: #0006; backdrop-filter: blur(2px); }
 /* Text einfügen */
 .wide-dialog { width: min(1200px, 96vw); }
 .import-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; }
+.scan-dialog { width: min(30em, 92vw); }
+.scan-dialog progress { width: 100%; }
 .import-input { display: flex; flex-direction: column; gap: .7em; min-width: 0; }
 #imp-text {
   flex: 1; min-height: 50vh; padding: .7em; resize: vertical;

@@ -1,0 +1,39 @@
+# `src/ui/scan-import.js`
+
+[← Übersicht](../README.md)
+
+Lied aus Bild oder PDF: Text lesen, zu „Akkorde über dem Text“ setzen und im Einfügen-Dialog zeigen – dort prüft und korrigiert man, bevor das Lied angelegt wird.
+
+```text
+  - PDF mit Text (z. B. ausgedruckt aus Ultimate Guitar oder Word): Text direkt aus dem PDF (pdf.js)
+  - Foto, Scan, Bildschirmfoto und PDF ohne Text (eingescannt): Texterkennung (Tesseract)
+```
+
+Alles läuft auf dem Gerät; Bild und Text gehen nicht ins Netz. Beide Bibliotheken werden erst beim ersten Gebrauch geladen (Tesseract aus ocr/, siehe vite.config.js).
+
+**Benutzt:** [`formats/page-layout.js`](../formats/page-layout.md), [`ui/dom.js`](dom.md), [`ui/paste.js`](paste.md)  
+**Benutzt von:** [`app.js`](../app.md), [`ui/files.js`](files.md)
+
+## Exportiert
+
+### `async importScans(files)`
+
+Bilder und PDFs lesen und das Ergebnis im Einfügen-Dialog zeigen. Mehrere Dateien werden
+mehrere Lieder (getrennt durch „---“).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `files` | `File[]` |  |
+
+## Intern
+
+Nicht exportiert – nur innerhalb des Moduls benutzt.
+
+- `class Cancelled extends Error`
+- `show(text, value = null)`
+- `async loadPdfjs()`
+- `async pdfPageWords(page)` – Wörter einer PDF-Seite mit Lage (y nach unten).
+- `async pdfPageImage(page)` – PDF-Seite als Bild (für eingescannte PDFs ohne Text).
+- `async readPdf(file, ocr)`
+- `async startOcr()` – Texterkennung starten; liefert eine Funktion Bild -> Zeilen und eine zum Beenden.
+- `ocrLines(data)` – Ergebnis der Texterkennung -> Zeilen mit Wörtern (Tesseract kennt die Zeilen schon).

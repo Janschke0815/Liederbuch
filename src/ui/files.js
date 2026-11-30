@@ -11,6 +11,7 @@ import { myBook } from '../books.js';
 import { book, readOnly, repo, sets, state, services } from './app-state.js';
 import { $, el, download, toast } from './dom.js';
 import { addSongs } from './add-songs.js';
+import { importScans, isScanFile } from './scan-import.js';
 import { flushSave, openSong } from './song.js';
 import { prefs } from '../prefs.js';
 
@@ -90,13 +91,17 @@ function showImportReport(summary, report) {
   $('#report-dialog').showModal();
 }
 
-/** Importiert Dateien (Sicherung, ZIP, ChordPro, Text). */
+/** Importiert Dateien (Sicherung, ZIP, ChordPro, Text; Bilder und PDFs über den Einfügen-Dialog). */
 export async function importFiles(files) {
   if (readOnly) {
     toast(`Ein abonniertes Liederbuch ist nur zum Lesen – zum Öffnen von Dateien oben zu „${myBook().name}“ wechseln`);
     return;
   }
   await flushSave();
+  // Bilder und PDFs: Text erkennen, dann im Einfügen-Dialog prüfen (eigener Ablauf)
+  const scans = files.filter(isScanFile);
+  files = files.filter((f) => !isScanFile(f));
+  if (!files.length) return importScans(scans);
   const songFiles = []; // einzelne Lieder aus ChordPro-/Textdateien – zusammen auf Doppel prüfen
   const messages = [];
   const report = emptyReport();
@@ -126,6 +131,7 @@ export async function importFiles(files) {
   }
   if (reportSize(report)) showImportReport(messages.join(' · '), report);
   else toast(messages.join(' · ') || 'Nichts importiert');
+  if (scans.length) await importScans(scans);
 }
 
 // Dateidialog

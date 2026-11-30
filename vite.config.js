@@ -1,6 +1,9 @@
 // Vite: Entwicklungsserver (npm run dev) und Bauen für die Veröffentlichung (npm run build → dist/).
 // Dateien in public/ (Icons, Manifest, Service Worker) werden unverändert übernommen.
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+
+const fromModules = (rel) => readFileSync(new URL(`./node_modules/${rel}`, import.meta.url));
 
 /**
  * Bausteine, die erst bei Bedarf geladen werden (import(): Noten mit abcjs, QR-Code), in
@@ -23,8 +26,39 @@ const listLazyFiles = () => ({
   },
 });
 
+/**
+ * Texterkennung (Tesseract) aus der eigenen Adresse statt von einem fremden Server: Worker, Kern
+ * (WebAssembly, drei Fassungen – der Browser lädt nur eine) und Sprachdaten Deutsch/Englisch unter
+ * ocr/. Erst beim ersten Bild geladen (gut 8 MB), dann vom Service Worker für offline gemerkt.
+ */
+const OCR_FILES = {
+  'worker.min.js': 'tesseract.js/dist/worker.min.js',
+  'tesseract-core-lstm.wasm.js': 'tesseract.js-core/tesseract-core-lstm.wasm.js',
+  'tesseract-core-simd-lstm.wasm.js': 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
+  'tesseract-core-relaxedsimd-lstm.wasm.js': 'tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js',
+  'deu.traineddata.gz': '@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz',
+  'eng.traineddata.gz': '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+};
+const ocrFiles = () => ({
+  name: 'liederbuch-ocr-files',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const m = /^\/ocr\/([^?#]+)/.exec(req.url || '');
+      const rel = m && OCR_FILES[m[1]];
+      if (!rel) return next();
+      res.setHeader('Content-Type', m[1].endsWith('.js') ? 'text/javascript' : 'application/octet-stream');
+      res.end(fromModules(rel));
+    });
+  },
+  generateBundle() {
+    for (const [name, rel] of Object.entries(OCR_FILES)) {
+      this.emitFile({ type: 'asset', fileName: `ocr/${name}`, source: fromModules(rel) });
+    }
+  },
+});
+
 export default defineConfig({
-  plugins: [listLazyFiles()],
+  plugins: [listLazyFiles(), ocrFiles()],
   // relative Pfade: dist/ läuft so unter jeder Adresse (GitHub Pages /Liederbuch/, NAS, eigener Server)
   base: './',
   server: { port: 5173, strictPort: true },

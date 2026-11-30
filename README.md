@@ -198,6 +198,24 @@ werden:
   „… Chords by …“-Zeile – der Dialog zeigt alle und legt sie zusammen an.
 - **ChordPro** wird erkannt und unverändert übernommen (mehrere Lieder mit `{new_song}`).
 
+### Aus Bild oder PDF
+
+Ein Liedblatt als **Foto, Scan, Bildschirmfoto oder PDF** wird ebenfalls ein Lied: im Einfügen-Dialog
+**Aus Bild oder PDF …** (am Handy bietet das auch die Kamera an), die Datei ins Fenster ziehen, über
+*Datei öffnen …* wählen oder ein Bildschirmfoto mit **Strg+V** in die App einfügen. Die App liest den Text,
+setzt jeden Akkord über den Buchstaben, über dem er auf dem Blatt steht, und zeigt das Ergebnis im
+Einfügen-Dialog – dort prüfen und korrigieren, dann anlegen. Mehrere Dateien werden mehrere Lieder.
+
+- **PDF mit Text** (aus Ultimate Guitar, Word, anderen Programmen): wird direkt gelesen und ist genau
+  (pdf.js). Seitenzahlen fallen weg, mehrere Seiten werden aneinandergehängt.
+- **Foto, Scan, PDF ohne Text:** Texterkennung (Tesseract, Deutsch und Englisch). Blatt gerade und hell
+  aufnehmen; die Akkorde danach besonders prüfen – kleine oder verschnörkelte Schrift wird leicht falsch
+  gelesen. Zweispaltige Blätter werden zeilenweise über beide Spalten gelesen.
+- Alles läuft im Browser auf dem Gerät, nichts geht ins Netz. Die Texterkennung (gut 8 MB) kommt beim ersten
+  Foto aus der App selbst (`ocr/`, kein fremder Server) und ist danach offline da.
+- Logik: `src/formats/page-layout.js` (Wörter mit Lage → „Akkorde über dem Text“), Oberfläche
+  `src/ui/scan-import.js`.
+
 ### Lesezeichen „Ins Liederbuch“
 
 Noch schneller: Im Einfügen-Dialog **„Direkt von Ultimate Guitar übernehmen …“** zeigt einen
@@ -851,7 +869,7 @@ und fasst beim Bauen alles zu wenigen Dateien in `dist/` zusammen. Abhängigkeit
     src/core/       reine Musik- und Textlogik ohne Bildschirm: ChordPro-Parser, Akkorde, Capo,
                     Harp-Tabs, Wiederholungen, Liedinfo bearbeiten, Sortierung, Spielmodus-Rechnungen,
                     Textfunktionen (text.js)
-    src/formats/    Dateiformate: .cho-Dateien und Dateinamen, ZIP, Sicherung, Text-/UG-Import,
+    src/formats/    Dateiformate: .cho-Dateien und Dateinamen, ZIP, Sicherung, Text-/UG-Import, Bild/PDF (page-layout.js),
                     Lesezeichen „Ins Liederbuch“, Export als Text
     src/render/     Lied -> HTML (Vorschau, Spielmodus, Druck), Griffbilder, Noten (abc-view.js, abcjs)
     src/print/      Seitenumbruch, Deckblatt, Inhaltsverzeichnis, Druck-CSS, Druckschriften
@@ -965,6 +983,9 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
     (`{meta: order}`), Setlisten mit Datum und Anheften, Erinnerung an die Sicherung; 2.10.1: Urheberrecht unter dem
     Lied, Setlisten-Einträge ohne Lied („Pause“), Suche nach Tonart („Tonart G“), Druck schwarz-weiß, Statistik
     („Oft gespielt“)
-32. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
+32. ✅ Lied aus Bild oder PDF (2.11): Foto, Scan, Bildschirmfoto oder PDF im Einfügen-Dialog, per Ziehen,
+    *Datei öffnen* oder Strg+V; PDF-Text direkt (pdf.js), sonst Texterkennung im Browser (Tesseract, Dateien in
+    `ocr/`); Akkorde werden über die x-Lage auf den Buchstaben darunter gesetzt (auch bei Proportionalschrift)
+33. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
     zuerst Englisch; Sprache folgt dem Browser und ist unter Einstellungen → App umstellbar. Schrittweise nach
     Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen

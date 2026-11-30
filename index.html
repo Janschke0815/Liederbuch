@@ -143,7 +143,7 @@
       </button>
     </nav>
     <input id="file-input" type="file" multiple hidden
-           accept=".zip,.json,.cho,.chordpro,.chopro,.crd,.pro,.txt,application/zip,application/json,text/plain">
+           accept=".zip,.json,.cho,.chordpro,.chopro,.crd,.pro,.txt,.pdf,application/zip,application/json,text/plain,application/pdf,image/*">
   </header>
 
   <main class="workspace" data-view="preview">
@@ -405,8 +405,10 @@
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
         <h2>Text einfügen</h2>
-        <p class="hint">Akkorde über dem Text, z. B. aus Ultimate Guitar, oder ChordPro. Titel und Interpret werden aus der Kopfzeile erkannt („… Chords by …“, „Interpret – Titel“). Mehrere Lieder auf einmal: mit einer Linie <code>---</code> trennen. Tipp: Text einfach mit Strg+V irgendwo in die App einfügen.
+        <p class="hint">Akkorde über dem Text, z. B. aus Ultimate Guitar, oder ChordPro. Titel und Interpret werden aus der Kopfzeile erkannt („… Chords by …“, „Interpret – Titel“). Mehrere Lieder auf einmal: mit einer Linie <code>---</code> trennen. Tipp: Text einfach mit Strg+V irgendwo in die App einfügen – auch ein Bildschirmfoto.
+          <button type="button" id="imp-scan" class="link-btn" title="Liedblatt als Foto, Scan, Bildschirmfoto oder PDF – der Text wird auf diesem Gerät erkannt">Aus Bild oder PDF …</button>
           <button type="button" id="imp-bookmark" class="link-btn" data-expert>Direkt von Ultimate Guitar übernehmen …</button></p>
+        <input id="scan-input" type="file" multiple hidden accept=".pdf,application/pdf,image/*">
       </header>
       <div class="dialog-body import-body">
         <div class="import-input">
@@ -426,6 +428,19 @@
         <button value="cancel" formnovalidate>Abbrechen</button>
         <button id="imp-ok" value="ok" class="primary" disabled title="Strg+Enter">Als neues Lied anlegen</button>
       </footer>
+    </form>
+  </dialog>
+
+  <dialog id="scan-dialog" class="scan-dialog">
+    <form method="dialog" class="dialog-form">
+      <header class="dialog-head"><h2>Bild oder PDF lesen</h2></header>
+      <div class="dialog-body">
+        <p id="scan-status" aria-live="polite"></p>
+        <progress id="scan-progress" max="1"></progress>
+        <p class="hint">Alles geschieht auf diesem Gerät – Bild und Text gehen nicht ins Netz. Fotos: Blatt gerade
+          und gut beleuchtet aufnehmen. Danach den Text prüfen, vor allem die Lage der Akkorde.</p>
+      </div>
+      <footer class="dialog-foot"><button value="cancel" formnovalidate>Abbrechen</button></footer>
     </form>
   </dialog>
 

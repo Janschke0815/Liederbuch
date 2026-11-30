@@ -75,7 +75,7 @@ $('#btn-import').onclick = () => openImport();
 document.addEventListener('paste', (e) => {
   if (isTyping(document.activeElement) || anyDialogOpen()) return;
   const text = e.clipboardData?.getData('text/plain') || '';
-  if (!text.trim()) return;
+  if (!text.trim()) return; // Bilder: siehe scan-import.js
   e.preventDefault();
   openImport(text);
 });

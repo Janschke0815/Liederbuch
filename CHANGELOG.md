@@ -8,6 +8,19 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.0 – 30.11.2026 · Lied aus Bild oder PDF
+
+- **Liedblatt als Foto, Scan oder PDF übernehmen:** im Einfügen-Dialog **Aus Bild oder PDF …** (am Handy
+  auch direkt mit der Kamera), die Datei ins Fenster ziehen, über *Datei öffnen …* wählen oder ein
+  Bildschirmfoto mit **Strg+V** einfügen. Die App liest den Text und setzt die Akkorde über die richtigen
+  Silben; das Ergebnis erscheint im Einfügen-Dialog zum Prüfen und Korrigieren, erst dann wird das Lied angelegt.
+- **PDFs mit Text** (z. B. aus Ultimate Guitar, Word oder einem anderen Liederbuch-Programm) werden genau
+  gelesen. **Fotos und eingescannte PDFs** laufen durch eine Texterkennung (Deutsch und Englisch) – dort
+  bitte vor allem die Akkorde prüfen.
+- Alles geschieht auf dem Gerät, Bild und Text gehen nicht ins Netz. Die Texterkennung wird beim ersten
+  Foto geladen (gut 8 MB) und funktioniert danach auch offline.
+- Mehrere Dateien auf einmal werden mehrere Lieder.
+
 ## 2.10.2 – 30.11.2026 · Liedinfo übersichtlicher
 
 - **Capo-Hilfe** steht jetzt als kleines **Hilfe** direkt neben „Capo“, statt als eigene Zeile.

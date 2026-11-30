@@ -5,7 +5,7 @@
 Import: "Akkorde über dem Text" (z. B. Ultimate Guitar) -> ChordPro-Text. Reine Funktionen, kein DOM.
 
 **Benutzt:** [`core/chords.js`](../core/chords.md), [`core/harp.js`](../core/harp.md), [`core/repeat.js`](../core/repeat.md), [`formats/harp-import.js`](harp-import.md)  
-**Benutzt von:** [`formats/file-import.js`](file-import.md), [`formats/paste-import.js`](paste-import.md)
+**Benutzt von:** [`formats/file-import.js`](file-import.md), [`formats/page-layout.js`](page-layout.md), [`formats/paste-import.js`](paste-import.md)
 
 ## Exportiert
 
