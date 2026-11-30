@@ -6,10 +6,10 @@
 
 import { buildSongbook, DEFAULT_PRINT_OPTIONS, PAPER } from './print/songbook.js';
 import { normalize } from './storage/repository.js';
-import { loadSettings, saveSettings, applySettings, FONTS } from './settings/settings.js';
+import { loadSettings, saveSettings, applySettings, diagramOptions, FONTS } from './settings/settings.js';
 import { withPrintFonts, loadPrintFonts, savePrintFonts } from './print/print-fonts.js';
 import { QUICK_OPTIONS, loadPins, togglePin, formatValue } from './print/print-quick.js';
-import { $, toast } from './ui/dom.js';
+import { $, askConfirm, toast } from './ui/dom.js';
 import { attachContextMenu } from './context-menu.js';
 import { getMeta, setMeta } from './core/meta-edit.js';
 import { readOnly } from './ui/app-state.js';
@@ -290,6 +290,7 @@ export function setupPrint({ repo, beforeOpen }) {
     if (!keepSelection) selected = new Set(ids);
     else selected = new Set([...selected].filter((id) => ids.has(id)));
     $('#pr-search').value = '';
+    $('#pr-numbers').hidden = readOnly; // Abo: Liedtexte nicht ändern
     fillTags();
     fillForm();
     renderList();
@@ -302,6 +303,24 @@ export function setupPrint({ repo, beforeOpen }) {
     renderList();
   };
   $('#pr-spreads').onchange = () => ($('#pr-blankPages').disabled = !$('#pr-spreads').checked);
+  // Liednummern 1, 2, 3 … in der gewählten Reihenfolge ({meta: number …} im Liedtext)
+  $('#pr-numbers').onclick = async () => {
+    const chosen = songs.filter((s) => selected.has(s.id));
+    if (!chosen.length || readOnly) return;
+    const ok = await askConfirm(`${chosen.length} ${chosen.length === 1 ? 'Lied' : 'Lieder'} nummerieren?`, {
+      text: `Die ausgewählten Lieder bekommen in dieser Reihenfolge die Nummern 1 bis ${chosen.length}. Vorhandene Nummern werden ersetzt, nicht ausgewählte Lieder behalten ihre.`,
+      ok: 'Nummerieren',
+    });
+    if (!ok) return;
+    for (const [i, s] of chosen.entries()) {
+      const chordpro = setMeta(s.chordpro, 'number', String(i + 1));
+      if (chordpro === s.chordpro) continue;
+      const rec = await repo.update(s.id, { chordpro });
+      Object.assign(s, { chordpro, number: rec?.number ?? String(i + 1) });
+    }
+    renderList();
+    toast(`${chosen.length} ${chosen.length === 1 ? 'Lied' : 'Lieder'} nummeriert`);
+  };
   $('#pr-az').onclick = () => {
     const az = [...songs].sort(byTitle);
     setOrder(az.map((s) => s.id));
@@ -379,7 +398,7 @@ export function setupPrint({ repo, beforeOpen }) {
     renderQuick();
     $('#pv-info').textContent = 'Seiten werden gesetzt …';
     const chosen = songs.filter((s) => selected.has(s.id)); // in gewählter Reihenfolge
-    const result = await buildSongbook(root, chosen, options);
+    const result = await buildSongbook(root, chosen, { ...options, diagrams: diagramOptions(loadSettings()) });
     last = { chosen, result };
     fitZoom();
     const warn = result.overflows ? ` · ${result.overflows}× zu groß für eine Seite (abgeschnitten)` : '';

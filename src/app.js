@@ -29,7 +29,7 @@ import { setupSetlists } from './setlist-ui.js';
 import { setupSettings } from './settings-ui.js';
 import { setupSync } from './sync-ui.js';
 import { setupLive } from './live-ui.js';
-import { book, repo, sets, state, services } from './ui/app-state.js';
+import { book, readOnly, repo, sets, state, services } from './ui/app-state.js';
 import { $, closeOnBackdrop, isMobile, toast } from './ui/dom.js';
 import { flushSave, openSong, preview } from './ui/song.js';
 import { listedSongs, refreshList } from './ui/list.js';
@@ -42,7 +42,8 @@ import './ui/snippets.js';
 import './ui/notes-import.js';
 import './ui/preview-tools.js';
 import './ui/add-songs.js';
-import { chooseFiles } from './ui/files.js';
+import { chooseFiles, saveBackup } from './ui/files.js';
+import { backupDue } from './core/backup-reminder.js';
 import './ui/trash.js';
 import './ui/share.js';
 import './ui/capo-help.js';
@@ -158,6 +159,26 @@ async function start() {
   }
   const last = prefs.get('lastSong');
   await openSong(songs.some((s) => s.id === last) ? last : songs[0]?.id);
+  setTimeout(remindBackup, 8000); // nicht gleich beim Öffnen dazwischenreden
+}
+
+/** Ohne Cloud-Abgleich ab und zu an eine Sicherung erinnern (core/backup-reminder.js). */
+async function remindBackup() {
+  const songs = (await repo.list()).filter((s) => s.chordpro !== SAMPLE_SONG);
+  const due = backupDue({
+    songs,
+    synced: Boolean(localStorage.getItem(bookKey(book, 'sync.provider'))),
+    readOnly,
+    lastBackup: prefs.get('backupAt')[book.id],
+    lastReminder: prefs.get('backupReminderAt')[book.id],
+  });
+  if (!due) return;
+  prefs.setIn('backupReminderAt', book.id, new Date().toISOString());
+  toast(`Deine ${songs.length} Lieder sind nur in diesem Browser gespeichert – eine Sicherung schützt vor Verlust (z. B. neues Handy).`, {
+    action: 'Jetzt sichern',
+    ms: 15000,
+    onAction: saveBackup,
+  });
 }
 
 services.started = start();

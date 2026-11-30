@@ -1,4 +1,5 @@
-// Gitarrengriffe (Standardstimmung EADGBE) für Griffbilder und die Capo-Hilfe.
+// Gitarrengriffe (Standardstimmung EADGBE) für Griffbilder und die Capo-Hilfe; Ukulele-Griffe (GCEA)
+// werden aus den Tönen des Akkords gesucht.
 //
 // Ein Griff: frets = 6 Werte von tiefer E- bis hoher e-Saite; -1 = nicht anschlagen, 0 = leer.
 // Bekannte offene Griffe stehen in OPEN; alles andere wird aus den verschiebbaren
@@ -119,4 +120,67 @@ export function isEasyChord(name) {
   const suffix = { maj: '', m: 'm' }[type] ?? type;
   const roots = ['C', 'D', 'E', 'F', 'G', 'A', 'B'].filter((n) => noteIndex(n) === noteIndex(c.root));
   return roots.some((r) => EASY.has(r + suffix));
+}
+
+/** Töne eines Akkordtyps als Halbtöne über dem Grundton (die Quinte darf bei vier Saiten fehlen). */
+export const CHORD_TONES = {
+  maj: [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10],
+  sus4: [0, 5, 7], sus2: [0, 2, 7], '7sus4': [0, 5, 7, 10], dim: [0, 3, 6], dim7: [0, 3, 6, 9],
+  m7b5: [0, 3, 6, 10], aug: [0, 4, 8], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], 9: [0, 4, 7, 10, 2],
+  add9: [0, 4, 7, 2], 5: [0, 7],
+};
+
+const UKULELE = [7, 0, 4, 9]; // G C E A (hohe g-Saite)
+const UKE_MAX_FRET = 10;
+
+/**
+ * Ukulele-Griff (Stimmung GCEA): alle vier Saiten klingen; gesucht wird der Griff mit allen Tönen des
+ * Akkords (bei mehr als vier Tönen ohne Quinte), möglichst tiefen Bünden und kleiner Spannweite.
+ * @returns {{frets: number[], open: boolean} | null}  frets: von der g- zur a-Saite
+ */
+export function ukuleleShape(name) {
+  const c = parseChord(String(name || '').trim());
+  if (!c) return null;
+  const type = chordType(c.quality);
+  const root = noteIndex(c.root);
+  if (type === null || root === undefined) return null;
+  let tones = CHORD_TONES[type].map((t) => (root + t) % 12);
+  if (tones.length > 4) tones = tones.filter((t) => t !== (root + 7) % 12);
+  // erst bequem (bis Bund 10, Spannweite 3), sonst weiter (z. B. Powerchords auf vier Saiten)
+  const best = ukeSearch(tones, UKE_MAX_FRET, 3) || ukeSearch(tones, 12, 4);
+  return best && { frets: best.frets, open: best.frets.every((f) => f <= 3) && best.frets.includes(0) };
+}
+
+/** Bester Ukulele-Griff mit allen Tönen: wenig Bünde, kleine Spannweite. */
+function ukeSearch(tones, maxFret, maxSpan) {
+  const options = UKULELE.map((open) => {
+    const list = [];
+    for (let f = 0; f <= maxFret; f++) if (tones.includes((open + f) % 12)) list.push(f);
+    return list;
+  });
+  let best = null;
+  const walk = (i, frets) => {
+    if (i === options.length) {
+      const pcs = new Set(frets.map((f, k) => (UKULELE[k] + f) % 12));
+      if (!tones.every((t) => pcs.has(t))) return;
+      const fretted = frets.filter((f) => f > 0);
+      const sp = fretted.length ? Math.max(...fretted) - Math.min(...fretted) : 0;
+      if (sp > maxSpan) return;
+      const score = frets.reduce((a, b) => a + b, 0) + sp + (fretted.length ? Math.max(...fretted) : 0);
+      if (!best || score < best.score) best = { frets: [...frets], score };
+      return;
+    }
+    for (const f of options[i]) walk(i + 1, [...frets, f]);
+  };
+  walk(0, []);
+  return best;
+}
+
+/**
+ * Griff für ein Instrument.
+ * @param {string} name
+ * @param {'guitar'|'ukulele'} [instrument]
+ */
+export function instrumentShape(name, instrument = 'guitar') {
+  return instrument === 'ukulele' ? ukuleleShape(name) : chordShape(name);
 }

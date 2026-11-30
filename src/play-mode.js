@@ -8,7 +8,7 @@ import { parseChordPro } from './core/chordpro.js';
 import { renderSong } from './render/song-view.js';
 import { harpView } from './core/harp-transpose.js';
 import { renderScores, stopAbc } from './render/abc-view.js';
-import { applySettings, loadSettings, saveSettings } from './settings/settings.js';
+import { applySettings, diagramOptions, loadSettings, saveSettings } from './settings/settings.js';
 import { metronome, beatsPerBar } from './metronome.js';
 import { prefs } from './prefs.js';
 import { SHORTCUTS, findShortcut } from './ui/shortcuts.js';
@@ -159,7 +159,7 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
     applySettings(sheet, loadSettings());
     const transpose = entry.transpose ?? song.transpose ?? 0;
     const harp = harpView(parsed, transpose, prefs.get('harpPlayAs')[song.id]); // Harp-Hilfe: ggf. umgeschriebene Tabs
-    sheet.replaceChildren(renderSong(parsed, { transpose, accidentals: song.accidentals, harp, expandChorus: true }));
+    sheet.replaceChildren(renderSong(parsed, { transpose, accidentals: song.accidentals, harp, expandChorus: true, arrange: true, diagrams: diagramOptions(loadSettings(), prefs.get('chordFilterChords')) }));
     await renderScores(sheet); // Noten erst zeichnen, dann Spalten und Seiten messen
     syncDiagramButton();
     if (song.note) {

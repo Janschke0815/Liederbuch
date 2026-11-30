@@ -125,7 +125,7 @@ describe('ChordPro-Dateien: Lied und Setliste', () => {
     const text = setlistToFile({ name: 'Lagerfeuer', items: [{ songId: 's1', transpose: null, note: '' }, { songId: 's2', transpose: 2, note: 'Capo 2' }] }, (id) => files[id]);
     expect(text).toBe('# Setliste „Lagerfeuer“ – eine Zeile pro Lied (Datei im Ordner Lieder)\r\nKein schöner Land.cho\r\nClementine - Percy Montrose.cho\r\n  Transposition: 2\r\n  Notiz: Capo 2\r\n');
     const back = fileToSetlist(text, 'Lagerfeuer.txt', (f) => Object.keys(files).find((k) => files[k] === f));
-    expect(back).toEqual({ name: 'Lagerfeuer', items: [{ songId: 's1', transpose: null, note: '' }, { songId: 's2', transpose: 2, note: 'Capo 2' }] });
+    expect(back).toEqual({ name: 'Lagerfeuer', items: [{ songId: 's1', transpose: null, note: '' }, { songId: 's2', transpose: 2, note: 'Capo 2' }], date: '', pinned: false });
   });
 
   it('liest eine PROPFIND-Antwort (nur Dateien direkt im Ordner)', () => {

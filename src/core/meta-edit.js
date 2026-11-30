@@ -11,18 +11,31 @@ const NAMES = {
   tempo: ['tempo'],
   duration: ['duration'], // Liedlänge, z. B. 3:20 – danach richtet sich das Scrollen im Spielmodus
   columns: ['columns', 'col'], // Spalten im Druck: 1 oder 2 (leer = wie Einstellung)
+  number: [], // Liednummer – als {meta: number 34} (eigene Angaben nach ChordPro-Art)
+  link: [], // Link zum Anhören, z. B. YouTube – {meta: link https://…}
+  order: [], // Ablauf, z. B. „S1 R S2 R“ – {meta: order S1 R S2 R}
 };
+// Diese Felder stehen als {meta: name wert} im Text
+const META_SUB = new Set(['number', 'link', 'order']);
 
 // Reihenfolge, in der neue Angaben im Kopf einsortiert werden
-const ORDER = ['title', 'subtitle', 'st', 't', 'artist', 'key', 'capo', 'harp', 'time', 'tempo', 'duration', 'columns', 'col', 'tag'];
+const ORDER = ['title', 'subtitle', 'st', 't', 'number', 'artist', 'key', 'capo', 'harp', 'time', 'tempo', 'duration', 'columns', 'col', 'order', 'link', 'tag'];
 
 const directiveRe = (names) => new RegExp(String.raw`^\s*\{\s*(?:${names.join('|')})\s*(?::\s*([^}]*?))?\s*\}\s*$`, 'i');
+const metaRe = (name) => new RegExp(String.raw`^\s*\{\s*meta\s*:\s*${name}(?:\s+([^}]*?))?\s*\}\s*$`, 'i');
+/** Zeile einer Angabe erkennen: {name: wert} bzw. {meta: name wert}. */
+const fieldRe = (field) => (META_SUB.has(field) ? metaRe(field) : directiveRe(NAMES[field] || [field]));
+/** Name einer Kopfzeile für die Reihenfolge (bei {meta: …} der Name dahinter). */
+const lineName = (line) => {
+  const m = /^\s*\{\s*meta\s*:\s*([a-z_]+)/i.exec(line);
+  return (m ? m[1] : ANY_DIRECTIVE.exec(line)[1]).toLowerCase();
+};
 const ANY_DIRECTIVE = /^\s*\{\s*([a-z_]+)\s*(?::[^}]*)?\}\s*$/i;
 const SECTION = /^\s*\{\s*(start_of_|end_of_|so[cvbtg]\b|eo[cvbtg]\b|chorus\b|new_page|np\b|comment|c\b|ci\b|cb\b)/i;
 
 /** Wert einer Kopfangabe ('' wenn nicht vorhanden). */
 export function getMeta(text, field) {
-  const re = directiveRe(NAMES[field] || [field]);
+  const re = fieldRe(field);
   for (const line of String(text).split('\n')) {
     const m = re.exec(line);
     if (m) return (m[1] || '').trim();
@@ -42,11 +55,12 @@ export function getAllMeta(text) {
 export function setMeta(text, field, value) {
   const v = String(value ?? '').replace(/[{}\n]/g, '').trim();
   const lines = String(text).split('\n');
-  const re = directiveRe(NAMES[field] || [field]);
-  const name = (NAMES[field] || [field])[0];
+  const re = fieldRe(field);
+  const name = META_SUB.has(field) ? field : (NAMES[field] || [field])[0];
+  const line = META_SUB.has(field) ? `{meta: ${name} ${v}}` : `{${name}: ${v}}`;
   const idx = lines.findIndex((l) => re.test(l));
   if (idx >= 0) {
-    if (v) lines[idx] = `{${name}: ${v}}`;
+    if (v) lines[idx] = line;
     else lines.splice(idx, 1);
     return lines.join('\n');
   }
@@ -58,14 +72,13 @@ export function setMeta(text, field, value) {
   const rank = ORDER.indexOf(name);
   let insertAt = headEnd;
   for (let i = 0; i < headEnd; i++) {
-    const n = ANY_DIRECTIVE.exec(lines[i])[1].toLowerCase();
-    const r = ORDER.indexOf(n);
+    const r = ORDER.indexOf(lineName(lines[i]));
     if (r > rank) {
       insertAt = i;
       break;
     }
   }
-  lines.splice(insertAt, 0, `{${name}: ${v}}`);
+  lines.splice(insertAt, 0, line);
   // Leerzeile zwischen Kopf und Lied, wenn der Kopf neu entsteht
   if (headEnd === 0 && lines[1] !== undefined && lines[1].trim() !== '') lines.splice(1, 0, '');
   return lines.join('\n');

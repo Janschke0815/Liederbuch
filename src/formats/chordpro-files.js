@@ -76,6 +76,8 @@ export const setlistFileName = (name) => cleanFileName(name || 'Setliste') + SET
  */
 export function setlistToFile(s, fileOf) {
   const lines = [`# Setliste „${s.name}“ – eine Zeile pro Lied (Datei im Ordner Lieder)`];
+  if (s.date) lines.push(`# Datum: ${s.date}`);
+  if (s.pinned) lines.push('# Angeheftet');
   for (const item of s.items || []) {
     const file = fileOf(item.songId);
     if (!file) continue;
@@ -87,12 +89,17 @@ export function setlistToFile(s, fileOf) {
 }
 
 /**
- * Inhalt einer .txt-Datei -> {name, items}.
+ * Inhalt einer .txt-Datei -> {name, items, date, pinned}.
  * @param idOf Dateiname -> songId
  */
 export function fileToSetlist(text, fileName, idOf) {
   const items = [];
+  let date = '';
+  let pinned = false;
   for (const raw of normalizeText(text).split('\n')) {
+    const d = /^#\s*Datum:\s*(\d{4}-\d{2}-\d{2})\s*$/i.exec(raw.trim());
+    if (d) date = d[1];
+    if (/^#\s*Angeheftet\s*$/i.test(raw.trim())) pinned = true;
     if (!raw.trim() || raw.trim().startsWith('#')) continue;
     const sub = /^\s+(transposition|notiz)\s*:\s*(.*)$/i.exec(raw);
     if (sub && items.length) {
@@ -105,5 +112,5 @@ export function fileToSetlist(text, fileName, idOf) {
     }
     items.push({ songId: idOf(raw.trim()), transpose: null, note: '' });
   }
-  return { name: String(fileName).replace(/\.txt$/i, ''), items };
+  return { name: String(fileName).replace(/\.txt$/i, ''), items, date, pinned };
 }

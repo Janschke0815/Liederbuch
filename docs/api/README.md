@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-105 Module, 429 exportierte Funktionen, Konstanten und Klassen.
+107 Module, 445 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -69,9 +69,10 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 |---|---|
 | [`core/abc-import.js`](core/abc-import.md) | Fertige Noten ins Lied holen: ABC aus dem Internet (abcnotation.com, Volkslied-Sammlungen …) oder eine MusicXML-Datei. |
 | [`core/abc.js`](core/abc.md) | Noten als ABC-Notation im ChordPro-Text ({start_of_abc} … {end_of_abc}, Kurzform {soa}/{eoa}). |
+| [`core/backup-reminder.js`](core/backup-reminder.md) | Erinnerung an eine Sicherung: Wer ohne Cloud-Abgleich arbeitet, hat seine Lieder nur in diesem Browser – geht der verloren (neues Handy, Browserdaten gelöscht), sind sie weg. |
 | [`core/capo.js`](core/capo.md) | Capo-Hilfe: In welchem Bund liegt das Lied mit möglichst einfachen Griffen? |
 | [`core/chord-place.js`](core/chord-place.md) | Akkorde per Antippen setzen: eine Stelle im sichtbaren Liedtext (Zeile + Spalte) wird in den ChordPro-Text übersetzt. |
-| [`core/chord-shapes.js`](core/chord-shapes.md) | Gitarrengriffe (Standardstimmung EADGBE) für Griffbilder und die Capo-Hilfe. |
+| [`core/chord-shapes.js`](core/chord-shapes.md) | Gitarrengriffe (Standardstimmung EADGBE) für Griffbilder und die Capo-Hilfe; Ukulele-Griffe (GCEA) werden aus den Tönen des Akkords gesucht. |
 | [`core/chordpro.js`](core/chordpro.md) | ChordPro-Parser: Text -> Song-Modell. |
 | [`core/chords.js`](core/chords.md) | Akkord-Erkennung und Transposition. |
 | [`core/harp-melody.js`](core/harp-melody.md) | Melodie (ABC-Notation) → Mundharmonika-Tabs für eine diatonische 10-Kanal-Harp (Richter-Stimmung). |
@@ -85,6 +86,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`core/repeat.js`](core/repeat.md) | Wiederholungsangaben wie "2×", "x2", "(2x)", "2 mal" am Ende eines Textes. |
 | [`core/song-copy.js`](core/song-copy.md) | Mehrere Lieder in ein anderes Liederbuch kopieren: was dort schon steht (gleicher Titel und – falls beide einen haben – Interpret), wird übersprungen. |
 | [`core/song-list.js`](core/song-list.md) | Liederliste: Sortierung und Erkennen doppelter Lieder. |
+| [`core/song-order.js`](core/song-order.md) | Ablauf eines Liedes ({meta: order S1 R S2 R B R}): die Abschnitte stehen nur einmal im Text, Vorschau und Spielmodus zeigen sie in dieser Reihenfolge (Wiederholungen ausgeschrieben). |
 | [`core/text.js`](core/text.md) | Textfunktionen, die an mehreren Stellen gebraucht werden: deutsch sortieren, für die Suche vereinfachen, Zeilenenden vereinheitlichen. |
 | [`core/toolbar-pins.js`](core/toolbar-pins.md) | Angeheftete Aktionen der Kopfleiste: welche, in welcher Reihenfolge. |
 
@@ -110,7 +112,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | Modul | Inhalt |
 |---|---|
 | [`render/abc-view.js`](render/abc-view.md) | Notenabschnitte zeichnen und abspielen (abcjs). |
-| [`render/chord-diagram.js`](render/chord-diagram.md) | Griffbild als SVG: 6 Saiten, 4–5 Bünde, ○ leer, × nicht anschlagen, Barré als Balken. |
+| [`render/chord-diagram.js`](render/chord-diagram.md) | Griffbild als SVG: 6 Saiten (Ukulele 4), 4–5 Bünde, ○ leer, × nicht anschlagen, Barré als Balken. |
 | [`render/song-view.js`](render/song-view.md) | Song-Modell -> DOM. |
 
 ## `src/print/` – Druck: Seitenumbruch, Liederbuch, Druckschriften

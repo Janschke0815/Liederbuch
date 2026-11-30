@@ -4,7 +4,7 @@
 
 Dateien öffnen (Sicherung als ZIP oder JSON, ChordPro- und Textdateien) und Sichern als ZIP. Dateien kommen aus dem Dateidialog, per Ziehen & Ablegen oder per „Öffnen mit Liederbuch“.
 
-**Benutzt:** [`books.js`](../books.md), [`formats/backup.js`](../formats/backup.md), [`formats/chordpro-files.js`](../formats/chordpro-files.md), [`formats/file-import.js`](../formats/file-import.md), [`formats/zip.js`](../formats/zip.md), [`storage/repository.js`](../storage/repository.md), [`storage/setlists.js`](../storage/setlists.md), [`ui/add-songs.js`](add-songs.md), [`ui/app-state.js`](app-state.md), [`ui/dom.js`](dom.md), [`ui/song.js`](song.md)  
+**Benutzt:** [`books.js`](../books.md), [`formats/backup.js`](../formats/backup.md), [`formats/chordpro-files.js`](../formats/chordpro-files.md), [`formats/file-import.js`](../formats/file-import.md), [`formats/zip.js`](../formats/zip.md), [`prefs.js`](../prefs.md), [`storage/repository.js`](../storage/repository.md), [`storage/setlists.js`](../storage/setlists.md), [`ui/add-songs.js`](add-songs.md), [`ui/app-state.js`](app-state.md), [`ui/dom.js`](dom.md), [`ui/song.js`](song.md)  
 **Benutzt von:** [`app.js`](../app.md)
 
 ## Exportiert
@@ -16,6 +16,10 @@ Importiert Dateien (Sicherung, ZIP, ChordPro, Text).
 ### `chooseFiles()`
 
 Dateiauswahl zum Öffnen von Liedern oder Sicherungen.
+
+### `async saveBackup()`
+
+Sichern: eine ZIP-Datei mit lesbaren ChordPro-Dateien, Setlisten und vollständiger JSON.
 
 ## Intern
 

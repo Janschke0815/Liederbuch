@@ -4,7 +4,7 @@
 
 import { parseChordPro } from '../core/chordpro.js';
 import { transposeChord } from '../core/chords.js';
-import { parseKnown, playableCapo } from '../core/playable.js';
+import { chordKey, parseKnown, playableCapo } from '../core/playable.js';
 import { usedChords } from '../render/song-view.js';
 import { prefs } from '../prefs.js';
 import { $ } from './dom.js';
@@ -49,6 +49,28 @@ export function applyChordFilter(songs) {
 export function onChordFilterChange(fn) {
   changed = fn;
 }
+
+/**
+ * Griff zu den eigenen Griffen nehmen („Kann ich“ am Griffbild) – oder wieder entfernen.
+ * Meldet „knownchordschange“, damit Griffbilder neu gezeichnet werden.
+ * @param {string} name  Akkord, wie er angezeigt wird
+ * @param {boolean} [known]
+ */
+export function setKnownChord(name, known = true) {
+  const k = chordKey(name);
+  if (!k) return;
+  const list = cf.chords.trim().split(/[\s,;]+/).filter(Boolean).filter((c) => chordKey(c[0].toUpperCase() + c.slice(1)) !== k);
+  if (known) list.push(name);
+  cf.chords = list.join(' ');
+  prefs.set('chordFilterChords', cf.chords);
+  input.value = cf.chords;
+  sync();
+  changed();
+  dispatchEvent(new Event('knownchordschange'));
+}
+
+/** Gehört der Griff zu den eigenen? */
+export const isKnownChord = (name) => parseKnown(cf.chords).has(chordKey(name));
 
 // ---------- Bedienung ----------
 
@@ -107,7 +129,10 @@ input.addEventListener('input', () => {
   prefs.set('chordFilterChords', cf.chords);
   sync();
   clearTimeout(typing);
-  typing = setTimeout(() => changed(), 200);
+  typing = setTimeout(() => {
+    changed();
+    dispatchEvent(new Event('knownchordschange'));
+  }, 200);
 });
 $('#cf-capo').addEventListener('change', (e) => {
   cf.capo = e.target.checked;

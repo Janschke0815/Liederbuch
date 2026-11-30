@@ -29,6 +29,11 @@ Suche leeren (z. B. nach dem Anlegen eines Liedes, damit es sichtbar ist).
 
 In die Suche springen (Strg+K).
 
+### `async openRandomSong()`
+
+Zufälliges Lied aus der Liste, wie sie gerade gefiltert ist (Suche, Tag, „Was kann ich spielen?“) –
+möglichst nicht das gerade offene.
+
 ## Intern
 
 Nicht exportiert – nur innerhalb des Moduls benutzt.

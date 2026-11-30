@@ -7,6 +7,7 @@ export const SORT_MODES = {
   artist: 'Interpret',
   updated: 'Zuletzt geändert',
   played: 'Zuletzt gespielt',
+  number: 'Nummer',
 };
 
 const titleOf = (s) => (s.sortTitle || s.title || '').trim();
@@ -23,7 +24,7 @@ const byTitle = (a, b) => (!titleOf(a) - !titleOf(b)) || collator.compare(titleO
 export function sortSongs(songs, mode = 'title', played = {}, reverse = false) {
   const sorted = sortForward(songs, mode, played);
   if (!reverse) return sorted;
-  const missing = (s) => (mode === 'artist' ? !s.artist : mode === 'played' ? !played[s.id] : mode === 'title' ? !titleOf(s) : false);
+  const missing = (s) => (mode === 'artist' ? !s.artist : mode === 'played' ? !played[s.id] : mode === 'title' ? !titleOf(s) : mode === 'number' ? !s.number : false);
   return [...sorted.filter((s) => !missing(s)).reverse(), ...sorted.filter(missing)];
 }
 
@@ -33,6 +34,7 @@ export function sortSongs(songs, mode = 'title', played = {}, reverse = false) {
  */
 export function sortDirectionLabel(mode, reverse = false) {
   if (mode === 'updated' || mode === 'played') return reverse ? 'älteste zuerst' : 'neueste zuerst';
+  if (mode === 'number') return reverse ? '9–1' : '1–9';
   return reverse ? 'Z–A' : 'A–Z';
 }
 
@@ -43,6 +45,11 @@ function sortForward(songs, mode, played) {
       return list.sort((a, b) => (!a.artist - !b.artist) || collator.compare(a.artist || '', b.artist || '') || byTitle(a, b));
     case 'updated':
       return list.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || byTitle(a, b));
+    case 'number': {
+      // Liednummern wie im Liederbuch: 2 vor 10, „12a“ nach 12; ohne Nummer ans Ende
+      const n = (s) => (s.number ? parseFloat(s.number) : NaN);
+      return list.sort((a, b) => (Number.isNaN(n(a)) - Number.isNaN(n(b))) || (n(a) - n(b)) || collator.compare(a.number || '', b.number || '') || byTitle(a, b));
+    }
     case 'played': {
       const t = (s) => (played[s.id] ? new Date(played[s.id]).getTime() : 0);
       return list.sort((a, b) => t(b) - t(a) || byTitle(a, b));

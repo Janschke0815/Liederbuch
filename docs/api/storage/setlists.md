@@ -9,6 +9,8 @@ Datensatz:
 ```text
 {
   id, name,
+  date: 'JJJJ-MM-TT' oder ''              – z. B. Tag des Auftritts (sortiert die Übersicht)
+  pinned: true/false                       – oben in der Übersicht angeheftet
   items: [{ songId, transpose, note }]   – transpose: null = Transposition des Liedes,
                                             sonst eigene Halbtöne nur für diese Setliste
   createdAt, updatedAt, deletedAt          – wie bei Liedern (weiches Löschen für den Sync)
@@ -16,13 +18,32 @@ Datensatz:
 ```
 
 **Benutzt:** [`core/text.js`](../core/text.md), [`storage/repository.js`](repository.md)  
-**Benutzt von:** [`app.js`](../app.md), [`sync/webdav.js`](../sync/webdav.md), [`ui/abo.js`](../ui/abo.md), [`ui/app-state.js`](../ui/app-state.md), [`ui/files.js`](../ui/files.md)
+**Benutzt von:** [`app.js`](../app.md), [`setlist-ui.js`](../setlist-ui.md), [`sync/webdav.js`](../sync/webdav.md), [`ui/abo.js`](../ui/abo.md), [`ui/app-state.js`](../ui/app-state.md), [`ui/files.js`](../ui/files.md)
 
 ## Exportiert
 
 ### `slimSetlist(r)`
 
 Alle gespeicherten bzw. synchronisierten Felder einer Setliste.
+
+### `sortSetlists(list)`
+
+Reihenfolge der Übersicht: angeheftete zuerst, dann mit Datum (neueste zuerst), dann ohne Datum alphabetisch.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `list` | `object[]` |  |
+
+**Rückgabe:** `object[]` neues Array
+
+### `shuffled(items, random = Math.random)`
+
+Einträge zufällig mischen (neues Array).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `items` | `any[]` |  |
+| `[random]` | `() => number` | für Tests austauschbar |
 
 ### `class SetlistRepository extends EventTarget`
 
@@ -32,7 +53,7 @@ Ereignisse wie SongRepository: "change" (eigene Änderung), "remote-change" (det
 
 #### `async list()`
 
-Alle Setlisten alphabetisch.
+Alle Setlisten: angeheftete zuerst, dann mit Datum (neueste zuerst), dann alphabetisch.
 
 #### `async get(id)`
 
@@ -51,7 +72,7 @@ Neue Setliste anlegen.
 
 #### `update(id, changes)`
 
-changes: { name?, items? }
+changes: { name?, items?, date?, pinned? }
 
 #### `remove(id)`
 

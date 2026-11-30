@@ -33,6 +33,7 @@ Baut das Liederbuch in root auf.
 
 Nicht exportiert – nur innerhalb des Moduls benutzt.
 
+- `async qrSvg(text)` – QR-Code als SVG-Text (Paket wird erst geladen, wenn ein Lied einen Link hat).
 - `el(tag, className, text)`
 - `buildCover(opts, count)`
 - `buildToc(songs)`

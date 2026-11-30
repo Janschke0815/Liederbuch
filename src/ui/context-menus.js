@@ -5,7 +5,8 @@ import { attachContextMenu } from '../context-menu.js';
 import { loadSettings, saveSettings } from '../settings/settings.js';
 import { myBook } from '../books.js';
 import { readOnly, repo, state } from './app-state.js';
-import { $, isMobile } from './dom.js';
+import { $, isMobile, toast } from './dom.js';
+import { isKnownChord, setKnownChord } from './chord-filter.js';
 import { listEl } from './list.js';
 import { selection, startSelection } from './list-select.js';
 import { getViewZoom, setViewZoom } from './preview-tools.js';
@@ -73,9 +74,36 @@ const toggleItem = (s, label, key, extra = {}) => ({
   label, checked: s[key], action: () => saveSettings({ ...s, [key]: !s[key] }), ...extra,
 });
 
-attachContextMenu($('.preview-scroll'), '#preview', async () => {
+/** Menü an einem Griffbild: „Kann ich“ blendet es aus (eigene Griffe, „Was kann ich spielen?“). */
+function diagramMenu(fig) {
+  const name = fig.dataset.chord;
+  const s = loadSettings();
+  const known = isKnownChord(name);
+  return [
+    {
+      label: known ? `${name}: kann ich noch nicht` : `${name}: kann ich – Griffbild ausblenden`,
+      action: () => {
+        setKnownChord(name, !known);
+        if (!known && !s.hideKnownDiagrams) saveSettings({ ...s, hideKnownDiagrams: true });
+        if (!known) toast(`${name} steht jetzt bei deinen Griffen („Was kann ich spielen?“) – Griffbild ausgeblendet`);
+      },
+    },
+    toggleItem(s, 'Nur neue Griffe zeigen', 'hideKnownDiagrams'),
+    toggleItem(s, 'Für Linkshänder', 'leftHanded'),
+    {
+      label: 'Instrument',
+      items: [['guitar', 'Gitarre'], ['ukulele', 'Ukulele']].map(([v, l]) => ({
+        label: l, checked: s.instrument === v, action: () => saveSettings({ ...s, instrument: v }),
+      })),
+    },
+  ];
+}
+
+attachContextMenu($('.preview-scroll'), '#preview', async (_target, origin) => {
   const { current } = state;
   if (!current) return null;
+  const fig = origin?.closest?.('.chord-diagram');
+  if (fig) return diagramMenu(fig);
   const t = current.transpose || 0;
   const acc = current.accidentals || 'auto';
   const s = loadSettings();

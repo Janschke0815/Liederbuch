@@ -1,6 +1,7 @@
-// Griffbild als SVG: 6 Saiten, 4–5 Bünde, ○ leer, × nicht anschlagen, Barré als Balken.
+// Griffbild als SVG: 6 Saiten (Ukulele 4), 4–5 Bünde, ○ leer, × nicht anschlagen, Barré als Balken.
+// Für Linkshänder gespiegelt: die tiefe Saite steht rechts.
 
-import { chordShape } from '../core/chord-shapes.js';
+import { instrumentShape } from '../core/chord-shapes.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs) => {
@@ -24,22 +25,25 @@ function findBarre(frets) {
 
 /**
  * Griffbild (SVG) für einen Akkord, oder null, wenn kein Griff bekannt ist.
+ * @param {string} name
+ * @param {{instrument?: 'guitar'|'ukulele', leftHanded?: boolean}} [opts]
  * @returns {HTMLElement | null}
  */
-export function chordDiagram(name) {
-  const shape = chordShape(name);
+export function chordDiagram(name, { instrument = 'guitar', leftHanded = false } = {}) {
+  const shape = instrumentShape(name, instrument);
   if (!shape) return null;
-  const { frets } = shape;
+  const frets = leftHanded ? [...shape.frets].reverse() : shape.frets;
+  const strings = frets.length;
   const fretted = frets.filter((f) => f > 0);
   const max = fretted.length ? Math.max(...fretted) : 0;
   const min = fretted.length ? Math.min(...fretted) : 1;
   const base = max <= 4 ? 1 : min;
   const rows = Math.max(4, max - base + 1);
 
-  const W = 50;
   const left = 9;
   const top = 12;
   const sx = 6.4; // Saitenabstand
+  const W = left * 2 + (strings - 1) * sx; // 6 Saiten: 50
   const fy = 9; // Bundabstand
   const H = top + rows * fy + 4;
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, 'aria-hidden': 'true' });
@@ -47,9 +51,9 @@ export function chordDiagram(name) {
   // Bundstäbchen und Saiten
   for (let j = 0; j <= rows; j++) {
     const y = top + j * fy;
-    svg.append(svgEl('line', { x1: left, x2: left + 5 * sx, y1: y, y2: y, stroke: 'currentColor', 'stroke-width': j === 0 && base === 1 ? 2.4 : 0.6 }));
+    svg.append(svgEl('line', { x1: left, x2: left + (strings - 1) * sx, y1: y, y2: y, stroke: 'currentColor', 'stroke-width': j === 0 && base === 1 ? 2.4 : 0.6 }));
   }
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < strings; i++) {
     const x = left + i * sx;
     svg.append(svgEl('line', { x1: x, x2: x, y1: top, y2: top + rows * fy, stroke: 'currentColor', 'stroke-width': 0.6 }));
   }
@@ -81,6 +85,7 @@ export function chordDiagram(name) {
 
   const box = document.createElement('figure');
   box.className = 'chord-diagram';
+  box.dataset.chord = name;
   const cap = document.createElement('figcaption');
   cap.textContent = name;
   box.append(cap, svg);

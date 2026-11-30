@@ -108,8 +108,14 @@ und fällt nur offline oder bei sehr langsamem Netz (> 3,5 s) auf den Cache zur�
   zurück. Esc oder ✕ beendet die Auswahl.
 - **Kopf der Liste** (Suche, „Was kann ich spielen?“, Tags) gleitet beim Runterscrollen weg und beim
   Hochscrollen sofort wieder herein – ohne dass die Liste nach oben springt.
-- **Sortieren** (über der Liste): nach Titel, Interpret, zuletzt geändert oder zuletzt gespielt; der Knopf
-  daneben zeigt und dreht die Richtung (*A–Z* / *Z–A* bzw. *neueste zuerst* / *älteste zuerst*).
+- **Sortieren** (über der Liste): nach Titel, Interpret, zuletzt geändert, zuletzt gespielt oder – sobald Lieder
+  Nummern haben – nach **Nummer**; der Knopf daneben zeigt und dreht die Richtung (*A–Z* / *Z–A* bzw.
+  *neueste zuerst* / *älteste zuerst*).
+- **🎲 Zufälliges Lied** (neben der Sortierung): öffnet ein zufälliges Lied aus der Liste, wie sie gerade
+  gefiltert ist (Suche, Tag, „Was kann ich spielen?“) – z. B. „Überrasch uns“ am Lagerfeuer.
+- **Suche**: findet Titel, Interpret, Tags und Liedtext; eine **Liednummer** („34“) steht ganz oben, und
+  **Anfangsbuchstaben** finden Titel oder erste Zeile („ctf“ → *Come Thou Fount*, „crt“ → *Country roads,
+  take me home*).
 - **Doppelte Lieder**: Beim Einfügen, über das Lesezeichen und beim Öffnen von Dateien fragt die App
   nach, wenn es Titel und Interpret schon gibt – überspringen, vorhandenes ersetzen oder als Kopie anlegen.
 - **ZIP öffnen** zeigt danach, welche Lieder und Setlisten geändert oder neu angelegt wurden.
@@ -143,7 +149,7 @@ was nützlich und selbsterklärend ist. Alles Weitere schaltet **Einstellungen �
   und nur zum Lesen (Abo); Duplizieren; alle Schalter unter „Anzeigen“; Druck-Einstellungen Papier,
   Spalten, Seitenzahlen.
 - **Nur im Expertenmodus:** Setlisten; Noten (Einstellungen und Baustein); Metronom, Takt, Tempo, Dauer
-  und Spalten in der Liedinfo; ♯/♭-Schreibweise; Bausteine Tab, ↻ Refrain und 2×; Mehrfachauswahl;
+  Spalten, Nr. und Ablauf in der Liedinfo; „Nummerieren“ im Druckdialog; ♯/♭-Schreibweise; Bausteine Tab, ↻ Refrain und 2×; Mehrfachauswahl;
   WebDAV/Nextcloud; Liederbücher aus dem eigenen Drive wiederfinden; Lesezeichen „Ins Liederbuch“;
   Doppelseiten, Reihenfolge, Rand, Druckschrift und 📌 im Druckdialog; Seitenrand und Gestaltung von
   Titel & Interpret in den Einstellungen; Schrift der Akkorde; Tastenkürzel-Übersicht und Leiste
@@ -277,6 +283,11 @@ erscheint im Spielmodus) und eine **eigene Transposition** nur für diese Setlis
 Lieder in dieser Reihenfolge. Setlisten werden mit synchronisiert – in gemeinsamen
 Liederbüchern sieht die ganze Band dieselben Setlisten.
 
+Neben dem Namen: **Datum** (z. B. des Auftritts) und **📌 Anheften**. Die Übersicht zeigt angeheftete
+Setlisten oben, dann die mit Datum (neueste zuerst), dann die übrigen alphabetisch. **🎲 Mischen** bringt
+die Lieder in zufällige Reihenfolge (mit *Rückgängig*). In der Setlisten-Datei stehen Datum und Anheften als
+Kommentarzeilen (`# Datum: 2026-12-24`, `# Angeheftet`).
+
 ## Akkorde per Antippen
 
 - **Handy:** *Bearbeiten* → **Text | Akkorde** (kleiner Umschalter hinter dem „?“ in der Knopfleiste). Unter *Akkorde* steht das Lied wie in der Vorschau;
@@ -290,7 +301,7 @@ sie um einen Buchstaben. Die Auswahl bietet die **Akkorde des Liedes**, **andere
 in der Meldung macht es ungeschehen. Transponiert wählt man in der angezeigten Tonart, geschrieben wird
 zurücktransponiert. Nicht in Nur-Lesen-Büchern. Logik: `src/core/chord-place.js`.
 
-## Liedinfo: Capo, Takt, Tempo, Dauer
+## Liedinfo: Capo, Takt, Tempo, Dauer, Nummer, Ablauf, Link
 
 Über dem Editor gibt es das Feld **Liedinfo** (einklappbar) mit Titel, Interpret, Tonart,
 Capo, Takt, Tempo und Dauer. Es schreibt die üblichen ChordPro-Angaben in den Kopf des Liedes
@@ -298,6 +309,19 @@ Capo, Takt, Tempo und Dauer. Es schreibt die üblichen ChordPro-Angaben in den K
 Die **Dauer** bestimmt, wie schnell der Spielmodus scrollt (ohne Angabe: 3 Minuten).
 Capo und Takt erscheinen im Liedkopf (auch im Druck) und als Kennzeichen über der Vorschau;
 beim Import aus Ultimate Guitar werden „Capo“, „Time“ und „Tempo“ erkannt.
+
+Eigene Angaben stehen nach ChordPro-Art als `{meta: name wert}` im Lied – andere Programme lesen sie mit:
+
+- **Nr.** (`{meta: number 34}`): Liednummer wie im gedruckten Liederbuch – vor dem Titel, in der Liste, im
+  Inhaltsverzeichnis; die Liste lässt sich danach sortieren, die Suche findet „34“. Im Druckdialog vergibt
+  **Nummerieren** den ausgewählten Liedern in der gewählten Reihenfolge die Nummern 1, 2, 3 …
+- **Ablauf** (`{meta: order S1 R S2 R B R}`): die Abschnitte stehen nur einmal im Text, Vorschau und
+  Spielmodus zeigen sie in dieser Reihenfolge (Wiederholungen ausgeschrieben). Kürzel: **S1, S2 …**
+  (auch V1) = Strophen, **R** (auch C, Refrain) = Refrain, **B** = Bridge, sonst der Name eines Abschnitts
+  ohne Leerzeichen (z. B. *Intro*, *Solo*). Im Druck bleibt das Lied, wie es geschrieben ist; der Ablauf
+  steht im Liedkopf.
+- **Link zum Anhören** (`{meta: link https://…}`, z. B. YouTube): im Lied erscheint **▶ Anhören**, im Druck
+  ein kleiner **QR-Code** oben rechts, den man mit der Handy-Kamera scannt.
 
 **Spalten pro Lied:** Unter *Spalten* lässt sich je Lied **einspaltig** oder **zweispaltig**
 wählen (ChordPro `{columns: 1}` bzw. `{columns: 2}`). Das geht im Druck vor der allgemeinen
@@ -307,6 +331,13 @@ bzw. lang drücken auf eine Seite des Liedes → *Spalten → wie eingestellt / 
 setzt sofort neu. Deckblatt und Inhaltsverzeichnis bleiben einspaltig.
 Bei zweispaltigen Liedern steht der Liedkopf (Titel, Interpret, Infozeile, Griffbilder) über
 beiden Spalten – beide Spalten beginnen erst darunter.
+
+## Erinnerung an die Sicherung
+
+Wer ohne Cloud-Abgleich arbeitet, hat seine Lieder nur in diesem Browser. Die App erinnert deshalb ab und zu
+(frühestens alle zwei Wochen) mit **Jetzt sichern**: wenn mindestens drei eigene Lieder da sind, seit 30 Tagen
+keine Sicherung gemacht wurde und sich seitdem etwas geändert hat (bzw. noch nie gesichert wurde und das
+älteste Lied eine Woche alt ist). Mit Google Drive, Dropbox oder WebDAV kommt keine Erinnerung.
 
 ## Tags, Notizen, Papierkorb
 
@@ -426,6 +457,15 @@ transponierten Form (abschaltbar unter Einstellungen → Anzeigen). Bekannte off
 aus einer Tabelle, alle anderen werden aus den verschiebbaren E- und A-Barré-Formen berechnet;
 ein Test prüft jeden Griff (12 Grundtöne × 17 Akkordtypen) gegen die Akkordtöne.
 Slash-Akkorde (G/B) zeigen den Grundgriff.
+
+Unter *Einstellungen → Anzeigen → Griffbilder* (oder Rechtsklick bzw. lang drücken auf ein Griffbild):
+
+- **Instrument: Gitarre oder Ukulele** (GCEA, alle vier Saiten klingen; gesucht wird der Griff mit allen
+  Tönen, tiefen Bünden und kleiner Spannweite – ein Test prüft jeden Griff).
+- **Für Linkshänder**: Griffbilder gespiegelt, die tiefe Saite steht rechts.
+- **Nur neue Griffe zeigen**: kein Griffbild für Akkorde, die du kannst. Rechtsklick bzw. lang drücken auf ein
+  Griffbild → *„G: kann ich“* nimmt den Griff zu deinen Griffen („Was kann ich spielen?“) und blendet ihn aus;
+  dort lässt sich die Liste auch bearbeiten. Im Druck stehen immer alle Griffbilder.
 
 **Capo-Hilfe** (unter „Liedinfo“): schlägt Capo-Lagen vor, in denen möglichst viele Akkorde
 ohne Barré greifbar sind – z. B. ein Lied in B-Dur mit Capo 3 und G-Griffen. Ein Klick setzt
@@ -905,6 +945,10 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
 30. ✅ Einfache Ansicht und Expertenmodus (2.9): Schalter unter Einstellungen → App blendet die komplizierteren
     Funktionen für den Einstieg aus (Inhalte bleiben sichtbar), Mundharmonika als eigener Schalter,
     deutlicher Hinweis in „So geht's los“ und ⋯ → „Mehr Funktionen …“
-31. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
+31. ✅ Ideen aus SongbookPro (2.10): bekannte Griffe ohne Griffbild („Kann ich“), Ukulele und Linkshänder,
+    Liednummern (`{meta: number}`, Sortierung, Suche, Inhaltsverzeichnis, „Nummerieren“), Link zum Anhören mit
+    QR-Code im Druck, zufälliges Lied und Setliste mischen, Suche nach Anfangsbuchstaben, Ablauf der Abschnitte
+    (`{meta: order}`), Setlisten mit Datum und Anheften, Erinnerung an die Sicherung
+32. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
     zuerst Englisch; Sprache folgt dem Browser und ist unter Einstellungen → App umstellbar. Schrittweise nach
     Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen

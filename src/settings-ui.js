@@ -2,7 +2,7 @@
 // "Abbrechen" stellt den vorherigen Stand wieder her, "Speichern" übernimmt ihn dauerhaft.
 
 import {
-  FONTS, CHORUS_STYLES, DEFAULT_SETTINGS, sanitize, applySettings, loadSettings, saveSettings,
+  FONTS, CHORUS_STYLES, DEFAULT_SETTINGS, sanitize, applySettings, loadSettings, saveSettings, diagramOptions,
 } from './settings/settings.js';
 import { parseChordPro } from './core/chordpro.js';
 import { renderSong } from './render/song-view.js';
@@ -52,7 +52,7 @@ const FIELDS = ['lyricFont', 'lyricSize', 'lineSpacing',
   'headerAlign', 'titleFont', 'titleSize', 'titleBold', 'titleUppercase', 'titleColor',
   'showArtist', 'artistInline', 'artistSize', 'artistItalic', 'artistColor',
   'chordFont', 'chordSize', 'chordColor',
-  'chordBold', 'harpColor', 'showChords', 'showDiagrams', 'showHarp', 'harpLayout', 'showTabs', 'showAbc', 'abcSize', 'abcLyrics', 'abcChords', 'abcTempo', 'chorusStyle', 'showLabels', 'paper', 'columns', 'margin', 'pageNumbers'];
+  'chordBold', 'harpColor', 'showChords', 'showDiagrams', 'instrument', 'leftHanded', 'hideKnownDiagrams', 'showHarp', 'harpLayout', 'showTabs', 'showAbc', 'abcSize', 'abcLyrics', 'abcChords', 'abcTempo', 'chorusStyle', 'showLabels', 'paper', 'columns', 'margin', 'pageNumbers'];
 
 function fillSelect(sel, entries) {
   sel.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
@@ -76,7 +76,6 @@ export function setupSettings({ targets }) {
     [...$(id).options].forEach((o) => o.value && (o.style.fontFamily = FONTS[o.value]));
   }
   fillSelect($('#st-chorusStyle'), Object.entries(CHORUS_STYLES));
-  sample.replaceChildren(renderSong(parseChordPro(SAMPLE)));
   let sampleDrawn = false; // Noten im Muster erst zeichnen, wenn der Dialog offen ist (abcjs nur bei Bedarf)
 
   // Auswahllisten mit wenigen Werten als Knopfgruppe (die Liste bleibt versteckt die Quelle)
@@ -193,7 +192,16 @@ export function setupSettings({ targets }) {
     for (const a of navLinks) a.classList.toggle('active', a === current);
   }, { passive: true });
 
+  let sampleKey = '';
   const applyAll = (s) => {
+    // Griffbilder (Instrument, Linkshänder) werden gezeichnet, nicht per CSS gestaltet
+    const key = `${s.instrument}|${s.leftHanded}`;
+    if (key !== sampleKey) {
+      sampleKey = key;
+      sample.replaceChildren(renderSong(parseChordPro(SAMPLE), { diagrams: diagramOptions(s) }));
+      sampleDrawn = false;
+      if (dlg.open) renderScores(sample).then(() => (sampleDrawn = true));
+    }
     applySettings(sample, s);
     for (const el of targets()) applySettings(el, s);
   };

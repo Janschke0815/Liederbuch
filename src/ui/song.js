@@ -8,6 +8,7 @@ import { harpView, songHarpTabs } from '../core/harp-transpose.js';
 import { renderSong, songKey } from '../render/song-view.js';
 import { renderScores, stopAbc } from '../render/abc-view.js';
 import { prefs } from '../prefs.js';
+import { diagramOptions, loadSettings } from '../settings/settings.js';
 import { readOnly, repo, state } from './app-state.js';
 import { $, $$, isMobile, toast } from './dom.js';
 
@@ -52,7 +53,8 @@ export function renderPreview() {
   }
   const song = parseChordPro(editor.value);
   const harp = harpView(song, current.transpose, prefs.get('harpPlayAs')[current.id]);
-  const opts = { transpose: current.transpose, accidentals: current.accidentals, harp, expandChorus: true };
+  const diagrams = diagramOptions(loadSettings(), prefs.get('chordFilterChords'));
+  const opts = { transpose: current.transpose, accidentals: current.accidentals, harp, expandChorus: true, arrange: true, diagrams };
   preview.replaceChildren(renderSong(song, opts));
   showHarpChip(harp);
   renderScores(preview); // Noten ({start_of_abc}) – lädt abcjs nur, wenn es welche gibt
@@ -156,6 +158,23 @@ export async function setViewOption(changes) {
   renderPreview();
 }
 
+// Griffbilder werden gezeichnet (nicht per CSS): bei geänderten Griffbild-Einstellungen bzw. eigenen
+// Griffen („Kann ich“, „Was kann ich spielen?“) neu zeichnen
+let diagramKey = '';
+const diagramState = () => {
+  const s = loadSettings();
+  return `${s.instrument}|${s.leftHanded}|${s.hideKnownDiagrams}|${s.hideKnownDiagrams ? prefs.get('chordFilterChords') : ''}`;
+};
+diagramKey = diagramState();
+for (const ev of ['settingschange', 'knownchordschange']) {
+  addEventListener(ev, () => {
+    const now = diagramState();
+    if (now === diagramKey) return;
+    diagramKey = now;
+    renderPreview();
+  });
+}
+
 $('#tr-up').onclick = () => setViewOption({ transpose: state.current.transpose + 1 });
 $('#tr-down').onclick = () => setViewOption({ transpose: state.current.transpose - 1 });
 $('#tr-reset').onclick = () => setViewOption({ transpose: 0 });
@@ -210,7 +229,7 @@ function fillMeta() {
   if (noteInput !== document.activeElement) noteInput.value = current?.note || '';
   const capo = Number(m.capo) || 0;
   $('#meta-summary').textContent = [
-    m.key && `Tonart ${m.key}`, capo > 0 && `Capo ${capo}`, m.time && `${m.time}-Takt`, m.tempo && `${m.tempo} bpm`, m.duration && (m.duration.includes(':') ? `${m.duration} min` : `${m.duration} s`),
+    m.number && `Nr. ${m.number}`, m.key && `Tonart ${m.key}`, capo > 0 && `Capo ${capo}`, m.time && `${m.time}-Takt`, m.tempo && `${m.tempo} bpm`, m.duration && (m.duration.includes(':') ? `${m.duration} min` : `${m.duration} s`),
     m.columns === '2' && 'zweispaltig', m.columns === '1' && 'einspaltig',
   ].filter(Boolean).join(' · ');
   const capoChip = $('#capo-chip');

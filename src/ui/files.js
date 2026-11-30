@@ -8,10 +8,11 @@ import { createZip, readZip, isZip } from '../formats/zip.js';
 import { EXPORT_FORMAT, EXPORT_VERSION, deriveSummary } from '../storage/repository.js';
 import { slimSetlist } from '../storage/setlists.js';
 import { myBook } from '../books.js';
-import { readOnly, repo, sets, state, services } from './app-state.js';
+import { book, readOnly, repo, sets, state, services } from './app-state.js';
 import { $, el, download, toast } from './dom.js';
 import { addSongs } from './add-songs.js';
 import { flushSave, openSong } from './song.js';
+import { prefs } from '../prefs.js';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -171,11 +172,13 @@ if ('launchQueue' in window) {
   });
 }
 
-// Sichern: eine ZIP-Datei mit lesbaren ChordPro-Dateien, Setlisten und vollständiger JSON
-$('#btn-export').onclick = async () => {
+/** Sichern: eine ZIP-Datei mit lesbaren ChordPro-Dateien, Setlisten und vollständiger JSON. */
+export async function saveBackup() {
   await flushSave();
   const data = await bookData();
   download(`Liederbuch-${new Date().toISOString().slice(0, 10)}.zip`, new Blob([createZip(backupFiles(data))], { type: 'application/zip' }));
+  prefs.setIn('backupAt', book.id, new Date().toISOString()); // für die Erinnerung (core/backup-reminder.js)
   const n = data.setlists.length;
   toast(`${plural(data.songs.length, 'Lied', 'Lieder')}${n ? ` und ${plural(n, 'Setliste', 'Setlisten')}` : ''} gesichert`);
-};
+}
+$('#btn-export').onclick = saveBackup;

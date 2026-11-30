@@ -4,7 +4,7 @@
 
 Wiederholungsangaben wie "2×", "x2", "(2x)", "2 mal" am Ende eines Textes. Werden im Lied als kleines Abzeichen dargestellt statt als Liedtext.
 
-**Benutzt von:** [`formats/ug-import.js`](../formats/ug-import.md), [`render/song-view.js`](../render/song-view.md), [`ui/snippets.js`](../ui/snippets.md)
+**Benutzt von:** [`core/song-order.js`](song-order.md), [`formats/ug-import.js`](../formats/ug-import.md), [`render/song-view.js`](../render/song-view.md), [`ui/snippets.js`](../ui/snippets.md)
 
 ## Exportiert
 

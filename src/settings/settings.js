@@ -2,6 +2,8 @@
 // Angewendet wird ausschließlich über CSS-Variablen und data-Attribute auf einem
 // .songbook-Element – Vorschau, Einstellungs-Muster und Druck nutzen dasselbe CSS.
 
+import { parseKnown } from '../core/playable.js';
+
 export const FONTS = {
   'Georgia': "Georgia, 'Times New Roman', serif",
   'Times New Roman': "'Times New Roman', Times, serif",
@@ -40,6 +42,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   showLabels: true,
   showChords: true, // Gitarren-Akkorde über dem Text (aus: nur Text und ggf. Harp-Tabs)
   showDiagrams: true, // Griffbilder im Liedkopf
+  instrument: 'guitar', // Griffbilder für 'guitar' | 'ukulele'
+  leftHanded: false, // Griffbilder gespiegelt (tiefe Saite rechts)
+  hideKnownDiagrams: false, // keine Griffbilder für eigene Griffe („Was kann ich spielen?“)
   showHarp: false, // Mundharmonika-Tabs wie [-4] – geht mit dem Schalter „Mundharmonika“ an (src/modes.js)
   harpColor: '#1565c0', // Blau: auch bei Rot-Grün-Schwäche gut vom Rot der Akkorde zu unterscheiden
   harpLayout: 'inline', // Akkorde und Harp-Tabs: 'inline' = eine Zeile, 'split' = zwei Zeilen
@@ -91,6 +96,9 @@ export function sanitize(input = {}) {
     showLabels: typeof s.showLabels === 'boolean' ? s.showLabels : d.showLabels,
     showChords: bool(s.showChords, d.showChords),
     showDiagrams: typeof s.showDiagrams === 'boolean' ? s.showDiagrams : d.showDiagrams,
+    instrument: oneOf(s.instrument, ['guitar', 'ukulele'], d.instrument),
+    leftHanded: bool(s.leftHanded, d.leftHanded),
+    hideKnownDiagrams: bool(s.hideKnownDiagrams, d.hideKnownDiagrams),
     showHarp: typeof s.showHarp === 'boolean' ? s.showHarp : d.showHarp,
     harpColor: color(s.harpColor, d.harpColor),
     harpLayout: oneOf(s.harpLayout, ['inline', 'split'], d.harpLayout),
@@ -202,4 +210,15 @@ export function saveSettings(settings, storage = globalThis.localStorage) {
   storage.removeItem('chorusStyle');
   globalThis.dispatchEvent?.(new CustomEvent('settingschange', { detail: s }));
   return s;
+}
+
+/**
+ * Griffbild-Optionen für renderSong aus den Einstellungen.
+ * @param {object} settings
+ * @param {string} [known]  eigene Griffe („Was kann ich spielen?“) – nur wenn „Nur neue Griffe zeigen“ an ist
+ * @returns {{instrument: string, leftHanded: boolean, hide: Set<string>|null}}
+ */
+export function diagramOptions(settings, known = '') {
+  const s = sanitize(settings);
+  return { instrument: s.instrument, leftHanded: s.leftHanded, hide: s.hideKnownDiagrams && known ? parseKnown(known) : null };
 }

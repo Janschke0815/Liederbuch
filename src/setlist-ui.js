@@ -4,6 +4,7 @@
 import { attachContextMenu } from './context-menu.js';
 import { $ } from './ui/dom.js';
 import { prefs } from './prefs.js';
+import { shuffled } from './storage/setlists.js';
 
 const h = (tag, className, text) => {
   const el = document.createElement(tag);
@@ -21,6 +22,11 @@ const icon = (name) => {
 };
 const fmtT = (t) => (t > 0 ? `+${t}` : String(t));
 const count = (n) => `${n} ${n === 1 ? 'Lied' : 'Lieder'}`;
+/** „2026-12-05“ -> „5.12.2026“ */
+const fmtDate = (d) => {
+  const [y, m, day] = d.split('-');
+  return `${Number(day)}.${Number(m)}.${y}`;
+};
 
 /**
  * Setlisten-Reiter in der Liste einrichten (Übersicht, Bearbeiten, Spielen, Drucken).
@@ -53,7 +59,10 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
       const li = h('li');
       const btn = h('button', 'song-item');
       btn.type = 'button';
-      btn.append(h('span', 'song-item-title', s.name || 'Ohne Namen'), h('span', 'set-row-count', count(s.items.length)));
+      const title = h('span', 'song-item-title', `${s.pinned ? '📌 ' : ''}${s.name || 'Ohne Namen'}`);
+      const sub = h('span', 'set-row-count', count(s.items.length));
+      if (s.date) sub.prepend(h('span', 'set-row-date', `${fmtDate(s.date)} · `));
+      btn.append(title, sub);
       btn.dataset.set = s.id;
       btn.onclick = () => openSet(s.id);
       li.append(btn);
@@ -90,6 +99,33 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
     const id = openId;
     nameTimer = setTimeout(() => sets.update(id, { name: $('#set-name').value }), 400);
   });
+
+  $('#set-date').addEventListener('change', () => sets.update(openId, { date: $('#set-date').value }));
+  $('#set-pin').onclick = async () => {
+    const s = await current();
+    if (s) await sets.update(s.id, { pinned: !s.pinned });
+    await render();
+  };
+
+  /** Reihenfolge einer Setliste zufällig mischen – mit Rückgängig. */
+  async function shuffleSet(s) {
+    if (s.items.length < 2) return;
+    const before = s.items;
+    await sets.update(s.id, { items: shuffled(s.items) });
+    await render();
+    toast(`„${s.name}“ gemischt`, {
+      action: 'Rückgängig',
+      onAction: async () => {
+        await sets.update(s.id, { items: before });
+        await render();
+      },
+    });
+  }
+
+  $('#set-shuffle').onclick = async () => {
+    const s = await current();
+    if (s) await shuffleSet(s);
+  };
 
   $('#set-delete').onclick = async () => {
     const s = await sets.get(openId);
@@ -238,6 +274,9 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
 
   async function renderDetail(s) {
     if (document.activeElement !== $('#set-name')) $('#set-name').value = s.name;
+    if (document.activeElement !== $('#set-date')) $('#set-date').value = s.date || '';
+    $('#set-pin').setAttribute('aria-pressed', String(Boolean(s.pinned)));
+    $('#set-pin').title = s.pinned ? 'Nicht mehr anheften' : 'Oben in der Übersicht anheften';
     const activeId = getCurrentId();
     $('#set-items').replaceChildren(...s.items.map((it, i) => itemRow(it, i, s.items, activeId)));
     if (!s.items.length) {
@@ -246,6 +285,7 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
     const missing = s.items.filter((i) => !songMap.has(i.songId)).length;
     $('#set-count').textContent = count(s.items.length) + (missing ? ` · ${missing} gelöscht` : '');
     $('#set-play').disabled = $('#set-print').disabled = s.items.length === missing;
+    $('#set-shuffle').disabled = s.items.length < 2;
   }
 
   // ---------- Lieder hinzufügen ----------
@@ -376,6 +416,8 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
           if (list.length) play.open(list[0].id, list);
         },
       },
+      { label: s.pinned ? 'Nicht mehr anheften' : 'Oben anheften', action: async () => { await sets.update(s.id, { pinned: !s.pinned }); await render(); } },
+      { label: 'Mischen (zufällige Reihenfolge)', disabled: s.items.length < 2, action: () => shuffleSet(s) },
       {
         label: 'Duplizieren', icon: 'paste',
         action: async () => {

@@ -173,6 +173,7 @@
               <span class="cf-label">🎸 Was kann ich spielen?</span><span class="cf-chevron" aria-hidden="true"></span>
             </button>
             <button type="button" id="sel-start" data-expert class="icon-btn sel-start" title="Mehrere Lieder auswählen (auch Strg+Klick)" aria-label="Mehrere Lieder auswählen"><svg class="icon"><use href="#i-select"/></svg></button>
+            <button type="button" id="btn-random" class="icon-btn random-btn" title="Zufälliges Lied – aus der Liste, wie sie gerade gefiltert ist" aria-label="Zufälliges Lied">🎲</button>
             <div class="sort-box" title="Reihenfolge der Liste">
               <select id="sort-select" aria-label="Sortieren nach"></select>
               <button type="button" id="sort-dir" class="link-btn sort-dir" title="Reihenfolge umkehren">A–Z</button>
@@ -228,10 +229,13 @@
           <div class="set-head">
             <button type="button" id="set-back" class="icon-btn" title="Alle Setlisten"><svg class="icon"><use href="#i-left"/></svg></button>
             <input id="set-name" class="set-name" aria-label="Name der Setliste" autocomplete="off">
+            <input id="set-date" type="date" class="set-date" title="Datum, z. B. des Auftritts – die Übersicht sortiert danach (neueste zuerst)" aria-label="Datum der Setliste">
+            <button type="button" id="set-pin" class="icon-btn set-pin" aria-pressed="false" title="Oben in der Übersicht anheften">📌</button>
             <button type="button" id="set-delete" class="icon-btn danger" title="Setliste löschen"><svg class="icon"><use href="#i-trash"/></svg></button>
           </div>
           <div class="set-actions">
             <button type="button" id="set-play" class="primary" title="Setliste im Spielmodus der Reihe nach spielen"><svg class="icon"><use href="#i-stage"/></svg>Spielen</button>
+            <button type="button" id="set-shuffle" title="Reihenfolge zufällig mischen (mit Rückgängig)">🎲 Mischen</button>
             <button type="button" id="set-print" title="Setliste in dieser Reihenfolge drucken"><svg class="icon"><use href="#i-print"/></svg>Drucken</button>
           </div>
           <ol id="set-items" class="set-items"></ol>
@@ -305,6 +309,12 @@
               <option value="2">zweispaltig</option>
             </select>
           </label>
+          <label data-expert title="Liednummer wie im gedruckten Liederbuch – steht vor dem Titel, in der Liste und im Inhaltsverzeichnis">Nr.
+            <input data-meta="number" autocomplete="off" inputmode="numeric" placeholder="z. B. 34"></label>
+          <label class="meta-full" data-expert title="Reihenfolge der Abschnitte: S1, S2 … = Strophen, R = Refrain, B = Bridge oder der Name eines Abschnitts. Vorschau und Spielmodus zeigen das Lied in diesem Ablauf.">Ablauf
+            <input data-meta="order" autocomplete="off" placeholder="z. B. S1 R S2 R B R (leer = wie geschrieben)"></label>
+          <label class="meta-full" title="Zum Anhören, z. B. ein YouTube-Video – „▶ Anhören“ im Lied, im Druck als QR-Code">Link zum Anhören
+            <input data-meta="link" type="url" autocomplete="off" placeholder="z. B. https://www.youtube.com/watch?v=…"></label>
           <label class="meta-full">Tags <input id="meta-tags" list="dl-tags" placeholder="z. B. Lagerfeuer, Weihnachten (mit Komma trennen)" autocomplete="off"></label>
           <label class="meta-full">Notiz <small>– privat, erscheint in Vorschau und Spielmodus, nicht im Druck</small>
             <textarea id="meta-note" rows="2" placeholder="z. B. Anschlag, Einsatz, wer singt …"></textarea>
@@ -420,6 +430,7 @@
             <button type="button" id="pr-all">Alle</button>
             <button type="button" id="pr-none">Keine</button>
             <button type="button" id="pr-az" data-expert title="Reihenfolge wieder alphabetisch">A–Z</button>
+            <button type="button" id="pr-numbers" data-expert title="Den ausgewählten Liedern in dieser Reihenfolge die Nummern 1, 2, 3 … geben (steht dann vor dem Titel, in der Liste und im Inhaltsverzeichnis)">Nummerieren</button>
           </div>
           <ul id="pr-list" class="pr-list"></ul>
           <p id="pr-count" class="hint"></p>
@@ -491,6 +502,18 @@
               <div class="st-row st-row-sub" data-needs="showChords">
                 <div class="st-text"><span class="st-title">Griffbilder</span><span class="st-hint">Diagramme aller Akkorde im Liedkopf</span></div>
                 <div class="st-control"><label class="switch"><input id="st-showDiagrams" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
+              </div>
+              <div class="st-row st-row-sub" data-needs="showChords showDiagrams">
+                <div class="st-text"><span class="st-title">Instrument</span><span class="st-hint">Griffbilder für Gitarre oder Ukulele (GCEA)</span></div>
+                <div class="st-control"><select id="st-instrument" data-segmented><option value="guitar">Gitarre</option><option value="ukulele">Ukulele</option></select></div>
+              </div>
+              <div class="st-row st-row-sub" data-needs="showChords showDiagrams">
+                <div class="st-text"><span class="st-title">Für Linkshänder</span><span class="st-hint">Griffbilder gespiegelt – die tiefe Saite steht rechts</span></div>
+                <div class="st-control"><label class="switch"><input id="st-leftHanded" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
+              </div>
+              <div class="st-row st-row-sub" data-needs="showChords showDiagrams">
+                <div class="st-text"><span class="st-title">Nur neue Griffe zeigen</span><span class="st-hint">Kein Griffbild für Akkorde, die du kannst (stehen unter „Was kann ich spielen?“). Lang drücken bzw. Rechtsklick auf ein Griffbild: „Kann ich“</span></div>
+                <div class="st-control"><label class="switch"><input id="st-hideKnownDiagrams" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row" data-harp-tool>
                 <div class="st-text"><span class="st-title">Mundharmonika-Tabs</span><span class="st-hint">Kanäle wie [4] [-4] [-3'] über dem Text – in eigener Farbe (unter „Akkorde &amp; Harp-Tabs“)</span></div>

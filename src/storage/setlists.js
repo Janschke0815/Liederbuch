@@ -3,6 +3,8 @@
 // Datensatz:
 // {
 //   id, name,
+//   date: 'JJJJ-MM-TT' oder ''              – z. B. Tag des Auftritts (sortiert die Übersicht)
+//   pinned: true/false                       – oben in der Übersicht angeheftet
 //   items: [{ songId, transpose, note }]   – transpose: null = Transposition des Liedes,
 //                                             sonst eigene Halbtöne nur für diese Setliste
 //   createdAt, updatedAt, deletedAt          – wie bei Liedern (weiches Löschen für den Sync)
@@ -30,11 +32,39 @@ export function slimSetlist(r) {
   return {
     id: r.id,
     name: String(r.name || '').trim(),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '',
+    pinned: r.pinned === true,
     items: cleanItems(r.items),
     createdAt: r.createdAt ?? null,
     updatedAt: r.updatedAt ?? null,
     deletedAt: r.deletedAt ?? null,
   };
+}
+
+/**
+ * Reihenfolge der Übersicht: angeheftete zuerst, dann mit Datum (neueste zuerst), dann ohne Datum alphabetisch.
+ * @param {object[]} list
+ * @returns {object[]}  neues Array
+ */
+export function sortSetlists(list) {
+  return [...list].sort((a, b) => (Boolean(b.pinned) - Boolean(a.pinned))
+    || (Boolean(b.date) - Boolean(a.date))
+    || String(b.date || '').localeCompare(String(a.date || ''))
+    || collator.compare(a.name || '', b.name || ''));
+}
+
+/**
+ * Einträge zufällig mischen (neues Array).
+ * @param {any[]} items
+ * @param {() => number} [random]  für Tests austauschbar
+ */
+export function shuffled(items, random = Math.random) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
 
 /** Ereignisse wie SongRepository: "change" (eigene Änderung), "remote-change" (detail: ids). */
@@ -65,10 +95,10 @@ export class SetlistRepository extends EventTarget {
     return new Date(Date.parse(old.updatedAt) + 1).toISOString();
   }
 
-  /** Alle Setlisten alphabetisch. */
+  /** Alle Setlisten: angeheftete zuerst, dann mit Datum (neueste zuerst), dann alphabetisch. */
   async list() {
     const all = (await this.store.getAll()).filter((s) => !s.deletedAt);
-    return all.sort((a, b) => collator.compare(a.name || '', b.name || ''));
+    return sortSetlists(all);
   }
 
   /** Setliste mit dieser ID (gelöschte nicht). */
@@ -93,7 +123,7 @@ export class SetlistRepository extends EventTarget {
     });
   }
 
-  /** changes: { name?, items? } */
+  /** changes: { name?, items?, date?, pinned? } */
   update(id, changes) {
     return this.#serial(async () => {
       const old = await this.get(id);

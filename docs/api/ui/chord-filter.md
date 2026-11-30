@@ -5,7 +5,7 @@
 „Was kann ich spielen?“ über der Liederliste: Filter nach Griffen, die man kann (optional mit Capo). Eingeklappt filtert er weiter und zeigt die eigenen Griffe; der Hinweis „Gefiltert: …“ über der Liste hat „Aus“. Die Liste (list.js) fragt hier nach, was sie zeigen soll.
 
 **Benutzt:** [`core/chordpro.js`](../core/chordpro.md), [`core/chords.js`](../core/chords.md), [`core/playable.js`](../core/playable.md), [`prefs.js`](../prefs.md), [`render/song-view.js`](../render/song-view.md), [`ui/dom.js`](dom.md)  
-**Benutzt von:** [`ui/list.js`](list.md)
+**Benutzt von:** [`ui/context-menus.js`](context-menus.md), [`ui/list.js`](list.md)
 
 ## Exportiert
 
@@ -34,6 +34,20 @@ Was bei jeder Änderung am Filter passieren soll (die Liste neu zeichnen).
 | Parameter | Typ | Bedeutung |
 |---|---|---|
 | `fn` | `() => void` |  |
+
+### `setKnownChord(name, known = true)`
+
+Griff zu den eigenen Griffen nehmen („Kann ich“ am Griffbild) – oder wieder entfernen.
+Meldet „knownchordschange“, damit Griffbilder neu gezeichnet werden.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `name` | `string` | Akkord, wie er angezeigt wird |
+| `[known]` | `boolean` |  |
+
+### `isKnownChord(name)`
+
+Gehört der Griff zu den eigenen?
 
 ## Intern
 

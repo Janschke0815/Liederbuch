@@ -7,6 +7,8 @@
 import { transposeChord, transposeNote, shouldUseFlats, parseChord } from '../core/chords.js';
 import { splitRepeat, formatRepeat } from '../core/repeat.js';
 import { chordDiagram } from './chord-diagram.js';
+import { chordKey } from '../core/playable.js';
+import { arrangeSong, orderTokens } from '../core/song-order.js';
 import { harpLabel, harpNotes } from '../core/harp.js';
 import { abcChords, abcTempo, completeAbc } from '../core/abc.js';
 
@@ -318,12 +320,26 @@ export function chordWriter(song, opts = {}) {
   return (c) => transposeChord(c, -steps, useFlats);
 }
 
+/** Nur http(s)-Links (kein javascript: o. Ä.); ohne Schema wird https angenommen. */
+export function safeLink(text) {
+  const t = String(text || '').trim();
+  if (!t) return '';
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
 /**
  * Ein Lied als HTML darstellen (Vorschau, Spielmodus, Druck).
  * @param {object} song  Ergebnis von parseChordPro
  * @param {{transpose?: number, accidentals?: 'auto'|'sharp'|'flat', expandChorus?: boolean, harp?: {harp: string, map: Map<string, string|null>|null}|null}} [opts]
  *   harp: Harp-Hilfe (core/harp-transpose.js harpView) – Harp im Kopf, ggf. umgeschriebene Tabs
  *   expandChorus: {chorus} schreibt den letzten Refrain noch einmal ganz aus (sonst nur „→ Refrain“, z. B. im Druck)
+ *   arrange: Abschnitte im Ablauf ({meta: order …}) zeigen, Wiederholungen ausgeschrieben
+ *   diagrams: Griffbilder – {instrument: 'guitar'|'ukulele', leftHanded, hide: Set bekannter Griffe (chordKey)}
  * @returns {HTMLElement}
  */
 export function renderSong(song, opts = {}) {
@@ -337,7 +353,9 @@ export function renderSong(song, opts = {}) {
 
   const article = el('article', 'song');
   const header = el('header', 'song-header');
-  header.append(el('h1', 'song-title', song.meta.title || 'Ohne Titel'));
+  const h1 = el('h1', 'song-title', song.meta.title || 'Ohne Titel');
+  if (song.meta.number) h1.prepend(el('span', 'song-number', song.meta.number)); // {meta: number 34}
+  header.append(h1);
   for (const st of song.meta.subtitle || []) header.append(el('p', 'song-subtitle', st));
   if (song.meta.artist?.length) header.append(el('p', 'song-artist', song.meta.artist.join(', ')));
 
@@ -347,13 +365,29 @@ export function renderSong(song, opts = {}) {
   else if (song.meta.capo && !/^0*$/.test(song.meta.capo)) info.push(`Capo ${song.meta.capo}`);
   if (opts.harp && (song.meta.harp || opts.harp.map)) info.push(`Harp: ${opts.harp.harp}${opts.harp.map ? ' (Tabs umgeschrieben)' : ''}`);
   if (steps) info.push(`transponiert ${steps > 0 ? '+' : ''}${steps}`);
+  if (song.meta.order && !opts.arrange) info.push(`Ablauf: ${orderTokens(song.meta.order).join(' ')}`);
   if (song.meta.time) info.push(`${song.meta.time}-Takt`);
   if (song.meta.tempo) info.push(/^\d+$/.test(song.meta.tempo) ? `♩ = ${song.meta.tempo}` : song.meta.tempo);
   if (info.length) header.append(el('p', 'song-info', info.join(' · ')));
+  // Link zum Anhören ({meta: link …}); im Druck steht stattdessen ein QR-Code (print/songbook.js)
+  const link = safeLink(song.meta.link);
+  if (link) {
+    const a = el('a', 'song-link', '▶ Anhören');
+    a.href = link;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.title = link;
+    header.append(a);
+  }
 
   // Griffbilder aller Akkorde (in der gespielten, also transponierten Form)
   const names = usedChords(song).map(chordName);
-  const diagrams = [...new Set(names)].map(chordDiagram).filter(Boolean);
+  // diagrams: Instrument, Linkshänder; hide = bekannte Griffe (Schlüssel aus core/playable.js), die kein Bild brauchen
+  const dg = opts.diagrams || {};
+  const diagrams = [...new Set(names)]
+    .filter((n) => !dg.hide?.has(chordKey(n)))
+    .map((n) => chordDiagram(n, dg))
+    .filter(Boolean);
   if (diagrams.length) {
     const box = el('div', 'chord-diagrams');
     box.append(...diagrams);
@@ -363,8 +397,13 @@ export function renderSong(song, opts = {}) {
 
   const body = el('div', 'song-body');
   const ctx = { meta: song.meta, steps, expandChorus: Boolean(opts.expandChorus), lastChorus: null };
-  for (const block of song.blocks) {
-    body.append(renderBlock(block, chordName, ctx));
+  // Ablauf ({meta: order S1 R S2 R}) – nur wo gewünscht (Vorschau, Spielmodus); im Druck steht er im Kopf
+  const arranged = opts.arrange ? arrangeSong(song, song.meta.order) : null;
+  const sequence = arranged ? arranged.blocks : song.blocks.map((block) => ({ block, again: false }));
+  for (const { block, again } of sequence) {
+    const node = renderBlock(block, chordName, ctx);
+    if (again) node.classList.add('block--again');
+    body.append(node);
     if (block.kind === 'chorus') ctx.lastChorus = block; // {chorus} wiederholt den letzten Refrain
   }
   article.append(body);

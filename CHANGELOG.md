@@ -8,6 +8,23 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.10.0 – 30.11.2026 · Ideen aus SongbookPro
+
+- **Nur neue Griffe zeigen:** Rechtsklick bzw. lang drücken auf ein Griffbild → „Kann ich“ – der Griff kommt zu
+  deinen Griffen („Was kann ich spielen?“), sein Griffbild verschwindet. Abschaltbar unter Einstellungen →
+  Anzeigen.
+- **Ukulele und Linkshänder:** Griffbilder auch für Ukulele (GCEA) und gespiegelt für Linkshänder.
+- **Liednummern:** Feld „Nr.“ in der Liedinfo (Expertenmodus) – steht vor dem Titel, in der Liste und im
+  Inhaltsverzeichnis; nach Nummer sortieren, „34“ in der Suche findet das Lied. Im Druckdialog nummeriert
+  „Nummerieren“ die ausgewählten Lieder der Reihe nach.
+- **Link zum Anhören** (z. B. YouTube) in der Liedinfo: „▶ Anhören“ im Lied, im Druck als QR-Code.
+- **🎲 Zufälliges Lied** über der Liste (aus der gefilterten Liste) und **Setliste mischen** (mit Rückgängig).
+- **Suche nach Anfangsbuchstaben:** „ctf“ findet „Come Thou Fount“ – auch über die erste Liedzeile.
+- **Ablauf:** Abschnitte nur einmal schreiben, Reihenfolge in der Liedinfo festlegen („S1 R S2 R B R“) –
+  Vorschau und Spielmodus zeigen das ganze Lied in diesem Ablauf.
+- **Setlisten mit Datum und 📌 Anheften:** Die Übersicht zeigt angeheftete oben, dann nach Datum.
+- **Erinnerung an die Sicherung**, wenn die Lieder nur in diesem Browser liegen (ohne Cloud-Abgleich).
+
 ## 2.9.0 – 28.11.2026 · Einfache Ansicht und Expertenmodus
 
 - **Einfache Ansicht für den Anfang:** Ausgeblendet wird nur, was Fachwissen braucht oder Feineinstellung ist.

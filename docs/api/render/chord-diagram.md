@@ -2,16 +2,21 @@
 
 [← Übersicht](../README.md)
 
-Griffbild als SVG: 6 Saiten, 4–5 Bünde, ○ leer, × nicht anschlagen, Barré als Balken.
+Griffbild als SVG: 6 Saiten (Ukulele 4), 4–5 Bünde, ○ leer, × nicht anschlagen, Barré als Balken. Für Linkshänder gespiegelt: die tiefe Saite steht rechts.
 
 **Benutzt:** [`core/chord-shapes.js`](../core/chord-shapes.md)  
 **Benutzt von:** [`render/song-view.js`](song-view.md)
 
 ## Exportiert
 
-### `chordDiagram(name)`
+### `chordDiagram(name, { instrument = 'guitar', leftHanded = false } = {})`
 
 Griffbild (SVG) für einen Akkord, oder null, wenn kein Griff bekannt ist.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `name` | `string` |  |
+| `[opts]` | `{instrument?: 'guitar'\|'ukulele', leftHanded?: boolean}` |  |
 
 **Rückgabe:** `HTMLElement | null`
 

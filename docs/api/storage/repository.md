@@ -38,13 +38,21 @@ Für die Suche vereinfachen (siehe core/text.js) – alter Name, bleibt für bes
 
 ### `deriveSummary(chordpro)`
 
-Titel, Interpret, Sortiertitel und Tags aus dem ChordPro-Text ableiten (für Liste und Suche).
+Titel, Interpret, Sortiertitel, Tags und Liednummer aus dem ChordPro-Text ableiten (für Liste und Suche).
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
 | `chordpro` | `string` |  |
 
-**Rückgabe:** `{title: string, artist: string, sortTitle: string, tags: string[]}`
+**Rückgabe:** `{title: string, artist: string, sortTitle: string, tags: string[], number: string}`
+
+### `initials(text)`
+
+Anfangsbuchstaben der Wörter („Country Roads, Take Me Home“ -> „crtmh“) – für die Suche nach Kürzeln.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | bereits vereinfacht (normalize) |
 
 ### `SYNC_FIELDS`
 
@@ -160,4 +168,5 @@ Führt eine Sicherung zusammen: neue Lieder kommen dazu, vorhandene werden nur
 Nicht exportiert – nur innerhalb des Moduls benutzt.
 
 - `defaultId()`
+- `firstLine(chordpro)` – Erste Zeile Liedtext (ohne Akkorde, Direktiven, Kommentare).
 - `lyricsText(chordpro)` – Nur Zeichen aus dem Liedtext, ohne Akkorde und Direktiven – für die Volltextsuche.

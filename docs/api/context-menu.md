@@ -39,7 +39,7 @@ Kontextmenü an Elemente hängen.
 |---|---|---|
 | `root` | `HTMLElement` | Container (Ereignisse werden delegiert) |
 | `selector` | `string` | welche Elemente ein Menü bekommen |
-| `build` | `(el: HTMLElement, e: Event) => Array\|null\|Promise<Array\|null>` |  |
+| `build` | `(el: HTMLElement, origin: Element) => Array\|null\|Promise<Array\|null>` | origin: das Element, auf das genau geklickt bzw. lang gedrückt wurde (z. B. ein Griffbild im Lied) |
 
 ## Intern
 

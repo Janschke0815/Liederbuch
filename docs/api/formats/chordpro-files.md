@@ -54,7 +54,7 @@ Setliste -> Inhalt der .txt-Datei (CR LF).
 
 ### `fileToSetlist(text, fileName, idOf)`
 
-Inhalt einer .txt-Datei -> {name, items}.
+Inhalt einer .txt-Datei -> {name, items, date, pinned}.
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|

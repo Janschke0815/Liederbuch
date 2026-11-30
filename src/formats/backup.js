@@ -113,7 +113,8 @@ const sameSong = (a, p) => Boolean(a) && !a.deletedAt &&
   (a.accidentals || 'auto') === p.accidentals &&
   normalizeText(a.note || '') === p.note;
 const itemsKey = (items) => JSON.stringify((items || []).map((i) => [i.songId, Number.isInteger(i.transpose) ? i.transpose : null, i.note || '']));
-const sameSetlist = (a, p) => Boolean(a) && !a.deletedAt && a.name === p.name && itemsKey(a.items) === itemsKey(p.items);
+const sameSetlist = (a, p) => Boolean(a) && !a.deletedAt && a.name === p.name && itemsKey(a.items) === itemsKey(p.items)
+  && (a.date || '') === (p.date || '') && Boolean(a.pinned) === Boolean(p.pinned);
 
 /**
  * Die .cho- und .txt-Dateien einer ZIP mit einem Stand abgleichen: von Hand geänderte Dateien gewinnen, unbekannte werden neu angelegt.

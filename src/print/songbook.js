@@ -1,7 +1,20 @@
 // Druckfertiges Liederbuch: Deckblatt, Inhaltsverzeichnis, ein Lied pro neuer Seite.
 
 import { parseChordPro } from '../core/chordpro.js';
-import { renderSong } from '../render/song-view.js';
+import { renderSong, safeLink } from '../render/song-view.js';
+
+/** QR-Code als SVG-Text (Paket wird erst geladen, wenn ein Lied einen Link hat). */
+async function qrSvg(text) {
+  try {
+    const { default: qrcode } = await import('qrcode-generator');
+    const qr = qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    return qr.createSvgTag({ cellSize: 2, margin: 0, scalable: true });
+  } catch {
+    return '';
+  }
+}
 import { renderScores } from '../render/abc-view.js';
 import { Paginator } from './paginate.js';
 import { isLeftPage } from './spreads.js';
@@ -48,6 +61,7 @@ function buildToc(songs) {
     a.href = `#song-${s.id}`;
     a.dataset.song = s.id;
     const title = el('span', 'toc-title', s.title || 'Ohne Titel');
+    if (s.number) title.prepend(el('span', 'toc-number', s.number));
     if (s.artist) title.append(el('span', 'toc-artist', ` – ${s.artist}`));
     a.append(title, el('span', 'toc-dots'), el('span', 'toc-page', '000'));
     toc.append(a);
@@ -125,7 +139,19 @@ export async function buildSongbook(root, songs, options = {}) {
     const view = opts.useSavedTranspose
       ? { transpose: s.transpose || 0, accidentals: s.accidentals || 'auto' }
       : {};
+    if (opts.diagrams) view.diagrams = opts.diagrams; // Instrument, Linkshänder (keine ausgeblendeten Griffe im Druck)
     const article = prepareSong(renderSong(song, view), s.id);
+    // Link zum Anhören als QR-Code oben rechts im Liedkopf (Handy-Kamera öffnet ihn)
+    const link = safeLink(song.meta.link);
+    if (link && opts.qrLinks !== false) {
+      const svg = await qrSvg(link);
+      if (svg) {
+        const box = el('div', 'song-qr atomic');
+        box.innerHTML = svg;
+        box.title = link;
+        article.querySelector('.song-header')?.prepend(box);
+      }
+    }
     // {columns: 1|2} im Lied geht vor der allgemeinen Einstellung
     const own = Number(song.meta.columns);
     const columns = own === 1 || own === 2 ? own : spec.columns;

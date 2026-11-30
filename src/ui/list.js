@@ -114,6 +114,7 @@ function songButton(s) {
   if (selection.active) btn.setAttribute('aria-pressed', String(selection.ids.has(s.id)));
   let artist = s.artist;
   if (capoFor(s.id)) artist += `${s.artist ? ' · ' : ''}mit Capo ${capoFor(s.id)}`;
+  if (s.number) btn.append(el('span', { className: 'song-item-num', textContent: s.number, title: `Nr. ${s.number}` }));
   btn.append(el('span', { className: 'song-item-text' },
     el('span', { className: 'song-item-title', textContent: s.title || 'Ohne Titel' }),
     el('span', { className: 'song-item-artist', textContent: artist }),
@@ -139,6 +140,8 @@ function emptyText() {
 async function render() {
   await renderTagFilter();
   const songs = await listedSongs();
+  // „Nummer“ zum Sortieren nur anbieten, wenn Lieder Nummern haben
+  sortSelect.querySelector('option[value=number]').hidden = !songs.some((s) => s.number) && sortSelect.value !== 'number';
   const mode = sortSelect.value;
   const items = [];
   let letter = null;
@@ -200,6 +203,19 @@ export function focusSearch() {
   search.focus();
   search.select();
 }
+
+/**
+ * Zufälliges Lied aus der Liste, wie sie gerade gefiltert ist (Suche, Tag, „Was kann ich spielen?“) –
+ * möglichst nicht das gerade offene.
+ */
+export async function openRandomSong() {
+  const songs = await listedSongs();
+  const pool = songs.length > 1 ? songs.filter((s) => s.id !== state.current?.id) : songs;
+  if (!pool.length) return;
+  await openSong(pool[Math.floor(Math.random() * pool.length)].id);
+  if (isMobile()) setView('preview');
+}
+$('#btn-random').onclick = openRandomSong;
 
 listEl.addEventListener('click', async (e) => {
   const btn = e.target.closest('.song-item');

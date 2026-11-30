@@ -43,7 +43,10 @@ export const PREFS = {
   // Gemeinsame Liederbücher
   invitesDeclined: { key: 'invitesDeclined', def: [] }, // abgelehnte Einladungen (Datei-IDs, sync/invite-box.js)
   // Druck
-  printOrder: { key: 'printOrder', def: [] }, // eigene Reihenfolge der Lieder im Druck (IDs; leer = alphabetisch)
+  printOrder: { key: 'printOrder', def: [] },
+  // Sicherung
+  backupAt: { key: 'backupAt', def: {} }, // Liederbuch-ID -> letzte Sicherung (ISO), für die Erinnerung
+  backupReminderAt: { key: 'backupReminderAt', def: {} }, // Liederbuch-ID -> letzte Erinnerung (ISO) // eigene Reihenfolge der Lieder im Druck (IDs; leer = alphabetisch)
   // Spielmodus
   playZoom: { key: 'playZoom', def: 0 }, // 0 = Standardgröße
   playZoomSong: { key: 'playZoomSong', def: {} }, // Lied-ID -> Schriftgröße

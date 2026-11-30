@@ -20,9 +20,9 @@ export const EXPORT_VERSION = 2; // 2: zusätzlich Papierkorb (trash); Setlisten
 export const normalize = foldText;
 
 /**
- * Titel, Interpret, Sortiertitel und Tags aus dem ChordPro-Text ableiten (für Liste und Suche).
+ * Titel, Interpret, Sortiertitel, Tags und Liednummer aus dem ChordPro-Text ableiten (für Liste und Suche).
  * @param {string} chordpro
- * @returns {{title: string, artist: string, sortTitle: string, tags: string[]}}
+ * @returns {{title: string, artist: string, sortTitle: string, tags: string[], number: string}}
  */
 export function deriveSummary(chordpro) {
   const { meta } = parseChordPro(chordpro || '');
@@ -32,12 +32,31 @@ export function deriveSummary(chordpro) {
     artist: (meta.artist || []).join(', '),
     sortTitle: (meta.sorttitle || title).trim(),
     tags: [...new Set((meta.tag || []).map((t) => t.trim()).filter(Boolean))],
+    number: String(meta.number || '').trim(), // {meta: number 34}
   };
 }
 
 function defaultId() {
   if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
   return 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+/**
+ * Anfangsbuchstaben der Wörter („Country Roads, Take Me Home“ -> „crtmh“) – für die Suche nach Kürzeln.
+ * @param {string} text  bereits vereinfacht (normalize)
+ */
+export function initials(text) {
+  return String(text).split(/[^a-z0-9]+/).filter(Boolean).map((w) => w[0]).join('');
+}
+
+/** Erste Zeile Liedtext (ohne Akkorde, Direktiven, Kommentare). */
+function firstLine(chordpro) {
+  for (const line of String(chordpro || '').split('\n')) {
+    if (/^\s*(\{|#)/.test(line)) continue;
+    const t = line.replace(/\[[^\]]*\]/g, '').trim();
+    if (t) return t;
+  }
+  return '';
 }
 
 /** Nur Zeichen aus dem Liedtext, ohne Akkorde und Direktiven – für die Volltextsuche. */
@@ -94,10 +113,10 @@ export class SongRepository extends EventTarget {
   }
 
   async #live() {
-    // ältere Datensätze haben noch keine Tags -> aus dem Text ableiten
+    // ältere Datensätze haben noch keine Tags bzw. Liednummer -> aus dem Text ableiten
     return (await this.store.getAll())
       .filter((s) => !s.deletedAt)
-      .map((s) => (Array.isArray(s.tags) ? s : { ...s, tags: deriveSummary(s.chordpro).tags }));
+      .map((s) => (Array.isArray(s.tags) && typeof s.number === 'string' ? s : { ...s, ...deriveSummary(s.chordpro) }));
   }
 
   /** Alle verwendeten Tags mit Anzahl, alphabetisch. */
@@ -145,12 +164,19 @@ export class SongRepository extends EventTarget {
     const words = q.split(/\s+/);
     const matches = (text) => words.every((w) => text.includes(w));
     const head = [];
+    const short = [];
     const body = [];
+    // ein Wort aus 2+ Buchstaben kann auch ein Kürzel sein: „ctf“ findet „Come Thou Fount“ (Titel oder erste Zeile)
+    const abbrev = words.length === 1 && /^[a-z]{2,}$/.test(q);
+    // Liednummer genau getroffen („34“): ganz oben
+    const exact = songs.filter((s) => s.number && normalize(s.number) === q);
     for (const s of songs) {
+      if (exact.includes(s)) continue;
       if (matches(normalize(`${s.title} ${s.artist} ${s.tags.join(' ')}`))) head.push(s);
+      else if (abbrev && (initials(normalize(s.title)).startsWith(q) || initials(normalize(firstLine(s.chordpro))).startsWith(q))) short.push(s);
       else if (matches(normalize(lyricsText(s.chordpro)))) body.push(s);
     }
-    return [...SongRepository.sort(head), ...SongRepository.sort(body)];
+    return [...exact, ...SongRepository.sort(head), ...SongRepository.sort(short), ...SongRepository.sort(body)];
   }
 
   /**

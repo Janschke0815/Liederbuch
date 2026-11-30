@@ -235,11 +235,12 @@ export function showMenu(items, { x, y, title, parentMenu = null } = {}) {
  * Kontextmenü an Elemente hängen.
  * @param {HTMLElement} root   Container (Ereignisse werden delegiert)
  * @param {string} selector    welche Elemente ein Menü bekommen
- * @param {(el: HTMLElement, e: Event) => Array|null|Promise<Array|null>} build
+ * @param {(el: HTMLElement, origin: Element) => Array|null|Promise<Array|null>} build
+ *   origin: das Element, auf das genau geklickt bzw. lang gedrückt wurde (z. B. ein Griffbild im Lied)
  */
 export function attachContextMenu(root, selector, build, { title } = {}) {
-  const openFor = async (target, x, y, viaKeyboard = false) => {
-    const items = await build(target);
+  const openFor = async (target, x, y, viaKeyboard = false, origin = target) => {
+    const items = await build(target, origin);
     if (!items?.length) return;
     const menu = showMenu(items, { x, y, title: typeof title === 'function' ? title(target) : title });
     if (viaKeyboard) menu.focusFirst();
@@ -253,8 +254,8 @@ export function attachContextMenu(root, selector, build, { title } = {}) {
     const kb = e.button !== 2 && e.clientX === 0 && e.clientY === 0;
     if (kb) {
       const r = target.getBoundingClientRect();
-      openFor(target, r.left + 16, r.top + r.height / 2, true);
-    } else openFor(target, e.clientX, e.clientY);
+      openFor(target, r.left + 16, r.top + r.height / 2, true, e.target);
+    } else openFor(target, e.clientX, e.clientY, false, e.target);
   });
 
   // Langes Drücken auf Touch-Geräten (iOS kennt kein contextmenu-Ereignis)
@@ -269,7 +270,7 @@ export function attachContextMenu(root, selector, build, { title } = {}) {
     timer = setTimeout(() => {
       target.dataset.longPressed = '1';
       navigator.vibrate?.(15);
-      openFor(target, start.x, start.y);
+      openFor(target, start.x, start.y, false, e.target);
     }, LONG_PRESS_MS);
   });
   const cancel = (e) => {
