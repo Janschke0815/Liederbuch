@@ -32,6 +32,11 @@ describe('Bild/PDF: Text mit Positionen setzen', () => {
     expect(pastedToSongs(text)[0].chordpro.includes('[C]I will [Am]always love [G]you')).toBe(true);
   });
 
+  it('Akkordzeile ganz oben behält ihre Einrückung', () => {
+    const lines = [chordLine(LYRIC, [['Am', 7]], 0), textLine(LYRIC, 12)];
+    expect(layoutLines(lines).split('\n')[0]).toBe('       Am');
+  });
+
   it('Akkord links vor dem Text: Textzeile wird eingerückt', () => {
     const lines = [chordLine(LYRIC, [['D', 0]], 0, 8), textLine(LYRIC, 12, 20)];
     lines[0][0].x0 = 2;

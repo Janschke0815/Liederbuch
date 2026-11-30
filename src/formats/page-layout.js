@@ -185,7 +185,8 @@ export function layoutLines(lines) {
       i = j - 1;
     }
   }
-  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  // nur leere Zeilen am Rand weg – die Einrückung einer Akkordzeile ganz oben muss bleiben
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd();
 }
 
 /**
