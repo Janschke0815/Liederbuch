@@ -3,7 +3,7 @@
 // „Was kann ich spielen?“ steht in chord-filter.js, die Mehrfachauswahl in list-select.js (Zustand)
 // und selection.js (Leiste, Aktionen).
 
-import { SORT_MODES, sortSongs, sortDirectionLabel, letterOf, listTags } from '../core/song-list.js';
+import { SORT_MODES, sortSongs, sortDirectionLabel, letterOf, listTags, playCount } from '../core/song-list.js';
 import { prefs } from '../prefs.js';
 import { book, repo, state } from './app-state.js';
 import { applyChordFilter, capoFor, chordFilterActive, onChordFilterChange } from './chord-filter.js';
@@ -92,7 +92,7 @@ export async function listedSongs() {
   const all = await repo.list({ query: search.value, tag: activeTag });
   const songs = applyChordFilter(all);
   beforeChordFilter = all.length;
-  return search.value ? songs : sortSongs(songs, sortSelect.value, prefs.get('playedAt'), prefs.get('listSortReverse'));
+  return search.value ? songs : sortSongs(songs, sortSelect.value, prefs.get('playedAt'), prefs.get('listSortReverse'), prefs.get('playCount'));
 }
 
 /** Wie viele Tags neben einem Lied Platz haben – je nach Breite der Liste 1 bis 3. */
@@ -114,6 +114,11 @@ function songButton(s) {
   if (selection.active) btn.setAttribute('aria-pressed', String(selection.ids.has(s.id)));
   let artist = s.artist;
   if (capoFor(s.id)) artist += `${s.artist ? ' · ' : ''}mit Capo ${capoFor(s.id)}`;
+  // Sortierung „Oft gespielt“: Anzahl dazuschreiben (Statistik)
+  if (sortSelect.value === 'often' && !search.value) {
+    const n = playCount(s.id, prefs.get('playCount'), prefs.get('playedAt'));
+    artist += `${artist ? ' · ' : ''}${n ? `${n}× gespielt` : 'noch nie gespielt'}`;
+  }
   if (s.number) btn.append(el('span', { className: 'song-item-num', textContent: s.number, title: `Nr. ${s.number}` }));
   btn.append(el('span', { className: 'song-item-text' },
     el('span', { className: 'song-item-title', textContent: s.title || 'Ohne Titel' }),
@@ -273,7 +278,31 @@ let searchTimer;
 search.addEventListener('input', () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(refreshList, 150);
+  suggestKeys();
 });
+
+// „Tonart G“ filtert nach Tonart: Vorschläge erst, wenn „Ton…“ getippt ist (sonst stören sie beim Suchen)
+let keyList = '';
+async function suggestKeys() {
+  const first = search.value.trim().split(/\s+/)[0].toLowerCase();
+  const wants = first.length >= 2 && ('tonart'.startsWith(first) || first.startsWith('tonart') || first.startsWith('key'));
+  if (!wants) {
+    search.removeAttribute('list');
+    return;
+  }
+  const keys = await repo.keys();
+  const options = keys.map(({ key, count }) => {
+    const o = new Option(`Tonart ${key}`);
+    o.label = `${count} ${count === 1 ? 'Lied' : 'Lieder'}`;
+    return o;
+  });
+  const sig = options.map((o) => o.value + o.label).join();
+  if (sig !== keyList) {
+    $('#dl-search-keys').replaceChildren(...options);
+    keyList = sig;
+  }
+  search.setAttribute('list', 'dl-search-keys');
+}
 search.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown') {
     e.preventDefault();

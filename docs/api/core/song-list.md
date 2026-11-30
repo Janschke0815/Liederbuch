@@ -5,7 +5,7 @@
 Liederliste: Sortierung und Erkennen doppelter Lieder.
 
 **Benutzt:** [`core/text.js`](text.md)  
-**Benutzt von:** [`core/song-copy.js`](song-copy.md), [`ui/add-songs.js`](../ui/add-songs.md), [`ui/list.js`](../ui/list.md)
+**Benutzt von:** [`core/song-copy.js`](song-copy.md), [`play-mode.js`](../play-mode.md), [`ui/add-songs.js`](../ui/add-songs.md), [`ui/list.js`](../ui/list.md)
 
 ## Exportiert
 
@@ -13,22 +13,49 @@ Liederliste: Sortierung und Erkennen doppelter Lieder.
 
 `= {`
 
-### `sortSongs(songs, mode = 'title', played = {}, reverse = false)`
+### `sortSongs(songs, mode = 'title', played = {}, reverse = false, counts = {})`
 
 Lieder sortieren (neues Array).
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
 | `songs` |  | Liste aus repo.list() |
-| `mode` |  | title \| artist \| updated \| played |
+| `mode` |  | title \| artist \| updated \| played \| number \| often |
 | `played` |  | Lied-ID -> Zeitpunkt (ISO oder ms) des letzten Spielens |
 | `reverse` |  | umgekehrt (Z–A bzw. älteste zuerst); Lieder ohne Titel/Interpret bzw. nie gespielte bleiben am Ende |
+| `counts` |  | Lied-ID -> wie oft gespielt (für „Oft gespielt“) |
 
 ### `sortDirectionLabel(mode, reverse = false)`
 
 Beschriftung der Sortierrichtung: „A–Z“/„Z–A“ (Titel, Interpret) bzw. „neueste zuerst“/„älteste zuerst“.
 
 **Rückgabe:** `string`
+
+### `playCount(id, counts = {}, played = {})`
+
+Wie oft ein Lied im Spielmodus gespielt wurde. Lieder, die vor der Zählung schon gespielt wurden
+(nur „zuletzt gespielt“ bekannt), zählen einmal.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `id` | `string` |  |
+| `counts` | `Record<string, number>` |  |
+| `[played]` | `Record<string, string>` |  |
+
+### `PLAY_GAP`
+
+`= 60 * 60 * 1000`
+
+Wieder gespielt erst nach dieser Pause – Hin- und Herblättern im Spielmodus zählt nicht mehrfach.
+
+### `countsAsPlay(last, now = Date.now()`
+
+Zählt das Öffnen im Spielmodus als neues Spielen?
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `[last]` | `string` | zuletzt gespielt (ISO) |
+| `[now]` | `number` |  |
 
 ### `listTags(tags = [], { max = 3, active = '' } = {})`
 
@@ -60,4 +87,4 @@ Vorhandene Lieder mit gleichem Titel (und, falls beide einen haben, gleichem Int
 
 Nicht exportiert – nur innerhalb des Moduls benutzt.
 
-- `sortForward(songs, mode, played)`
+- `sortForward(songs, mode, played, counts = {})`

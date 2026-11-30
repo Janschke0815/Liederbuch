@@ -60,3 +60,7 @@
 .set-add-results button { width: 100%; justify-content: flex-start; border: 0; background: transparent; text-align: left; padding: .35em .6em; min-height: 0; }
 .set-add-results small { color: var(--muted); margin-left: .4em; }
 .set-actions button { padding-inline: .5em; font-size: .9em; min-width: 0; }
+/* Eintrag ohne Lied (Pause, Ansage …) */
+.set-item--text .set-item-title { font-style: italic; color: var(--muted); }
+.set-item--text .set-item-main { min-height: 0; }
+.set-add-text button { color: var(--muted); }

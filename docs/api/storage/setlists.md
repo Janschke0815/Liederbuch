@@ -13,6 +13,7 @@ Datensatz:
   pinned: true/false                       – oben in der Übersicht angeheftet
   items: [{ songId, transpose, note }]   – transpose: null = Transposition des Liedes,
                                             sonst eigene Halbtöne nur für diese Setliste
+         oder [{ songId: '', text }]       – Eintrag ohne Lied, z. B. „Pause“ oder „Ansage“
   createdAt, updatedAt, deletedAt          – wie bei Liedern (weiches Löschen für den Sync)
 }
 ```
@@ -21,6 +22,10 @@ Datensatz:
 **Benutzt von:** [`app.js`](../app.md), [`setlist-ui.js`](../setlist-ui.md), [`sync/webdav.js`](../sync/webdav.md), [`ui/abo.js`](../ui/abo.md), [`ui/app-state.js`](../ui/app-state.md), [`ui/files.js`](../ui/files.md)
 
 ## Exportiert
+
+### `isTextItem(i)`
+
+Eintrag ohne Lied (Pause, Ansage …)?
 
 ### `slimSetlist(r)`
 

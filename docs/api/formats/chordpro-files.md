@@ -10,7 +10,7 @@ Liederbuch als reine ChordPro-Dateien (wie beim Programm ChordPro selbst):
                                    {x_accidentals: flat}     (♯/♭-Schreibweise, nur Liederbuch)
                                    {x_notiz: …}              (Notiz, eine Zeile je Direktive)
   Setlisten/<Name>.txt             eine Zeile pro Lied (Dateiname), darunter eingerückt
-                                   „Transposition: 2“ und „Notiz: …“
+                                   „Transposition: 2“ und „Notiz: …“; Einträge ohne Lied als „[Pause]“
 ```
 
 Andere Programme ignorieren x_-Direktiven (so sieht es der ChordPro-Standard vor). Reine Funktionen, kein DOM, keine Netzwerkzugriffe.

@@ -7,6 +7,7 @@
 //   pinned: true/false                       – oben in der Übersicht angeheftet
 //   items: [{ songId, transpose, note }]   – transpose: null = Transposition des Liedes,
 //                                             sonst eigene Halbtöne nur für diese Setliste
+//          oder [{ songId: '', text }]       – Eintrag ohne Lied, z. B. „Pause“ oder „Ansage“
 //   createdAt, updatedAt, deletedAt          – wie bei Liedern (weiches Löschen für den Sync)
 // }
 
@@ -21,10 +22,15 @@ function defaultId() {
 
 const normTranspose = (t) => (Number.isInteger(t) ? ((t % 12) + 12 + 6) % 12 - 6 : null);
 
+/** Eintrag ohne Lied (Pause, Ansage …)? */
+export const isTextItem = (i) => Boolean(i) && !i.songId && typeof i.text === 'string';
+
 function cleanItems(items) {
   return (Array.isArray(items) ? items : [])
-    .filter((i) => i && typeof i.songId === 'string' && i.songId)
-    .map((i) => ({ songId: i.songId, transpose: normTranspose(i.transpose), note: String(i.note || '').slice(0, 500) }));
+    .filter((i) => i && ((typeof i.songId === 'string' && i.songId) || (typeof i.text === 'string' && i.text.trim())))
+    .map((i) => (i.songId
+      ? { songId: i.songId, transpose: normTranspose(i.transpose), note: String(i.note || '').slice(0, 500) }
+      : { songId: '', text: i.text.trim().replace(/\s+/g, ' ').slice(0, 200) }));
 }
 
 /** Alle gespeicherten bzw. synchronisierten Felder einer Setliste. */

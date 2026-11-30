@@ -4,7 +4,7 @@
 //                                    {x_accidentals: flat}     (♯/♭-Schreibweise, nur Liederbuch)
 //                                    {x_notiz: …}              (Notiz, eine Zeile je Direktive)
 //   Setlisten/<Name>.txt             eine Zeile pro Lied (Dateiname), darunter eingerückt
-//                                    „Transposition: 2“ und „Notiz: …“
+//                                    „Transposition: 2“ und „Notiz: …“; Einträge ohne Lied als „[Pause]“
 // Andere Programme ignorieren x_-Direktiven (so sieht es der ChordPro-Standard vor).
 // Reine Funktionen, kein DOM, keine Netzwerkzugriffe.
 
@@ -79,6 +79,10 @@ export function setlistToFile(s, fileOf) {
   if (s.date) lines.push(`# Datum: ${s.date}`);
   if (s.pinned) lines.push('# Angeheftet');
   for (const item of s.items || []) {
+    if (!item.songId && item.text) {
+      lines.push(`[${item.text.replace(/[[\]]/g, '')}]`);
+      continue;
+    }
     const file = fileOf(item.songId);
     if (!file) continue;
     lines.push(file);
@@ -101,8 +105,13 @@ export function fileToSetlist(text, fileName, idOf) {
     if (d) date = d[1];
     if (/^#\s*Angeheftet\s*$/i.test(raw.trim())) pinned = true;
     if (!raw.trim() || raw.trim().startsWith('#')) continue;
+    const text = /^\[(.+)\]$/.exec(raw.trim());
+    if (text) {
+      items.push({ songId: '', text: text[1].trim() });
+      continue;
+    }
     const sub = /^\s+(transposition|notiz)\s*:\s*(.*)$/i.exec(raw);
-    if (sub && items.length) {
+    if (sub && items.length && items.at(-1).songId) {
       const item = items.at(-1);
       if (sub[1].toLowerCase() === 'transposition') {
         const n = Number.parseInt(sub[2], 10);

@@ -15,7 +15,7 @@ Datensatz:
 }
 ```
 
-**Benutzt:** [`core/chordpro.js`](../core/chordpro.md), [`core/text.js`](../core/text.md)  
+**Benutzt:** [`core/chordpro.js`](../core/chordpro.md), [`core/song-key.js`](../core/song-key.md), [`core/text.js`](../core/text.md)  
 **Benutzt von:** [`books-ui.js`](../books-ui.md), [`print-ui.js`](../print-ui.md), [`storage/setlists.js`](setlists.md), [`sync/sync-engine.js`](../sync/sync-engine.md), [`sync/webdav.js`](../sync/webdav.md), [`ui/abo.js`](../ui/abo.md), [`ui/add-songs.js`](../ui/add-songs.md), [`ui/app-state.js`](../ui/app-state.md), [`ui/files.js`](../ui/files.md), [`ui/song-actions.js`](../ui/song-actions.md)
 
 ## Exportiert
@@ -38,13 +38,13 @@ Für die Suche vereinfachen (siehe core/text.js) – alter Name, bleibt für bes
 
 ### `deriveSummary(chordpro)`
 
-Titel, Interpret, Sortiertitel, Tags und Liednummer aus dem ChordPro-Text ableiten (für Liste und Suche).
+Titel, Interpret, Sortiertitel, Tags, Liednummer und Tonart aus dem ChordPro-Text ableiten (für Liste und Suche).
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
 | `chordpro` | `string` |  |
 
-**Rückgabe:** `{title: string, artist: string, sortTitle: string, tags: string[], number: string}`
+**Rückgabe:** `{title: string, artist: string, sortTitle: string, tags: string[], number: string, key: string}` key: {key:} oder ersatzweise der erste Akkord (ohne Transposition)
 
 ### `initials(text)`
 
@@ -97,9 +97,14 @@ Geräte beim Abgleich die Löschung weiter kennen.
 
 Lieder nach Sortiertitel, dann Interpret sortieren (ändert das Array).
 
+#### `async keys()`
+
+Alle verwendeten Tonarten (wie gespielt, also mit gespeicherter Transposition) mit Anzahl.
+
 #### `async list({ query = '', tag = '' } = {})`
 
 Alle Lieder alphabetisch; optional gefiltert (Titel/Interpret, sonst Liedtext).
+„Tonart G“ in der Suche filtert nach der Tonart, wie gespielt (mit gespeicherter Transposition).
 
 #### `async get(id)`
 

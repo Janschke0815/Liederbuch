@@ -241,6 +241,7 @@ export function setupPrint({ repo, beforeOpen }) {
     $('#pr-blankPages').checked = options.blankPages;
     $('#pr-blankPages').disabled = !options.spreads;
     $('#pr-transpose').checked = options.useSavedTranspose;
+    $('#pr-gray').checked = options.gray;
     $('#pr-paper').value = options.paper;
     $('#pr-columns').value = String(options.columns);
     $('#pr-margin').value = options.margin;
@@ -258,6 +259,7 @@ export function setupPrint({ repo, beforeOpen }) {
       spreads: $('#pr-spreads').checked,
       blankPages: $('#pr-blankPages').checked,
       useSavedTranspose: $('#pr-transpose').checked,
+      gray: $('#pr-gray').checked,
     };
     localStorage.setItem(OWN_KEY, JSON.stringify(own));
     saveSettings({

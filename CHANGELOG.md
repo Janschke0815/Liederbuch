@@ -8,6 +8,19 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.10.1 – 30.11.2026 · Ideen aus SongbookPro, Teil 2
+
+- **Urheberrecht:** neues Feld in der Liedinfo unter „Erweitert“. Es steht klein unter dem Lied – in der Vorschau, im
+  Spielmodus und im Druck.
+- **Setlisten: Einträge ohne Lied** wie „Pause“ oder „Ansage“. In „Lied hinzufügen …“ den Text tippen und
+  „als Eintrag ohne Lied“ wählen. Im Spielmodus erscheint er als Hinweis beim nächsten Lied.
+- **Suche nach Tonart:** „Tonart G“ im Suchfeld zeigt alle Lieder in G – etwa, um Lieder für eine bestimmte
+  Mundharmonika zu finden. Beim Tippen von „Ton…“ werden die vorhandenen Tonarten vorgeschlagen.
+- **Druck schwarz-weiß:** neuer Haken in den Druck-Optionen (auch als 📌 Schnellwahl). Akkorde, Überschriften und Tabs
+  werden schwarz gedruckt, das spart Farbe.
+- **Statistik:** neue Sortierung „Oft gespielt“. An jedem Lied steht, wie oft es im Spielmodus gespielt wurde.
+  Zählt pro Gerät; Hin- und Herblättern zählt nicht mehrfach.
+
 ## 2.10.0 – 30.11.2026 · Ideen aus SongbookPro
 
 - **Nur neue Griffe zeigen:** Rechtsklick bzw. lang drücken auf ein Griffbild → „Kann ich“ – der Griff kommt zu

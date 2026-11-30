@@ -118,7 +118,7 @@ export async function setlistMenu(getSongs, done = () => {}) {
   return {
     label: 'Zur Setliste hinzufügen', icon: 'list',
     items: [
-      ...allSets.map((s) => ({ label: s.name || 'Ohne Namen', hint: String(s.items.length), action: run((songs) => addToSetlist(s.id, songs)) })),
+      ...allSets.map((s) => ({ label: s.name || 'Ohne Namen', hint: String(s.items.filter((i) => i.songId).length), action: run((songs) => addToSetlist(s.id, songs)) })),
       allSets.length ? '-' : null,
       { label: 'Neue Setliste …', icon: 'plus', action: run(newSetlistWith) },
     ],

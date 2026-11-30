@@ -108,14 +108,19 @@ und fällt nur offline oder bei sehr langsamem Netz (> 3,5 s) auf den Cache zur�
   zurück. Esc oder ✕ beendet die Auswahl.
 - **Kopf der Liste** (Suche, „Was kann ich spielen?“, Tags) gleitet beim Runterscrollen weg und beim
   Hochscrollen sofort wieder herein – ohne dass die Liste nach oben springt.
-- **Sortieren** (über der Liste): nach Titel, Interpret, zuletzt geändert, zuletzt gespielt oder – sobald Lieder
-  Nummern haben – nach **Nummer**; der Knopf daneben zeigt und dreht die Richtung (*A–Z* / *Z–A* bzw.
+- **Sortieren** (über der Liste): nach Titel, Interpret, zuletzt geändert, zuletzt gespielt, **oft gespielt** oder –
+  sobald Lieder Nummern haben – nach **Nummer**; der Knopf daneben zeigt und dreht die Richtung (*A–Z* / *Z–A* bzw.
   *neueste zuerst* / *älteste zuerst*).
+- **Statistik:** Bei *Oft gespielt* steht an jedem Lied, wie oft es im Spielmodus geöffnet wurde („12× gespielt“,
+  „noch nie gespielt“) – so findet man Dauerbrenner und vergessene Lieder. Erneut gezählt wird ein Lied erst nach einer
+  Stunde (Hin- und Herblättern zählt nicht). Die Zahlen bleiben auf dem jeweiligen Gerät.
 - **🎲 Zufälliges Lied** (neben der Sortierung): öffnet ein zufälliges Lied aus der Liste, wie sie gerade
   gefiltert ist (Suche, Tag, „Was kann ich spielen?“) – z. B. „Überrasch uns“ am Lagerfeuer.
 - **Suche**: findet Titel, Interpret, Tags und Liedtext; eine **Liednummer** („34“) steht ganz oben, und
   **Anfangsbuchstaben** finden Titel oder erste Zeile („ctf“ → *Come Thou Fount*, „crt“ → *Country roads,
-  take me home*).
+  take me home*). **„Tonart G“** zeigt alle Lieder in G (wie gespielt, also mit gespeicherter Transposition;
+  ohne Angabe zählt der erste Akkord) – praktisch, um Lieder für eine Mundharmonika zu finden. Beim Tippen von
+  „Ton…“ schlägt das Feld die vorhandenen Tonarten vor; weitere Wörter suchen darin weiter („Tonart G Beatles“).
 - **Doppelte Lieder**: Beim Einfügen, über das Lesezeichen und beim Öffnen von Dateien fragt die App
   nach, wenn es Titel und Interpret schon gibt – überspringen, vorhandenes ersetzen oder als Kopie anlegen.
 - **ZIP öffnen** zeigt danach, welche Lieder und Setlisten geändert oder neu angelegt wurden.
@@ -288,6 +293,11 @@ Setlisten oben, dann die mit Datum (neueste zuerst), dann die übrigen alphabeti
 die Lieder in zufällige Reihenfolge (mit *Rückgängig*). In der Setlisten-Datei stehen Datum und Anheften als
 Kommentarzeilen (`# Datum: 2026-12-24`, `# Angeheftet`).
 
+**Einträge ohne Lied** wie „Pause“, „Ansage“ oder „Gitarre umstimmen“: in „Lied hinzufügen …“ den Text tippen und
+**+ „…“ als Eintrag ohne Lied** wählen. Sie stehen kursiv zwischen den Liedern (ohne Nummer) und lassen sich
+verschieben und ändern wie Lieder. Im Spielmodus erscheinen sie als Hinweis beim folgenden Lied („Davor: Pause“).
+In der Setlisten-Datei stehen sie in eckigen Klammern (`[Pause]`).
+
 ## Akkorde per Antippen
 
 - **Handy:** *Bearbeiten* → **Text | Akkorde** (kleiner Umschalter hinter dem „?“ in der Knopfleiste). Unter *Akkorde* steht das Lied wie in der Vorschau;
@@ -301,7 +311,7 @@ sie um einen Buchstaben. Die Auswahl bietet die **Akkorde des Liedes**, **andere
 in der Meldung macht es ungeschehen. Transponiert wählt man in der angezeigten Tonart, geschrieben wird
 zurücktransponiert. Nicht in Nur-Lesen-Büchern. Logik: `src/core/chord-place.js`.
 
-## Liedinfo: Capo, Takt, Tempo, Dauer, Nummer, Ablauf, Link
+## Liedinfo: Capo, Takt, Tempo, Dauer, Nummer, Ablauf, Link, Urheberrecht
 
 Über dem Editor gibt es das Feld **Liedinfo** (einklappbar) mit Titel, Interpret, Tonart,
 Capo, Takt, Tempo und Dauer. Es schreibt die üblichen ChordPro-Angaben in den Kopf des Liedes
@@ -311,7 +321,7 @@ Capo und Takt erscheinen im Liedkopf (auch im Druck) und als Kennzeichen über d
 beim Import aus Ultimate Guitar werden „Capo“, „Time“ und „Tempo“ erkannt.
 
 Seltener Gebrauchtes steckt unten in der Liedinfo unter **Erweitert** (eingeklappt; daneben steht, was gesetzt ist):
-**Nr.**, **Spalten**, **Ablauf** und **Link zum Anhören**. Eigene Angaben stehen nach ChordPro-Art als
+**Nr.**, **Spalten**, **Ablauf**, **Link zum Anhören** und **Urheberrecht**. Eigene Angaben stehen nach ChordPro-Art als
 `{meta: name wert}` im Lied – andere Programme lesen sie mit:
 
 - **Nr.** (`{meta: number 34}`): Liednummer wie im gedruckten Liederbuch – vor dem Titel, in der Liste, im
@@ -324,6 +334,8 @@ Seltener Gebrauchtes steckt unten in der Liedinfo unter **Erweitert** (eingeklap
   steht im Liedkopf.
 - **Link zum Anhören** (`{meta: link https://…}`, z. B. YouTube): im Lied erscheint **▶ Anhören**, im Druck
   ein kleiner **QR-Code** oben rechts, den man mit der Handy-Kamera scannt.
+- **Urheberrecht** (`{copyright: …}`, ChordPro-Standard): steht klein unter dem Lied – in Vorschau, Spielmodus
+  und Druck; fehlt das „©“, wird es ergänzt.
 
 **Spalten pro Lied:** Unter *Spalten* lässt sich je Lied **einspaltig** oder **zweispaltig**
 wählen (ChordPro `{columns: 1}` bzw. `{columns: 2}`). Das geht im Druck vor der allgemeinen
@@ -386,7 +398,7 @@ Spielmodus und Druck; die Standardwerte entsprechen dem bisherigen Aussehen.
 
 Im Druckdialog bzw. in der Druckvorschau unter **Optionen …** stehen alle Einstellungen für den
 Druck: Deckblatt, Inhaltsverzeichnis, gespeicherte Transposition, Papier, Spalten, Rand,
-**Seitenzahlen** sowie **Schriftart und -größe für Text und Akkorde**. Die Schrift gilt nur für
+**Seitenzahlen**, **Schwarz-weiß** (Akkorde, Überschriften und Tabs in Schwarz statt farbig – spart Farbe) sowie **Schriftart und -größe für Text und Akkorde**. Die Schrift gilt nur für
 den Druck – am Bildschirm bleibt alles, wie es unter Einstellungen steht; **Wie Einstellungen**
 stellt sie zurück. Papier, Spalten, Rand und Seitenzahlen sind dieselben wie unter
 *Einstellungen → Druck*.
@@ -950,7 +962,9 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
 31. ✅ Ideen aus SongbookPro (2.10): bekannte Griffe ohne Griffbild („Kann ich“), Ukulele und Linkshänder,
     Liednummern (`{meta: number}`, Sortierung, Suche, Inhaltsverzeichnis, „Nummerieren“), Link zum Anhören mit
     QR-Code im Druck, zufälliges Lied und Setliste mischen, Suche nach Anfangsbuchstaben, Ablauf der Abschnitte
-    (`{meta: order}`), Setlisten mit Datum und Anheften, Erinnerung an die Sicherung
+    (`{meta: order}`), Setlisten mit Datum und Anheften, Erinnerung an die Sicherung; 2.10.1: Urheberrecht unter dem
+    Lied, Setlisten-Einträge ohne Lied („Pause“), Suche nach Tonart („Tonart G“), Druck schwarz-weiß, Statistik
+    („Oft gespielt“)
 32. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
     zuerst Englisch; Sprache folgt dem Browser und ist unter Einstellungen → App umstellbar. Schrittweise nach
     Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen

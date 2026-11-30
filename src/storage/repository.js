@@ -11,6 +11,7 @@
 
 import { parseChordPro } from '../core/chordpro.js';
 import { collator, foldText } from '../core/text.js';
+import { playedKey, sameKey, splitKeyQuery, writtenKey } from '../core/song-key.js';
 
 export const EXPORT_FORMAT = 'liederbuch';
 export const EXPORT_VERSION = 2; // 2: zusätzlich Papierkorb (trash); Setlisten stehen in der Sicherungsdatei der App
@@ -20,12 +21,14 @@ export const EXPORT_VERSION = 2; // 2: zusätzlich Papierkorb (trash); Setlisten
 export const normalize = foldText;
 
 /**
- * Titel, Interpret, Sortiertitel, Tags und Liednummer aus dem ChordPro-Text ableiten (für Liste und Suche).
+ * Titel, Interpret, Sortiertitel, Tags, Liednummer und Tonart aus dem ChordPro-Text ableiten (für Liste und Suche).
  * @param {string} chordpro
- * @returns {{title: string, artist: string, sortTitle: string, tags: string[], number: string}}
+ * @returns {{title: string, artist: string, sortTitle: string, tags: string[], number: string, key: string}}
+ *   key: {key:} oder ersatzweise der erste Akkord (ohne Transposition)
  */
 export function deriveSummary(chordpro) {
-  const { meta } = parseChordPro(chordpro || '');
+  const song = parseChordPro(chordpro || '');
+  const { meta } = song;
   const title = (meta.title || '').trim();
   return {
     title,
@@ -33,6 +36,7 @@ export function deriveSummary(chordpro) {
     sortTitle: (meta.sorttitle || title).trim(),
     tags: [...new Set((meta.tag || []).map((t) => t.trim()).filter(Boolean))],
     number: String(meta.number || '').trim(), // {meta: number 34}
+    key: writtenKey(song),
   };
 }
 
@@ -113,10 +117,10 @@ export class SongRepository extends EventTarget {
   }
 
   async #live() {
-    // ältere Datensätze haben noch keine Tags bzw. Liednummer -> aus dem Text ableiten
+    // ältere Datensätze haben noch keine Tags, Liednummer bzw. Tonart -> aus dem Text ableiten
     return (await this.store.getAll())
       .filter((s) => !s.deletedAt)
-      .map((s) => (Array.isArray(s.tags) && typeof s.number === 'string' ? s : { ...s, ...deriveSummary(s.chordpro) }));
+      .map((s) => (Array.isArray(s.tags) && typeof s.number === 'string' && typeof s.key === 'string' ? s : { ...s, ...deriveSummary(s.chordpro) }));
   }
 
   /** Alle verwendeten Tags mit Anzahl, alphabetisch. */
@@ -155,10 +159,28 @@ export class SongRepository extends EventTarget {
     );
   }
 
-  /** Alle Lieder alphabetisch; optional gefiltert (Titel/Interpret, sonst Liedtext). */
+  /** Alle verwendeten Tonarten (wie gespielt, also mit gespeicherter Transposition) mit Anzahl. */
+  async keys() {
+    const count = new Map();
+    for (const s of await this.#live()) {
+      const k = s.key && playedKey(s.key, s.transpose || 0);
+      if (k) count.set(k, (count.get(k) || 0) + 1);
+    }
+    return [...count].map(([key, n]) => ({ key, count: n })).sort((a, b) => collator.compare(a.key, b.key));
+  }
+
+  /**
+   * Alle Lieder alphabetisch; optional gefiltert (Titel/Interpret, sonst Liedtext).
+   * „Tonart G“ in der Suche filtert nach der Tonart, wie gespielt (mit gespeicherter Transposition).
+   */
   async list({ query = '', tag = '' } = {}) {
     let songs = await this.#live();
     if (tag) songs = songs.filter((s) => s.tags.includes(tag));
+    const byKey = splitKeyQuery(query);
+    if (byKey.key) {
+      songs = songs.filter((s) => s.key && sameKey(playedKey(s.key, s.transpose || 0), byKey.key));
+      query = byKey.rest;
+    }
     const q = normalize(query.trim());
     if (!q) return SongRepository.sort(songs);
     const words = q.split(/\s+/);

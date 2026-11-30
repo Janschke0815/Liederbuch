@@ -36,6 +36,7 @@ export const DEFAULT_PRINT_OPTIONS = {
   margin: 15, // mm
   spreads: false, // Doppelseiten: Lieder über mehrere Seiten beginnen links
   blankPages: true, // … dafür bei Bedarf eine Leerseite einfügen (sonst nur markieren)
+  gray: false, // schwarz-weiß: Akkorde, Titel und Tabs ohne Farbe (spart Farbe am Drucker)
 };
 
 function el(tag, className, text) {
@@ -112,6 +113,7 @@ export async function buildSongbook(root, songs, options = {}) {
   root.classList.add('songbook', 'print-root');
   root.dataset.paper = opts.paper;
   root.classList.toggle('spreads', Boolean(opts.spreads));
+  root.classList.toggle('print-gray', Boolean(opts.gray));
   if (document.fonts?.ready) await document.fonts.ready;
 
   const pag = new Paginator(root, spec);

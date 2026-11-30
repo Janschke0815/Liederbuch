@@ -119,3 +119,15 @@
   body.printing .page:last-child { break-after: auto; }
   .print-root { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Schwarz-weiß drucken (Druck-Optionen): Farben der Einstellungen überstimmen, ohne die Schrift zu rastern */
+.print-root.print-gray {
+  --chord-color: #000 !important;
+  --chord-bar-color: #0004 !important;
+  --label-color: #444 !important;
+  --title-color: #000 !important;
+  --artist-color: #000 !important;
+  --harp-color: #000 !important;
+}
+.print-root.print-gray .chord-diagrams,
+.print-root.print-gray .song-qr { filter: grayscale(1); }

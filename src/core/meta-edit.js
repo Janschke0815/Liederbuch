@@ -14,12 +14,13 @@ const NAMES = {
   number: [], // Liednummer – als {meta: number 34} (eigene Angaben nach ChordPro-Art)
   link: [], // Link zum Anhören, z. B. YouTube – {meta: link https://…}
   order: [], // Ablauf, z. B. „S1 R S2 R“ – {meta: order S1 R S2 R}
+  copyright: ['copyright'], // Urheberrecht, z. B. „© 1965 Musikverlag“ – steht klein unter dem Lied
 };
 // Diese Felder stehen als {meta: name wert} im Text
 const META_SUB = new Set(['number', 'link', 'order']);
 
 // Reihenfolge, in der neue Angaben im Kopf einsortiert werden
-const ORDER = ['title', 'subtitle', 'st', 't', 'number', 'artist', 'key', 'capo', 'harp', 'time', 'tempo', 'duration', 'columns', 'col', 'order', 'link', 'tag'];
+const ORDER = ['title', 'subtitle', 'st', 't', 'number', 'artist', 'key', 'capo', 'harp', 'time', 'tempo', 'duration', 'columns', 'col', 'order', 'link', 'copyright', 'tag'];
 
 const directiveRe = (names) => new RegExp(String.raw`^\s*\{\s*(?:${names.join('|')})\s*(?::\s*([^}]*?))?\s*\}\s*$`, 'i');
 const metaRe = (name) => new RegExp(String.raw`^\s*\{\s*meta\s*:\s*${name}(?:\s+([^}]*?))?\s*\}\s*$`, 'i');

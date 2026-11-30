@@ -43,3 +43,4 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `songButton(s)`
 - `emptyText()`
 - `async render()`
+- `async suggestKeys()`

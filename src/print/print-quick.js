@@ -21,6 +21,7 @@ export const QUICK_OPTIONS = [
   { key: 'toc', label: 'Inhaltsverzeichnis', kind: 'toggle', store: 'print' },
   { key: 'spreads', label: 'Doppelseiten', title: 'Doppelseiten: Lieder über mehrere Seiten beginnen links', kind: 'toggle', store: 'print' },
   { key: 'blankPages', label: 'Leerseiten', title: 'Bei Doppelseiten Leerseiten einfügen, damit mehrseitige Lieder links beginnen', kind: 'toggle', store: 'print' },
+  { key: 'gray', label: 'Schwarz-weiß', title: 'Ohne Farbe drucken (spart Farbe)', kind: 'toggle', store: 'print' },
   { key: 'useSavedTranspose', label: 'Transposition', title: 'Gespeicherte Transposition der Lieder verwenden', kind: 'toggle', store: 'print' },
   { key: 'lyricFont', label: 'Textschrift', kind: 'font', store: 'fonts' },
   { key: 'lyricSize', label: 'Text', title: 'Schriftgröße Text', kind: 'stepper', store: 'fonts', unit: 'pt', step: (v, d) => stepSize('lyricSize', v, d) },

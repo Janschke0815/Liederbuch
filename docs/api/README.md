@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-107 Module, 445 exportierte Funktionen, Konstanten und Klassen.
+108 Module, 453 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -85,6 +85,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`core/playable.js`](core/playable.md) | "Was kann ich spielen?": Lieder, die nur aus bekannten Griffen bestehen (optional mit Capo). |
 | [`core/repeat.js`](core/repeat.md) | Wiederholungsangaben wie "2×", "x2", "(2x)", "2 mal" am Ende eines Textes. |
 | [`core/song-copy.js`](core/song-copy.md) | Mehrere Lieder in ein anderes Liederbuch kopieren: was dort schon steht (gleicher Titel und – falls beide einen haben – Interpret), wird übersprungen. |
+| [`core/song-key.js`](core/song-key.md) | Tonart eines Liedes für Liste und Suche („Tonart G“ findet alle Lieder in G – praktisch, um zur Mundharmonika passende Lieder zu finden). |
 | [`core/song-list.js`](core/song-list.md) | Liederliste: Sortierung und Erkennen doppelter Lieder. |
 | [`core/song-order.js`](core/song-order.md) | Ablauf eines Liedes ({meta: order S1 R S2 R B R}): die Abschnitte stehen nur einmal im Text, Vorschau und Spielmodus zeigen sie in dieser Reihenfolge (Wiederholungen ausgeschrieben). |
 | [`core/text.js`](core/text.md) | Textfunktionen, die an mehreren Stellen gebraucht werden: deutsch sortieren, für die Suche vereinfachen, Zeilenenden vereinheitlichen. |
@@ -96,7 +97,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 |---|---|
 | [`formats/abo.js`](formats/abo.md) | Abo-Datei: ein Liederbuch, das jemand für einen privaten Kreis veröffentlicht. |
 | [`formats/backup.js`](formats/backup.md) | Sicherung als ZIP: lesbare ChordPro-Dateien (wie auf dem WebDAV-Server) + vollständige JSON. |
-| [`formats/chordpro-files.js`](formats/chordpro-files.md) | Liederbuch als reine ChordPro-Dateien (wie beim Programm ChordPro selbst): Lieder/<Titel - Interpret>.cho   Liedtext; Einstellungen der App als Direktiven: {transpose: 2}            (offizielles ChordPro) {x_accidentals: flat}     (♯/♭-Schreibweise, nur Liederbuch) {x_notiz: …}              (Notiz, eine Zeile je Direktive) Setlisten/<Name>.txt             eine Zeile pro Lied (Dateiname), darunter eingerückt „Transposition: 2“ und „Notiz: …“ Andere Programme ignorieren x_-Direktiven (so sieht es der ChordPro-Standard vor). |
+| [`formats/chordpro-files.js`](formats/chordpro-files.md) | Liederbuch als reine ChordPro-Dateien (wie beim Programm ChordPro selbst): Lieder/<Titel - Interpret>.cho   Liedtext; Einstellungen der App als Direktiven: {transpose: 2}            (offizielles ChordPro) {x_accidentals: flat}     (♯/♭-Schreibweise, nur Liederbuch) {x_notiz: …}              (Notiz, eine Zeile je Direktive) Setlisten/<Name>.txt             eine Zeile pro Lied (Dateiname), darunter eingerückt „Transposition: 2“ und „Notiz: …“; Einträge ohne Lied als „[Pause]“ Andere Programme ignorieren x_-Direktiven (so sieht es der ChordPro-Standard vor). |
 | [`formats/export-text.js`](formats/export-text.md) | Lied exportieren: transponierter ChordPro-Text und "Akkorde über dem Text" (z. |
 | [`formats/file-format.js`](formats/file-format.md) | Dateien, die Menschen zu sehen bekommen (NAS, Drive, Sicherung, geteilte Lieder), so schreiben, dass sie auch in Windows-Programmen wie dem Editor sauber aussehen: eingerückt und mit Windows-Zeilenumbrüchen (CR LF). |
 | [`formats/file-import.js`](formats/file-import.md) | Erkennt, was in einer geöffneten Datei steckt. |

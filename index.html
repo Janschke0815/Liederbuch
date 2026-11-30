@@ -165,7 +165,7 @@
         <div class="list-head" id="list-head">
         <div class="search-box">
           <svg class="icon"><use href="#i-search"/></svg>
-          <input id="search" type="search" placeholder="Suchen …" autocomplete="off" title="Titel, Interpret oder Text (Strg+K)">
+          <input id="search" type="search" placeholder="Suchen …" autocomplete="off" title="Titel, Interpret, Text oder Nummer – „Tonart G“ zeigt alle Lieder in G (Strg+K)"><datalist id="dl-search-keys"></datalist>
         </div>
         <div class="chord-filter">
           <div class="list-tools">
@@ -322,6 +322,8 @@
                 <input data-meta="order" autocomplete="off" placeholder="z. B. S1 R S2 R B R (leer = wie geschrieben)"></label>
               <label class="meta-full" title="Zum Anhören, z. B. ein YouTube-Video – „▶ Anhören“ im Lied, im Druck als QR-Code">Link zum Anhören
                 <input data-meta="link" type="url" autocomplete="off" placeholder="z. B. https://www.youtube.com/watch?v=…"></label>
+              <label class="meta-full" title="Rechte am Lied (Text, Musik, Verlag) – steht klein unter dem Lied, auch im Druck">Urheberrecht
+                <input data-meta="copyright" autocomplete="off" placeholder="z. B. © 1965 Text: …, Musik: …"></label>
             </div>
           </details>
         </div>
@@ -456,6 +458,7 @@
           <div class="opt-row"><label>Spalten <select id="pr-columns"><option value="1">1 Spalte</option><option value="2">2 Spalten</option></select></label><button type="button" class="pin" data-pin="columns" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
           <div class="opt-row" data-expert><label>Rand (mm) <input id="pr-margin" type="number" min="5" max="40" step="1"></label><button type="button" class="pin" data-pin="margin" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
           <div class="opt-row"><label class="check"><input type="checkbox" id="pr-pageNumbers"> Seitenzahlen</label><button type="button" class="pin" data-pin="pageNumbers" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row"><label class="check" title="Akkorde, Überschriften und Tabs in Schwarz statt farbig – spart Farbe am Drucker"><input type="checkbox" id="pr-gray"> Schwarz-weiß</label><button type="button" class="pin" data-pin="gray" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
           <p class="hint">Papier, Spalten, Rand und Seitenzahlen gelten auch für spätere Ausdrucke (siehe Einstellungen). Lieder mit eigener Spaltenzahl (Liedinfo) behalten diese.</p>
         </fieldset>
         <fieldset data-expert>

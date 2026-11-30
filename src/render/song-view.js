@@ -407,5 +407,8 @@ export function renderSong(song, opts = {}) {
     if (block.kind === 'chorus') ctx.lastChorus = block; // {chorus} wiederholt den letzten Refrain
   }
   article.append(body);
+  // Urheberrecht ({copyright: …}) klein unter dem Lied
+  const copyright = String(song.meta.copyright || '').trim();
+  if (copyright) article.append(el('footer', 'song-copyright', /^(©|\(c\)|copyright)/i.test(copyright) ? copyright : `© ${copyright}`));
   return article;
 }

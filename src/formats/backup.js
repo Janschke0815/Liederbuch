@@ -112,7 +112,7 @@ const sameSong = (a, p) => Boolean(a) && !a.deletedAt &&
   (Number.isInteger(a.transpose) ? a.transpose : 0) === p.transpose &&
   (a.accidentals || 'auto') === p.accidentals &&
   normalizeText(a.note || '') === p.note;
-const itemsKey = (items) => JSON.stringify((items || []).map((i) => [i.songId, Number.isInteger(i.transpose) ? i.transpose : null, i.note || '']));
+const itemsKey = (items) => JSON.stringify((items || []).map((i) => (i.songId ? [i.songId, Number.isInteger(i.transpose) ? i.transpose : null, i.note || ''] : [i.text || ''])));
 const sameSetlist = (a, p) => Boolean(a) && !a.deletedAt && a.name === p.name && itemsKey(a.items) === itemsKey(p.items)
   && (a.date || '') === (p.date || '') && Boolean(a.pinned) === Boolean(p.pinned);
 

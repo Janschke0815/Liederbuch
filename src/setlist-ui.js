@@ -4,7 +4,7 @@
 import { attachContextMenu } from './context-menu.js';
 import { $ } from './ui/dom.js';
 import { prefs } from './prefs.js';
-import { shuffled } from './storage/setlists.js';
+import { isTextItem, shuffled } from './storage/setlists.js';
 
 const h = (tag, className, text) => {
   const el = document.createElement(tag);
@@ -22,6 +22,8 @@ const icon = (name) => {
 };
 const fmtT = (t) => (t > 0 ? `+${t}` : String(t));
 const count = (n) => `${n} ${n === 1 ? 'Lied' : 'Lieder'}`;
+/** Anzahl der Lieder (Einträge ohne Lied wie „Pause“ zählen nicht). */
+const songCount = (items) => items.filter((i) => !isTextItem(i)).length;
 /** „2026-12-05“ -> „5.12.2026“ */
 const fmtDate = (d) => {
   const [y, m, day] = d.split('-');
@@ -60,7 +62,7 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
       const btn = h('button', 'song-item');
       btn.type = 'button';
       const title = h('span', 'song-item-title', `${s.pinned ? '📌 ' : ''}${s.name || 'Ohne Namen'}`);
-      const sub = h('span', 'set-row-count', count(s.items.length));
+      const sub = h('span', 'set-row-count', count(songCount(s.items)));
       if (s.date) sub.prepend(h('span', 'set-row-date', `${fmtDate(s.date)} · `));
       btn.append(title, sub);
       btn.dataset.set = s.id;
@@ -151,10 +153,12 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
   }
 
   function itemRow(item, index, all, activeId) {
+    const text = isTextItem(item);
     const song = songMap.get(item.songId);
     const li = h('li', 'set-item');
     li.dataset.index = index;
-    if (!song) li.classList.add('missing');
+    if (text) li.classList.add('set-item--text');
+    else if (!song) li.classList.add('missing');
     if (song && song.id === activeId) li.classList.add('active');
 
     const row = h('div', 'set-item-row');
@@ -163,19 +167,23 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
     const sub = h('span', 'set-item-sub');
     if (item.transpose !== null) sub.append(h('span', 'chip', `Transp. ${fmtT(item.transpose)}`));
     sub.append(item.note || song?.artist || '');
-    main.append(h('span', 'set-num', `${index + 1}.`), h('span', 'set-item-title', song ? song.title || 'Ohne Titel' : '(gelöscht)'), sub);
-    main.onclick = () => song && openSong(song.id);
-    main.disabled = !song;
+    // Nummer zählt nur Lieder („Pause“ dazwischen bekommt keine)
+    const nr = songCount(all.slice(0, index + 1));
+    if (text) main.append(h('span', 'set-num', '–'), h('span', 'set-item-title', item.text));
+    else main.append(h('span', 'set-num', `${nr}.`), h('span', 'set-item-title', song ? song.title || 'Ohne Titel' : '(gelöscht)'), sub);
+    main.onclick = () => (text ? toggle() : song && openSong(song.id));
+    main.disabled = !text && !song;
 
     const more = h('button', 'set-item-more');
     more.type = 'button';
     more.title = 'Bearbeiten · ziehen zum Verschieben';
     more.setAttribute('aria-expanded', String(expanded === index));
     more.append(icon('more'));
-    more.onclick = () => {
+    const toggle = () => {
       expanded = expanded === index ? null : index;
       render();
     };
+    more.onclick = toggle;
     row.append(main, more);
     li.append(row);
 
@@ -213,6 +221,23 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
   function itemPanel(item, index, all, song) {
     const panel = h('div', 'set-item-panel');
     const update = (changes) => saveItems(all.map((it, i) => (i === index ? { ...it, ...changes } : it)));
+    const tools = moveTools(index, all);
+    if (isTextItem(item)) {
+      // Eintrag ohne Lied: nur der Text
+      const label = h('label', '', 'Text (z. B. „Pause“, „Ansage“, „Gitarre umstimmen“)');
+      const input = h('input');
+      input.value = item.text;
+      input.maxLength = 200;
+      input.addEventListener('change', () => {
+        if (input.value.trim()) update({ text: input.value });
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') input.blur();
+      });
+      label.append(input);
+      panel.append(label, tools);
+      return panel;
+    }
 
     // Transposition nur für diese Setliste
     const tr = h('div', 'tools');
@@ -245,6 +270,12 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
     note.addEventListener('change', () => update({ note: note.value }));
     noteLabel.append(note);
 
+    panel.append(tr, noteLabel, tools);
+    return panel;
+  }
+
+  /** Knöpfe nach oben, nach unten, Entfernen (für Lieder und Einträge ohne Lied). */
+  function moveTools(index, all) {
     const tools = h('div', 'tools');
     const move = (delta) => {
       const j = index + delta;
@@ -267,9 +298,7 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
       saveItems(all.filter((_, i) => i !== index));
     };
     tools.append(upBtn, downBtn, del);
-
-    panel.append(tr, noteLabel, tools);
-    return panel;
+    return tools;
   }
 
   async function renderDetail(s) {
@@ -282,9 +311,10 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
     if (!s.items.length) {
       $('#set-items').append(h('li', 'list-empty', 'Noch leer – unten Lieder hinzufügen.'));
     }
-    const missing = s.items.filter((i) => !songMap.has(i.songId)).length;
-    $('#set-count').textContent = count(s.items.length) + (missing ? ` · ${missing} gelöscht` : '');
-    $('#set-play').disabled = $('#set-print').disabled = s.items.length === missing;
+    const songs = songCount(s.items);
+    const missing = s.items.filter((i) => !isTextItem(i) && !songMap.has(i.songId)).length;
+    $('#set-count').textContent = count(songs) + (missing ? ` · ${missing} gelöscht` : '');
+    $('#set-play').disabled = $('#set-print').disabled = songs === missing;
     $('#set-shuffle').disabled = s.items.length < 2;
   }
 
@@ -319,6 +349,21 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
       return li;
     }));
     if (!found.length) $('#set-add-results').append(h('li', 'hint', 'Kein Lied gefunden'));
+    // Eintrag ohne Lied, z. B. „Pause“ oder „Ansage“
+    const li = h('li', 'set-add-text');
+    const b = h('button', '', `+ „${q}“ als Eintrag ohne Lied`);
+    b.type = 'button';
+    b.append(h('small', '', 'z. B. Pause, Ansage'));
+    b.onclick = async () => {
+      const cur = await current();
+      await sets.update(openId, { items: [...cur.items, { songId: '', text: q }] });
+      addSearch.value = '';
+      renderAddResults();
+      await render();
+      addSearch.focus();
+    };
+    li.append(b);
+    $('#set-add-results').append(li);
   }
   addSearch.addEventListener('input', renderAddResults);
   addSearch.addEventListener('keydown', (e) => {
@@ -334,10 +379,22 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
   // ---------- Spielen / Drucken ----------
 
   async function entries() {
-    const s = await current();
-    return (s?.items || [])
-      .filter((i) => songMap.has(i.songId))
-      .map((i) => ({ id: i.songId, transpose: i.transpose, note: i.note }));
+    return playList((await current())?.items || []);
+  }
+
+  /** Lieder zum Spielen; Einträge ohne Lied („Pause“) stehen als Hinweis beim nächsten Lied. */
+  function playList(items) {
+    const out = [];
+    let before = [];
+    for (const i of items) {
+      if (isTextItem(i)) before.push(i.text);
+      else if (songMap.has(i.songId)) {
+        const note = [before.length && `Davor: ${before.join(', ')}`, i.note].filter(Boolean).join(' · ');
+        out.push({ id: i.songId, transpose: i.transpose, note });
+        before = [];
+      }
+    }
+    return out;
   }
 
   $('#set-play').onclick = async () => {
@@ -382,6 +439,7 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
     const index = Number(li.dataset.index);
     const item = s.items[index];
     const song = songMap.get(item?.songId);
+    const text = isTextItem(item);
     const move = async (to) => {
       const items = [...s.items];
       const [m] = items.splice(index, 1);
@@ -398,7 +456,7 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
       { label: 'An den Anfang', disabled: index === 0, action: () => move(0) },
       { label: 'Ans Ende', disabled: index === s.items.length - 1, action: () => move(s.items.length - 1) },
       '-',
-      { label: 'Notiz & Transposition …', icon: 'edit', action: () => { expanded = index; render(); } },
+      { label: text ? 'Text ändern …' : 'Notiz & Transposition …', icon: 'edit', action: () => { expanded = index; render(); } },
       { label: 'Aus Setliste entfernen', icon: 'x', danger: true, action: () => { expanded = null; saveItems(s.items.filter((_, i) => i !== index)); } },
     ];
   }, { title: (li) => li.querySelector('.set-item-title')?.textContent || '' });
@@ -409,10 +467,10 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
     return [
       { label: 'Öffnen', icon: 'eye', action: () => openSet(s.id) },
       {
-        label: 'Spielen', icon: 'stage', disabled: !s.items.length,
+        label: 'Spielen', icon: 'stage', disabled: !songCount(s.items),
         action: async () => {
           songMap = new Map((await repo.list()).map((x) => [x.id, x]));
-          const list = s.items.filter((i) => songMap.has(i.songId)).map((i) => ({ id: i.songId, transpose: i.transpose, note: i.note }));
+          const list = playList(s.items);
           if (list.length) play.open(list[0].id, list);
         },
       },

@@ -7,6 +7,7 @@ export const SORT_MODES = {
   artist: 'Interpret',
   updated: 'Zuletzt geändert',
   played: 'Zuletzt gespielt',
+  often: 'Oft gespielt',
   number: 'Nummer',
 };
 
@@ -16,15 +17,17 @@ const byTitle = (a, b) => (!titleOf(a) - !titleOf(b)) || collator.compare(titleO
 /**
  * Lieder sortieren (neues Array).
  * @param songs  Liste aus repo.list()
- * @param mode   title | artist | updated | played
+ * @param mode   title | artist | updated | played | number | often
  * @param played Lied-ID -> Zeitpunkt (ISO oder ms) des letzten Spielens
  * @param reverse umgekehrt (Z–A bzw. älteste zuerst); Lieder ohne Titel/Interpret bzw. nie gespielte
  *                bleiben am Ende
+ * @param counts Lied-ID -> wie oft gespielt (für „Oft gespielt“)
  */
-export function sortSongs(songs, mode = 'title', played = {}, reverse = false) {
-  const sorted = sortForward(songs, mode, played);
+export function sortSongs(songs, mode = 'title', played = {}, reverse = false, counts = {}) {
+  const sorted = sortForward(songs, mode, played, counts);
   if (!reverse) return sorted;
-  const missing = (s) => (mode === 'artist' ? !s.artist : mode === 'played' ? !played[s.id] : mode === 'title' ? !titleOf(s) : mode === 'number' ? !s.number : false);
+  const missing = (s) => (mode === 'artist' ? !s.artist : mode === 'played' ? !played[s.id] : mode === 'title' ? !titleOf(s)
+    : mode === 'number' ? !s.number : mode === 'often' ? !playCount(s.id, counts, played) : false);
   return [...sorted.filter((s) => !missing(s)).reverse(), ...sorted.filter(missing)];
 }
 
@@ -35,10 +38,34 @@ export function sortSongs(songs, mode = 'title', played = {}, reverse = false) {
 export function sortDirectionLabel(mode, reverse = false) {
   if (mode === 'updated' || mode === 'played') return reverse ? 'älteste zuerst' : 'neueste zuerst';
   if (mode === 'number') return reverse ? '9–1' : '1–9';
+  if (mode === 'often') return reverse ? 'selten zuerst' : 'oft zuerst';
   return reverse ? 'Z–A' : 'A–Z';
 }
 
-function sortForward(songs, mode, played) {
+/**
+ * Wie oft ein Lied im Spielmodus gespielt wurde. Lieder, die vor der Zählung schon gespielt wurden
+ * (nur „zuletzt gespielt“ bekannt), zählen einmal.
+ * @param {string} id
+ * @param {Record<string, number>} counts
+ * @param {Record<string, string>} [played]
+ */
+export function playCount(id, counts = {}, played = {}) {
+  return Number(counts[id]) || (played[id] ? 1 : 0);
+}
+
+/** Wieder gespielt erst nach dieser Pause – Hin- und Herblättern im Spielmodus zählt nicht mehrfach. */
+export const PLAY_GAP = 60 * 60 * 1000;
+
+/**
+ * Zählt das Öffnen im Spielmodus als neues Spielen?
+ * @param {string} [last]  zuletzt gespielt (ISO)
+ * @param {number} [now]
+ */
+export function countsAsPlay(last, now = Date.now()) {
+  return !last || now - Date.parse(last) >= PLAY_GAP || Number.isNaN(Date.parse(last));
+}
+
+function sortForward(songs, mode, played, counts = {}) {
   const list = [...songs];
   switch (mode) {
     case 'artist':
@@ -53,6 +80,10 @@ function sortForward(songs, mode, played) {
     case 'played': {
       const t = (s) => (played[s.id] ? new Date(played[s.id]).getTime() : 0);
       return list.sort((a, b) => t(b) - t(a) || byTitle(a, b));
+    }
+    case 'often': {
+      const n = (s) => playCount(s.id, counts, played);
+      return list.sort((a, b) => n(b) - n(a) || byTitle(a, b));
     }
     default:
       return list.sort(byTitle);

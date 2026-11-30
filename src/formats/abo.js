@@ -52,7 +52,8 @@ export function buildAboPayload(songs, setlists, meta, now = new Date().toISOStr
     songs: list,
     setlists: (setlists || []).filter((s) => !s.deletedAt).map((s) => ({
       id: s.id, name: s.name, createdAt: s.createdAt, updatedAt: s.updatedAt, deletedAt: null,
-      items: (s.items || []).filter((i) => ids.has(i.songId)).map((i) => ({ songId: i.songId, transpose: i.transpose ?? null, note: '' })),
+      items: (s.items || []).filter((i) => ids.has(i.songId) || (!i.songId && i.text))
+        .map((i) => (i.songId ? { songId: i.songId, transpose: i.transpose ?? null, note: '' } : { songId: '', text: i.text })),
     })),
   };
 }

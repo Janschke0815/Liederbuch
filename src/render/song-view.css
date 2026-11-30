@@ -225,3 +225,4 @@
 .abc-play.playing { background: var(--chord-color); color: #fff; }
 .abc-harp { color: var(--harp-color, #1565c0); border-color: currentColor; font-size: .78em; font-family: var(--chord-font); font-weight: 700; }
 @media print { .abc-play, .abc-harp { display: none; } }
+.song-copyright { clear: both; margin-top: 1.2em; font-family: var(--chord-font); font-size: 0.7em; color: var(--label-color); }

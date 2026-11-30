@@ -11,6 +11,7 @@ import { renderScores, stopAbc } from './render/abc-view.js';
 import { applySettings, diagramOptions, loadSettings, saveSettings } from './settings/settings.js';
 import { metronome, beatsPerBar } from './metronome.js';
 import { prefs } from './prefs.js';
+import { countsAsPlay, playCount } from './core/song-list.js';
 import { SHORTCUTS, findShortcut } from './ui/shortcuts.js';
 import {
   durationSeconds, pixelsPerSecond, secondsPerPage,
@@ -227,8 +228,12 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
     if (!song) return;
     stopAbc(); // Melodie des vorigen Liedes nicht weiterspielen
     const transpose = await renderSheet();
-    // zuletzt gespielt (für die Sortierung der Liste)
-    if (song.id) prefs.setIn('playedAt', song.id, new Date().toISOString());
+    // zuletzt gespielt und wie oft (Sortierung „Zuletzt“ bzw. „Oft gespielt“); erneut erst nach einer Stunde
+    if (song.id) {
+      const played = prefs.get('playedAt');
+      if (countsAsPlay(played[song.id])) prefs.setIn('playCount', song.id, playCount(song.id, prefs.get('playCount'), played) + 1);
+      prefs.setIn('playedAt', song.id, new Date().toISOString());
+    }
     songZoom = song.id ? Number(prefs.get('playZoomSong')[song.id]) || 0 : 0;
     applyZoom();
     const next = index < entries.length - 1 ? await repo.get(entries[index + 1].id) : null;
