@@ -310,7 +310,9 @@ Die **Dauer** bestimmt, wie schnell der Spielmodus scrollt (ohne Angabe: 3 Minut
 Capo und Takt erscheinen im Liedkopf (auch im Druck) und als Kennzeichen über der Vorschau;
 beim Import aus Ultimate Guitar werden „Capo“, „Time“ und „Tempo“ erkannt.
 
-Eigene Angaben stehen nach ChordPro-Art als `{meta: name wert}` im Lied – andere Programme lesen sie mit:
+Seltener Gebrauchtes steckt unten in der Liedinfo unter **Erweitert** (eingeklappt; daneben steht, was gesetzt ist):
+**Nr.**, **Spalten**, **Ablauf** und **Link zum Anhören**. Eigene Angaben stehen nach ChordPro-Art als
+`{meta: name wert}` im Lied – andere Programme lesen sie mit:
 
 - **Nr.** (`{meta: number 34}`): Liednummer wie im gedruckten Liederbuch – vor dem Titel, in der Liste, im
   Inhaltsverzeichnis; die Liste lässt sich danach sortieren, die Suche findet „34“. Im Druckdialog vergibt

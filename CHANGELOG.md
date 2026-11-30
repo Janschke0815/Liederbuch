@@ -14,7 +14,7 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
   deinen Griffen („Was kann ich spielen?“), sein Griffbild verschwindet. Abschaltbar unter Einstellungen →
   Anzeigen.
 - **Ukulele und Linkshänder:** Griffbilder auch für Ukulele (GCEA) und gespiegelt für Linkshänder.
-- **Liednummern:** Feld „Nr.“ in der Liedinfo (Expertenmodus) – steht vor dem Titel, in der Liste und im
+- **Liednummern:** Feld „Nr.“ in der Liedinfo unter „Erweitert“ (Expertenmodus) – steht vor dem Titel, in der Liste und im
   Inhaltsverzeichnis; nach Nummer sortieren, „34“ in der Suche findet das Lied. Im Druckdialog nummeriert
   „Nummerieren“ die ausgewählten Lieder der Reihe nach.
 - **Link zum Anhören** (z. B. YouTube) in der Liedinfo: „▶ Anhören“ im Lied, im Druck als QR-Code.
@@ -24,6 +24,8 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
   Vorschau und Spielmodus zeigen das ganze Lied in diesem Ablauf.
 - **Setlisten mit Datum und 📌 Anheften:** Die Übersicht zeigt angeheftete oben, dann nach Datum.
 - **Erinnerung an die Sicherung**, wenn die Lieder nur in diesem Browser liegen (ohne Cloud-Abgleich).
+- **Liedinfo aufgeräumt:** Nr., Spalten, Ablauf und Link zum Anhören stecken unten unter „Erweitert“ –
+  eingeklappt, daneben steht, was gesetzt ist.
 
 ## 2.9.0 – 28.11.2026 · Einfache Ansicht und Expertenmodus
 

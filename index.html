@@ -302,23 +302,28 @@
           <label data-expert>Tempo <input data-meta="tempo" type="number" min="20" max="320" step="1" placeholder="bpm"></label>
           <label data-expert title="Liedlänge in Minuten:Sekunden – so schnell scrollt der Spielmodus (ohne Angabe: 3 Minuten)">Dauer
             <input data-meta="duration" autocomplete="off" placeholder="z. B. 3:20" pattern="\d{1,3}(:[0-5]?\d)?"></label>
-          <label data-expert title="Spalten dieses Liedes im Druck – geht vor Einstellungen → Druck → Spalten">Spalten
-            <select data-meta="columns">
-              <option value="">wie Einstellung</option>
-              <option value="1">einspaltig</option>
-              <option value="2">zweispaltig</option>
-            </select>
-          </label>
-          <label data-expert title="Liednummer wie im gedruckten Liederbuch – steht vor dem Titel, in der Liste und im Inhaltsverzeichnis">Nr.
-            <input data-meta="number" autocomplete="off" inputmode="numeric" placeholder="z. B. 34"></label>
-          <label class="meta-full" data-expert title="Reihenfolge der Abschnitte: S1, S2 … = Strophen, R = Refrain, B = Bridge oder der Name eines Abschnitts. Vorschau und Spielmodus zeigen das Lied in diesem Ablauf.">Ablauf
-            <input data-meta="order" autocomplete="off" placeholder="z. B. S1 R S2 R B R (leer = wie geschrieben)"></label>
-          <label class="meta-full" title="Zum Anhören, z. B. ein YouTube-Video – „▶ Anhören“ im Lied, im Druck als QR-Code">Link zum Anhören
-            <input data-meta="link" type="url" autocomplete="off" placeholder="z. B. https://www.youtube.com/watch?v=…"></label>
           <label class="meta-full">Tags <input id="meta-tags" list="dl-tags" placeholder="z. B. Lagerfeuer, Weihnachten (mit Komma trennen)" autocomplete="off"></label>
           <label class="meta-full">Notiz <small>– privat, erscheint in Vorschau und Spielmodus, nicht im Druck</small>
             <textarea id="meta-note" rows="2" placeholder="z. B. Anschlag, Einsatz, wer singt …"></textarea>
           </label>
+          <details id="meta-more" class="meta-more meta-full">
+            <summary>Erweitert <span id="meta-more-summary" class="meta-summary"></span></summary>
+            <div class="meta-grid">
+              <label data-expert title="Liednummer wie im gedruckten Liederbuch – steht vor dem Titel, in der Liste und im Inhaltsverzeichnis">Nr.
+                <input data-meta="number" autocomplete="off" inputmode="numeric" placeholder="z. B. 34"></label>
+              <label data-expert title="Spalten dieses Liedes im Druck – geht vor Einstellungen → Druck → Spalten">Spalten
+                <select data-meta="columns">
+                  <option value="">wie Einstellung</option>
+                  <option value="1">einspaltig</option>
+                  <option value="2">zweispaltig</option>
+                </select>
+              </label>
+              <label class="meta-full" data-expert title="Reihenfolge der Abschnitte: S1, S2 … = Strophen, R = Refrain, B = Bridge oder der Name eines Abschnitts. Vorschau und Spielmodus zeigen das Lied in diesem Ablauf.">Ablauf
+                <input data-meta="order" autocomplete="off" placeholder="z. B. S1 R S2 R B R (leer = wie geschrieben)"></label>
+              <label class="meta-full" title="Zum Anhören, z. B. ein YouTube-Video – „▶ Anhören“ im Lied, im Druck als QR-Code">Link zum Anhören
+                <input data-meta="link" type="url" autocomplete="off" placeholder="z. B. https://www.youtube.com/watch?v=…"></label>
+            </div>
+          </details>
         </div>
         <datalist id="dl-tags"></datalist>
         <datalist id="dl-times"><option>4/4</option><option>3/4</option><option>6/8</option><option>2/4</option><option>2/2</option><option>12/8</option><option>5/4</option><option>7/8</option></datalist>

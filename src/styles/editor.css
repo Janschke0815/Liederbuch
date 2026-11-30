@@ -42,6 +42,13 @@
 .meta-grid textarea { font: inherit; font-size: .95rem; padding: .35em .5em; border: 1px solid var(--border-strong); border-radius: var(--radius); resize: vertical; color: var(--text); background: var(--surface); }
 .meta-grid input, .meta-grid select { font-size: .95rem; width: 100%; color: var(--text); }
 .meta-grid select { min-height: 2rem; padding: .2em .5em; }
+/* „Erweitert“ in der Liedinfo: Nr., Spalten, Ablauf, Link – eingeklappt, Zusammenfassung daneben */
+.meta-more { border-top: 1px dashed var(--border); padding-top: .2em; }
+.meta-more > summary { font-weight: 600; font-size: .8rem; color: var(--muted); }
+.song-meta .meta-more > summary::before { transform: none; }
+.song-meta .meta-more[open] > summary::before { transform: rotate(90deg); }
+.song-meta[open] .meta-more:not([open]) .meta-summary { display: inline; }
+.meta-more > .meta-grid { padding-bottom: .2em; }
 .meta-grid input:invalid { border-color: var(--accent); } /* z. B. Dauer „3,20“ statt „3:20“ */
 .capo-help { grid-column: span 2; justify-self: start; font-size: .85em; min-height: 1.6rem; padding: 0; }
 

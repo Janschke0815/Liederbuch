@@ -232,6 +232,11 @@ function fillMeta() {
     m.number && `Nr. ${m.number}`, m.key && `Tonart ${m.key}`, capo > 0 && `Capo ${capo}`, m.time && `${m.time}-Takt`, m.tempo && `${m.tempo} bpm`, m.duration && (m.duration.includes(':') ? `${m.duration} min` : `${m.duration} s`),
     m.columns === '2' && 'zweispaltig', m.columns === '1' && 'einspaltig',
   ].filter(Boolean).join(' · ');
+  // „Erweitert“ eingeklappt: zeigen, was darin gesetzt ist
+  $('#meta-more-summary').textContent = [
+    m.number && `Nr. ${m.number}`, m.columns === '2' && 'zweispaltig', m.columns === '1' && 'einspaltig',
+    m.order && `Ablauf ${m.order}`, m.link && 'Link',
+  ].filter(Boolean).join(' · ');
   const capoChip = $('#capo-chip');
   capoChip.hidden = !(capo > 0);
   capoChip.textContent = `Capo ${m.capo}`;
