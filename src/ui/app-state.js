@@ -21,6 +21,11 @@ import { openIdbStore } from '../storage/stores.js';
 export const book = activeBook();
 export const repo = new SongRepository(await openIdbStore(book.dbName));
 export const sets = new SetlistRepository(await openIdbStore(book.dbName, 'setlists'));
+// Lieder liegen im Speicher (SongRepository): wer zurück in die App kommt, könnte sie in einem anderen Tab
+// geändert haben – dann beim nächsten Lesen frisch aus der Datenbank
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) repo.invalidate();
+});
 
 /**
  * Nur lesen (Text ändern, anlegen, löschen gesperrt): abonniertes Liederbuch oder ein in Google Drive

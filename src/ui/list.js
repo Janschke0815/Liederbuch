@@ -191,9 +191,22 @@ export function refreshList() {
   });
   return pending;
 }
-repo.addEventListener('change', () => refreshList());
+// Eigene Änderung an einem Lied (z. B. Speichern beim Tippen): nur neu zeichnen, wenn sich etwas ändert,
+// das die Liste zeigt oder nach dem sie filtert bzw. sortiert – bei großen Liederbüchern sonst alle 0,5 s
+// die ganze Liste
+repo.addEventListener('change', (e) => {
+  const quiet = e.detail?.listChanged === false && !search.value && !chordFilterActive() && sortSelect.value !== 'updated';
+  if (!quiet) refreshList();
+});
 onChordFilterChange(refreshList);
-addEventListener('songopened', () => refreshList());
+// Anderes Lied geöffnet: nur die Markierung umsetzen (steht es nicht in der Liste, doch neu zeichnen)
+addEventListener('songopened', () => {
+  const id = state.current?.id;
+  for (const b of $$('.song-item.active', listEl)) b.classList.remove('active');
+  const btn = id && [...listEl.querySelectorAll('.song-item')].find((b) => b.dataset.id === id);
+  if (btn) btn.classList.add('active');
+  else if (id) refreshList();
+});
 
 /** Suche leeren (z. B. nach dem Anlegen eines Liedes, damit es sichtbar ist). */
 export function clearSearch() {

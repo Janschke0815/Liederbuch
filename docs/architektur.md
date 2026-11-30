@@ -55,6 +55,12 @@ flowchart TD
 
 **Setliste** (Speicher `setlists`): `{ id, name, items: [{ songId, transpose, note }], createdAt, updatedAt, deletedAt }`.
 
+**Zwischenspeicher:** `SongRepository` liest die Lieder einmal aus IndexedDB und hält sie im Speicher
+(samt vorbereitetem Suchtext je Lied); jeder Schreibvorgang über den Store verwirft ihn, ebenso `invalidate()`
+(beim Zurückkehren in die App, falls ein anderer Tab etwas geändert hat). `change` sagt bei `update` mit
+`detail.listChanged`, ob sich etwas geändert hat, das die Liederliste zeigt – sonst zeichnet sie sich nicht neu.
+Ein anderes Lied öffnen setzt in der Liste nur die Markierung um.
+
 Gelöscht wird **weich**: `deletedAt` wird gesetzt, der Datensatz bleibt als „Grabstein“, damit der Abgleich die
 Löschung an andere Geräte weitergeben kann. Im Papierkorb lässt er sich wiederherstellen.
 
@@ -71,7 +77,7 @@ sequenceDiagram
   participant S as SyncEngine
   E->>E: Tippen: Vorschau sofort neu (renderPreview)
   E->>R: 0,5 s nach der letzten Taste: update(id, {chordpro})
-  R-->>L: Ereignis „change“ -> Liste neu zeichnen
+  R-->>L: Ereignis „change“ -> Liste neu zeichnen (nur wenn Titel, Tags o. Ä. betroffen)
   R-->>S: Ereignis „change“ -> Abgleich in Kürze
   S->>S: lesen, zusammenführen (neuestes updatedAt gewinnt), schreiben
   S-->>R: applyRemote(Änderungen anderer Geräte)

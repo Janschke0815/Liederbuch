@@ -104,23 +104,76 @@ export function isNewer(a, b, slim = slimRecord) {
   return JSON.stringify(slim(a)) > JSON.stringify(slim(b));
 }
 
+/** Felder, die in der Liederliste zu sehen sind oder ihre Reihenfolge bestimmen (Titel, Tags, Tonart …). */
+const LIST_FIELDS = ['title', 'artist', 'sortTitle', 'number', 'key', 'transpose', 'deletedAt'];
+
+/** Ändert sich durch die Änderung etwas, das die Liederliste zeigt? */
+const listFieldsChanged = (a, b) =>
+  LIST_FIELDS.some((k) => (a?.[k] ?? null) !== (b?.[k] ?? null)) || (a?.tags || []).join('\n') !== (b?.tags || []).join('\n');
+
+const STORE_WRITES = new Set(['put', 'putMany', 'delete', 'clear']);
+
 /**
- * Ereignisse: "change" bei eigenen Änderungen, "remote-change" (detail: ids) wenn
- * Änderungen von anderen Geräten übernommen wurden.
+ * Ereignisse: "change" bei eigenen Änderungen (detail bei update: {id, listChanged} – listChanged false,
+ * wenn sich nur Liedtext, Notiz o. Ä. geändert hat, nicht was die Liste zeigt), "remote-change" (detail: ids)
+ * wenn Änderungen von anderen Geräten übernommen wurden.
+ *
+ * Die Lieder bleiben nach dem ersten Lesen im Speicher (bei großen Liederbüchern sonst bei jedem Neuzeichnen
+ * der Liste alle aus IndexedDB); jeder Schreibvorgang verwirft den Zwischenspeicher, invalidate() ebenso.
  */
 export class SongRepository extends EventTarget {
+  #cache = null; // Lieder ohne Grabsteine, wie #live sie liefert
+  #gen = 0; // zählt Schreibvorgänge – ein Lesen, das einen überlappt, wird nicht gemerkt
+  #search = new WeakMap(); // Datensatz -> vorbereiteter Suchtext
+
   constructor(store, { now = () => new Date().toISOString(), newId = defaultId } = {}) {
     super();
-    this.store = store;
     this.now = now;
     this.newId = newId;
+    // Schreiben über den Store (auch aus Methoden dieser Klasse) verwirft den Zwischenspeicher
+    this.store = new Proxy(store, {
+      get: (target, prop) => {
+        const v = target[prop];
+        if (typeof v !== 'function') return v;
+        if (!STORE_WRITES.has(prop)) return v.bind(target);
+        return (...args) => {
+          this.invalidate();
+          return Promise.resolve(v.apply(target, args)).finally(() => this.invalidate());
+        };
+      },
+    });
+  }
+
+  /** Zwischenspeicher verwerfen – z. B. wenn ein anderer Tab dieselbe Datenbank geändert haben kann. */
+  invalidate() {
+    this.#gen++;
+    this.#cache = null;
   }
 
   async #live() {
+    if (this.#cache) return this.#cache;
+    const gen = this.#gen;
     // ältere Datensätze haben noch keine Tags, Liednummer bzw. Tonart -> aus dem Text ableiten
-    return (await this.store.getAll())
+    const songs = (await this.store.getAll())
       .filter((s) => !s.deletedAt)
       .map((s) => (Array.isArray(s.tags) && typeof s.number === 'string' && typeof s.key === 'string' ? s : { ...s, ...deriveSummary(s.chordpro) }));
+    if (gen === this.#gen) this.#cache = songs;
+    return songs;
+  }
+
+  /** Suchtext eines Liedes (vereinfacht), einmal berechnet und gemerkt. */
+  #searchText(s) {
+    let t = this.#search.get(s);
+    if (!t) {
+      const title = normalize(s.title);
+      t = {
+        head: normalize(`${s.title} ${s.artist} ${s.tags.join(' ')}`),
+        abbrev: [initials(title), initials(normalize(firstLine(s.chordpro)))],
+        body: null, // Liedtext erst bei Bedarf (nur wenn Titel usw. nicht passen)
+      };
+      this.#search.set(s, t);
+    }
+    return t;
   }
 
   /** Alle verwendeten Tags mit Anzahl, alphabetisch. */
@@ -182,7 +235,7 @@ export class SongRepository extends EventTarget {
       query = byKey.rest;
     }
     const q = normalize(query.trim());
-    if (!q) return SongRepository.sort(songs);
+    if (!q) return SongRepository.sort([...songs]); // Kopie: songs ist der Zwischenspeicher
     const words = q.split(/\s+/);
     const matches = (text) => words.every((w) => text.includes(w));
     const head = [];
@@ -194,9 +247,10 @@ export class SongRepository extends EventTarget {
     const exact = songs.filter((s) => s.number && normalize(s.number) === q);
     for (const s of songs) {
       if (exact.includes(s)) continue;
-      if (matches(normalize(`${s.title} ${s.artist} ${s.tags.join(' ')}`))) head.push(s);
-      else if (abbrev && (initials(normalize(s.title)).startsWith(q) || initials(normalize(firstLine(s.chordpro))).startsWith(q))) short.push(s);
-      else if (matches(normalize(lyricsText(s.chordpro)))) body.push(s);
+      const t = this.#searchText(s);
+      if (matches(t.head)) head.push(s);
+      else if (abbrev && t.abbrev.some((a) => a.startsWith(q))) short.push(s);
+      else if (matches((t.body ??= normalize(lyricsText(s.chordpro))))) body.push(s);
     }
     return [...exact, ...SongRepository.sort(head), ...SongRepository.sort(short), ...SongRepository.sort(body)];
   }
@@ -236,8 +290,8 @@ export class SongRepository extends EventTarget {
     });
   }
 
-  #changed() {
-    this.dispatchEvent(new Event('change'));
+  #changed(detail = null) {
+    this.dispatchEvent(new CustomEvent('change', { detail }));
   }
 
   // Schreibvorgänge nacheinander ausführen: sonst lesen zwei gleichzeitige Änderungen
@@ -267,7 +321,7 @@ export class SongRepository extends EventTarget {
       if ('accidentals' in changes) rec.accidentals = changes.accidentals;
       if ('note' in changes) rec.note = String(changes.note ?? '').slice(0, 2000);
       await this.store.put(rec);
-      this.#changed();
+      this.#changed({ id, listChanged: listFieldsChanged(old, rec) });
       return rec;
     });
   }
@@ -380,7 +434,7 @@ export class SongRepository extends EventTarget {
 
   /** Alle Lieder und den Papierkorb als Sicherung ({format, version, songs, trash}). */
   async exportData() {
-    const songs = SongRepository.sort(await this.#live()).map(
+    const songs = SongRepository.sort([...(await this.#live())]).map(
       ({ id, chordpro, transpose, accidentals, note, createdAt, updatedAt }) =>
         ({ id, chordpro, transpose, accidentals, note: note || '', createdAt, updatedAt }),
     );

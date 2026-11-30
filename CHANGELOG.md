@@ -8,6 +8,13 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.2 – 30.11.2026 · Schneller mit vielen Liedern
+
+- **Große Liederbücher laufen flüssiger:** Ein Lied öffnen setzt in der Liste nur noch die Markierung um, statt
+  die ganze Liste neu aufzubauen. Beim Tippen im Editor bleibt die Liste stehen – neu gezeichnet wird sie nur,
+  wenn sich Titel, Interpret, Tags, Nummer oder Tonart ändern.
+- **Suche schneller:** Die Lieder bleiben im Speicher, der Suchtext jedes Liedes wird nur einmal vorbereitet.
+
 ## 2.11.1 – 30.11.2026 · Akkorde über Gitarren-Tabs
 
 - **Akkorde über Tabs:** Im Tab-Abschnitt darf jetzt eine Zeile nur mit Akkorden stehen, z. B. `G       C` über

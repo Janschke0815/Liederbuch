@@ -75,10 +75,18 @@ Inhalt, damit alle Geräte zum selben Ergebnis kommen.
 
 ### `class SongRepository extends EventTarget`
 
-Ereignisse: "change" bei eigenen Änderungen, "remote-change" (detail: ids) wenn
-Änderungen von anderen Geräten übernommen wurden.
+Ereignisse: "change" bei eigenen Änderungen (detail bei update: {id, listChanged} – listChanged false,
+wenn sich nur Liedtext, Notiz o. Ä. geändert hat, nicht was die Liste zeigt), "remote-change" (detail: ids)
+wenn Änderungen von anderen Geräten übernommen wurden.
+
+Die Lieder bleiben nach dem ersten Lesen im Speicher (bei großen Liederbüchern sonst bei jedem Neuzeichnen
+der Liste alle aus IndexedDB); jeder Schreibvorgang verwirft den Zwischenspeicher, invalidate() ebenso.
 
 #### `new SongRepository(store, { now = ()`
+
+#### `invalidate()`
+
+Zwischenspeicher verwerfen – z. B. wenn ein anderer Tab dieselbe Datenbank geändert haben kann.
 
 #### `async tags()`
 

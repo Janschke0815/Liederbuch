@@ -214,3 +214,68 @@ describe('Rückgängig nach Löschen', () => {
     expect((await repo.list()).length).toBe(1);
   });
 });
+
+describe('Speicher: Zwischenspeicher für große Liederbücher', () => {
+  it('liest die Lieder nur einmal; jede Änderung (auch über repo.store) wird sofort sichtbar', async () => {
+    const store = createMemoryStore();
+    let reads = 0;
+    const getAll = store.getAll.bind(store);
+    store.getAll = () => { reads++; return getAll(); };
+    const repo = makeRepo(store);
+    const a = await repo.create('{title: Alpha}');
+    await repo.list();
+    await repo.list({ query: 'alp' });
+    await repo.tags();
+    expect(reads).toBe(1);
+    await repo.update(a.id, { chordpro: '{title: Beta}' });
+    expect((await repo.list()).map((s) => s.title)).toEqual(['Beta']);
+    await repo.applyRemote([{ id: 'x', chordpro: '{title: Gamma}', updatedAt: '2099-01-01T00:00:00.000Z' }]);
+    expect((await repo.list()).map((s) => s.title)).toEqual(['Beta', 'Gamma']);
+    await repo.store.put({ id: 'y', chordpro: '{title: Delta}', title: 'Delta', artist: '', tags: [], number: '', key: '' });
+    expect((await repo.list()).length).toBe(3);
+  });
+
+  it('invalidate() liest neu (z. B. nach Änderungen in einem anderen Tab)', async () => {
+    const store = createMemoryStore();
+    const repo = makeRepo(store);
+    await repo.create('{title: Alpha}');
+    await repo.list();
+    await store.put({ id: 'z', chordpro: '{title: Beta}', title: 'Beta', artist: '', tags: [], number: '', key: '' }); // wie ein zweiter Tab
+    expect((await repo.list()).length).toBe(1);
+    repo.invalidate();
+    expect((await repo.list()).length).toBe(2);
+  });
+
+  it('die Liste von list() lässt sich ändern, ohne den Zwischenspeicher zu stören', async () => {
+    const repo = makeRepo();
+    await repo.create('{title: B}');
+    await repo.create('{title: A}');
+    const l = await repo.list();
+    l.reverse().pop();
+    expect((await repo.list()).map((s) => s.title)).toEqual(['A', 'B']);
+  });
+
+  it('Suche nach Liedtext und Kürzel nach einer Änderung mit dem neuen Text', async () => {
+    const repo = makeRepo();
+    const a = await repo.create('{title: Come Thou Fount}\nalte Zeile');
+    expect((await repo.list({ query: 'alte' })).length).toBe(1);
+    expect((await repo.list({ query: 'ctf' })).length).toBe(1);
+    await repo.update(a.id, { chordpro: '{title: Amazing Grace}\nneue Zeile' });
+    expect((await repo.list({ query: 'alte' })).length).toBe(0);
+    expect((await repo.list({ query: 'neue' })).length).toBe(1);
+    expect((await repo.list({ query: 'ag' })).length).toBe(1);
+  });
+
+  it('„change“ sagt, ob sich etwas geändert hat, das die Liste zeigt', async () => {
+    const repo = makeRepo();
+    const a = await repo.create('{title: A}\nText');
+    const seen = [];
+    repo.addEventListener('change', (e) => seen.push(e.detail?.listChanged));
+    await repo.update(a.id, { chordpro: '{title: A}\nanderer Text' });
+    await repo.update(a.id, { note: 'Notiz' });
+    await repo.update(a.id, { chordpro: '{title: B}\nanderer Text' });
+    await repo.update(a.id, { chordpro: '{title: B}\n{tag: Neu}\nanderer Text' });
+    await repo.update(a.id, { transpose: 2 });
+    expect(seen).toEqual([false, false, true, true, true]);
+  });
+});
