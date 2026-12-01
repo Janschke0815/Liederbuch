@@ -30,7 +30,7 @@ describe('Noten im ABC-Text ändern', () => {
   });
 
   it('Beschreibung und Kopie', () => {
-    expect([describeNote('^F2', 1 / 8), describeNote('B3', 1 / 8), describeNote('z', 1 / 4)]).toEqual(['Fis, Viertel', 'H, Viertel punktiert', 'Pause, Viertel']);
+    expect([describeNote('^F2', 1 / 8), describeNote('B3', 1 / 8), describeNote('z', 1 / 4)]).toEqual(['Fis – Viertelnote', 'H – punktierte Viertelnote', 'Viertelpause']);
     expect(copyNote('"G"!trill!^c2-')).toBe('^c2');
   });
 

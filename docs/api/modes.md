@@ -14,7 +14,7 @@ Funktionsumfang: einfache Ansicht oder Expertenmodus, Mundharmonika-Werkzeuge an
 Die Schalter hängen als Attribute an <html> (data-mode-simple, data-mode-noharp); das CSS dazu steht in styles/base.css. Bei jeder Änderung gibt es das Ereignis „modeschange“ auf window.
 
 **Benutzt:** [`prefs.js`](prefs.md), [`settings/settings.js`](settings/settings.md)  
-**Benutzt von:** [`app.js`](app.md), [`context-menu.js`](context-menu.md), [`ui/context-menus.js`](ui/context-menus.md), [`ui/modes-ui.js`](ui/modes-ui.md)
+**Benutzt von:** [`app.js`](app.md), [`context-menu.js`](context-menu.md), [`ui/chord-tap.js`](ui/chord-tap.md), [`ui/context-menus.js`](ui/context-menus.md), [`ui/modes-ui.js`](ui/modes-ui.md)
 
 ## Exportiert
 

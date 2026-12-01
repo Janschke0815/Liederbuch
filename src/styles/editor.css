@@ -1,10 +1,14 @@
-/* Editor: Bausteine, Liedinfo, Speicherstatus. Umschalter „Text | Akkorde“ steht in chord-tap.css. */
+/* Editor: Bausteine, Liedinfo, Speicherstatus. Umschalter „Text | Antippen“ steht in chord-tap.css. */
 
 .pane-editor { border-right: 1px solid var(--border); background: var(--surface); }
 
 /* ---------- Knopfleiste ---------- */
 .snippets { display: flex; gap: .25em; min-width: 0; flex: 0 1 auto; overflow-x: auto; scrollbar-width: none; }
 .snippets::-webkit-scrollbar { display: none; }
+/* Editor: Bausteine umbrechen statt seitwärts scrollen – sonst sind „Hinweis“ und „?“ am Laptop abgeschnitten */
+.editor-bar { align-items: flex-start; }
+.editor-bar .spacer { display: none; } /* nähme sonst die halbe Breite – Bausteine in vier Zeilen */
+.editor-bar .snippets { flex: 1 1 0; flex-wrap: wrap; overflow: visible; row-gap: .25em; }
 .snippets button { flex: none; min-height: 1.9rem; padding: .15em .55em; font-size: .85em; border-color: var(--border); }
 .syntax-btn { font-weight: 700; min-width: 2rem; border-radius: 999px !important; }
 /* Speichern: Diskette, unten rechts daran der Speicherstand als Punkt (grün gespeichert, orange

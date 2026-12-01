@@ -19,14 +19,12 @@
 .set-pin { opacity: .35; filter: grayscale(1); }
 .set-pin[aria-pressed='true'] { opacity: 1; filter: none; }
 .set-row-date { font-size: .8em; color: var(--muted); }
-/* Schmal: Name über die ganze Zeile, Datum und 📌 darunter */
-@media (max-width: 520px) {
-  .set-head { flex-wrap: wrap; row-gap: 0; }
-  .set-head .set-name { flex: 1 1 calc(100% - 6em); }
-  #set-delete { order: 1; }
-  .set-date { order: 2; margin-left: 2.4em; }
-  .set-pin { order: 3; }
-}
+/* Name über die ganze Zeile, Datum und 📌 darunter – die Liederliste ist auch am PC schmal */
+.set-head { flex-wrap: wrap; row-gap: 0; }
+.set-head .set-name { flex: 1 1 calc(100% - 6em); }
+#set-delete { order: 1; }
+.set-date { order: 2; margin-left: 2.4em; }
+.set-pin { order: 3; }
 .set-name:hover, .set-name:focus { border-color: var(--border-strong) !important; background: var(--surface) !important; }
 .set-actions { display: flex; gap: .4em; padding: 0 .6em .5em; border-bottom: 1px solid var(--border); }
 .set-actions button { flex: 1; }

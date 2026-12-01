@@ -36,6 +36,7 @@
     <defs>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
       <symbol id="i-open" viewBox="0 0 24 24"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z"/></symbol>
       <symbol id="i-disk" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></symbol>
       <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
@@ -101,6 +102,9 @@
       </button>
       <button id="btn-open" type="button" title="ChordPro-, Text- oder Sicherungsdatei (.zip, .json) öffnen">
         <svg class="icon"><use href="#i-open"/></svg><span class="label">Datei öffnen</span>
+      </button>
+      <button id="btn-scan" type="button" title="Liedblatt als Foto, Scan, Bildschirmfoto oder PDF – Text und Akkorde werden auf diesem Gerät erkannt">
+        <svg class="icon"><use href="#i-camera"/></svg><span class="label">Foto oder PDF …</span>
       </button>
       <hr class="menu-sep">
       <button id="btn-sharewith" type="button" title="Liederbuch mit anderen teilen: gemeinsam bearbeiten oder nur zum Lesen (Abo)">
@@ -202,6 +206,7 @@
           </div>
           <button type="button" data-welcome="new"><svg class="icon"><use href="#i-plus"/></svg><span><strong>Lied schreiben</strong><small>Text tippen, Akkorde in [eckige Klammern]</small></span></button>
           <button type="button" data-welcome="import"><svg class="icon"><use href="#i-paste"/></svg><span><strong>Lied aus dem Netz einfügen</strong><small>Akkorde über dem Text, z. B. von Ultimate Guitar</small></span></button>
+          <button type="button" data-welcome="scan"><svg class="icon"><use href="#i-camera"/></svg><span><strong>Liedblatt fotografieren oder PDF</strong><small>Text und Akkorde werden erkannt, du prüfst vor dem Anlegen</small></span></button>
           <button type="button" data-welcome="open"><svg class="icon"><use href="#i-open"/></svg><span><strong>Datei oder Sicherung öffnen</strong><small>ChordPro, Text oder eine Liederbuch-Sicherung</small></span></button>
           <!-- Nur solange „Mundharmonika“ aus ist (ui/modes-ui.js) -->
           <button type="button" data-welcome="harp" data-harp-off-only><span class="icon welcome-harp-icon" aria-hidden="true">♪</span><span><strong>Mit Mundharmonika starten</strong><small>Harp-Tabs wie [4] [-4] anzeigen, Harp-Hilfe und Harp-Einstellungen einschalten</small></span></button>
@@ -268,7 +273,7 @@
           <!-- Handy: Text bearbeiten oder Akkorde per Antippen setzen (ui/chord-tap.js); am PC ausgeblendet -->
           <div class="edit-mode" role="radiogroup" aria-label="Bearbeiten">
             <button type="button" role="radio" data-edit="text" aria-checked="true">Text</button>
-            <button type="button" role="radio" data-edit="chords" aria-checked="false" aria-label="Akkorde"><span class="lbl-long">Akkorde</span><span class="lbl-short">Akk.</span></button>
+            <button type="button" role="radio" data-edit="chords" aria-checked="false" aria-label="Antippen: Akkorde setzen, Noten ändern"><span class="lbl-long">Antippen</span><span class="lbl-short">✎</span></button>
           </div>
         </div>
         <span class="spacer"></span>
@@ -344,10 +349,10 @@
         <button id="btn-play" type="button" class="play-btn" title="Spielmodus: Vollbild, automatisch scrollen, Pedal (F)">
           <svg class="icon"><use href="#i-stage"/></svg><span class="label">Spielen</span>
         </button>
-        <!-- PC: Akkorde per Antippen in der Vorschau (am Handy unter Bearbeiten → Akkorde) -->
+        <!-- PC: per Antippen ändern in der Vorschau – Akkorde, Harp-Tabs, Noten (am Handy unter Bearbeiten → Antippen) -->
         <button type="button" id="btn-chordtap" class="chordtap-btn" aria-pressed="false" hidden
-                title="Akkorde setzen: aufs Lied tippen, um an der Stelle einen Akkord zu setzen, zu ändern oder zu entfernen">
-          <span class="chordtap-icon" aria-hidden="true">[A]</span><span class="label">Akkorde</span>
+                title="Antippen und ändern: aufs Lied tippen, um einen Akkord zu setzen, zu ändern oder zu entfernen – oder auf eine Note, um sie zu ändern">
+          <span class="chordtap-icon" aria-hidden="true">✎</span><span class="label">Antippen</span>
         </button>
         <span class="spacer"></span>
         <!-- Jeder Wert mit kleiner Überschrift darüber (.vb-cap), damit man ohne Vorwissen versteht, was er ist -->
@@ -406,8 +411,11 @@
       <header class="dialog-head">
         <h2>Text einfügen</h2>
         <p class="hint">Akkorde über dem Text, z. B. aus Ultimate Guitar, oder ChordPro. Titel und Interpret werden aus der Kopfzeile erkannt („… Chords by …“, „Interpret – Titel“). Mehrere Lieder auf einmal: mit einer Linie <code>---</code> trennen. Tipp: Text einfach mit Strg+V irgendwo in die App einfügen – auch ein Bildschirmfoto.
-          <button type="button" id="imp-scan" class="link-btn" title="Liedblatt als Foto, Scan, Bildschirmfoto oder PDF – der Text wird auf diesem Gerät erkannt">Aus Bild oder PDF …</button>
           <button type="button" id="imp-bookmark" class="link-btn" data-expert>Direkt von Ultimate Guitar übernehmen …</button></p>
+        <div class="import-sources">
+          <button type="button" id="imp-scan" title="Liedblatt als Foto, Scan, Bildschirmfoto oder PDF – der Text wird auf diesem Gerät erkannt"><svg class="icon"><use href="#i-camera"/></svg>Foto oder PDF …</button>
+          <span class="hint">Liedblatt als Foto, Scan oder PDF – Text und Akkorde werden erkannt</span>
+        </div>
         <input id="scan-input" type="file" multiple hidden accept=".pdf,application/pdf,image/*">
       </header>
       <div class="dialog-body import-body">

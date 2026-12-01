@@ -7,7 +7,8 @@
 .chordtap-icon { font-family: ui-monospace, Consolas, monospace; color: var(--accent); font-weight: 700; }
 .chordtap-btn[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .chordtap-btn[aria-pressed='true'] .chordtap-icon { color: inherit; }
-@container preview (max-width: 560px) {
+.chordtap-btn[aria-pressed='true']:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+@container preview (max-width: 380px) {
   .chordtap-btn .label { display: none; }
 }
 
@@ -93,14 +94,16 @@
   .pane-editor[data-edit='chords'] > :is(.song-meta, #editor) { display: none; }
   .pane-editor[data-edit='chords'] #chord-hint-edit { display: flex; margin: 0 .6em .4em; border-radius: 8px; border: 0; }
   .pane-editor[data-edit='chords'] .chord-view { display: block; flex: 1; min-height: 0; overflow: auto; background: var(--sheet); }
-  .chord-view .block--abc { display: none; } /* Noten: hier setzt man keine Akkorde */
   .chord-view .sheet { min-height: 100%; padding-bottom: 14rem; } /* Platz, damit auch die letzten Zeilen über der Auswahl stehen können */
   /* Auswahl als Leiste unten über den Reitern, gut mit dem Daumen erreichbar */
   .chord-pick { left: 8px !important; right: 8px; top: auto !important; bottom: calc(3.6rem + env(safe-area-inset-bottom)); width: auto; }
 }
-@media (max-width: 360px) {
+/* Hinweis im Antippen-Modus: kurz, wo der lange nicht in eine Zeile passt */
+@media (max-width: 520px) {
   .hint-long { display: none; }
   .hint-short { display: inline; }
+}
+@media (max-width: 360px) {
   .editor-bar .snippets .edit-mode button { padding-inline: .45em; font-size: .74em; }
   .edit-mode .lbl-long { display: none; }
   .edit-mode .lbl-short { display: inline; } /* „Akk.“ wie im Spielmodus */

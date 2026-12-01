@@ -8,6 +8,22 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.11 – 01.12.2026 · Bedienung der neuen Funktionen verbessert
+
+- **Noten am Handy ändern:** In *Bearbeiten → Antippen* waren die Noten bisher ausgeblendet – jetzt stehen sie
+  dort und lassen sich antippen und ändern wie am PC.
+- **Noten leichter treffen:** Knapp neben die Note tippen reicht, es zählt die nächstgelegene.
+- **Der Modus heißt jetzt „Antippen“** (PC: Knopf **✎ Antippen** über der Vorschau, immer beschriftet; Handy:
+  *Text | Antippen*) – er setzt Akkorde und Harp-Tabs und ändert Noten. Der gedrückte Knopf bleibt auch mit der
+  Maus darüber gut lesbar.
+- **Ohne Mundharmonika** zeigt die Auswahl beim Antippen keinen Umschalter „Akkord | Harp“ mehr.
+- **Lied als Foto oder PDF** ist leichter zu finden: eigener Knopf **Foto oder PDF …** im Einfügen-Dialog, im
+  Menü ⋯ und in „So geht's los“.
+- **Setlisten:** Der Name steht wieder lesbar über die ganze Breite, Datum und 📌 darunter.
+- **Editor:** Die Bausteine brechen in eine zweite Zeile um, statt abgeschnitten zu werden („Hinweis“ und „?“
+  waren am Laptop nicht zu sehen).
+- **Noten ändern:** Die Leiste nennt die Note jetzt ausgeschrieben, z. B. „H – halbe Note“ oder „Viertelpause“.
+
 ## 2.11.10 – 01.12.2026 · Harp-Tabs und Akkorde über den Noten antippen
 
 - Im Akkord-Modus lassen sich jetzt auch **Harp-Tabs** setzen, ändern und entfernen: Umschalter „Akkord | Harp“

@@ -2,7 +2,7 @@
 
 [← Übersicht](../README.md)
 
-Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „Akkorde“ über der Vorschau, Handy: Bearbeiten → „Akkorde“), wie bei „Noten prüfen“ nach dem Bild-Import. Eine Note antippen öffnet eine Leiste: höher/tiefer, Länge, Punkt, Vorzeichen, Note ↔ Pause, Note oder Taktstrich danach, löschen. Jede Änderung wird im ABC-Text des Liedes umgeschrieben (Logik: core/abc-edit.js).
+Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „✎ Antippen“ über der Vorschau, Handy: Bearbeiten → „Antippen“), wie bei „Noten prüfen“ nach dem Bild-Import. Eine Note antippen öffnet eine Leiste: höher/tiefer, Länge, Punkt, Vorzeichen, Note ↔ Pause, Note oder Taktstrich danach, löschen. Jede Änderung wird im ABC-Text des Liedes umgeschrieben (Logik: core/abc-edit.js).
 
 Welche Note: abcjs merkt sich je gezeichneter Note die Stelle im ABC-Text (startChar/endChar). Der Renderer schreibt an jeden Notenabschnitt, aus welchen Zeilen des Liedtexts seine Notenzeilen stammen (data-srcs). Am Handy ist die Akkord-Ansicht eine Kopie der Vorschau – die abcjs-Daten hängen an der Vorschau, darum wird über die Reihenfolge der Noten dorthin übersetzt.
 
@@ -26,4 +26,5 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `act(id)` – Änderung anwenden und danach dieselbe (bzw. die neue) Note wieder wählen.
 - `noteBefore()` – Text der letzten Note vor dem gewählten Taktstrich (in derselben Notenzeile des Liedtexts).
 - `reopen(host, k, index)` – Nach dem Neuzeichnen der Vorschau dieselbe Note wieder wählen.
+- `nearest(scoreEl, x, y)` – Note, Pause oder Taktstrich nahe der Tippstelle: waagerecht höchstens 14 px (Taktstriche 8 px) neben dem
 - `onTap(host)` – Antippen einer Note in der Vorschau (PC) bzw. Akkord-Ansicht (Handy).

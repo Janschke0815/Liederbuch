@@ -69,7 +69,7 @@ export function unitLength(abc) {
 const isPow2 = (x) => x > 0 && Math.abs(Math.log2(x) - Math.round(Math.log2(x))) < 1e-9;
 
 /**
- * Beschreibung einer Note für die Anzeige („Fis, Viertel“, „Pause, Achtel punktiert“).
+ * Beschreibung einer Note für die Anzeige („Fis – Viertelnote“, „H – punktierte halbe Note“, „Achtelpause“).
  * @param {string} token
  * @param {number} unit  Grundlänge L (z. B. 1/8)
  * @returns {string}
@@ -80,11 +80,15 @@ export function describeNote(token, unit) {
   const dur = lenValue(n.len) * unit;
   const dotted = !isPow2(dur) && isPow2(dur / 1.5);
   const base = dotted ? dur / 1.5 : dur;
-  const name = { 1: 'ganze', 0.5: 'halbe', 0.25: 'Viertel', 0.125: 'Achtel', 0.0625: 'Sechzehntel' }[base] || `${dur}`;
-  const what = /[zx]/.test(n.letter)
-    ? 'Pause'
-    : (n.letter.toUpperCase() === 'B' ? 'H' : n.letter.toUpperCase()) + ({ '^': 'is', _: 'es', '^^': 'isis', __: 'eses', '=': ' (aufgelöst)' }[n.acc] || '');
-  return `${what}, ${name}${dotted ? ' punktiert' : ''}`;
+  const rest = /[zx]/.test(n.letter);
+  // „halbe Note“, „Viertelpause“ – ausgeschrieben, damit kein Komma wie eine ABC-Oktave aussieht
+  const kind = rest ? 'pause' : 'note';
+  const name = { 1: `ganze ${rest ? 'Pause' : 'Note'}`, 0.5: `halbe ${rest ? 'Pause' : 'Note'}`, 0.25: `Viertel${kind}`, 0.125: `Achtel${kind}`, 0.0625: `Sechzehntel${kind}` }[base]
+    || `${rest ? 'Pause' : 'Note'} (${dur})`;
+  const lengthText = `${dotted ? 'punktierte ' : ''}${name}`;
+  if (rest) return lengthText.charAt(0).toUpperCase() + lengthText.slice(1);
+  const what = (n.letter.toUpperCase() === 'B' ? 'H' : n.letter.toUpperCase()) + ({ '^': 'is', _: 'es', '^^': 'isis', __: 'eses', '=': ' (aufgelöst)' }[n.acc] || '');
+  return `${what} – ${lengthText}`;
 }
 
 /**

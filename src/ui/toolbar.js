@@ -12,7 +12,7 @@ import { $, closeOnBackdrop } from './dom.js';
 
 /** Kurze Beschriftung in der Leiste (im Menü steht die lange). */
 const SHORT = {
-  'btn-import': 'Einfügen', 'btn-open': 'Öffnen', 'btn-share': 'Teilen', 'btn-print': 'Drucken', 'btn-live': 'Live',
+  'btn-import': 'Einfügen', 'btn-open': 'Öffnen', 'btn-scan': 'Foto/PDF', 'btn-share': 'Teilen', 'btn-print': 'Drucken', 'btn-live': 'Live',
   'btn-export': 'Sichern', 'btn-trash': 'Papierkorb', 'btn-install': 'Installieren', 'btn-settings': 'Einstellungen',
   'btn-keys': 'Tastenkürzel',
 };

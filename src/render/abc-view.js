@@ -165,6 +165,8 @@ export async function renderScores(root, { follow = true } = {}) {
     }
     addPlayButton(abcjs, score);
   }
+  // fertig gezeichnet – z. B. für Kopien der Vorschau (Antippen-Ansicht am Handy, ui/chord-tap.js)
+  root.dispatchEvent(new Event('scoresrendered'));
 }
 
 /** ▶ am Abschnittsnamen: Melodie abspielen, die gerade klingende Note markieren. */

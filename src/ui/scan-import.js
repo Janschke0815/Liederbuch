@@ -357,8 +357,9 @@ document.addEventListener('paste', (e) => {
   importScans(images);
 });
 
-// Im Einfügen-Dialog: „Aus Bild oder PDF …“ (am Handy auch direkt mit der Kamera)
+// „Foto oder PDF …“ im Einfügen-Dialog, im Menü ⋯ und in „So geht's los“ (am Handy auch direkt mit der Kamera)
 $('#imp-scan').onclick = () => $('#scan-input').click();
+$('#btn-scan').onclick = () => $('#scan-input').click();
 $('#scan-input').onchange = async (e) => {
   const files = [...e.target.files];
   e.target.value = '';

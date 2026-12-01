@@ -123,7 +123,7 @@ services.sync = setupSync({
 });
 
 // Erste Schritte in der (fast) leeren Liste – list.js zeigt bzw. versteckt die Karte
-const welcomeActions = { new: newSong, import: () => openImport(), open: chooseFiles, cloud: () => services.sync.openCloud() };
+const welcomeActions = { new: newSong, import: () => openImport(), open: chooseFiles, scan: () => $('#scan-input').click(), cloud: () => services.sync.openCloud() };
 $('#welcome').addEventListener('click', (e) => welcomeActions[e.target.closest('[data-welcome]')?.dataset.welcome]?.());
 
 // ---------- Start ----------

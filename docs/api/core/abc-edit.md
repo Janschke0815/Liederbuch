@@ -40,7 +40,7 @@ Grundlänge L aus dem ABC-Kopf (ohne Angabe: 1/8).
 
 ### `describeNote(token, unit)`
 
-Beschreibung einer Note für die Anzeige („Fis, Viertel“, „Pause, Achtel punktiert“).
+Beschreibung einer Note für die Anzeige („Fis – Viertelnote“, „H – punktierte halbe Note“, „Achtelpause“).
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|

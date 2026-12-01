@@ -1,5 +1,5 @@
-// Akkorde per Antippen. Am Handy: Bearbeiten → „Text | Akkorde“ – unter „Akkorde“ steht das Lied wie in
-// der Vorschau, Antippen setzt Akkorde. Am PC: Knopf „Akkorde“ in der Leiste über der Vorschau.
+// Akkorde per Antippen. Am Handy: Bearbeiten → „Text | Antippen“ – unter „Antippen“ steht das Lied wie in
+// der Vorschau, Antippen setzt Akkorde. Am PC: Knopf „✎ Antippen“ in der Leiste über der Vorschau.
 // Ein Tipp öffnet eine Auswahl mit den Akkorden des Liedes, „anderer Akkord …“ und „entfernen“; der
 // Akkord landet im ChordPro-Text (Logik ohne Bildschirm: core/chord-place.js).
 //
@@ -11,6 +11,7 @@ import { parseChordPro } from '../core/chordpro.js';
 import { isChord } from '../core/chords.js';
 import { chordAt, harpAt, removeChordAt, removeHarpAt, setChordAt, setHarpAt, snapColumn, songChords, songHarps, visibleColumns } from '../core/chord-place.js';
 import { isHarpTab } from '../core/harp.js';
+import { harpToolsOn } from '../modes.js';
 import { prefs } from '../prefs.js';
 import { chordNamer, chordWriter } from '../render/song-view.js';
 import { readOnly, state } from './app-state.js';
@@ -55,7 +56,7 @@ function caretAt(x, y) {
 
 // ---------- Wo Antippen gilt ----------
 
-/** Handy: Bearbeiten-Ansicht „Text“ oder „Akkorde“ (gemerkt). */
+/** Handy: Bearbeiten-Ansicht „Text“ oder „Antippen“ (gemerkt). */
 function setEditMode(mode) {
   const m = mode === 'chords' && !readOnly ? 'chords' : 'text';
   pane.dataset.edit = m;
@@ -75,6 +76,11 @@ function syncChordView() {
 addEventListener('previewrendered', () => {
   syncChordView();
   if (pick && !pick.lineEl.isConnected) closePick(); // neu gezeichnet (z. B. Abgleich) – Auswahl passt nicht mehr
+});
+// Noten zeichnet die Vorschau erst danach (abcjs lädt nach) – dann noch einmal kopieren, sonst fehlen sie hier
+preview.addEventListener('scoresrendered', () => {
+  if (pick) return; // Auswahl offen (Akkord oder Note): nicht unter ihr austauschen
+  syncChordView();
 });
 
 /** PC: Antippen in der Vorschau an/aus. */
@@ -227,9 +233,10 @@ function openPick(target, x, y) {
   el.querySelector('.cp-chords button')?.focus({ preventScroll: true });
 }
 
-/** Umschalter oben in der Auswahl: Akkord oder Mundharmonika-Tab setzen. */
+/** Umschalter oben in der Auswahl: Akkord oder Mundharmonika-Tab setzen (nur mit Schalter „Mundharmonika“). */
 function modeSwitch() {
   const box = document.createElement('span');
+  if (!harpToolsOn() && pick.mode !== 'harp') return box; // leer: ohne Mundharmonika nur Akkorde
   box.className = 'cp-mode';
   box.setAttribute('role', 'group');
   for (const [m, label] of [['chord', 'Akkord'], ['harp', 'Harp']]) {

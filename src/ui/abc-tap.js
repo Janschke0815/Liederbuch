@@ -1,5 +1,5 @@
-// Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „Akkorde“ über der Vorschau, Handy: Bearbeiten →
-// „Akkorde“), wie bei „Noten prüfen“ nach dem Bild-Import. Eine Note antippen öffnet eine Leiste:
+// Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „✎ Antippen“ über der Vorschau, Handy: Bearbeiten →
+// „Antippen“), wie bei „Noten prüfen“ nach dem Bild-Import. Eine Note antippen öffnet eine Leiste:
 // höher/tiefer, Länge, Punkt, Vorzeichen, Note ↔ Pause, Note oder Taktstrich danach, löschen.
 // Jede Änderung wird im ABC-Text des Liedes umgeschrieben (Logik: core/abc-edit.js).
 //
@@ -303,17 +303,34 @@ function reopen(host, k, index) {
   setTimeout(wait, 50, old);
 }
 
+/**
+ * Note, Pause oder Taktstrich nahe der Tippstelle: waagerecht höchstens 14 px (Taktstriche 8 px) neben dem
+ * gezeichneten Element, senkrecht innerhalb seiner Notenzeile (±12 px) – sonst null.
+ */
+function nearest(scoreEl, x, y) {
+  let best = null;
+  let bestD = Infinity;
+  for (const n of scoreEl.querySelectorAll(NOTES)) {
+    const r = n.getBoundingClientRect();
+    if (!r.width && !r.height) continue;
+    const bar = n.classList.contains('abcjs-bar');
+    const dx = Math.max(0, r.left - x, x - r.right);
+    const dy = Math.max(0, r.top - y, y - r.bottom);
+    if (dx > (bar ? 8 : 14) || dy > 12) continue;
+    const d = dx + dy;
+    if (d < bestD) [best, bestD] = [n, d];
+  }
+  return best;
+}
+
 /** Antippen einer Note in der Vorschau (PC) bzw. Akkord-Ansicht (Handy). */
 function onTap(host) {
   return (e) => {
     if (!active(host)) return;
     const scoreEl = e.target.closest('.abc-score');
     if (!scoreEl) return;
-    // Taktstriche sind dünn: auch knapp daneben zählt
-    const note = e.target.closest(NOTES) || [...scoreEl.querySelectorAll('.abcjs-bar')].find((b) => {
-      const r = b.getBoundingClientRect();
-      return Math.abs(e.clientX - (r.left + r.right) / 2) <= Math.max(8, r.width / 2 + 4) && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6;
-    });
+    // Noten und Taktstriche sind klein bzw. dünn: auch knapp daneben zählt – das Nächstgelegene
+    const note = e.target.closest(NOTES) || nearest(scoreEl, e.clientX, e.clientY);
     if (!note) return;
     e.preventDefault();
     e.stopPropagation();

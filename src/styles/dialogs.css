@@ -44,6 +44,9 @@ dialog::backdrop { background: #0006; backdrop-filter: blur(2px); }
 .mini-label { font-size: .72em; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .5em; font-weight: 600; }
 /* Text einfügen */
 .wide-dialog { width: min(1200px, 96vw); }
+/* Einfügen: zweiter Weg – Liedblatt als Foto, Scan oder PDF (ui/scan-import.js) */
+.import-sources { display: flex; align-items: center; flex-wrap: wrap; gap: .3em .8em; margin-top: .5em; }
+.import-sources .hint { margin: 0; }
 .import-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; }
 .scan-dialog { width: min(30em, 92vw); }
 .scan-dialog progress { width: 100%; }
