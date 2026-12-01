@@ -351,7 +351,9 @@ zurücktransponiert. Nicht in Nur-Lesen-Büchern. Logik: `src/core/chord-place.j
 **Noten** (Notenabschnitt im Lied) lassen sich im selben Modus ändern – wie bei „Noten prüfen“ nach dem
 Bild-Import: Note antippen, dann **▲ ▼** (höher/tiefer), **♯ ♭ ♮**, Länge (**1 ½ ¼ ⅛ 1/16**), **•** Punkt,
 **Pause** (Note ↔ Pause), **+ Note** (gleiche Note danach), **|** (Taktstrich danach), **löschen**; **◀ ▶**
-wählt die vorige/nächste Note. Am PC gehen auch die Tasten (↑ ↓ ← →, 1 2 4 8 6, ., #, B, N, P, +, |, Entf).
+wählt die vorige/nächste Note. Auch **Taktstriche** lassen sich antippen (knapp daneben reicht): **löschen**,
+Art ändern (einfach, doppelt, Schluss), eine **Wiederholung** eintragen (**|: Wdh. Anfang**, **:| Wdh. Ende**,
+**:|: Ende + Anfang**) samt **1. / 2. Klammer** (erster und zweiter Durchgang) oder **+ Note** dahinter. Am PC gehen auch die Tasten (↑ ↓ ← →, 1 2 4 8 6, ., #, B, N, P, +, |, Entf).
 Die Änderung steht sofort im ABC-Text des Liedes. Logik: `src/core/abc-edit.js`, Oberfläche `src/ui/abc-tap.js`.
 
 ## Liedinfo: Capo, Takt, Tempo, Dauer, Nummer, Ablauf, Link, Urheberrecht

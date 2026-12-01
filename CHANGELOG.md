@@ -8,6 +8,13 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.8 – 01.12.2026 · Taktstriche antippen
+
+- Im Akkord-Modus lassen sich jetzt auch Taktstriche in den Noten antippen (knapp daneben reicht): löschen,
+  die Art ändern (einfach, doppelt, Schluss) oder eine Note dahinter einfügen.
+- Wiederholungen eintragen: Wiederholung Anfang, Ende, Ende + Anfang sowie die Klammern für den 1. und
+  2. Durchgang.
+
 ## 2.11.7 – 01.12.2026 · Noten antippen und ändern
 
 - Im Akkord-Modus (PC: Knopf „Akkorde“, Handy: Bearbeiten → Akkorde) lassen sich jetzt auch Noten ändern:

@@ -232,7 +232,7 @@ Gemessen wird so: Text-PDFs als Bild rendern, erkennen und mit dem PDF-Text verg
 
 ## Noten (ABC-Notation)
 
-Noten antippen (Akkord-Modus): Der Parser gibt jeder Notenzeile ihre Zeilennummer im Liedtext (`src`), `renderAbcBlock` schreibt sie als `data-srcs` an den Notenabschnitt (`abcBodyLines`: welche Zeilen nach `completeAbc` Notenzeilen sind). `ui/abc-tap.js` findet zur angetippten Note das abcjs-Element (`startChar`/`endChar` im gezeichneten ABC), rechnet über Zeile und Spalte auf den Liedtext zurück und ändert den Ausschnitt mit `core/abc-edit.js`. Am Handy ist die Akkord-Ansicht eine Kopie der Vorschau; die Note wird über ihre Reihenfolge in die Vorschau übersetzt, wo die abcjs-Daten hängen.
+Noten antippen (Akkord-Modus): Der Parser gibt jeder Notenzeile ihre Zeilennummer im Liedtext (`src`), `renderAbcBlock` schreibt sie als `data-srcs` an den Notenabschnitt (`abcBodyLines`: welche Zeilen nach `completeAbc` Notenzeilen sind). `ui/abc-tap.js` findet zur angetippten Note das abcjs-Element (`startChar`/`endChar` im gezeichneten ABC), rechnet über Zeile und Spalte auf den Liedtext zurück und ändert den Ausschnitt mit `core/abc-edit.js`. Taktstriche (abcjs `el_type: bar`) gehen genauso; sie lassen sich löschen oder durch eine andere Art (`|`, `||`, `|]`, `|:`, `:|`, `::`) ersetzen, auch durch Klammern für den 1./2. Durchgang (`|1`, `:|2`). Am Handy ist die Akkord-Ansicht eine Kopie der Vorschau; die Note wird über ihre Reihenfolge in die Vorschau übersetzt, wo die abcjs-Daten hängen.
 
 Noten stehen als Abschnitt `{start_of_abc}` … `{end_of_abc}` im ChordPro-Text. Der Parser behandelt ihn
 wie einen Tab-Abschnitt: Blocktyp `abc`, Zeilen `{type: 'abc', text}` unverändert. `core/abc.js` ist reine

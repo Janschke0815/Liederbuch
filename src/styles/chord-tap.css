@@ -52,9 +52,11 @@
 .cp-custom input { flex: 1; min-width: 0; font-size: 16px; }
 
 /* ---------- Noten antippen (ui/abc-tap.js) ---------- */
-.chordtap-on .abc-score .abcjs-note, .chordtap-on .abc-score .abcjs-rest,
-.chord-view .abc-score .abcjs-note, .chord-view .abc-score .abcjs-rest { cursor: pointer; }
-.abc-score .abc-picked, .abc-score .abc-picked path { color: var(--accent); fill: var(--accent); }
+.chordtap-on .abc-score .abcjs-note, .chordtap-on .abc-score .abcjs-rest, .chordtap-on .abc-score .abcjs-bar,
+.chord-view .abc-score .abcjs-note, .chord-view .abc-score .abcjs-rest, .chord-view .abc-score .abcjs-bar { cursor: pointer; }
+.abc-score .abc-picked, .abc-score .abc-picked path { color: var(--accent); fill: var(--accent); stroke: var(--accent); }
+/* Taktstrich: dünn – gewählt etwas dicker zeigen */
+.abc-score .abcjs-bar.abc-picked, .abc-score .abcjs-bar.abc-picked path { stroke-width: 3px; }
 .note-pick .np-group { display: flex; flex-wrap: wrap; gap: .3em; }
 .note-pick .np-group button { min-width: 2.4rem; min-height: 2.3rem; font-weight: 600; }
 

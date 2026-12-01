@@ -15,17 +15,24 @@ import { findShortcut, SHORTCUTS } from './shortcuts.js';
 import { editor, preview, setEditorText } from './song.js';
 
 const chordView = $('#chord-view');
-const NOTES = '.abcjs-note, .abcjs-rest';
+const NOTES = '.abcjs-note, .abcjs-rest, .abcjs-bar'; // auch Taktstriche
+// Taktstrich-Arten zum Umschalten
+// Taktstrich-Arten: ABC, Name, Beschriftung des Knopfs; Klammern für den 1./2. Durchgang (Volta)
+const BARS = [
+  ['|', 'einfach', '|'], ['||', 'doppelt', '||'], ['|]', 'Schluss', '|]'],
+  ['|:', 'Wiederholung Anfang', '|: Wdh. Anfang'], [':|', 'Wiederholung Ende', ':| Wdh. Ende'], ['::', 'Wiederholung Ende und Anfang', ':|: Ende + Anfang'],
+  ['|1', 'Klammer 1 (erster Durchgang)', '1. Klammer'], [':|2', 'Wiederholung Ende, Klammer 2 (zweiter Durchgang)', ':| 2. Klammer'],
+];
 // Längen-Knöpfe (wie in „Noten prüfen“, dort in Achteln) als Dauer
 const LENGTHS = { len8: 1, len4: 0.5, len2: 0.25, len1: 0.125, 'len0.5': 0.0625 };
 let pick = null; // { host, k, srcLine, c0, c1, el }
 
-/** Alle Noten und Pausen einer gezeichneten Melodie in Reihenfolge (abcjs-Elemente). */
+/** Alle Noten, Pausen und Taktstriche einer gezeichneten Melodie in Reihenfolge (abcjs-Elemente). */
 function tuneElems(tune) {
   const out = [];
   for (const line of tune?.lines || []) {
     for (const staff of line.staff || []) {
-      for (const voice of staff.voices || []) for (const el of voice) if (el.el_type === 'note' && el.abselem) out.push(el);
+      for (const voice of staff.voices || []) for (const el of voice) if ((el.el_type === 'note' || el.el_type === 'bar') && el.abselem) out.push(el);
     }
   }
   return out;
@@ -109,7 +116,7 @@ function open(host, k, index) {
     addEventListener('pointerdown', onOutside, true);
     addEventListener('keydown', onKey, true);
   }
-  Object.assign(pick, { host, k, index, count: elems.length, unit: unitLength(score.dataset.abc), ...where, token });
+  Object.assign(pick, { host, k, index, count: elems.length, unit: unitLength(score.dataset.abc), ...where, token, isBar: el.el_type === 'bar' });
   render();
   // neben der Note (Handy: unten als Leiste, CSS)
   const r = shown?.getBoundingClientRect();
@@ -131,7 +138,9 @@ function render() {
   head.className = 'cp-head';
   const where = document.createElement('span');
   where.className = 'cp-where';
-  where.append('Note: ', Object.assign(document.createElement('strong'), { textContent: describeNote(token, unit) || token }));
+  const barName = BARS.find(([t]) => t === token.trim())?.[1] || token.trim();
+  if (pick.isBar) where.append('Taktstrich: ', Object.assign(document.createElement('strong'), { textContent: barName }));
+  else where.append('Note: ', Object.assign(document.createElement('strong'), { textContent: describeNote(token, unit) || token }));
   const prev = btn('◀', 'vorherige Note (←)', 'prev');
   const next = btn('▶', 'nächste Note (→)', 'next');
   prev.className = next.className = 'icon-btn';
@@ -146,6 +155,15 @@ function render() {
     g.append(...items.map(([label, title, id]) => btn(label, title, id)));
     return g;
   };
+  if (pick.isBar) {
+    const kinds = (list) => {
+      const g = group(...list.map(([t, name, label]) => [label, name, `barkind:${t}`]));
+      [...g.children].forEach((b, i) => list[i][0] === token.trim().replace(/\s+/g, '') && b.setAttribute('aria-pressed', 'true'));
+      return g;
+    };
+    el.replaceChildren(head, kinds(BARS.slice(0, 3)), kinds(BARS.slice(3)), group(['+ Note', 'Note danach einfügen (+)', 'insert'], ['✕ löschen', 'Taktstrich löschen (Entf)', 'delete']));
+    return;
+  }
   el.replaceChildren(
     head,
     group(['▲', 'höher (↑)', 'up'], ['▼', 'tiefer (↓)', 'down'], ['♯', 'Kreuz (#)', 'sharp'], ['♭', 'B (B)', 'flat'], ['♮', 'Auflöser (N)', 'natural']),
@@ -168,8 +186,15 @@ function act(id) {
     next = (line.slice(0, c0) + line.slice(c1)).replace(/ {2,}/g, ' ');
     select = Math.max(0, index - (index >= pick.count - 1 ? 1 : 0));
   } else if (id === 'insert') {
-    next = `${line.slice(0, c1)} ${copyNote(token)}${line.slice(c1)}`;
+    // hinter einem Taktstrich: Kopie der Note davor (sonst ein H)
+    const prevNote = pick.isBar ? noteBefore() : token;
+    next = `${line.slice(0, c1)} ${prevNote ? copyNote(prevNote) : 'B'}${line.slice(c1)}`;
     select = index + 1;
+  } else if (id.startsWith('barkind:')) {
+    if (!pick.isBar) return;
+    next = line.slice(0, c0) + id.slice(8) + line.slice(c1);
+  } else if (pick.isBar) {
+    return; // Tonhöhe, Länge … gibt es beim Taktstrich nicht
   } else if (id === 'bar') {
     next = `${line.slice(0, c1)} |${line.slice(c1)}`;
   } else {
@@ -182,8 +207,23 @@ function act(id) {
   all[srcLine] = next;
   const before = editor.value;
   setEditorText(all.join('\n'), true);
-  if (id === 'delete' || id === 'insert') toast(id === 'delete' ? 'Note gelöscht' : 'Note eingefügt', { action: 'Rückgängig', onAction: () => setEditorText(before, true) });
+  if (id === 'delete' || id === 'insert') {
+    const what = id === 'insert' ? 'Note eingefügt' : pick.isBar ? 'Taktstrich gelöscht' : 'Note gelöscht';
+    toast(what, { action: 'Rückgängig', onAction: () => setEditorText(before, true) });
+  }
   reopen(host, k, select);
+}
+
+/** Text der letzten Note vor dem gewählten Taktstrich (in derselben Notenzeile des Liedtexts). */
+function noteBefore() {
+  const score = preview.querySelectorAll('.abc-score')[pick.k];
+  const elems = tuneElems(score?.tune);
+  for (let i = pick.index - 1; i >= 0; i--) {
+    if (elems[i].el_type !== 'note') continue;
+    const w = sourceOf(score, elems[i]);
+    if (w) return lines()[w.srcLine].slice(w.c0, w.c1);
+  }
+  return '';
 }
 
 /** Nach dem Neuzeichnen der Vorschau dieselbe Note wieder wählen. */
@@ -210,9 +250,14 @@ function reopen(host, k, index) {
 function onTap(host) {
   return (e) => {
     if (!active(host)) return;
-    const note = e.target.closest(NOTES);
     const scoreEl = e.target.closest('.abc-score');
-    if (!note || !scoreEl) return;
+    if (!scoreEl) return;
+    // Taktstriche sind dünn: auch knapp daneben zählt
+    const note = e.target.closest(NOTES) || [...scoreEl.querySelectorAll('.abcjs-bar')].find((b) => {
+      const r = b.getBoundingClientRect();
+      return Math.abs(e.clientX - (r.left + r.right) / 2) <= Math.max(8, r.width / 2 + 4) && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6;
+    });
+    if (!note) return;
     e.preventDefault();
     e.stopPropagation();
     const k = [...host.querySelectorAll('.abc-score')].indexOf(scoreEl);

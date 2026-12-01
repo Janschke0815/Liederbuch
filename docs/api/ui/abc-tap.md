@@ -13,7 +13,7 @@ Welche Note: abcjs merkt sich je gezeichneter Note die Stelle im ABC-Text (start
 
 Nicht exportiert – nur innerhalb des Moduls benutzt.
 
-- `tuneElems(tune)` – Alle Noten und Pausen einer gezeichneten Melodie in Reihenfolge (abcjs-Elemente).
+- `tuneElems(tune)` – Alle Noten, Pausen und Taktstriche einer gezeichneten Melodie in Reihenfolge (abcjs-Elemente).
 - `sourceOf(score, el)` – Stelle im Liedtext (Zeile, Spalten) einer abcjs-Note in der Vorschau-Notenzeile k.
 - `mark(host, k, el)` – Gezeichnete Note (im Ort host) markieren.
 - `close()`
@@ -22,5 +22,6 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `open(host, k, index)` – Note Nummer index in Notenabschnitt k wählen (Leiste öffnen bzw. neu füllen).
 - `render()`
 - `act(id)` – Änderung anwenden und danach dieselbe (bzw. die neue) Note wieder wählen.
+- `noteBefore()` – Text der letzten Note vor dem gewählten Taktstrich (in derselben Notenzeile des Liedtexts).
 - `reopen(host, k, index)` – Nach dem Neuzeichnen der Vorschau dieselbe Note wieder wählen.
 - `onTap(host)` – Antippen einer Note in der Vorschau (PC) bzw. Akkord-Ansicht (Handy).
