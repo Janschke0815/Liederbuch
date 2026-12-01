@@ -255,6 +255,12 @@ async function readSheet(canvas, read) {
     st.melody = st.voice === 0;
     st.chords ||= [];
   }
+  // Schlüssel, Vorzeichen und Taktart stehen in allen Stimmen eines Systems übereinander: was in einer
+  // Stimme vor dem Ende des Zeilenanfangs der obersten liegt, ist keine Note (z. B. Taktart-Ziffern)
+  for (const g of groups) {
+    const cut = staves[g[0]].headerEnd;
+    for (const i of g) staves[i].symbols = staves[i].symbols.filter((x) => x.x > cut);
+  }
   // Schlüssel je Stimme: in allen Systemen gleich – die Mehrheit gilt (einzelne Fehllesungen fallen weg)
   for (const v of new Set(staves.map((st) => st.voice))) {
     const same = staves.filter((st) => st.voice === v);

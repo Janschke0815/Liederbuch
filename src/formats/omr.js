@@ -695,7 +695,7 @@ export function readStaff(mask, staff, right = mask.width - 1) {
   }
 
   symbols.sort((a, b) => a.x - b.x);
-  return { symbols, key, clef: detectClef(clean, staff, x0, lineY) };
+  return { symbols, key, clef: detectClef(clean, staff, x0, lineY), headerEnd };
 }
 
 /**
@@ -737,6 +737,59 @@ export function clefShift(clef) {
 }
 
 // ---------- ABC ----------
+
+/**
+ * Mehrstimmig: Takte der Stimmen eines Systems untereinander bringen. Taktstriche laufen durch das ganze
+ * System – darum gelten für alle Stimmen dieselben (aus allen Stimmen zusammengetragen). Ist ein Takt in
+ * einer Stimme kürzer als in den anderen (Lesefehler), wird er mit einer unsichtbaren Pause aufgefüllt
+ * (`pads`: Ziel-Länge je Takt), damit die folgenden Takte nicht verrutschen.
+ * @param {object[]} staves  gewählte Notenzeilen in Lesereihenfolge (`voice`, `group`, `s`)
+ * @returns {object[]}  Kopien mit neuen `symbols` und `pads`
+ */
+export function alignVoices(staves) {
+  // Systeme: `group`, sonst beginnt mit jeder nicht tieferen Stimme ein neues
+  const groups = [];
+  let last = Infinity;
+  for (const st of staves) {
+    const v = st.voice ?? 0;
+    const g = st.group ?? null;
+    const cur = groups.at(-1);
+    if (!cur || (g !== null ? cur.id !== g : v <= last)) groups.push({ id: g, list: [] });
+    groups.at(-1).list.push(st);
+    last = v;
+  }
+  const out = [];
+  for (const { list } of groups) {
+    const tol = Math.max(6, (list[0].s || 10) * 1.2);
+    // Taktstriche aller Stimmen sammeln (nahe beieinander = derselbe)
+    const bars = [];
+    for (const st of list) {
+      for (const b of st.symbols.filter((x) => x.kind === 'bar')) {
+        const same = bars.find((o) => Math.abs(o.x - b.x) < tol);
+        if (same) {
+          same.n++;
+          same.repeat ||= b.repeat;
+          same.double ||= b.double;
+        } else bars.push({ ...b, n: 1 });
+      }
+    }
+    const need = list.length > 2 ? Math.ceil(list.length / 2) : 1;
+    const shared = bars.filter((b) => b.n >= need).sort((a, b) => a.x - b.x).map(({ n, ...b }) => b);
+    // jede Stimme mit den gemeinsamen Taktstrichen; Taktlängen messen
+    const rows = list.map((st) => {
+      const symbols = [...st.symbols.filter((x) => x.kind !== 'bar'), ...shared].sort((a, b) => a.x - b.x || (a.kind === 'bar') - (b.kind === 'bar'));
+      const lens = [0];
+      for (const x of symbols) {
+        if (x.kind === 'bar') lens.push(0);
+        else lens[lens.length - 1] += x.len;
+      }
+      return { st, symbols, lens };
+    });
+    const pads = rows[0].lens.map((_, i) => Math.max(...rows.map((r) => r.lens[i] || 0)));
+    for (const r of rows) out.push({ ...r.st, symbols: r.symbols, pads });
+  }
+  return out;
+}
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const SHARPS = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
@@ -798,13 +851,22 @@ export function toAbc(staves, opts = {}) {
   const voices = [...new Set(staves.map((st) => st.voice ?? 0))].sort((a, b) => a - b);
   const sums = [];
   let bar = 0;
-  const lineOf = ({ symbols, chords = [], clef = 'treble', voice = 0 }) => {
+  const lineOf = ({ symbols, chords = [], clef = 'treble', voice = 0, pads }) => {
     const count = voice === voices[0]; // Taktart aus der ersten Stimme schätzen
     const shift = CLEF_SHIFT[clef] ?? 0;
     let line = '';
+    let measure = 0;
+    // zu kurzer Takt (mehrstimmig): mit unsichtbarer Pause auf die Länge der anderen Stimmen bringen
+    const fill = () => {
+      const missing = (pads?.[measure] ?? 0) - bar;
+      if (missing > 0) line += `x${lenToAbc(missing)} `;
+      if (missing > 0) bar += missing;
+    };
     const pending = [...chords].sort((a, b) => a.x - b.x);
     for (const sym of symbols) {
       if (sym.kind === 'bar') {
+        fill();
+        measure++;
         if (bar && count) sums.push(bar);
         bar = 0;
         line += sym.repeat === ':|' ? ' :| ' : sym.repeat === '|:' ? ' |: ' : sym.double ? ' |] ' : ' | ';
@@ -825,11 +887,12 @@ export function toAbc(staves, opts = {}) {
       const acc = sym.acc === '^' && keySharps.has(letter) ? '' : sym.acc === '_' && keyFlats.has(letter) ? '' : sym.acc;
       line += acc + pitch + lenToAbc(sym.len) + (sym.len < 2 ? '' : ' ');
     }
+    fill();
     if (bar && count) sums.push(bar);
     bar = 0;
     return line.replace(/\s+/g, ' ').replace(/^\s*\|\s*/, '').trim();
   };
-  const lines = staves.map((st) => ({ st, text: lineOf(st) }));
+  const lines = (voices.length > 1 ? alignVoices(staves) : staves).map((st) => ({ st, text: lineOf(st) }));
   const head = ['X:1'];
   if (opts.title) head.push(`T:${opts.title}`);
   head.push(`M:${guessMeter(sums)}`, 'L:1/8');

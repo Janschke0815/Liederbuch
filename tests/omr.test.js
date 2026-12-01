@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { binarize, clefShift, findStaffPaths, groupStaves, guessMeter, lenToAbc, lineDarkness, readStaff, stepToAbc, toAbc, topAt } from '../src/formats/omr.js';
+import { alignVoices, binarize, clefShift, findStaffPaths, groupStaves, guessMeter, lenToAbc, lineDarkness, readStaff, stepToAbc, toAbc, topAt } from '../src/formats/omr.js';
 import { findStaves } from '../src/formats/page-layout.js';
 import { pastedToSongs } from '../src/formats/paste-import.js';
 
@@ -98,6 +98,20 @@ describe('Notenerkennung (einfach)', () => {
     expect(toAbc([{ symbols: [n(4), bar], key: 0, voice: 3, clef: 'bass' }]).split('\n').slice(3)).toEqual(['K:C clef=bass', 'D,2 |']);
     expect(toAbc([{ symbols: [n(4), bar], key: 0, clef: 'alto' }]).split('\n')[4]).toBe('C2 |');
     expect([clefShift('treble'), clefShift('alto'), clefShift('bass')]).toEqual([0, -6, -12]);
+  });
+
+  it('mehrstimmig: gemeinsame Taktstriche, zu kurze Takte mit unsichtbarer Pause aufgefüllt', () => {
+    const n = (x, step, len = 2) => ({ kind: 'note', x, step, len, acc: '' });
+    const bar = (x) => ({ kind: 'bar', x });
+    // Stimme 2 hat den Taktstrich bei 100 nicht erkannt und im 1. Takt eine Note zu wenig
+    const staves = [
+      { symbols: [n(10, 3), n(50, 1), bar(100), n(120, 2), n(160, 2)], key: 0, voice: 0, group: 0, s: 10 },
+      { symbols: [n(10, 3), n(122, 2), n(158, 2)], key: 0, voice: 1, group: 0, s: 10 },
+    ];
+    const aligned = alignVoices(staves);
+    expect(aligned[1].symbols.map((x) => x.kind)).toEqual(['note', 'bar', 'note', 'note']);
+    expect(aligned[0].pads).toEqual([4, 4]);
+    expect(toAbc(staves).split('\n').slice(-2)).toEqual(['[V:1] A2 F2 | G2 G2', '[V:2] A2 x2 | G2 G2']);
   });
 
   it('Notenabschnitt im eingefügten Text bleibt unverändert, der Rest wird umgewandelt', () => {

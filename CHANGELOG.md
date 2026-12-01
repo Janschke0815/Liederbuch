@@ -14,6 +14,9 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
   zugleich. Mehrere kommen als mehrstimmige Noten ins Lied (übereinander gezeichnet und gespielt).
 - Violin-, Alt- und Bassschlüssel werden erkannt, sodass auch tiefere Stimmen die richtigen Töne bekommen;
   der Schlüssel je Stimme lässt sich ändern.
+- Mehrere Stimmen: Zusammengehörige Takte stehen untereinander – alle Stimmen eines Systems bekommen dieselben
+  Taktstriche, ein durch Lesefehler zu kurzer Takt wird mit einer unsichtbaren Pause aufgefüllt. Taktart-Ziffern
+  in den unteren Stimmen werden nicht mehr als Noten gelesen.
 
 ## 2.11.8 – 01.12.2026 · Taktstriche antippen
 

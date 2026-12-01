@@ -104,6 +104,19 @@ Violinschlüssel.
 
 **Rückgabe:** `number`
 
+### `alignVoices(staves)`
+
+Mehrstimmig: Takte der Stimmen eines Systems untereinander bringen. Taktstriche laufen durch das ganze
+System – darum gelten für alle Stimmen dieselben (aus allen Stimmen zusammengetragen). Ist ein Takt in
+einer Stimme kürzer als in den anderen (Lesefehler), wird er mit einer unsichtbaren Pause aufgefüllt
+(`pads`: Ziel-Länge je Takt), damit die folgenden Takte nicht verrutschen.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `staves` | `object[]` | gewählte Notenzeilen in Lesereihenfolge (`voice`, `group`, `s`) |
+
+**Rückgabe:** `object[]` Kopien mit neuen `symbols` und `pads`
+
 ### `stepToAbc(step)`
 
 Stufe im Violinschlüssel (0 = unterste Linie E4, 1 = F4 …) als ABC-Ton („E“, „c“, „d'“, „B,“).
