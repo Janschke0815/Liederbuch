@@ -98,7 +98,7 @@
   /* Auswahl als Leiste unten über den Reitern, gut mit dem Daumen erreichbar */
   .chord-pick { left: 8px !important; right: 8px; top: auto !important; bottom: calc(3.6rem + env(safe-area-inset-bottom)); width: auto; }
 }
-/* Hinweis im Antippen-Modus: kurz, wo der lange nicht in eine Zeile passt */
+/* Hinweis im Akkord-Modus: kurz, wo der lange nicht in eine Zeile passt */
 @media (max-width: 520px) {
   .hint-long { display: none; }
   .hint-short { display: inline; }

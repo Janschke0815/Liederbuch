@@ -1,5 +1,5 @@
-// Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „✎ Antippen“ über der Vorschau, Handy: Bearbeiten →
-// „Antippen“), wie bei „Noten prüfen“ nach dem Bild-Import. Eine Note antippen öffnet eine Leiste:
+// Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „Akkorde“ über der Vorschau, Handy: Bearbeiten →
+// „Akkorde“), wie bei „Noten prüfen“ nach dem Bild-Import. Eine Note antippen öffnet eine Leiste:
 // höher/tiefer, Länge, Punkt, Vorzeichen, Note ↔ Pause, Note oder Taktstrich danach, löschen.
 // Jede Änderung wird im ABC-Text des Liedes umgeschrieben (Logik: core/abc-edit.js).
 //

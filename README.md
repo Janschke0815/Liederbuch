@@ -339,9 +339,9 @@ In der Setlisten-Datei stehen sie in eckigen Klammern (`[Pause]`).
 
 ## Akkorde per Antippen
 
-- **Handy:** *Bearbeiten* → **Text | Antippen** (kleiner Umschalter hinter dem „?“ in der Knopfleiste). Unter *Antippen* steht das Lied wie in der Vorschau;
+- **Handy:** *Bearbeiten* → **Text | Akkorde** (kleiner Umschalter hinter dem „?“ in der Knopfleiste). Unter *Akkorde* steht das Lied wie in der Vorschau;
   die antippbaren Zeilen sind leicht unterstrichen. Die App merkt sich, was zuletzt gewählt war.
-- **PC:** Knopf **✎ Antippen** in der Leiste über der Vorschau; oben erscheint der Hinweis mit **Fertig**.
+- **PC:** Knopf **[A] Akkorde** in der Leiste über der Vorschau; oben erscheint der Hinweis mit **Fertig**.
 - Im selben Modus lassen sich auch Harp-Tabs setzen (mit Schalter *Mundharmonika*) und **Noten ändern** – eine
   Note antippen, knapp daneben reicht.
 

@@ -32,7 +32,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 
 | Modul | Inhalt |
 |---|---|
-| [`ui/abc-tap.js`](ui/abc-tap.md) | Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „✎ Antippen“ über der Vorschau, Handy: Bearbeiten → „Antippen“), wie bei „Noten prüfen“ nach dem Bild-Import. |
+| [`ui/abc-tap.js`](ui/abc-tap.md) | Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „Akkorde“ über der Vorschau, Handy: Bearbeiten → „Akkorde“), wie bei „Noten prüfen“ nach dem Bild-Import. |
 | [`ui/abo.js`](ui/abo.md) | Abonnierte Liederbücher: per Einladungslink abonnieren, regelmäßig aktualisieren, beenden. |
 | [`ui/add-songs.js`](ui/add-songs.md) | Neue Lieder anlegen – mit Nachfrage, wenn es Titel und Interpret schon gibt (eingefügter Text, Lesezeichen von Ultimate Guitar, ChordPro-/Textdateien). |
 | [`ui/app-keys.js`](ui/app-keys.md) | Tastenkürzel der Hauptansicht (die des Spielmodus stehen in play-mode.js). |

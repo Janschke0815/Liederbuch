@@ -274,7 +274,7 @@
           <!-- Handy: Text bearbeiten oder Akkorde per Antippen setzen (ui/chord-tap.js); am PC ausgeblendet -->
           <div class="edit-mode" role="radiogroup" aria-label="Bearbeiten">
             <button type="button" role="radio" data-edit="text" aria-checked="true">Text</button>
-            <button type="button" role="radio" data-edit="chords" aria-checked="false" aria-label="Antippen: Akkorde setzen, Noten ändern"><span class="lbl-long">Antippen</span><span class="lbl-short">✎</span></button>
+            <button type="button" role="radio" data-edit="chords" aria-checked="false" aria-label="Akkorde"><span class="lbl-long">Akkorde</span><span class="lbl-short">Akk.</span></button>
           </div>
         </div>
         <span class="spacer"></span>
@@ -350,10 +350,10 @@
         <button id="btn-play" type="button" class="play-btn" title="Spielmodus: Vollbild, automatisch scrollen, Pedal (F)">
           <svg class="icon"><use href="#i-stage"/></svg><span class="label">Spielen</span>
         </button>
-        <!-- PC: per Antippen ändern in der Vorschau – Akkorde, Harp-Tabs, Noten (am Handy unter Bearbeiten → Antippen) -->
+        <!-- PC: Akkorde (auch Harp-Tabs, Noten) per Antippen in der Vorschau (am Handy unter Bearbeiten → Akkorde) -->
         <button type="button" id="btn-chordtap" class="chordtap-btn" aria-pressed="false" hidden
-                title="Antippen und ändern: aufs Lied tippen, um einen Akkord zu setzen, zu ändern oder zu entfernen – oder auf eine Note, um sie zu ändern">
-          <span class="chordtap-icon" aria-hidden="true">✎</span><span class="label">Antippen</span>
+                title="Akkorde setzen: aufs Lied tippen, um an der Stelle einen Akkord zu setzen, zu ändern oder zu entfernen – oder auf eine Note, um sie zu ändern">
+          <span class="chordtap-icon" aria-hidden="true">[A]</span><span class="label">Akkorde</span>
         </button>
         <span class="spacer"></span>
         <!-- Jeder Wert mit kleiner Überschrift darüber (.vb-cap), damit man ohne Vorwissen versteht, was er ist -->

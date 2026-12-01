@@ -165,7 +165,7 @@ export async function renderScores(root, { follow = true } = {}) {
     }
     addPlayButton(abcjs, score);
   }
-  // fertig gezeichnet – z. B. für Kopien der Vorschau (Antippen-Ansicht am Handy, ui/chord-tap.js)
+  // fertig gezeichnet – z. B. für Kopien der Vorschau (Akkord-Ansicht am Handy, ui/chord-tap.js)
   root.dispatchEvent(new Event('scoresrendered'));
 }
 

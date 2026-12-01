@@ -2,7 +2,7 @@
 
 [← Übersicht](../README.md)
 
-Akkorde per Antippen. Am Handy: Bearbeiten → „Text | Antippen“ – unter „Antippen“ steht das Lied wie in der Vorschau, Antippen setzt Akkorde. Am PC: Knopf „✎ Antippen“ in der Leiste über der Vorschau. Ein Tipp öffnet eine Auswahl mit den Akkorden des Liedes, „anderer Akkord …“ und „entfernen“; der Akkord landet im ChordPro-Text (Logik ohne Bildschirm: core/chord-place.js).
+Akkorde per Antippen. Am Handy: Bearbeiten → „Text | Akkorde“ – unter „Akkorde“ steht das Lied wie in der Vorschau, Antippen setzt Akkorde. Am PC: Knopf „Akkorde“ in der Leiste über der Vorschau. Ein Tipp öffnet eine Auswahl mit den Akkorden des Liedes, „anderer Akkord …“ und „entfernen“; der Akkord landet im ChordPro-Text (Logik ohne Bildschirm: core/chord-place.js).
 
 Welche Textzeile: data-src an jeder .line (Renderer). Welche Spalte: sichtbare Liedtext-Zeichen der Zeile vor der getippten Stelle zählen (Akkord-Spans und unsichtbare Leerzeichen zählen nicht), dann am Wort- bzw. Silbenanfang einrasten (snapColumn). Ein Tipp auf einen Akkord wählt genau diesen.
 
@@ -27,7 +27,7 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 
 - `columnIn(lineEl, { node, offset = 0, before = null })` – Sichtbare Spalte in einer gerenderten Zeile – an Textstelle (node, offset) oder vor einem Akkord-Element.
 - `caretAt(x, y)` – Textstelle unter dem Finger/Mauszeiger.
-- `setEditMode(mode)` – Handy: Bearbeiten-Ansicht „Text“ oder „Antippen“ (gemerkt).
+- `setEditMode(mode)` – Handy: Bearbeiten-Ansicht „Text“ oder „Akkorde“ (gemerkt).
 - `syncChordView()` – Akkord-Ansicht am Handy: dieselbe Darstellung wie die Vorschau.
 - `setPreviewOn(value)` – PC: Antippen in der Vorschau an/aus.
 - `onTap(host)`

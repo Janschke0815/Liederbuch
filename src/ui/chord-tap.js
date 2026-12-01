@@ -1,5 +1,5 @@
-// Akkorde per Antippen. Am Handy: Bearbeiten → „Text | Antippen“ – unter „Antippen“ steht das Lied wie in
-// der Vorschau, Antippen setzt Akkorde. Am PC: Knopf „✎ Antippen“ in der Leiste über der Vorschau.
+// Akkorde per Antippen. Am Handy: Bearbeiten → „Text | Akkorde“ – unter „Akkorde“ steht das Lied wie in
+// der Vorschau, Antippen setzt Akkorde. Am PC: Knopf „Akkorde“ in der Leiste über der Vorschau.
 // Ein Tipp öffnet eine Auswahl mit den Akkorden des Liedes, „anderer Akkord …“ und „entfernen“; der
 // Akkord landet im ChordPro-Text (Logik ohne Bildschirm: core/chord-place.js).
 //
@@ -56,7 +56,7 @@ function caretAt(x, y) {
 
 // ---------- Wo Antippen gilt ----------
 
-/** Handy: Bearbeiten-Ansicht „Text“ oder „Antippen“ (gemerkt). */
+/** Handy: Bearbeiten-Ansicht „Text“ oder „Akkorde“ (gemerkt). */
 function setEditMode(mode) {
   const m = mode === 'chords' && !readOnly ? 'chords' : 'text';
   pane.dataset.edit = m;

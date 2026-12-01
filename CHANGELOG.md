@@ -10,12 +10,11 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ## 2.11.11 – 01.12.2026 · Bedienung der neuen Funktionen verbessert
 
-- **Noten am Handy ändern:** In *Bearbeiten → Antippen* waren die Noten bisher ausgeblendet – jetzt stehen sie
+- **Noten am Handy ändern:** In *Bearbeiten → Akkorde* waren die Noten bisher ausgeblendet – jetzt stehen sie
   dort und lassen sich antippen und ändern wie am PC.
 - **Noten leichter treffen:** Knapp neben die Note tippen reicht, es zählt die nächstgelegene.
-- **Der Modus heißt jetzt „Antippen“** (PC: Knopf **✎ Antippen** über der Vorschau, immer beschriftet; Handy:
-  *Text | Antippen*) – er setzt Akkorde und Harp-Tabs und ändert Noten. Der gedrückte Knopf bleibt auch mit der
-  Maus darüber gut lesbar.
+- Der Knopf **[A] Akkorde** über der Vorschau ist jetzt immer beschriftet und bleibt gedrückt auch mit der Maus
+  darüber gut lesbar.
 - **Ohne Mundharmonika** zeigt die Auswahl beim Antippen keinen Umschalter „Akkord | Harp“ mehr.
 - **Lied als Foto oder PDF** ist leichter zu finden: eigener Knopf **Foto oder PDF …** im Einfügen-Dialog, im
   Menü ⋯ und in „So geht's los“. Daneben steht genauso groß **Direkt von Ultimate Guitar …** (Expertenmodus).
