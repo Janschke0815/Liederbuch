@@ -5,8 +5,9 @@
 // Alles läuft auf dem Gerät; Bild und Text gehen nicht ins Netz. Beide Bibliotheken werden erst beim
 // ersten Gebrauch geladen (Tesseract aus ocr/, siehe vite.config.js).
 
-import { lineDarkness, readStaff, toAbc } from '../formats/omr.js';
-import { bandChords, chordBand, findStaves, fixSpaceGlyphs, groupLines, layoutPages, splitTitleLine, splitWords } from '../formats/page-layout.js';
+import { binarize, findStaffPaths, groupStaves, readStaff, toAbc, topAt } from '../formats/omr.js';
+import { bandChords, chordBand, fixSpaceGlyphs, groupLines, layoutPages, splitTitleLine, splitWords } from '../formats/page-layout.js';
+import { reviewSheet } from './omr-review.js';
 import { $, anyDialogOpen, closeOnBackdrop, isTyping, toast } from './dom.js';
 import { openImport } from './paste.js';
 
@@ -85,24 +86,37 @@ async function readPdf(file, ocr) {
     for (const [i, page] of pages.entries()) {
       lines.push(await ocr(await pdfPageImage(page), `${file.name}, Seite ${i + 1} von ${pages.length}`));
     }
-    return pagesToText(lines);
+    return await pagesToText(lines, file.name);
   } finally {
     task.destroy();
   }
 }
 
 /**
- * Erkannte Seiten -> Text; bei Notenblättern die erkannte Melodie als Notenabschnitt (ABC) dahinter.
+ * Erkannte Seiten -> Text. Bei Notenblättern zuerst „Noten prüfen“ zeigen; die gewählte Melodie kommt
+ * als Notenabschnitt (ABC) hinter den Text.
  */
-function pagesToText(pages) {
+async function pagesToText(pages, name = '') {
   const text = layoutPages(pages);
-  const staves = pages.flatMap((p) => p.melody || []).filter((m) => m.symbols.some((x) => x.kind === 'note'));
-  if (!staves.length) return text;
-  const first = staves.flatMap((m) => m.chords)[0]?.text || '';
-  const abc = toAbc(staves, { minor: /^[a-h]|^[A-H][#b]?m(?!aj)/.test(first) });
+  const sheets = pages.filter((p) => p.sheet?.staves.some((st) => st.symbols?.some((x) => x.kind === 'note')));
+  const melody = [];
+  let minor = false;
+  for (const [i, p] of sheets.entries()) {
+    const first = p.sheet.staves.flatMap((st) => st.chords || [])[0]?.text || '';
+    minor ||= /^[a-h]|^[A-H][#b]?m(?!aj)/.test(first);
+    const label = [name, sheets.length > 1 ? `Seite ${i + 1} von ${sheets.length}` : ''].filter(Boolean).join(' · ');
+    // Fortschritt ausblenden, solange geprüft wird (danach geht es ggf. mit der nächsten Datei weiter)
+    if (dialog.open) dialog.close('done');
+    const chosen = await reviewSheet(p.sheet, { minor, label });
+    dialog.returnValue = '';
+    dialog.showModal();
+    if (chosen) melody.push(...chosen);
+  }
+  if (!melody.length) return text;
+  const abc = toAbc(melody, { minor });
   return `${text}
 
-{start_of_abc: label="Melodie (erkannt, bitte prüfen)"}
+{start_of_abc: label="Melodie"}
 ${abc}
 {end_of_abc}`;
 }
@@ -148,10 +162,9 @@ async function startOcr() {
   const recognize = async (image, name) => {
     label = name;
     show(`${name}: Text wird erkannt …`, 0);
-    const canvas = await toCanvas(image);
-    const { systems, melody } = await readSheet(canvas, read);
-    const lines = ocrLines(await read(canvas, '4'));
-    return systems.length ? { lines, systems, melody } : lines;
+    const sheet = await readSheet(await toCanvas(image), read);
+    const lines = ocrLines(await read(sheet.canvas, '4'));
+    return sheet.systems.length ? { lines, systems: sheet.systems, sheet } : lines;
   };
   return { recognize, stop: () => worker.terminate() };
 }
@@ -171,53 +184,77 @@ async function toCanvas(image) {
   return canvas;
 }
 
-/**
- * Notenblatt: Notensysteme suchen, die Akkorde darüber Streifen für Streifen lesen (einzeln stehende
- * Buchstaben übersieht die Erkennung der ganzen Seite) und die Melodie erkennen (formats/omr.js).
- * Ohne Notensysteme: leer.
- */
-async function readSheet(canvas, read) {
+/** Maske (dunkel/hell) eines Canvas, angepasst an ungleichmäßiges Licht. */
+function canvasMask(canvas) {
   const W = canvas.width;
   const H = canvas.height;
   const px = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
-  const mask = { width: W, height: H, data: new Uint8Array(W * H) };
-  for (let i = 0; i < W * H; i++) mask.data[i] = px[i * 4] < 160 ? 1 : 0;
-  const isDark = (x, y) => mask.data[y * W + x] === 1;
-  const dark = [];
-  for (let y = 0; y < H; y++) {
-    let n = 0;
-    for (let x = 0; x < W; x++) n += mask.data[y * W + x];
-    dark.push(n / W);
+  const gray = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) gray[i] = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) | 0;
+  return binarize(gray, W, H);
+}
+
+/** Canvas um den Faktor k vergrößern. */
+function scaled(canvas, k) {
+  const out = document.createElement('canvas');
+  out.width = Math.round(canvas.width * k);
+  out.height = Math.round(canvas.height * k);
+  const ctx = out.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(canvas, 0, 0, out.width, out.height);
+  return out;
+}
+
+/**
+ * Notenblatt: Notensysteme suchen (auch schräg oder gewölbt auf Fotos), mehrstimmige Systeme bündeln,
+ * die Akkorde über jedem System Streifen für Streifen lesen (einzeln stehende Buchstaben übersieht die
+ * Erkennung der ganzen Seite) und die Noten jeder Notenzeile erkennen (formats/omr.js).
+ * Kleine Bilder (enger Linienabstand) werden vorher vergrößert.
+ * @returns {Promise<{canvas: HTMLCanvasElement, systems: object[], staves: object[]}>}
+ */
+async function readSheet(canvas, read) {
+  let mask = canvasMask(canvas);
+  let staves = findStaffPaths(mask);
+  if (!staves.length) return { canvas, systems: [], staves: [] };
+  const s = [...staves.map((st) => st.s)].sort((a, b) => a - b)[Math.floor(staves.length / 2)];
+  if (s < 13) {
+    canvas = scaled(canvas, Math.min(3, 16 / s));
+    mask = canvasMask(canvas);
+    staves = findStaffPaths(mask);
   }
-  const staves = findStaves(dark, lineDarkness(mask));
-  if (!staves.length) return { systems: [], melody: [] };
+  const groups = groupStaves(mask, staves);
+  const H = canvas.height;
   const systems = [];
-  const melody = [];
-  for (const st of staves) {
-    const y = Math.round(st.top);
-    let left = 0;
-    while (left < W && !isDark(left, y)) left++;
-    let right = W - 1;
-    while (right > left && !isDark(right, y)) right--;
-    const staff = { ...st, left };
-    const { y0, y1 } = chordBand(staff);
+  for (const [gi, g] of groups.entries()) {
+    const first = staves[g[0]];
+    const last = staves[g[g.length - 1]];
+    for (const i of g) staves[i].group = gi;
+    const { y0, y1 } = chordBand(first);
     const words = [];
     // einfach und doppelt groß: jede Größe findet Akkorde, die die andere übersieht
     for (const k of [1, 2]) {
       const band = document.createElement('canvas');
-      band.width = W * k;
+      band.width = canvas.width * k;
       band.height = (y1 - y0) * k;
-      band.getContext('2d').drawImage(canvas, 0, y0, W, y1 - y0, 0, 0, W * k, (y1 - y0) * k);
+      band.getContext('2d').drawImage(canvas, 0, y0, canvas.width, y1 - y0, 0, 0, canvas.width * k, (y1 - y0) * k);
       for (const line of ocrLines(await read(band, '6'), 0)) {
         for (const w of line) words.push({ ...w, x0: w.x0 / k, x1: w.x1 / k, y0: y0 + w.y0 / k, y1: y0 + w.y1 / k });
       }
     }
-    const chords = bandChords(words, staff);
-    systems.push({ staff, chords });
-    const { symbols, key } = readStaff(mask, staff, right);
-    melody.push({ symbols, key, chords: chords.map((c) => ({ text: c.text, x: c.x0 })) });
+    const chords = bandChords(words, first);
+    // ein System für den Text: vom ersten bis zum letzten Notensystem der Gruppe
+    systems.push({ staff: { ...first, bottom: last.bottom + (topAt(last, first.left) - last.top) }, chords });
+    first.chords = chords.map((c) => ({ text: c.text, x: c.x0 }));
   }
-  return { systems, melody };
+  // Noten jeder Notenzeile; Melodie ist zunächst die oberste Zeile jeder Gruppe
+  for (const [i, st] of staves.entries()) {
+    const minY = i ? Math.round((staves[i - 1].bottom + st.top) / 2) : 0;
+    const maxY = i + 1 < staves.length ? Math.round((st.bottom + staves[i + 1].top) / 2) : H - 1;
+    Object.assign(st, readStaff(mask, { ...st, minY, maxY }, st.right));
+    st.melody = groups[st.group][0] === i;
+    st.chords ||= [];
+  }
+  return { canvas, systems, staves };
 }
 
 /** Ergebnis der Texterkennung -> Zeilen mit Wörtern (Tesseract kennt die Zeilen schon). */
@@ -262,7 +299,7 @@ export async function importScans(files) {
       try {
         const text = isPdf(file)
           ? await readPdf(file, async (img, name) => (await getOcr()).recognize(img, name))
-          : pagesToText([await (await getOcr()).recognize(file, file.name)]);
+          : await pagesToText([await (await getOcr()).recognize(file, file.name)], file.name);
         if (text.trim()) texts.push(splitTitleLine(text));
         else failed.push(file.name);
       } catch (err) {

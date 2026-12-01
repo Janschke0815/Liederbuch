@@ -431,6 +431,57 @@
     </form>
   </dialog>
 
+  <dialog id="omr-dialog" class="omr-dialog">
+    <form method="dialog" class="dialog-form">
+      <header class="dialog-head"><h2>Noten prüfen</h2><span id="omr-page" class="hint"></span></header>
+      <div class="dialog-body omr-body">
+        <p class="hint">Blau umrandet ist die Melodie. <strong>Schlüssel antippen</strong> wählt eine Notenzeile als
+          Melodie oder nimmt sie heraus, <strong>Note antippen</strong> wählt sie zum Ändern.</p>
+        <div class="omr-tools" role="toolbar" aria-label="Note ändern">
+          <span class="omr-group">
+            <button type="button" data-omr="up" title="höher (↑)">▲</button>
+            <button type="button" data-omr="down" title="tiefer (↓)">▼</button>
+          </span>
+          <span class="omr-group">
+            <button type="button" data-omr="len8" title="ganze (1)">1</button>
+            <button type="button" data-omr="len4" title="halbe (2)">½</button>
+            <button type="button" data-omr="len2" title="Viertel (4)">¼</button>
+            <button type="button" data-omr="len1" title="Achtel (8)">⅛</button>
+            <button type="button" data-omr="len0.5" title="Sechzehntel (6)">1/16</button>
+            <button type="button" data-omr="dot" title="Punkt (.)">•</button>
+          </span>
+          <span class="omr-group">
+            <button type="button" data-omr="sharp" title="Kreuz (#)">♯</button>
+            <button type="button" data-omr="flat" title="B (B)">♭</button>
+            <button type="button" data-omr="natural" title="Auflöser (N)">♮</button>
+          </span>
+          <span class="omr-group">
+            <button type="button" data-omr="rest" title="Note ↔ Pause (P)">Pause</button>
+            <button type="button" data-omr="insert" title="Note danach einfügen (+)">+ Note</button>
+            <button type="button" data-omr="bar" title="Taktstrich danach (|)">|</button>
+            <button type="button" data-omr="delete" title="löschen (Entf)">✕</button>
+          </span>
+          <span class="omr-group">
+            <button type="button" data-omr="zoomOut" title="kleiner">− Zoom</button>
+            <button type="button" data-omr="zoomIn" title="größer">+</button>
+          </span>
+          <span id="omr-sel" class="hint" aria-live="polite"></span>
+        </div>
+        <div class="omr-view"><canvas id="omr-canvas"></canvas></div>
+        <details class="omr-abc-box" open>
+          <summary>Ergebnis</summary>
+          <div id="omr-preview" class="songbook"></div>
+          <pre id="omr-abc"></pre>
+        </details>
+        <p id="omr-keys" class="hint"></p>
+      </div>
+      <footer class="dialog-foot">
+        <button value="skip" formnovalidate>Ohne Noten weiter</button>
+        <button value="ok" class="primary">Übernehmen</button>
+      </footer>
+    </form>
+  </dialog>
+
   <dialog id="scan-dialog" class="scan-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head"><h2>Bild oder PDF lesen</h2></header>

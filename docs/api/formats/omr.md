@@ -18,7 +18,7 @@ Ablauf je System (Staff aus page-layout.js findStaves):
 
 Das Ergebnis ist ein Vorschlag: Rhythmus und Vorzeichen prüft man in der Vorschau nach.
 
-**Benutzt von:** [`ui/scan-import.js`](../ui/scan-import.md)
+**Benutzt von:** [`ui/omr-review.js`](../ui/omr-review.md), [`ui/scan-import.js`](../ui/scan-import.md)
 
 ## Datentypen
 
@@ -33,6 +33,54 @@ Ein erkanntes Zeichen im System.
 
 ## Exportiert
 
+### `topAt(staff, x)`
+
+Oberste Linie eines Systems an der Stelle x. Auf Fotos ist ein System schräg oder gewölbt; dann
+trägt es die Lage je Streifen (`path`: [x, y] von links nach rechts), sonst gilt `top`.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `staff` | `{top: number, path?: number[][]}` |  |
+| `x` | `number` |  |
+
+**Rückgabe:** `number`
+
+### `binarize(gray, W, H)`
+
+Graubild -> Schwarz-Weiß-Maske, angepasst an ungleichmäßiges Licht (Fotos): dunkel ist, was deutlich
+dunkler ist als seine Umgebung.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `gray` | `Uint8Array\|Uint8ClampedArray` | Helligkeit je Punkt (0…255), zeilenweise |
+| `W` | `number` |  |
+| `H` | `number` |  |
+
+**Rückgabe:** `Mask`
+
+### `findStaffPaths(mask)`
+
+Notensysteme auch auf schrägen oder gewölbten Fotos finden: die Seite in senkrechte Streifen teilen,
+in jedem Streifen Systeme suchen und von Streifen zu Streifen verbinden.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `mask` | `Mask` |  |
+
+**Rückgabe:** `{top: number, bottom: number, s: number, left: number, right: number, path: number[][]}[]`
+
+### `groupStaves(mask, staves)`
+
+Systeme zu Gruppen bündeln, die zusammen gespielt werden (mehrstimmiger Satz): Ein Taktstrich oder die
+Klammer am Anfang reicht über die Lücke zum nächsten System. Liefert je Gruppe die Nummern der Systeme.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `mask` | `Mask` |  |
+| `staves` | `{top: number, bottom: number, s: number, left: number, right: number, path?: number[][]}[]` |  |
+
+**Rückgabe:** `number[][]`
+
 ### `readStaff(mask, staff, right = mask.width - 1)`
 
 Melodie eines Systems lesen.
@@ -40,7 +88,7 @@ Melodie eines Systems lesen.
 | Parameter | Typ | Bedeutung |
 |---|---|---|
 | `mask` | `Mask` |  |
-| `staff` | `{top: number, bottom: number, s: number, left: number}` |  |
+| `staff` | `{top: number, bottom: number, s: number, left: number, path?: number[][], minY?: number, maxY?: number}` | path: Lage je Streifen (Foto, siehe findStaffPaths); minY/maxY: nicht darüber hinaus suchen (Nachbarsysteme im mehrstimmigen Satz) |
 | `[right]` | `number` | rechter Rand (sonst Bildbreite) |
 
 **Rückgabe:** `{symbols: OmrSymbol[], key: number}` key: Vorzeichen (+ Kreuze, − Bes)
@@ -97,6 +145,7 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 
 - `integral(mask, x0, y0, x1, y1)` – Summenbild für schnelle Dichte in Rechtecken.
 - `lineModel(mask, staff, right)` – Genaue Lage der fünf Linien je Streifen (für schiefe Scans): liefert y(x, k) für Linie k (0 = oben).
+- `staffCandidates(profile, threshold)` – Fünf Linien mit gleichem Abstand in einem Helligkeitsprofil (Anteil dunkel je Bildzeile).
 - `removeLines(mask, staff, right, lineY)` – Notenlinien aus einer Kopie der Maske löschen (nur, wo darüber und darunter nichts anschließt).
 - `close(mask, x0, y0, x1, y1)` – Kleine weiße Lücken schließen (Scan): erst verdicken, dann verdünnen, je 1 Punkt.
 - `components(mask, x0, y0, x1, y1)` – Zusammenhängende dunkle Teile (8er-Nachbarschaft) im Rechteck.

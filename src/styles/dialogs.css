@@ -47,6 +47,15 @@ dialog::backdrop { background: #0006; backdrop-filter: blur(2px); }
 .import-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; }
 .scan-dialog { width: min(30em, 92vw); }
 .scan-dialog progress { width: 100%; }
+.omr-dialog { width: min(70em, 96vw); }
+.omr-body { display: flex; flex-direction: column; gap: .5em; }
+.omr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .8em; position: sticky; top: 0; z-index: 1; background: var(--surface); padding: .2em 0; }
+.omr-group { display: inline-flex; gap: .2em; }
+.omr-tools button { min-width: 2.2em; font-size: 1.05em; }
+.omr-view { flex: 0 0 auto; overflow: auto; height: 55vh; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
+.omr-view canvas { display: block; cursor: pointer; touch-action: manipulation; }
+#omr-abc { white-space: pre-wrap; font-size: .85em; margin: .4em 0 0; }
+#omr-preview { min-height: 2em; }
 .import-input { display: flex; flex-direction: column; gap: .7em; min-width: 0; }
 #imp-text {
   flex: 1; min-height: 50vh; padding: .7em; resize: vertical;

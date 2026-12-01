@@ -11,7 +11,7 @@ Lied aus Bild oder PDF: Text lesen, zu „Akkorde über dem Text“ setzen und i
 
 Alles läuft auf dem Gerät; Bild und Text gehen nicht ins Netz. Beide Bibliotheken werden erst beim ersten Gebrauch geladen (Tesseract aus ocr/, siehe vite.config.js).
 
-**Benutzt:** [`formats/omr.js`](../formats/omr.md), [`formats/page-layout.js`](../formats/page-layout.md), [`ui/dom.js`](dom.md), [`ui/paste.js`](paste.md)  
+**Benutzt:** [`formats/omr.js`](../formats/omr.md), [`formats/page-layout.js`](../formats/page-layout.md), [`ui/dom.js`](dom.md), [`ui/omr-review.js`](omr-review.md), [`ui/paste.js`](paste.md)  
 **Benutzt von:** [`app.js`](../app.md), [`ui/files.js`](files.md)
 
 ## Exportiert
@@ -35,8 +35,10 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `async pdfPageWords(page)` – Wörter einer PDF-Seite mit Lage (y nach unten).
 - `async pdfPageImage(page)` – PDF-Seite als Bild (für eingescannte PDFs ohne Text).
 - `async readPdf(file, ocr)`
-- `pagesToText(pages)` – Erkannte Seiten -> Text; bei Notenblättern die erkannte Melodie als Notenabschnitt (ABC) dahinter.
+- `async pagesToText(pages, name = '')` – Erkannte Seiten -> Text. Bei Notenblättern zuerst „Noten prüfen“ zeigen; die gewählte Melodie kommt
 - `async startOcr()` – Texterkennung starten; liefert eine Funktion Bild -> Zeilen und eine zum Beenden.
 - `async toCanvas(image)` – Bild (Datei oder Canvas) als Canvas.
-- `async readSheet(canvas, read)` – Notenblatt: Notensysteme suchen, die Akkorde darüber Streifen für Streifen lesen (einzeln stehende
+- `canvasMask(canvas)` – Maske (dunkel/hell) eines Canvas, angepasst an ungleichmäßiges Licht.
+- `scaled(canvas, k)` – Canvas um den Faktor k vergrößern.
+- `async readSheet(canvas, read)` – Notenblatt: Notensysteme suchen (auch schräg oder gewölbt auf Fotos), mehrstimmige Systeme bündeln,
 - `ocrLines(data, minConf = 15)` – Ergebnis der Texterkennung -> Zeilen mit Wörtern (Tesseract kennt die Zeilen schon).

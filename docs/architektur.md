@@ -222,6 +222,10 @@ Melodie (`formats/omr.js`, einfache Notenerkennung auf einer Schwarz-Weiß-Maske
 - Ein Kopf gehört zu einem Hals; Fähnchen und Balken zählt es am Halsende. Punkte, Vorzeichen vor dem Kopf, Pausen und Wiederholungspunkte sind kleine Einzelteile.
 - Am Zeilenanfang kommt nach dem Schlüssel die Tonart (Kreuz: zwei senkrechte Striche, B: einer mit Bauch).
 - `toAbc` setzt daraus ABC (L:1/8): Tonart nach Mehrheit der Systeme, Taktart nach der häufigsten Taktsumme, Akkorde aus den Akkordstreifen über der nächsten Note.
+- Fotos: `binarize` vergleicht jeden Punkt mit der Helligkeit seiner Umgebung (Summenbild). `findStaffPaths` sucht Systeme in senkrechten Streifen und verbindet sie zu einem Verlauf (`path`, abgefragt mit `topAt`), damit schräge und gewölbte Seiten gehen.
+- `groupStaves` bündelt Systeme, die ein schmaler Strich über die Lücke verbindet (Taktstrich, Klammer: mehrstimmiger Satz); die oberste ist zunächst die Melodie.
+- `readStaff` sucht nur bis zur Mitte zum Nachbarsystem (`minY`/`maxY`). Hohle Köpfe erkennt es zusätzlich an einem eingeschlossenen Loch, Fähnchen nur, wenn sie dicker sind als Linienreste.
+- `ui/omr-review.js` („Noten prüfen“) zeigt das Bild mit Systemen und Zeichen; Änderungen gehen direkt in die Zeichenliste der Systeme, das ABC entsteht daraus neu (`toAbc`). Tasten: `SHORTCUTS.omr`.
 - `scan-import.js` hängt das Ergebnis als `{start_of_abc}`-Abschnitt an; `pastedToSongs` reicht solche Abschnitte unverändert durch und wandelt nur den Rest um.
 
 Gemessen wird so: Text-PDFs als Bild rendern, erkennen und mit dem PDF-Text vergleichen. Nach allen Korrekturen stehen 75–77 % der Akkorde an genau der richtigen Stelle, weitere 7 % ein Zeichen daneben.

@@ -222,6 +222,14 @@ Einfügen-Dialog – dort prüfen und korrigieren, dann anlegen. Mehrere Dateien
   Notenkopf, Hals, Fähnchen bzw. Balken und Punkt, dazu Taktstriche, Pausen, Vorzeichen und Tonart; die Taktart
   wird aus den Takten geschätzt. Bei sauber gedruckten, einfachen Melodien stimmt das meiste, sonst ist es ein
   Gerüst zum Korrigieren (Vorschau zeichnet und spielt die Noten). Haltebögen und Triolen erkennt sie nicht.
+- **Noten prüfen:** Nach dem Lesen zeigt die App das Bild mit den erkannten Notenzeilen (blau = Melodie) und
+  Noten. Schlüssel antippen wählt eine Notenzeile als Melodie oder nimmt sie heraus (bei mehrstimmigen Sätzen
+  ist zunächst die oberste Stimme gewählt). Note antippen und ändern: höher/tiefer, Länge, Punkt, Vorzeichen,
+  Pause, löschen, Note oder Taktstrich einfügen – mit Knöpfen oder Tasten (↑ ↓ ← →, 1 2 4 8 6, ., #, B, N, P,
+  +, |, Entf). Darunter stehen die Noten sofort wie im Lied. „Übernehmen“ setzt sie ins Lied, „Ohne Noten
+  weiter“ nur den Text.
+- **Fotos:** Kontrast passt sich dem Licht an, schräge und leicht gewölbte Notenzeilen werden verfolgt, kleine
+  Bilder vorher vergrößert.
 - Alles läuft im Browser auf dem Gerät, nichts geht ins Netz. Die Texterkennung (gut 8 MB) kommt beim ersten
   Foto aus der App selbst (`ocr/`, kein fremder Server) und ist danach offline da.
 - Logik: `src/formats/page-layout.js` (Wörter mit Lage → „Akkorde über dem Text“), Oberfläche

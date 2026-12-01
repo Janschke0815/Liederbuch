@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-111 Module, 479 exportierte Funktionen, Konstanten und Klassen.
+112 Module, 484 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -49,6 +49,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`ui/list.js`](ui/list.md) | Liederliste links: Suche, Tag-Filter, Sortierung, Einträge, Kopf weggleiten lassen. |
 | [`ui/modes-ui.js`](ui/modes-ui.md) | Bedienung des Funktionsumfangs (src/modes.js): Schalter unter Einstellungen → App, Hinweise in „So geht's los“, ⋯ → „Mehr Funktionen …“. |
 | [`ui/notes-import.js`](ui/notes-import.md) | Dialog „Noten einfügen“ (Baustein „Noten“ über dem Editor): MusicXML-Datei oder ABC aus dem Internet als Notenabschnitt ins Lied holen (core/abc-import.js, core/musicxml.js), mit Vorschau. |
+| [`ui/omr-review.js`](ui/omr-review.md) | „Noten prüfen“: nach dem Lesen eines Notenblatts das Bild mit den erkannten Notenzeilen und Noten zeigen. |
 | [`ui/paste.js`](ui/paste.md) | Text einfügen: Akkorde-über-Text (z. |
 | [`ui/preview-tools.js`](ui/preview-tools.md) | Werkzeuge an der Vorschau: Vergrößern/Verkleinern und Metronom (Klick auf Takt/Tempo). |
 | [`ui/publish.js`](ui/publish.md) | „Für eine Gruppe veröffentlichen“: Lieder (alle, nach Tag oder aus einer Setliste) als Abo-Datei in den Sync-Ordner (WebDAV) legen oder herunterladen, und den Einladungslink zum Weitergeben zeigen. |

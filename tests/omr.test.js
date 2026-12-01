@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { guessMeter, lenToAbc, lineDarkness, readStaff, stepToAbc, toAbc } from '../src/formats/omr.js';
+import { binarize, findStaffPaths, groupStaves, guessMeter, lenToAbc, lineDarkness, readStaff, stepToAbc, toAbc, topAt } from '../src/formats/omr.js';
 import { findStaves } from '../src/formats/page-layout.js';
 import { pastedToSongs } from '../src/formats/paste-import.js';
 
@@ -55,6 +55,30 @@ describe('Notenerkennung (einfach)', () => {
     const abc = toAbc([{ symbols, key: 0, chords: [{ text: 'C', x: 75 }] }]).split('\n');
     expect(abc.slice(0, 4)).toEqual(['X:1', 'M:3/4', 'L:1/8', 'K:C']); // mittlerer Takt: 6 Achtel
     expect(abc[4]).toBe('"C"E2 GB | c2 A4 | F2');
+  });
+
+  it('Foto: Kontrast nach Umgebung, schräge Systeme finden, mehrstimmige Systeme bündeln', () => {
+    const W = 600;
+    const H = 360;
+    // Graubild mit Helligkeitsverlauf (links dunkler), Linien etwas dunkler als die Umgebung
+    const gray = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) gray[y * W + x] = 120 + Math.round((x / W) * 120);
+    const line = (x0, x1, y0, slope) => {
+      for (let x = x0; x <= x1; x++) for (let t = 0; t < 2; t++) gray[Math.round(y0 + slope * (x - x0) + t) * W + x] *= 0.5;
+    };
+    const staff = (top, slope) => {
+      for (let k = 0; k < 5; k++) line(20, 580, top + k * 10, slope);
+    };
+    staff(40, 0.03); // schräg
+    staff(110, 0.03); // gleiche Gruppe: Taktstrich verbindet
+    staff(250, -0.02);
+    for (const x of [20, 300]) for (let y = 40 + Math.round(0.03 * (x - 20)); y <= 150 + Math.round(0.03 * (x - 20)); y++) gray[y * W + x] *= 0.5;
+    const mask = binarize(gray, W, H);
+    expect(mask.data[40 * W + 20] === 1 && mask.data[60 * W + 400] === 0).toBe(true);
+    const staves = findStaffPaths(mask);
+    expect(staves.length).toBe(3);
+    expect(Math.round(topAt(staves[0], 500))).toBe(Math.round(40 + 0.03 * 480 + 0.5));
+    expect(groupStaves(mask, staves)).toEqual([[0, 1], [2]]);
   });
 
   it('Notenabschnitt im eingefügten Text bleibt unverändert, der Rest wird umgewandelt', () => {

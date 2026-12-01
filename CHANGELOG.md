@@ -8,6 +8,18 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.6 – 01.12.2026 · Noten prüfen, Notenblätter als Foto
+
+- Neu: **Noten prüfen**. Nach dem Lesen eines Notenblatts zeigt die App das Bild mit den erkannten
+  Notenzeilen und Noten. Schlüssel antippen wählt, welche Zeilen die Melodie sind; eine Note antippen und
+  höher, tiefer, länger, kürzer, punktiert, mit Vorzeichen, als Pause, gelöscht oder ergänzt – auch per Taste.
+  Die Noten darunter ändern sich sofort mit.
+- Fotos von Notenblättern: Kontrast passt sich dem Licht an, schräge und gewölbte Notenzeilen werden
+  gefunden, kleine Bilder vorher vergrößert.
+- Mehrstimmige Sätze (z. B. Streichquartett): Zusammengehörige Notenzeilen werden erkannt, die oberste
+  Stimme ist die Melodie.
+- Genauer: Halbe Noten, Vorzeichen der Tonart, Taktart-Ziffern, Viertelpausen, Hälse nach oben und unten.
+
 ## 2.11.5 – 01.12.2026 · Bild/PDF: Melodie aus Notenblättern
 
 - Bei Notenblättern liest die App jetzt auch die Noten selbst und legt sie als Notenabschnitt „Melodie

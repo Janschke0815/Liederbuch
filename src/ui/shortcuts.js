@@ -45,6 +45,26 @@ export const SHORTCUTS = {
     { id: 'metronome', keys: ['m'], show: 'M', label: 'Metronom' },
     { id: 'exit', keys: ['Escape'], show: 'Esc', label: 'beenden' },
   ],
+  // Prüfansicht „Noten prüfen“ nach dem Lesen eines Notenblatts (ui/omr-review.js)
+  omr: [
+    { id: 'prev', keys: ['ArrowLeft'], show: '← / →', label: 'vorherige / nächste Note' },
+    { id: 'next', keys: ['ArrowRight'], show: null, label: '' },
+    { id: 'up', keys: ['ArrowUp'], show: '↑ / ↓', label: 'Note höher / tiefer' },
+    { id: 'down', keys: ['ArrowDown'], show: null, label: '' },
+    { id: 'len8', keys: ['1'], show: '1 2 4 8 6', label: 'ganze, halbe, Viertel, Achtel, Sechzehntel' },
+    { id: 'len4', keys: ['2'], show: null, label: '' },
+    { id: 'len2', keys: ['4'], show: null, label: '' },
+    { id: 'len1', keys: ['8'], show: null, label: '' },
+    { id: 'len0.5', keys: ['6'], show: null, label: '' },
+    { id: 'dot', keys: ['.'], show: '.', label: 'Punkt an/aus' },
+    { id: 'sharp', keys: ['#'], show: '# B N', label: 'Kreuz, B, Auflöser' },
+    { id: 'flat', keys: ['b'], show: null, label: '' },
+    { id: 'natural', keys: ['n'], show: null, label: '' },
+    { id: 'rest', keys: ['p'], show: 'P', label: 'Note ↔ Pause' },
+    { id: 'insert', keys: ['Insert', '+'], show: '+', label: 'Note danach einfügen' },
+    { id: 'bar', keys: ['|'], show: '|', label: 'Taktstrich danach' },
+    { id: 'delete', keys: ['Delete', 'Backspace'], show: 'Entf', label: 'löschen' },
+  ],
   // Bausteine über dem Editor (id = data-snippet), nur wenn das Textfeld den Fokus hat
   editor: [
     { id: 'chord', keys: ['Alt+a'], show: 'Alt+A', label: 'Akkord [ ]' },
