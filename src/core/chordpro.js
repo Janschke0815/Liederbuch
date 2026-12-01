@@ -185,7 +185,7 @@ export function parseChordPro(src) {
         current = null;
         loose = null;
       } else {
-        if (current.kind === 'abc') current.lines.push({ type: 'abc', text: line });
+        if (current.kind === 'abc') current.lines.push({ type: 'abc', text: line, src: srcIndex }); // src: Noten antippen
         else {
           const chords = tabChordTokens(line);
           current.lines.push(chords ? { type: 'tab', text: line, chords } : { type: 'tab', text: line });

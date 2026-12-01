@@ -348,6 +348,12 @@ sie um einen Buchstaben. Die Auswahl bietet die **Akkorde des Liedes**, **andere
 in der Meldung macht es ungeschehen. Transponiert wählt man in der angezeigten Tonart, geschrieben wird
 zurücktransponiert. Nicht in Nur-Lesen-Büchern. Logik: `src/core/chord-place.js`.
 
+**Noten** (Notenabschnitt im Lied) lassen sich im selben Modus ändern – wie bei „Noten prüfen“ nach dem
+Bild-Import: Note antippen, dann **▲ ▼** (höher/tiefer), **♯ ♭ ♮**, Länge (**1 ½ ¼ ⅛ 1/16**), **•** Punkt,
+**Pause** (Note ↔ Pause), **+ Note** (gleiche Note danach), **|** (Taktstrich danach), **löschen**; **◀ ▶**
+wählt die vorige/nächste Note. Am PC gehen auch die Tasten (↑ ↓ ← →, 1 2 4 8 6, ., #, B, N, P, +, |, Entf).
+Die Änderung steht sofort im ABC-Text des Liedes. Logik: `src/core/abc-edit.js`, Oberfläche `src/ui/abc-tap.js`.
+
 ## Liedinfo: Capo, Takt, Tempo, Dauer, Nummer, Ablauf, Link, Urheberrecht
 
 Über dem Editor gibt es das Feld **Liedinfo** (einklappbar) mit Titel, Interpret, Tonart,

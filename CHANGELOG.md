@@ -8,6 +8,13 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.7 – 01.12.2026 · Noten antippen und ändern
+
+- Im Akkord-Modus (PC: Knopf „Akkorde“, Handy: Bearbeiten → Akkorde) lassen sich jetzt auch Noten ändern:
+  Note antippen, dann höher/tiefer, Länge, Punkt, Vorzeichen, Pause, Note oder Taktstrich danach, löschen –
+  wie bei „Noten prüfen“ nach dem Bild-Import. Die Änderung steht sofort im Notentext des Liedes.
+- Am PC auch per Taste (↑ ↓ ← →, 1 2 4 8 6, ., #, B, N, P, +, |, Entf).
+
 ## 2.11.6 – 01.12.2026 · Noten prüfen, Notenblätter als Foto
 
 - Neu: **Noten prüfen**. Nach dem Lesen eines Notenblatts zeigt die App das Bild mit den erkannten

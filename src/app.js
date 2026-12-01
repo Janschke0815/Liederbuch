@@ -41,6 +41,7 @@ import { newSong, playSong } from './ui/song-actions.js';
 import './ui/snippets.js';
 import './ui/notes-import.js';
 import './ui/scan-import.js';
+import './ui/abc-tap.js';
 import './ui/preview-tools.js';
 import './ui/add-songs.js';
 import { chooseFiles, saveBackup } from './ui/files.js';

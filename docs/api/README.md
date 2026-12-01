@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-112 Module, 484 exportierte Funktionen, Konstanten und Klassen.
+114 Module, 495 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -32,6 +32,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 
 | Modul | Inhalt |
 |---|---|
+| [`ui/abc-tap.js`](ui/abc-tap.md) | Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „Akkorde“ über der Vorschau, Handy: Bearbeiten → „Akkorde“), wie bei „Noten prüfen“ nach dem Bild-Import. |
 | [`ui/abo.js`](ui/abo.md) | Abonnierte Liederbücher: per Einladungslink abonnieren, regelmäßig aktualisieren, beenden. |
 | [`ui/add-songs.js`](ui/add-songs.md) | Neue Lieder anlegen – mit Nachfrage, wenn es Titel und Interpret schon gibt (eingefügter Text, Lesezeichen von Ultimate Guitar, ChordPro-/Textdateien). |
 | [`ui/app-keys.js`](ui/app-keys.md) | Tastenkürzel der Hauptansicht (die des Spielmodus stehen in play-mode.js). |
@@ -69,6 +70,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 
 | Modul | Inhalt |
 |---|---|
+| [`core/abc-edit.js`](core/abc-edit.md) | Einzelne Noten im ABC-Text ändern (für „Noten antippen“ im Akkord-Modus, ui/abc-tap.js): höher, tiefer, Länge, Punkt, Vorzeichen, Note ↔ Pause, löschen, Note oder Taktstrich danach einfügen. |
 | [`core/abc-import.js`](core/abc-import.md) | Fertige Noten ins Lied holen: ABC aus dem Internet (abcnotation.com, Volkslied-Sammlungen …) oder eine MusicXML-Datei. |
 | [`core/abc.js`](core/abc.md) | Noten als ABC-Notation im ChordPro-Text ({start_of_abc} … {end_of_abc}, Kurzform {soa}/{eoa}). |
 | [`core/backup-reminder.js`](core/backup-reminder.md) | Erinnerung an eine Sicherung: Wer ohne Cloud-Abgleich arbeitet, hat seine Lieder nur in diesem Browser – geht der verloren (neues Handy, Browserdaten gelöscht), sind sie weg. |

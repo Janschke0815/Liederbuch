@@ -10,7 +10,7 @@ import { chordDiagram } from './chord-diagram.js';
 import { chordKey } from '../core/playable.js';
 import { arrangeSong, orderTokens } from '../core/song-order.js';
 import { harpLabel, harpNotes } from '../core/harp.js';
-import { abcChords, abcTempo, completeAbc } from '../core/abc.js';
+import { abcChords, abcTempo, abcBodyLines, completeAbc } from '../core/abc.js';
 import { layoutTabChords } from '../core/chordpro.js';
 
 const DEFAULT_LABELS = { chorus: 'Refrain', bridge: 'Bridge', abc: 'Melodie' };
@@ -193,6 +193,10 @@ function renderAbcBlock(section, block, chordName, ctx) {
   const text = completeAbc(block.lines.map((l) => l.text).join('\n'), ctx.meta);
   const score = el('div', 'abc-score');
   score.dataset.abc = text;
+  // Herkunft der Notenzeilen im Liedtext (Noten antippen, ui/abc-tap.js): gezeichnete Zeile i ab dem
+  // Ende des Kopfs entspricht srcs[i - Kopflänge]
+  const body = abcBodyLines(block.lines.map((l) => l.text));
+  if (block.lines[0]?.src !== undefined) score.dataset.srcs = JSON.stringify(body.map((k) => block.lines[k].src));
   score.dataset.transpose = String(ctx.steps || 0);
   if (ctx.meta.tempo) score.dataset.tempo = String(abcTempo(ctx.meta)); // zum Abspielen; sonst Einstellung
   // Akkorde über den Noten so benennen wie im Liedtext (Transponieren, ♯/♭)

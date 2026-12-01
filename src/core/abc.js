@@ -49,6 +49,19 @@ export function completeAbc(text, meta = {}) {
 }
 
 /**
+ * Welche Zeilen eines Notenabschnitts nach completeAbc Notenzeilen sind: Nummern der Zeilen im Abschnitt
+ * (ohne führende Leerzeilen und ohne Kopf). completeAbc setzt diese Zeilen unverändert ans Ende.
+ * @param {string[]} lines  Zeilen des Abschnitts
+ * @returns {number[]}
+ */
+export function abcBodyLines(lines) {
+  let i = 0;
+  while (i < lines.length && !lines[i].trim()) i++;
+  while (i < lines.length && (isHeader(lines[i]) || /^%/.test(lines[i]))) i++;
+  return lines.map((_, k) => k).slice(i);
+}
+
+/**
  * Akkorde über den Noten („G“, "Am7") in Reihenfolge des Auftretens. Anmerkungen ("^Text", "_Text",
  * "<…", ">…", "@…") zählen nicht; Kommentare (%) und Liedtextzeilen (w:) werden übersprungen.
  * @param {string} text

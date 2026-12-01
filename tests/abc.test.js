@@ -72,7 +72,7 @@ describe('Noten (ABC): Parser und Darstellung', () => {
   it('Kurzform {soa}/{eoa}; [Akkord] in Noten wird kein Liedtext', () => {
     const song = parseChordPro('{soa}\n[CEG]2 |\n{eoa}\nText');
     expect(song.blocks[0].kind).toBe('abc');
-    expect(song.blocks[0].lines[0]).toEqual({ type: 'abc', text: '[CEG]2 |' });
+    expect(song.blocks[0].lines[0]).toEqual({ type: 'abc', text: '[CEG]2 |', src: 1 }); // src: Zeile im Text (Noten antippen)
     expect(song.blocks[1].lines[0].type).toBe('lyrics');
   });
 

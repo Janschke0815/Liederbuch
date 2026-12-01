@@ -95,8 +95,12 @@ addEventListener('songopened', () => {
 });
 setEditMode(prefs.get('editMode'));
 
-/** Ist Antippen an diesem Ort gerade an? */
-const active = (host) => (host === preview ? previewOn && !isMobile() : pane.dataset.edit === 'chords' && isMobile());
+/**
+ * Ist Antippen (Akkorde, auch Noten: ui/abc-tap.js) an diesem Ort gerade an?
+ * @param {HTMLElement} host  Vorschau (PC) oder Akkord-Ansicht (Handy)
+ * @returns {boolean}
+ */
+export const active = (host) => (host === preview ? previewOn && !isMobile() : pane.dataset.edit === 'chords' && isMobile());
 
 function onTap(host) {
   return (e) => {

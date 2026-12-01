@@ -31,6 +31,17 @@ M: (aus {time}) und L:1/8 nur, wenn K: ergänzt werden muss. Vorhandenes bleibt 
 
 **Rückgabe:** `string`
 
+### `abcBodyLines(lines)`
+
+Welche Zeilen eines Notenabschnitts nach completeAbc Notenzeilen sind: Nummern der Zeilen im Abschnitt
+(ohne führende Leerzeilen und ohne Kopf). completeAbc setzt diese Zeilen unverändert ans Ende.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `lines` | `string[]` | Zeilen des Abschnitts |
+
+**Rückgabe:** `number[]`
+
 ### `abcChords(text)`
 
 Akkorde über den Noten („G“, "Am7") in Reihenfolge des Auftretens. Anmerkungen ("^Text", "_Text",
