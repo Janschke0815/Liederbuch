@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { copyNote, describeNote, editNote, lenText, lenValue, noteStep, parseNote, stepNote, unitLength } from '../src/core/abc-edit.js';
+import { copyNote, describeNote, noteChord, setNoteChord, editNote, lenText, lenValue, noteStep, parseNote, stepNote, unitLength } from '../src/core/abc-edit.js';
 
 describe('Noten im ABC-Text ändern', () => {
   it('Note zerlegen: Akkord und Verzierung davor, Bindebogen danach bleiben', () => {
@@ -32,5 +32,13 @@ describe('Noten im ABC-Text ändern', () => {
   it('Beschreibung und Kopie', () => {
     expect([describeNote('^F2', 1 / 8), describeNote('B3', 1 / 8), describeNote('z', 1 / 4)]).toEqual(['Fis, Viertel', 'H, Viertel punktiert', 'Pause, Viertel']);
     expect(copyNote('"G"!trill!^c2-')).toBe('^c2');
+  });
+
+  it('Akkord über einer Note lesen, setzen, ändern, entfernen; Anmerkungen bleiben', () => {
+    expect([noteChord('"Am"!trill!c2'), noteChord('"^Text"c2'), noteChord('c2')]).toEqual(['Am', null, null]);
+    expect(setNoteChord('"Am"!trill!c2', 'G')).toBe('"G"!trill!c2');
+    expect(setNoteChord('"^Text"c2', 'D')).toBe('"D""^Text"c2');
+    expect(setNoteChord('"Am"c2', null)).toBe('c2');
+    expect(setNoteChord(' G4', 'C')).toBe(' "C"G4');
   });
 });

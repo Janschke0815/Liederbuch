@@ -60,6 +60,18 @@
 .note-pick .np-group { display: flex; flex-wrap: wrap; gap: .3em; }
 .note-pick .np-group button { min-width: 2.4rem; min-height: 2.3rem; font-weight: 600; }
 
+/* Akkord über der Note (Noten-Leiste) */
+.note-pick .np-chords { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
+.note-pick .np-chords .cp-chord { min-width: 2.6rem; min-height: 2.2rem; }
+
+/* Umschalter Akkord | Harp und Harp-Auswahl */
+.cp-mode { display: inline-flex; flex: none; border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; }
+.cp-mode button { border: 0; border-radius: 0; min-height: 1.9rem; padding: 0 .7em; font-size: .85em; font-weight: 600; background: transparent; }
+.cp-mode button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.cp-harp-kind { display: flex; flex-wrap: wrap; gap: .3em; }
+.cp-harp-kind button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cp-harp { color: var(--text); font-variant-numeric: tabular-nums; }
+
 /* ---------- Handy: Bearbeiten → „Text | Akkorde“ ---------- */
 .edit-mode, #chord-hint-edit, .chord-view { display: none; }
 @media (max-width: 760px) {

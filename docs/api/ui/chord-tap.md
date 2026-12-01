@@ -6,7 +6,7 @@ Akkorde per Antippen. Am Handy: Bearbeiten → „Text | Akkorde“ – unter �
 
 Welche Textzeile: data-src an jeder .line (Renderer). Welche Spalte: sichtbare Liedtext-Zeichen der Zeile vor der getippten Stelle zählen (Akkord-Spans und unsichtbare Leerzeichen zählen nicht), dann am Wort- bzw. Silbenanfang einrasten (snapColumn). Ein Tipp auf einen Akkord wählt genau diesen.
 
-**Benutzt:** [`core/chord-place.js`](../core/chord-place.md), [`core/chordpro.js`](../core/chordpro.md), [`core/chords.js`](../core/chords.md), [`prefs.js`](../prefs.md), [`render/song-view.js`](../render/song-view.md), [`ui/app-state.js`](app-state.md), [`ui/dom.js`](dom.md), [`ui/song.js`](song.md)  
+**Benutzt:** [`core/chord-place.js`](../core/chord-place.md), [`core/chordpro.js`](../core/chordpro.md), [`core/chords.js`](../core/chords.md), [`core/harp.js`](../core/harp.md), [`prefs.js`](../prefs.md), [`render/song-view.js`](../render/song-view.md), [`ui/app-state.js`](app-state.md), [`ui/dom.js`](dom.md), [`ui/song.js`](song.md)  
 **Benutzt von:** [`app.js`](../app.md), [`ui/abc-tap.js`](abc-tap.md)
 
 ## Exportiert
@@ -40,4 +40,6 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `names()` – Ansicht wie in der Vorschau (transponiert) und zurück in den Text.
 - `apply(newText, msg)`
 - `openPick(target, x, y)`
+- `modeSwitch()` – Umschalter oben in der Auswahl: Akkord oder Mundharmonika-Tab setzen.
+- `renderHarp()` – Auswahl für Mundharmonika-Tabs: Töne des Liedes, Kanal 1–10 blasen/ziehen, Bending, eigener Ton.
 - `render()`

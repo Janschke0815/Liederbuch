@@ -350,9 +350,14 @@ sie um einen Buchstaben. Die Auswahl bietet die **Akkorde des Liedes**, **andere
 in der Meldung macht es ungeschehen. Transponiert wählt man in der angezeigten Tonart, geschrieben wird
 zurücktransponiert. Nicht in Nur-Lesen-Büchern. Logik: `src/core/chord-place.js`.
 
+**Harp-Tabs** gehen genauso: oben in der Auswahl **Akkord | Harp** umschalten (ein angetippter Harp-Tab öffnet
+gleich „Harp“). Dort stehen die Harp-Töne des Liedes, **Blasen/Ziehen**, **Bending** und die Kanäle **1–10**,
+dazu **anderer Ton …** (z. B. `-3'`, `(4 5)`) und **entfernen**. Der Tab kommt als `[-4]` in den Text, hinter einen
+Akkord an derselben Stelle (`[C][-4]`). Antippen geht, wenn Harp-Tabs eingeblendet sind.
+
 **Noten** (Notenabschnitt im Lied) lassen sich im selben Modus ändern – wie bei „Noten prüfen“ nach dem
 Bild-Import: Note antippen, dann **▲ ▼** (höher/tiefer), **♯ ♭ ♮**, Länge (**1 ½ ¼ ⅛ 1/16**), **•** Punkt,
-**Pause** (Note ↔ Pause), **+ Note** (gleiche Note danach), **|** (Taktstrich danach), **löschen**; **◀ ▶**
+**Pause** (Note ↔ Pause), **Akkord darüber** (Akkorde des Liedes, anderer, entfernen), **+ Note** (gleiche Note danach), **|** (Taktstrich danach), **löschen**; **◀ ▶**
 wählt die vorige/nächste Note. Auch **Taktstriche** lassen sich antippen (knapp daneben reicht): **löschen**,
 Art ändern (einfach, doppelt, Schluss), eine **Wiederholung** eintragen (**|: Wdh. Anfang**, **:| Wdh. Ende**,
 **:|: Ende + Anfang**) samt **1. / 2. Klammer** (erster und zweiter Durchgang) oder **+ Note** dahinter. Am PC gehen auch die Tasten (↑ ↓ ← →, 1 2 4 8 6, ., #, B, N, P, +, |, Entf).

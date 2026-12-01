@@ -8,7 +8,13 @@
 // (data-srcs). Am Handy ist die Akkord-Ansicht eine Kopie der Vorschau – die abcjs-Daten hängen an der
 // Vorschau, darum wird über die Reihenfolge der Noten dorthin übersetzt.
 
-import { copyNote, describeNote, editNote, parseNote, unitLength } from '../core/abc-edit.js';
+import { abcChords } from '../core/abc.js';
+import { copyNote, describeNote, editNote, noteChord, parseNote, setNoteChord, unitLength } from '../core/abc-edit.js';
+import { songChords } from '../core/chord-place.js';
+import { parseChordPro } from '../core/chordpro.js';
+import { isChord } from '../core/chords.js';
+import { chordNamer, chordWriter } from '../render/song-view.js';
+import { state } from './app-state.js';
 import { active } from './chord-tap.js';
 import { $, $$, toast } from './dom.js';
 import { findShortcut, SHORTCUTS } from './shortcuts.js';
@@ -166,10 +172,58 @@ function render() {
   }
   el.replaceChildren(
     head,
+    chordRow(),
     group(['▲', 'höher (↑)', 'up'], ['▼', 'tiefer (↓)', 'down'], ['♯', 'Kreuz (#)', 'sharp'], ['♭', 'B (B)', 'flat'], ['♮', 'Auflöser (N)', 'natural']),
     group(['1', 'ganze (1)', 'len8'], ['½', 'halbe (2)', 'len4'], ['¼', 'Viertel (4)', 'len2'], ['⅛', 'Achtel (8)', 'len1'], ['1/16', 'Sechzehntel (6)', 'len0.5'], ['•', 'Punkt (.)', 'dot']),
     group(['Pause', 'Note ↔ Pause (P)', 'rest'], ['+ Note', 'Note danach einfügen (+)', 'insert'], ['|', 'Taktstrich danach (|)', 'bar'], ['✕ löschen', 'löschen (Entf)', 'delete']),
   );
+}
+
+/** Akkordnamen wie in der Vorschau (transponiert) und zurück in den Text. */
+function names() {
+  const song = parseChordPro(editor.value);
+  const opts = { transpose: state.current?.transpose || 0, accidentals: state.current?.accidentals || 'auto' };
+  return { show: chordNamer(song, opts), write: chordWriter(song, opts) };
+}
+
+/** Akkord über der Note: Akkorde des Liedes, anderer Akkord, entfernen. */
+function chordRow() {
+  const { show, write } = names();
+  const current = noteChord(pick.token);
+  const score = preview.querySelectorAll('.abc-score')[pick.k];
+  const all = [...new Set([...songChords(editor.value), ...abcChords(score?.dataset.abc || '')])].filter(isChord);
+  const box = document.createElement('div');
+  box.className = 'np-chords';
+  box.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: 'Akkord darüber:' }));
+  const btn = (label, title, onclick, cls = '') => Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: label, title, onclick });
+  for (const c of all) {
+    const b = btn(show(c), `Akkord ${show(c)} über diese Note`, () => act(`chord:${c}`), 'cp-chord');
+    if (current === c) b.setAttribute('aria-pressed', 'true');
+    box.append(b);
+  }
+  const form = document.createElement('form');
+  form.className = 'cp-custom';
+  form.hidden = true;
+  const input = Object.assign(document.createElement('input'), { placeholder: 'z. B. Em7', autocomplete: 'off', spellcheck: false, autocapitalize: 'off' });
+  input.setAttribute('aria-label', 'Akkord');
+  const ok = btn('Setzen', '', null, 'primary');
+  ok.type = 'submit';
+  form.append(input, ok);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!isChord(name)) {
+      toast(`„${name}“ ist kein Akkord, den die App kennt (z. B. G, Am7, D/F#)`);
+      input.focus();
+      return;
+    }
+    act(`chord:${write(name)}`);
+  };
+  box.append(btn('anderer …', 'anderen Akkord eingeben', () => { form.hidden = false; input.focus(); }, 'link-btn'));
+  if (current) box.append(btn('entfernen', 'Akkord über dieser Note entfernen', () => act('chord-remove'), 'link-btn danger'));
+  const wrap = document.createElement('div');
+  wrap.append(box, form);
+  return wrap;
 }
 
 /** Änderung anwenden und danach dieselbe (bzw. die neue) Note wieder wählen. */
@@ -190,6 +244,9 @@ function act(id) {
     const prevNote = pick.isBar ? noteBefore() : token;
     next = `${line.slice(0, c1)} ${prevNote ? copyNote(prevNote) : 'B'}${line.slice(c1)}`;
     select = index + 1;
+  } else if (id.startsWith('chord:') || id === 'chord-remove') {
+    if (pick.isBar || !parseNote(token)) return;
+    next = line.slice(0, c0) + setNoteChord(token, id === 'chord-remove' ? null : id.slice(6)) + line.slice(c1);
   } else if (id.startsWith('barkind:')) {
     if (!pick.isBar) return;
     next = line.slice(0, c0) + id.slice(8) + line.slice(c1);

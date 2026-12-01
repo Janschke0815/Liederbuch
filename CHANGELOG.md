@@ -8,6 +8,12 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.10 – 01.12.2026 · Harp-Tabs und Akkorde über den Noten antippen
+
+- Im Akkord-Modus lassen sich jetzt auch **Harp-Tabs** setzen, ändern und entfernen: Umschalter „Akkord | Harp“
+  in der Auswahl, Kanäle 1–10 blasen oder ziehen, Bending, Töne des Liedes, eigener Ton.
+- In der Noten-Leiste gibt es **Akkord darüber**: Akkord über einer Note setzen, ändern oder entfernen.
+
 ## 2.11.9 – 01.12.2026 · Noten prüfen: Stimmen wählen
 
 - Bei mehrstimmigen Sätzen lässt sich in „Noten prüfen“ unter **Stimmen** jede Stimme wählen – auch mehrere

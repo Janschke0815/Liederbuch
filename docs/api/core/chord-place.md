@@ -7,7 +7,7 @@ Akkorde per Antippen setzen: eine Stelle im sichtbaren Liedtext (Zeile + Spalte)
 Zeile = Nummer der Textzeile (ab 0, wie line.src aus dem Parser), Spalte = Zeichen im sichtbaren Text dieser Zeile, also ohne [Akkorde]. Spalte 3 in „Oh my [C]darling“ ist das „m“; ein Akkord „an Spalte 6“ steht vor dem „d“ von „darling“.
 
 **Benutzt:** [`core/chordpro.js`](chordpro.md), [`core/harp.js`](harp.md)  
-**Benutzt von:** [`ui/chord-tap.js`](../ui/chord-tap.md)
+**Benutzt von:** [`ui/abc-tap.js`](../ui/abc-tap.md), [`ui/chord-tap.js`](../ui/chord-tap.md)
 
 ## Exportiert
 
@@ -42,6 +42,35 @@ an derselben Stelle eingefügt ([C][4]Text).
 
 Akkord an einer Stelle entfernen (sonst unverändert).
 
+### `harpAt(text, line, col)`
+
+Mundharmonika-Tab an einer Stelle (oder null), z. B. „-4“.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | ganzer ChordPro-Text |
+| `line` | `number` | Zeilennummer (ab 0) |
+| `col` | `number` | Spalte im sichtbaren Text |
+
+**Rückgabe:** `string|null`
+
+### `setHarpAt(text, line, col, harp)`
+
+Mundharmonika-Tab an eine Stelle setzen; ein vorhandener dort wird ersetzt. Ein Akkord an derselben
+Stelle bleibt davor ([C][4]Text).
+
+**Rückgabe:** `string` neuer Text
+
+### `removeHarpAt(text, line, col)`
+
+Mundharmonika-Tab an einer Stelle entfernen (sonst unverändert).
+
+### `songHarps(text)`
+
+Alle Mundharmonika-Tabs des Liedes, jeder einmal, in der Reihenfolge ihres ersten Vorkommens.
+
+**Rückgabe:** `string[]`
+
 ### `snapColumn(text, line, col)`
 
 Getippte Spalte am Anfang des Wortes bzw. der Silbe einrasten: Ein Tipp irgendwo auf „sweet“ setzt den
@@ -63,4 +92,5 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 
 - `slot(raw, col)` – Rohtext-Bereich zwischen sichtbarem Zeichen col−1 und col – dort stehen die Klammern „an Spalte col“.
 - `chordBracket(raw, from, to)` – Gitarren-Akkord-Klammer im Bereich (keine Anmerkung [*…], kein Mundharmonika-Tab).
+- `harpBracket(raw, from, to)` – Mundharmonika-Tab-Klammer im Bereich.
 - `chordColumns(raw)` – Sichtbare Spalten, an denen ein Gitarren-Akkord steht.

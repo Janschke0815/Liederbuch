@@ -9,7 +9,8 @@
 
 import { parseChordPro } from '../core/chordpro.js';
 import { isChord } from '../core/chords.js';
-import { chordAt, removeChordAt, setChordAt, snapColumn, songChords, visibleColumns } from '../core/chord-place.js';
+import { chordAt, harpAt, removeChordAt, removeHarpAt, setChordAt, setHarpAt, snapColumn, songChords, songHarps, visibleColumns } from '../core/chord-place.js';
+import { isHarpTab } from '../core/harp.js';
 import { prefs } from '../prefs.js';
 import { chordNamer, chordWriter } from '../render/song-view.js';
 import { readOnly, state } from './app-state.js';
@@ -111,8 +112,13 @@ function onTap(host) {
     e.stopPropagation();
     const src = Number(lineEl.dataset.src);
     const chordEl = e.target.closest('.chord:not(.annotation):not(.harp), .chord-top');
+    const harpEl = e.target.closest('.chord.harp');
+    // Harp-Tab angetippt oder Zeile nur mit Harp-Tabs: Auswahl für Mundharmonika
+    const mode = harpEl || lineEl.classList.contains('line--harp-only') ? 'harp' : 'chord';
     let col;
-    if (chordEl) {
+    if (harpEl) {
+      col = columnIn(lineEl, { before: harpEl.closest('.seg') || harpEl }); // genau dieser Tab
+    } else if (chordEl) {
       col = columnIn(lineEl, { before: chordEl.closest('.seg') || chordEl }); // genau dieser Akkord
     } else {
       const c = caretAt(e.clientX, e.clientY);
@@ -123,7 +129,7 @@ function onTap(host) {
       }
       col = snapColumn(editor.value, src, col);
     }
-    openPick({ src, col, lineEl, scroller: host === preview ? host.closest('.preview-scroll') : chordView }, e.clientX, e.clientY);
+    openPick({ src, col, lineEl, mode, scroller: host === preview ? host.closest('.preview-scroll') : chordView }, e.clientX, e.clientY);
   };
 }
 preview.addEventListener('click', onTap(preview), true);
@@ -221,7 +227,103 @@ function openPick(target, x, y) {
   el.querySelector('.cp-chords button')?.focus({ preventScroll: true });
 }
 
+/** Umschalter oben in der Auswahl: Akkord oder Mundharmonika-Tab setzen. */
+function modeSwitch() {
+  const box = document.createElement('span');
+  box.className = 'cp-mode';
+  box.setAttribute('role', 'group');
+  for (const [m, label] of [['chord', 'Akkord'], ['harp', 'Harp']]) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label, onclick: () => { pick.mode = m; render(); } });
+    b.setAttribute('aria-pressed', String(pick.mode === m));
+    box.append(b);
+  }
+  return box;
+}
+
+/** Auswahl für Mundharmonika-Tabs: Töne des Liedes, Kanal 1–10 blasen/ziehen, Bending, eigener Ton. */
+function renderHarp() {
+  const { src, el } = pick;
+  const text = lineText(src);
+  const col = Math.max(0, Math.min(pick.col, text.length));
+  pick.col = col;
+  placeCaret(pick.lineEl, col);
+  const current = harpAt(editor.value, src, col);
+  pick.sign ??= current?.startsWith('-') ? '-' : '';
+  pick.bend ??= (current?.match(/'/g) || []).length;
+  const btn = (label, cls, onclick, title = '') => Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: label, title, onclick });
+  const set = (h) => apply(setHarpAt(editor.value, src, col, h), `Harp ${h} gesetzt`);
+
+  const head = document.createElement('div');
+  head.className = 'cp-head';
+  const left = text.lastIndexOf(' ', col - 1) + 1;
+  let right = text.indexOf(' ', col);
+  if (right < 0) right = text.length;
+  const where = document.createElement('span');
+  where.className = 'cp-where';
+  where.append('vor „', Object.assign(document.createElement('strong'), { textContent: `${text.slice(left, col)}|${text.slice(col, right)}`.trim() || '|' }), '“');
+  const prev = btn('◀', 'icon-btn', () => { pick.col--; render(); }, 'Einen Buchstaben nach links');
+  const next = btn('▶', 'icon-btn', () => { pick.col++; render(); }, 'Einen Buchstaben nach rechts');
+  prev.disabled = col === 0;
+  next.disabled = col >= text.length;
+  head.append(modeSwitch(), where, prev, next, btn('✕', 'icon-btn', closePick, 'Schließen (Esc)'));
+
+  // Töne, die im Lied schon vorkommen
+  const used = document.createElement('div');
+  used.className = 'cp-chords';
+  for (const h of songHarps(editor.value)) {
+    const b = btn(h, 'cp-chord cp-harp', () => set(h));
+    if (current === h) b.setAttribute('aria-pressed', 'true');
+    used.append(b);
+  }
+
+  // Blasen / Ziehen, Bending, Kanäle 1–10
+  const kind = document.createElement('div');
+  kind.className = 'cp-harp-kind';
+  for (const [sign, label] of [['', 'Blasen'], ['-', 'Ziehen']]) {
+    const b = btn(label, '', () => { pick.sign = sign; render(); });
+    b.setAttribute('aria-pressed', String(pick.sign === sign));
+    kind.append(b);
+  }
+  kind.append(btn(`Bending: ${pick.bend ? "'".repeat(pick.bend) : 'aus'}`, '', () => { pick.bend = (pick.bend + 1) % 4; render(); }, 'Halbton(e) tiefer ziehen'));
+  const holes = document.createElement('div');
+  holes.className = 'cp-chords cp-holes';
+  for (let n = 1; n <= 10; n++) {
+    const h = `${pick.sign}${n}${"'".repeat(pick.bend)}`;
+    const b = btn(h, 'cp-chord cp-harp', () => set(h));
+    if (current === h) b.setAttribute('aria-pressed', 'true');
+    holes.append(b);
+  }
+
+  const foot = document.createElement('div');
+  foot.className = 'cp-foot';
+  const form = document.createElement('form');
+  form.className = 'cp-custom';
+  form.hidden = true;
+  const input = Object.assign(document.createElement('input'), { placeholder: "z. B. -3' oder (4 5)", autocomplete: 'off', spellcheck: false, autocapitalize: 'off' });
+  input.setAttribute('aria-label', 'Harp-Ton');
+  const ok = btn('Setzen', 'primary', null);
+  ok.type = 'submit';
+  form.append(input, ok);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const h = input.value.trim();
+    if (!isHarpTab(h)) {
+      toast(`„${h}“ ist kein Harp-Ton (z. B. 4, -4, -3', 6o, (4 5))`);
+      input.focus();
+      return;
+    }
+    set(h);
+  };
+  foot.append(btn('anderer Ton …', 'link-btn', () => {
+    form.hidden = false;
+    input.focus();
+  }));
+  if (current) foot.append(btn('entfernen', 'link-btn danger', () => apply(removeHarpAt(editor.value, src, col), `Harp ${current} entfernt`)));
+  el.replaceChildren(head, ...(used.children.length ? [used] : []), kind, holes, foot, form);
+}
+
 function render() {
+  if (pick.mode === 'harp') return renderHarp();
   const { src, el } = pick;
   const text = lineText(src);
   const col = Math.max(0, Math.min(pick.col, text.length));
@@ -246,7 +348,7 @@ function render() {
   const next = btn('▶', 'icon-btn', () => { pick.col++; render(); }, 'Einen Buchstaben nach rechts');
   prev.disabled = col === 0;
   next.disabled = col >= text.length;
-  head.append(where, prev, next, btn('✕', 'icon-btn', closePick, 'Schließen (Esc)'));
+  head.append(modeSwitch(), where, prev, next, btn('✕', 'icon-btn', closePick, 'Schließen (Esc)'));
 
   const chords = document.createElement('div');
   chords.className = 'cp-chords';

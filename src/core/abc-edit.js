@@ -118,6 +118,35 @@ export function editNote(token, op, unit = 1 / 8) {
   return join(n);
 }
 
+// Akkord über der Note: "G", nicht Anmerkungen wie "^Text"
+const CHORD = /"(?![\^_<>@])([^"]*)"/;
+
+/**
+ * Akkord über einer Note (oder null).
+ * @param {string} token
+ * @returns {string|null}
+ */
+export function noteChord(token) {
+  const n = parseNote(token);
+  const m = n && CHORD.exec(n.before);
+  return m ? m[1] : null;
+}
+
+/**
+ * Akkord über einer Note setzen (null: entfernen). Verzierungen und Anmerkungen bleiben.
+ * @param {string} token
+ * @param {string|null} chord
+ * @returns {string}
+ */
+export function setNoteChord(token, chord) {
+  const n = parseNote(token);
+  if (!n) return token;
+  const before = n.before.replace(CHORD, '');
+  const space = /^\s*/.exec(before)[0]; // Leerzeichen davor bleiben vor dem Akkord
+  n.before = space + (chord ? `"${chord}"` : '') + before.slice(space.length);
+  return join(n);
+}
+
 /**
  * Neue Note gleicher Höhe und Länge (ohne Akkord und Verzierungen), zum Einfügen hinter einer Note.
  * @param {string} token

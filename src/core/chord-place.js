@@ -95,6 +95,73 @@ export function removeChordAt(text, line, col) {
   return lines.join('\n');
 }
 
+/** Mundharmonika-Tab-Klammer im Bereich. */
+function harpBracket(raw, from, to) {
+  BRACKET.lastIndex = from;
+  let m;
+  while ((m = BRACKET.exec(raw)) && m.index < to) {
+    if (isHarpTab(m[1].trim())) return { start: m.index, end: m.index + m[0].length, harp: m[1].trim() };
+  }
+  return null;
+}
+
+/**
+ * Mundharmonika-Tab an einer Stelle (oder null), z. B. „-4“.
+ * @param {string} text  ganzer ChordPro-Text
+ * @param {number} line  Zeilennummer (ab 0)
+ * @param {number} col   Spalte im sichtbaren Text
+ * @returns {string|null}
+ */
+export function harpAt(text, line, col) {
+  const raw = splitLines(text)[line];
+  if (raw === undefined) return null;
+  const { from, to } = slot(raw, col);
+  return harpBracket(raw, from, to)?.harp ?? null;
+}
+
+/**
+ * Mundharmonika-Tab an eine Stelle setzen; ein vorhandener dort wird ersetzt. Ein Akkord an derselben
+ * Stelle bleibt davor ([C][4]Text).
+ * @returns {string} neuer Text
+ */
+export function setHarpAt(text, line, col, harp) {
+  const lines = splitLines(text);
+  const raw = lines[line];
+  if (raw === undefined) return text;
+  const { from, to } = slot(raw, col);
+  const old = harpBracket(raw, from, to);
+  const tag = `[${harp.trim()}]`;
+  lines[line] = old ? raw.slice(0, old.start) + tag + raw.slice(old.end) : raw.slice(0, to) + tag + raw.slice(to);
+  return lines.join('\n');
+}
+
+/** Mundharmonika-Tab an einer Stelle entfernen (sonst unverändert). */
+export function removeHarpAt(text, line, col) {
+  const lines = splitLines(text);
+  const raw = lines[line];
+  if (raw === undefined) return text;
+  const { from, to } = slot(raw, col);
+  const old = harpBracket(raw, from, to);
+  if (!old) return text;
+  lines[line] = raw.slice(0, old.start) + raw.slice(old.end);
+  return lines.join('\n');
+}
+
+/**
+ * Alle Mundharmonika-Tabs des Liedes, jeder einmal, in der Reihenfolge ihres ersten Vorkommens.
+ * @returns {string[]}
+ */
+export function songHarps(text) {
+  const seen = new Set();
+  for (const b of parseChordPro(text).blocks) {
+    for (const l of b.lines) {
+      if (l.type !== 'lyrics') continue;
+      for (const s of l.segments) if (s.harp) seen.add(s.chord);
+    }
+  }
+  return [...seen];
+}
+
 /** Sichtbare Spalten, an denen ein Gitarren-Akkord steht. */
 function chordColumns(raw) {
   const cols = [];

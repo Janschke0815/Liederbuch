@@ -61,6 +61,27 @@ Eine Note ändern.
 
 **Rückgabe:** `string` neuer Text (unverändert, wenn nichts passt)
 
+### `noteChord(token)`
+
+Akkord über einer Note (oder null).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `token` | `string` |  |
+
+**Rückgabe:** `string|null`
+
+### `setNoteChord(token, chord)`
+
+Akkord über einer Note setzen (null: entfernen). Verzierungen und Anmerkungen bleiben.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `token` | `string` |  |
+| `chord` | `string\|null` |  |
+
+**Rückgabe:** `string`
+
 ### `copyNote(token)`
 
 Neue Note gleicher Höhe und Länge (ohne Akkord und Verzierungen), zum Einfügen hinter einer Note.

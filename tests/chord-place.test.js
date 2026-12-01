@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { visibleColumns, chordAt, setChordAt, removeChordAt, snapColumn, songChords } from '../src/core/chord-place.js';
+import { visibleColumns, chordAt, setChordAt, removeChordAt, snapColumn, songChords, harpAt, setHarpAt, removeHarpAt, songHarps } from '../src/core/chord-place.js';
 
 const SONG = '{title: Clementine}\n\n{start_of_verse}\nOh my [C]darling, oh my [G]darling\n{end_of_verse}';
 const L = 3; // Liedzeile
@@ -96,5 +96,15 @@ describe('Akkorde per Antippen: Einrasten', () => {
 describe('Akkorde per Antippen: Akkorde des Liedes', () => {
   it('jeder einmal, in Reihenfolge, ohne Anmerkungen und Harp-Tabs', () => {
     expect(songChords('[G]a [C]b [G]c [*x2] [4]d\n{sot}\n[Am]tab\n{eot}\n[D7]e')).toEqual(['G', 'C', 'D7']);
+  });
+
+  it('Mundharmonika-Tabs setzen, ändern, entfernen – Akkord an derselben Stelle bleibt davor', () => {
+    const t = 'Oh [C]my [-4]darling';
+    expect([harpAt(t, 0, 6), harpAt(t, 0, 3)]).toEqual(['-4', null]);
+    expect(setHarpAt(t, 0, 6, '5')).toBe('Oh [C]my [5]darling');
+    expect(setHarpAt(t, 0, 3, '4')).toBe('Oh [C][4]my [-4]darling');
+    expect(removeHarpAt(t, 0, 6)).toBe('Oh [C]my darling');
+    expect(chordAt(setHarpAt(t, 0, 3, '4'), 0, 3)).toBe('C');
+    expect(songHarps('[4]a [-4]b [C]c [4]d')).toEqual(['4', '-4']);
   });
 });

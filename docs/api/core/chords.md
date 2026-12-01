@@ -4,7 +4,7 @@
 
 Akkord-Erkennung und Transposition. Reine Funktionen, kein DOM.
 
-**Benutzt von:** [`core/capo.js`](capo.md), [`core/chord-shapes.js`](chord-shapes.md), [`core/chordpro.js`](chordpro.md), [`core/harp-transpose.js`](harp-transpose.md), [`core/playable.js`](playable.md), [`core/song-key.js`](song-key.md), [`formats/export-text.js`](../formats/export-text.md), [`formats/file-import.js`](../formats/file-import.md), [`formats/page-layout.js`](../formats/page-layout.md), [`formats/ug-import.js`](../formats/ug-import.md), [`render/song-view.js`](../render/song-view.md), [`ui/capo-help.js`](../ui/capo-help.md), [`ui/chord-filter.js`](../ui/chord-filter.md), [`ui/chord-tap.js`](../ui/chord-tap.md), [`ui/song.js`](../ui/song.md)
+**Benutzt von:** [`core/capo.js`](capo.md), [`core/chord-shapes.js`](chord-shapes.md), [`core/chordpro.js`](chordpro.md), [`core/harp-transpose.js`](harp-transpose.md), [`core/playable.js`](playable.md), [`core/song-key.js`](song-key.md), [`formats/export-text.js`](../formats/export-text.md), [`formats/file-import.js`](../formats/file-import.md), [`formats/page-layout.js`](../formats/page-layout.md), [`formats/ug-import.js`](../formats/ug-import.md), [`render/song-view.js`](../render/song-view.md), [`ui/abc-tap.js`](../ui/abc-tap.md), [`ui/capo-help.js`](../ui/capo-help.md), [`ui/chord-filter.js`](../ui/chord-filter.md), [`ui/chord-tap.js`](../ui/chord-tap.md), [`ui/song.js`](../ui/song.md)
 
 ## Exportiert
 
