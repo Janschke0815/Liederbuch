@@ -1,0 +1,67 @@
+import { describe, it, expect } from './runner.js';
+import { guessMeter, lenToAbc, lineDarkness, readStaff, stepToAbc, toAbc } from '../src/formats/omr.js';
+import { findStaves } from '../src/formats/page-layout.js';
+import { pastedToSongs } from '../src/formats/paste-import.js';
+
+/** Gezeichnetes Notensystem: Linienabstand 10, unterste Linie y = 80, Noten als [Stufe, Art, x]. */
+function drawStaff(notes, { bars = [], width = 420 } = {}) {
+  const W = width;
+  const H = 140;
+  const data = new Uint8Array(W * H);
+  const dot = (x, y) => {
+    if (x >= 0 && x < W && y >= 0 && y < H) data[Math.round(y) * W + Math.round(x)] = 1;
+  };
+  for (let k = 0; k < 5; k++) for (let x = 10; x < W - 10; x++) dot(x, 40 + k * 10);
+  // Schlüssel: hoher Strich am Anfang
+  for (let y = 25; y < 100; y++) for (let x = 14; x < 20; x++) dot(x, y);
+  for (const [step, kind, x] of notes) {
+    const y = 80 - step * 5;
+    // Kopf: Ellipse 12 × 9 (hohl: nur Rand)
+    for (let dy = -5; dy <= 5; dy++) {
+      for (let dx = -7; dx <= 7; dx++) {
+        const r = (dx / 6.5) ** 2 + (dy / 4.6) ** 2;
+        if (r <= 1 && (kind !== 'half' || r >= 0.35)) dot(x + dx, y + dy);
+      }
+    }
+    // Hals aufwärts rechts, 35 hoch; Achtel mit Fähnchen
+    for (let yy = y - 35; yy <= y; yy++) dot(x + 6, yy);
+    if (kind === 'eighth') for (let k = 0; k < 10; k++) for (let t = 0; t < 3; t++) dot(x + 7 + k * 0.6, y - 35 + k + t);
+  }
+  for (const x of bars) for (let y = 40; y <= 80; y++) dot(x, y);
+  return { width: W, height: H, data };
+}
+
+describe('Notenerkennung (einfach)', () => {
+  it('Stufe -> ABC-Ton, Dauer -> ABC, Taktart schätzen', () => {
+    expect([-2, -1, 0, 3, 5, 6, 9, 12].map(stepToAbc)).toEqual(['C', 'D', 'E', 'A', 'c', 'd', 'g', "c'"]);
+    expect([1, 2, 3, 0.5, 1.5, 8].map(lenToAbc)).toEqual(['', '2', '3', '/2', '3/2', '8']);
+    expect([guessMeter([2, 8, 8, 8, 3]), guessMeter([6, 6, 6]), guessMeter([4, 4, 4, 4])]).toEqual(['4/4', '3/4', '2/4']);
+  });
+
+  it('gezeichnetes System: Köpfe, Tonhöhe, Viertel/Achtel/Halbe, Taktstrich', () => {
+    const mask = drawStaff(
+      [[0, 'quarter', 80], [2, 'eighth', 120], [4, 'eighth', 150], [5, 'quarter', 210], [3, 'half', 250], [1, 'quarter', 320]],
+      { bars: [190, 300] },
+    );
+    const dark = [];
+    for (let y = 0; y < mask.height; y++) {
+      let n = 0;
+      for (let x = 0; x < mask.width; x++) n += mask.data[y * mask.width + x];
+      dark.push(n / mask.width);
+    }
+    const staves = findStaves(dark, lineDarkness(mask));
+    expect(staves.length).toBe(1);
+    const { symbols } = readStaff(mask, { ...staves[0], left: 10 }, mask.width - 11);
+    const abc = toAbc([{ symbols, key: 0, chords: [{ text: 'C', x: 75 }] }]).split('\n');
+    expect(abc.slice(0, 4)).toEqual(['X:1', 'M:3/4', 'L:1/8', 'K:C']); // mittlerer Takt: 6 Achtel
+    expect(abc[4]).toBe('"C"E2 GB | c2 A4 | F2');
+  });
+
+  it('Notenabschnitt im eingefügten Text bleibt unverändert, der Rest wird umgewandelt', () => {
+    const text = 'Lied\nJemand\n\nAm      G\nOh my darling\n\n{start_of_abc: label="Melodie"}\nX:1\nK:C\nCDEF GABc |]\n{end_of_abc}';
+    const song = pastedToSongs(text)[0];
+    expect(song.title).toBe('Lied');
+    expect(song.chordpro.includes('[Am]Oh my da[G]rling')).toBe(true);
+    expect(song.chordpro.includes('{start_of_abc: label="Melodie"}\nX:1\nK:C\nCDEF GABc |]\n{end_of_abc}')).toBe(true);
+  });
+});

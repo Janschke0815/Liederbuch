@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-110 Module, 473 exportierte Funktionen, Konstanten und Klassen.
+111 Module, 479 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -103,6 +103,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`formats/file-format.js`](formats/file-format.md) | Dateien, die Menschen zu sehen bekommen (NAS, Drive, Sicherung, geteilte Lieder), so schreiben, dass sie auch in Windows-Programmen wie dem Editor sauber aussehen: eingerückt und mit Windows-Zeilenumbrüchen (CR LF). |
 | [`formats/file-import.js`](formats/file-import.md) | Erkennt, was in einer geöffneten Datei steckt. |
 | [`formats/harp-import.js`](formats/harp-import.md) | Mundharmonika-Zeilen aus fremden Quellen lesen (z. |
+| [`formats/omr.js`](formats/omr.md) | Notenerkennung (einfach): aus dem Bild eines Notensystems die Melodie als ABC-Notation lesen. |
 | [`formats/page-layout.js`](formats/page-layout.md) | Text mit Positionen (aus einem PDF oder der Texterkennung eines Fotos) -> „Akkorde über dem Text“. |
 | [`formats/paste-import.js`](formats/paste-import.md) | Eingefügter Text (z. |
 | [`formats/song-files.js`](formats/song-files.md) | Hilfen für „eine Datei pro Lied“ auf einem WebDAV-Server: Dateinamen aus Titel und Interpret, Prüfsummen zum Erkennen von Änderungen, Ordnerliste (PROPFIND) lesen. |

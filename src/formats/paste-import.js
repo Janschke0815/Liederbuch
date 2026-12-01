@@ -42,7 +42,7 @@ export function detectHeader(text) {
     else if ((m = ARTIST_LINE.exec(l))) artist ||= m[1];
     else if (JUNK.test(l)) {
       /* weglassen */
-    } else if (!title && (m = DASH.exec(l))) [artist, title] = [artist || m[1], m[2]];
+    } else if (!title && !plain.length && (m = DASH.exec(l))) [artist, title] = [artist || m[1], m[2]]; // nach einer Titelzeile: Unterzeile
     else {
       plain.push(i);
       if (plain.length > 2 || l.trim().length > 60) {
@@ -98,6 +98,15 @@ export function splitPastedSongs(text) {
  */
 export function pastedToSongs(text, override = {}) {
   if (!String(text).trim()) return [];
+  // Notenabschnitte (z. B. aus einem Notenblatt-Scan) unverändert durchreichen, den Rest umwandeln
+  const abc = [];
+  const rest = String(text).replace(/\{(?:start_of_abc|soa)\b[^}]*\}[\s\S]*?\{(?:end_of_abc|eoa)\}/g, (m) => `§ABC${abc.push(m) - 1}§`);
+  if (abc.length && !looksLikeChordPro(rest)) {
+    return pastedToSongs(rest, override).map((s) => {
+      const chordpro = s.chordpro.replace(/(?:\{start_of_\w+[^}]*\}\n)?§ABC(\d+)§(?:\n\{end_of_\w+\})?/g, (_, i) => abc[i]);
+      return { ...s, chordpro };
+    });
+  }
   if (looksLikeChordPro(text)) {
     return splitChordProSongs(text).map((chordpro) => {
       const meta = parseChordPro(chordpro).meta;

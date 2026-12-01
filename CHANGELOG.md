@@ -8,6 +8,16 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.5 – 01.12.2026 · Bild/PDF: Melodie aus Notenblättern
+
+- Bei Notenblättern liest die App jetzt auch die Noten selbst und legt sie als Notenabschnitt „Melodie
+  (erkannt, bitte prüfen)“ ins Lied, mit Akkorden über den Noten. Vorschau zeigt und spielt sie.
+- Erkannt werden Tonhöhe, Viertel, Achtel, Sechzehntel, Halbe, Ganze, Punkte, Pausen, Taktstriche, Vorzeichen
+  und die Tonart; die Taktart wird geschätzt. Bei einfachen, sauber gedruckten Melodien (z. B. „Bella Ciao“)
+  stimmt das meiste, bei dichten oder blassen Scans ist es ein Gerüst zum Korrigieren.
+- Eine Unterzeile mit Strich unter dem Titel („(e/H7/a) - UK“) wird nicht mehr als „Interpret – Titel“ gelesen.
+- Fließtext unter den Noten gilt nicht mehr als Notensystem.
+
 ## 2.11.4 – 30.11.2026 · Bild/PDF: Notenblätter
 
 - Eingescannte Notenblätter (Noten mit Akkorden darüber und Silbentext darunter) werden lesbar: Die App

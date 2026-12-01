@@ -127,13 +127,14 @@ Zweispaltige Seiten werden Spalte für Spalte gelesen (siehe splitColumns).
 
 **Rückgabe:** `string`
 
-### `findStaves(dark)`
+### `findStaves(dark, lines)`
 
 Notensysteme (5 Linien mit gleichem Abstand) aus dem Anteil dunkler Punkte je Bildzeile finden.
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
 | `dark` | `number[]` | je Bildzeile der Anteil dunkler Punkte (0…1) |
+| `[lines]` | `number[]` | je Bildzeile der Anteil langer waagerechter Striche (omr.js lineDarkness): wenn angegeben, zählen nur Systeme, deren Linien wirklich Striche sind (nicht eng gesetzter Text) |
 
 **Rückgabe:** `{top: number, bottom: number, s: number}[]`
 

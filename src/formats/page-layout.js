@@ -422,23 +422,26 @@ function layoutBlock(lines, cw, height) {
 /**
  * Notensysteme (5 Linien mit gleichem Abstand) aus dem Anteil dunkler Punkte je Bildzeile finden.
  * @param {number[]} dark  je Bildzeile der Anteil dunkler Punkte (0…1)
+ * @param {number[]} [lines]  je Bildzeile der Anteil langer waagerechter Striche (omr.js lineDarkness):
+ *   wenn angegeben, zählen nur Systeme, deren Linien wirklich Striche sind (nicht eng gesetzter Text)
  * @returns {{top: number, bottom: number, s: number}[]}
  */
-export function findStaves(dark) {
-  const lines = [];
+export function findStaves(dark, lines) {
+  const lineYs = [];
   for (let y = 0; y < dark.length; y++) {
     if (dark[y] <= 0.18) continue;
     let e = y;
     while (e + 1 < dark.length && dark[e + 1] > 0.18) e++;
-    if (e - y < 8) lines.push((y + e) / 2); // dicker: Balken o. ä.
+    if (e - y < 8) lineYs.push((y + e) / 2); // dicker: Balken o. ä.
     y = e;
   }
   const staves = [];
-  for (let i = 0; i + 4 < lines.length; i++) {
-    const gaps = [1, 2, 3, 4].map((k) => lines[i + k] - lines[i + k - 1]);
+  for (let i = 0; i + 4 < lineYs.length; i++) {
+    const gaps = [1, 2, 3, 4].map((k) => lineYs[i + k] - lineYs[i + k - 1]);
     const s = gaps.reduce((a, b) => a + b) / 4;
-    if (s > 4 && gaps.every((g) => Math.abs(g - s) < s * 0.3)) {
-      staves.push({ top: lines[i], bottom: lines[i + 4], s });
+    const solid = (y) => !lines || Math.max(...[-2, -1, 0, 1, 2].map((d) => lines[Math.round(y) + d] || 0)) > 0.08;
+    if (s > 4 && gaps.every((g) => Math.abs(g - s) < s * 0.3) && [0, 1, 2, 3, 4].every((k) => solid(lineYs[i + k]))) {
+      staves.push({ top: lineYs[i], bottom: lineYs[i + 4], s });
       i += 4;
     }
   }

@@ -215,6 +215,15 @@ Seite fast immer.
 - Mehrere Textzeilen unter aufeinanderfolgenden Systemen sind Strophen. Sie werden nacheinander ausgegeben.
 - Eine Zeile mit „3.“ oder „Refrain:“ beginnt einen neuen Block.
 
+Melodie (`formats/omr.js`, einfache Notenerkennung auf einer Schwarz-Weiß-Maske, ohne DOM):
+- `lineDarkness` (Anteil langer waagerechter Striche je Bildzeile) ergänzt `findStaves`: so gilt eng gesetzter Text nicht als Notensystem.
+- `readStaff` bestimmt je System die genaue Lage der Linien je Streifen (schiefe Scans) und rechnet die Linien heraus, aber nur in ihrer gemessenen Dicke, damit anliegende Notenköpfe ganz bleiben.
+- Dann sucht es senkrechte Striche (Hälse, Taktstriche; Lücken im Scan werden überbrückt) und Notenköpfe: gefüllt nach Dichte in Kopfgröße, ohne Balken; hohl als Ring mit leerer Mitte; die Höhe aus dem Schwerpunkt.
+- Ein Kopf gehört zu einem Hals; Fähnchen und Balken zählt es am Halsende. Punkte, Vorzeichen vor dem Kopf, Pausen und Wiederholungspunkte sind kleine Einzelteile.
+- Am Zeilenanfang kommt nach dem Schlüssel die Tonart (Kreuz: zwei senkrechte Striche, B: einer mit Bauch).
+- `toAbc` setzt daraus ABC (L:1/8): Tonart nach Mehrheit der Systeme, Taktart nach der häufigsten Taktsumme, Akkorde aus den Akkordstreifen über der nächsten Note.
+- `scan-import.js` hängt das Ergebnis als `{start_of_abc}`-Abschnitt an; `pastedToSongs` reicht solche Abschnitte unverändert durch und wandelt nur den Rest um.
+
 Gemessen wird so: Text-PDFs als Bild rendern, erkennen und mit dem PDF-Text vergleichen. Nach allen Korrekturen stehen 75–77 % der Akkorde an genau der richtigen Stelle, weitere 7 % ein Zeichen daneben.
 
 ## Noten (ABC-Notation)
