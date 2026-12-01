@@ -18,7 +18,7 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
   Maus darüber gut lesbar.
 - **Ohne Mundharmonika** zeigt die Auswahl beim Antippen keinen Umschalter „Akkord | Harp“ mehr.
 - **Lied als Foto oder PDF** ist leichter zu finden: eigener Knopf **Foto oder PDF …** im Einfügen-Dialog, im
-  Menü ⋯ und in „So geht's los“.
+  Menü ⋯ und in „So geht's los“. Daneben steht genauso groß **Direkt von Ultimate Guitar …** (Expertenmodus).
 - **Setlisten:** Der Name steht wieder lesbar über die ganze Breite, Datum und 📌 darunter.
 - **Editor:** Die Bausteine brechen in eine zweite Zeile um, statt abgeschnitten zu werden („Hinweis“ und „?“
   waren am Laptop nicht zu sehen).

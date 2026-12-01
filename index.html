@@ -37,6 +37,7 @@
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4"/></symbol>
       <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol>
       <symbol id="i-open" viewBox="0 0 24 24"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z"/></symbol>
       <symbol id="i-disk" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></symbol>
       <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
@@ -410,11 +411,11 @@
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
         <h2>Text einfügen</h2>
-        <p class="hint">Akkorde über dem Text, z. B. aus Ultimate Guitar, oder ChordPro. Titel und Interpret werden aus der Kopfzeile erkannt („… Chords by …“, „Interpret – Titel“). Mehrere Lieder auf einmal: mit einer Linie <code>---</code> trennen. Tipp: Text einfach mit Strg+V irgendwo in die App einfügen – auch ein Bildschirmfoto.
-          <button type="button" id="imp-bookmark" class="link-btn" data-expert>Direkt von Ultimate Guitar übernehmen …</button></p>
+        <p class="hint">Akkorde über dem Text, z. B. aus Ultimate Guitar, oder ChordPro. Titel und Interpret werden aus der Kopfzeile erkannt („… Chords by …“, „Interpret – Titel“). Mehrere Lieder auf einmal: mit einer Linie <code>---</code> trennen. Tipp: Text einfach mit Strg+V irgendwo in die App einfügen – auch ein Bildschirmfoto.</p>
         <div class="import-sources">
           <button type="button" id="imp-scan" title="Liedblatt als Foto, Scan, Bildschirmfoto oder PDF – der Text wird auf diesem Gerät erkannt"><svg class="icon"><use href="#i-camera"/></svg>Foto oder PDF …</button>
-          <span class="hint">Liedblatt als Foto, Scan oder PDF – Text und Akkorde werden erkannt</span>
+          <button type="button" id="imp-bookmark" data-expert title="Lesezeichen „Ins Liederbuch“ einrichten: auf einer Liedseite von Ultimate Guitar anklicken, schon steht das Lied hier"><svg class="icon"><use href="#i-bookmark"/></svg>Direkt von Ultimate Guitar …</button>
+          <span class="hint">Foto, Scan oder PDF: Text und Akkorde werden auf dem Gerät erkannt</span>
         </div>
         <input id="scan-input" type="file" multiple hidden accept=".pdf,application/pdf,image/*">
       </header>

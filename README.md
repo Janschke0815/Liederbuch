@@ -239,7 +239,7 @@ Einfügen-Dialog – dort prüfen und korrigieren, dann anlegen. Mehrere Dateien
 
 ### Lesezeichen „Ins Liederbuch“
 
-Noch schneller: Im Einfügen-Dialog **„Direkt von Ultimate Guitar übernehmen …“** zeigt einen
+Noch schneller: Im Einfügen-Dialog **„Direkt von Ultimate Guitar …“** zeigt einen
 Knopf, den man in die Lesezeichenleiste zieht (am Handy: „Code kopieren“ und als Adresse eines
 Lesezeichens einfügen). Auf einer Liedseite von Ultimate Guitar angeklickt, öffnet es das
 Liederbuch mit dem fertig ausgefüllten Einfügen-Dialog – **Titel, Interpret, Capo, Tonart, Tempo**
