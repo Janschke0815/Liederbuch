@@ -225,6 +225,8 @@ Melodie (`formats/omr.js`, einfache Notenerkennung auf einer Schwarz-Weiß-Maske
 - Fotos: `binarize` vergleicht jeden Punkt mit der Helligkeit seiner Umgebung (Summenbild). `findStaffPaths` sucht Systeme in senkrechten Streifen und verbindet sie zu einem Verlauf (`path`, abgefragt mit `topAt`), damit schräge und gewölbte Seiten gehen.
 - `groupStaves` bündelt Systeme, die ein schmaler Strich über die Lücke verbindet (Taktstrich, Klammer: mehrstimmiger Satz); die oberste ist zunächst die Melodie.
 - `readStaff` sucht nur bis zur Mitte zum Nachbarsystem (`minY`/`maxY`). Hohle Köpfe erkennt es zusätzlich an einem eingeschlossenen Loch, Fähnchen nur, wenn sie dicker sind als Linienreste.
+- Schlüssel: `readStaff` liefert `clef` (Umriss am Zeilenanfang: Violinschlüssel ragt über und unter das System, Bassschlüssel endet über der untersten Linie, sonst Alt). `scan-import.js` gibt jeder Notenzeile ihre Stimme im System (`voice`) und gleicht den Schlüssel je Stimme über alle Systeme ab (Mehrheit).
+- `toAbc` mit mehreren Stimmen: Kopf mit `%%score` und `V:n clef=…`, dann je System jede gewählte Stimme als `[V:n] …`; `clefShift` rechnet die Stufen auf den Violinschlüssel um.
 - `ui/omr-review.js` („Noten prüfen“) zeigt das Bild mit Systemen und Zeichen; Änderungen gehen direkt in die Zeichenliste der Systeme, das ABC entsteht daraus neu (`toAbc`). Tasten: `SHORTCUTS.omr`.
 - `scan-import.js` hängt das Ergebnis als `{start_of_abc}`-Abschnitt an; `pastedToSongs` reicht solche Abschnitte unverändert durch und wandelt nur den Rest um.
 

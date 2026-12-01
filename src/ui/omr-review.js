@@ -5,7 +5,7 @@
 
 import { abcSection } from '../core/abc-import.js';
 import { parseChordPro } from '../core/chordpro.js';
-import { toAbc, topAt } from '../formats/omr.js';
+import { clefShift, toAbc, topAt } from '../formats/omr.js';
 import { renderScores } from '../render/abc-view.js';
 import { renderSong } from '../render/song-view.js';
 import { applySettings, loadSettings } from '../settings/settings.js';
@@ -21,6 +21,38 @@ let opts = {};
 
 const LEN_NAMES = { 8: 'ganze', 4: 'halbe', 2: 'Viertel', 1: 'Achtel', 0.5: 'Sechzehntel' };
 const NOTE_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'H'];
+const CLEFS = [['treble', 'Violinschlüssel'], ['alto', 'Altschlüssel'], ['bass', 'Bassschlüssel']];
+
+/** Mehrstimmiger Satz: je Stimme ein Knopf (an/aus in allen Systemen) und ihr Schlüssel. */
+function renderVoices() {
+  const box = $('#omr-voices');
+  const voices = [...new Set(sheet.staves.map((st) => st.voice ?? 0))].sort((a, b) => a - b);
+  box.hidden = voices.length < 2;
+  if (box.hidden) return;
+  const items = voices.map((v) => {
+    const own = sheet.staves.filter((st) => (st.voice ?? 0) === v);
+    const wrap = document.createElement('span');
+    wrap.className = 'omr-voice';
+    const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: `Stimme ${v + 1}`, title: 'in allen Systemen übernehmen oder weglassen' });
+    const on = own.every((st) => st.melody);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.onclick = () => {
+      for (const st of own) st.melody = !on;
+      if (sel && !sel.staff.melody) sel = null;
+      update();
+    };
+    const pick = document.createElement('select');
+    pick.setAttribute('aria-label', `Schlüssel Stimme ${v + 1}`);
+    for (const [value, label] of CLEFS) pick.append(new Option(label, value, false, own[0].clef === value));
+    pick.onchange = () => {
+      for (const st of own) st.clef = pick.value;
+      update();
+    };
+    wrap.append(btn, pick);
+    return wrap;
+  });
+  box.replaceChildren(Object.assign(document.createElement('strong'), { textContent: 'Stimmen:' }), ...items);
+}
 
 /** Unterste Linie eines Systems an der Stelle x. */
 const bottomAt = (st, x) => topAt(st, x) + 4 * st.s;
@@ -93,12 +125,13 @@ function lenLabel(len) {
 let previewTimer = 0;
 function update() {
   draw();
+  renderVoices();
   const sym = sel && sel.staff.symbols[sel.index];
   if (!sym) $('#omr-sel').textContent = '';
   else if (sym.kind === 'bar') $('#omr-sel').textContent = 'Taktstrich';
   else {
     const base = LEN_NAMES[sym.len] || `${LEN_NAMES[sym.len / 1.5] || sym.len} punktiert`;
-    const name = sym.kind === 'rest' ? 'Pause' : `${NOTE_NAMES[(((2 + sym.step) % 7) + 7) % 7]}${{ '^': 'is', _: 'es', '=': ' (aufgelöst)' }[sym.acc] || ''}`;
+    const name = sym.kind === 'rest' ? 'Pause' : `${NOTE_NAMES[(((2 + sym.step + clefShift(sel.staff.clef)) % 7) + 7) % 7]}${{ '^': 'is', _: 'es', '=': ' (aufgelöst)' }[sym.acc] || ''}`;
     $('#omr-sel').textContent = `${name}, ${base}`;
   }
   clearTimeout(previewTimer);

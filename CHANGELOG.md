@@ -8,6 +8,13 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.11.9 – 01.12.2026 · Noten prüfen: Stimmen wählen
+
+- Bei mehrstimmigen Sätzen lässt sich in „Noten prüfen“ unter **Stimmen** jede Stimme wählen – auch mehrere
+  zugleich. Mehrere kommen als mehrstimmige Noten ins Lied (übereinander gezeichnet und gespielt).
+- Violin-, Alt- und Bassschlüssel werden erkannt, sodass auch tiefere Stimmen die richtigen Töne bekommen;
+  der Schlüssel je Stimme lässt sich ändern.
+
 ## 2.11.8 – 01.12.2026 · Taktstriche antippen
 
 - Im Akkord-Modus lassen sich jetzt auch Taktstriche in den Noten antippen (knapp daneben reicht): löschen,

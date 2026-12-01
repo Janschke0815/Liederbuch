@@ -25,6 +25,7 @@ oder null, wenn ohne Noten weitergemacht wird.
 
 Nicht exportiert – nur innerhalb des Moduls benutzt.
 
+- `renderVoices()` – Mehrstimmiger Satz: je Stimme ein Knopf (an/aus in allen Systemen) und ihr Schlüssel.
 - `currentAbc()` – ABC aus den gewählten Notenzeilen.
 - `draw()` – Zeichnen: Bild, Notenzeilen (blau = Melodie), Noten der Melodie, Auswahl.
 - `lenLabel(len)`

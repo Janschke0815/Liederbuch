@@ -435,8 +435,10 @@
     <form method="dialog" class="dialog-form">
       <header class="dialog-head"><h2>Noten prüfen</h2><span id="omr-page" class="hint"></span></header>
       <div class="dialog-body omr-body">
-        <p class="hint">Blau umrandet ist die Melodie. <strong>Schlüssel antippen</strong> wählt eine Notenzeile als
-          Melodie oder nimmt sie heraus, <strong>Note antippen</strong> wählt sie zum Ändern.</p>
+        <p class="hint">Blau umrandet wird übernommen. <strong>Schlüssel antippen</strong> nimmt eine einzelne
+          Notenzeile dazu oder heraus, <strong>Note antippen</strong> wählt sie zum Ändern. Bei mehrstimmigen Sätzen
+          wählst du unter <strong>Stimmen</strong> eine oder mehrere Stimmen – mehrere kommen als mehrstimmige Noten ins Lied.</p>
+        <div id="omr-voices" class="omr-voices" hidden></div>
         <div class="omr-tools" role="toolbar" aria-label="Note ändern">
           <span class="omr-group">
             <button type="button" data-omr="up" title="höher (↑)">▲</button>

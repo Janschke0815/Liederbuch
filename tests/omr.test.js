@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { binarize, findStaffPaths, groupStaves, guessMeter, lenToAbc, lineDarkness, readStaff, stepToAbc, toAbc, topAt } from '../src/formats/omr.js';
+import { binarize, clefShift, findStaffPaths, groupStaves, guessMeter, lenToAbc, lineDarkness, readStaff, stepToAbc, toAbc, topAt } from '../src/formats/omr.js';
 import { findStaves } from '../src/formats/page-layout.js';
 import { pastedToSongs } from '../src/formats/paste-import.js';
 
@@ -79,6 +79,25 @@ describe('Notenerkennung (einfach)', () => {
     expect(staves.length).toBe(3);
     expect(Math.round(topAt(staves[0], 500))).toBe(Math.round(40 + 0.03 * 480 + 0.5));
     expect(groupStaves(mask, staves)).toEqual([[0, 1], [2]]);
+  });
+
+  it('mehrere Stimmen: V:-Kopf, je System jede Stimme; Schlüssel bestimmt die Tonhöhe', () => {
+    const n = (step, len = 2) => ({ kind: 'note', x: 0, step, len, acc: '' });
+    const bar = { kind: 'bar', x: 0 };
+    const staves = [
+      { symbols: [n(3), n(1), bar], key: 2, voice: 0, clef: 'treble' },
+      { symbols: [n(4), n(2), bar], key: 2, voice: 3, clef: 'bass' },
+      { symbols: [n(3), bar], key: 2, voice: 0, clef: 'treble' },
+      { symbols: [n(4), bar], key: 2, voice: 3, clef: 'bass' },
+    ];
+    expect(toAbc(staves).split('\n').slice(4)).toEqual([
+      '%%score [1 2]', 'V:1 clef=treble', 'V:2 clef=bass',
+      '[V:1] A2 F2 |', '[V:2] D,2 B,,2 |', '[V:1] A2 |', '[V:2] D,2 |',
+    ]);
+    // eine Stimme im Bass- bzw. Altschlüssel: Schlüssel steht bei K:
+    expect(toAbc([{ symbols: [n(4), bar], key: 0, voice: 3, clef: 'bass' }]).split('\n').slice(3)).toEqual(['K:C clef=bass', 'D,2 |']);
+    expect(toAbc([{ symbols: [n(4), bar], key: 0, clef: 'alto' }]).split('\n')[4]).toBe('C2 |');
+    expect([clefShift('treble'), clefShift('alto'), clefShift('bass')]).toEqual([0, -6, -12]);
   });
 
   it('Notenabschnitt im eingefügten Text bleibt unverändert, der Rest wird umgewandelt', () => {

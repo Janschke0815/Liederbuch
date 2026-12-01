@@ -93,6 +93,17 @@ Melodie eines Systems lesen.
 
 **Rückgabe:** `{symbols: OmrSymbol[], key: number}` key: Vorzeichen (+ Kreuze, − Bes)
 
+### `clefShift(clef)`
+
+Verschiebung der Stufen je Schlüssel (für Tonnamen in der Prüfansicht): Stufe + clefShift = Stufe im
+Violinschlüssel.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `clef` | `string` | treble, alto oder bass |
+
+**Rückgabe:** `number`
+
 ### `stepToAbc(step)`
 
 Stufe im Violinschlüssel (0 = unterste Linie E4, 1 = F4 …) als ABC-Ton („E“, „c“, „d'“, „B,“).
@@ -119,11 +130,13 @@ Taktart schätzen: häufigste Summe der vollständigen Takte (in Achteln).
 
 ### `toAbc(staves, opts = {})`
 
-Gelesene Systeme -> ABC-Noten (eine Zeile je System), mit Akkorden über den Noten.
+Gelesene Notenzeilen -> ABC-Noten, mit Akkorden über den Noten. Eine Stimme: eine Zeile je Notenzeile.
+Mehrere Stimmen (mehrstimmiger Satz, `voice` je Notenzeile): übliches ABC mit `V:1`, `V:2` …, System für
+System. `clef` (treble, alto, bass) bestimmt die Tonhöhen und den Schlüssel der Stimme.
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
-| `staves` | `{symbols: OmrSymbol[], key: number, chords?: {text: string, x: number}[]}[]` |  |
+| `staves` | `{symbols: OmrSymbol[], key: number, chords?: {text: string, x: number}[], voice?: number, clef?: string}[]` | in Lesereihenfolge (je System die gewählten Stimmen von oben nach unten) |
 | `[opts]` | `{title?: string, minor?: boolean}` |  |
 
 **Rückgabe:** `string` ABC ohne {start_of_abc}
@@ -150,3 +163,4 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `close(mask, x0, y0, x1, y1)` – Kleine weiße Lücken schließen (Scan): erst verdicken, dann verdünnen, je 1 Punkt.
 - `components(mask, x0, y0, x1, y1)` – Zusammenhängende dunkle Teile (8er-Nachbarschaft) im Rechteck.
 - `verticals(mask, x0, y0, x1, y1, minLen)` – Senkrechte Striche (Hälse, Taktstriche): Spalten mit einem langen dunklen Lauf, zusammengefasst.
+- `detectClef(clean, staff, x0, lineY)` – Schlüssel am Zeilenanfang: Violinschlüssel ragt weit über und unter das System, Bassschlüssel sitzt oben

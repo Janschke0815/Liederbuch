@@ -695,7 +695,45 @@ export function readStaff(mask, staff, right = mask.width - 1) {
   }
 
   symbols.sort((a, b) => a.x - b.x);
-  return { symbols, key };
+  return { symbols, key, clef: detectClef(clean, staff, x0, lineY) };
+}
+
+/**
+ * Schlüssel am Zeilenanfang: Violinschlüssel ragt weit über und unter das System, Bassschlüssel sitzt oben
+ * (unteres Viertel fast leer), Altschlüssel füllt das System gleichmäßig.
+ * @returns {'treble'|'alto'|'bass'}
+ */
+function detectClef(clean, staff, x0, lineY) {
+  const s = staff.s;
+  const t = lineY(x0, 0);
+  const b = lineY(x0, 4);
+  // Umriss aller Teile des Schlüssels (beim Herausrechnen der Linien zerfällt er); senkrechte Striche
+  // (Klammer am Systemanfang) zählen nicht
+  // nicht bis ins Nachbarsystem (dessen Schlüssel ragt oft bis hierher)
+  const top = Math.max(0, staff.minY ?? 0, Math.round(t - s * 2.2));
+  const bottom = Math.min(clean.height - 1, staff.maxY ?? clean.height - 1, Math.round(b + s * 2.2));
+  const parts = components(clean, Math.max(0, Math.round(x0 - s * 0.5)), top, Math.round(x0 + s * 3.2), bottom)
+    .filter((c) => c.n > s * 0.8 && c.x1 - c.x0 + 1 > s * 0.3 && c.x0 > x0 - s * 1.0 && c.x0 < x0 + s * 1.2) // nur was gleich am Anfang beginnt (nicht die Vorzeichen)
+    .filter((c) => !(c.x1 - c.x0 + 1 < s * 0.5 && c.y1 - c.y0 > s * 4.5)); // Strich am Systemanfang
+  if (!parts.length) return 'treble';
+  const y0 = Math.min(...parts.map((c) => c.y0));
+  const y1 = Math.max(...parts.map((c) => c.y1));
+  if (y0 < t - s * 0.8 && y1 > b + s * 0.4) return 'treble'; // ragt über und unter das System
+  if (y1 < b - s * 0.4) return 'bass'; // endet über der untersten Linie
+  return 'alto';
+}
+
+// Abstand der untersten Linie zu E4 (Violinschlüssel) in Stufen: Alt F3, Bass G2
+const CLEF_SHIFT = { treble: 0, alto: -6, bass: -12 };
+
+/**
+ * Verschiebung der Stufen je Schlüssel (für Tonnamen in der Prüfansicht): Stufe + clefShift = Stufe im
+ * Violinschlüssel.
+ * @param {string} clef  treble, alto oder bass
+ * @returns {number}
+ */
+export function clefShift(clef) {
+  return CLEF_SHIFT[clef] ?? 0;
 }
 
 // ---------- ABC ----------
@@ -740,8 +778,11 @@ export function guessMeter(sums) {
 }
 
 /**
- * Gelesene Systeme -> ABC-Noten (eine Zeile je System), mit Akkorden über den Noten.
- * @param {{symbols: OmrSymbol[], key: number, chords?: {text: string, x: number}[]}[]} staves
+ * Gelesene Notenzeilen -> ABC-Noten, mit Akkorden über den Noten. Eine Stimme: eine Zeile je Notenzeile.
+ * Mehrere Stimmen (mehrstimmiger Satz, `voice` je Notenzeile): übliches ABC mit `V:1`, `V:2` …, System für
+ * System. `clef` (treble, alto, bass) bestimmt die Tonhöhen und den Schlüssel der Stimme.
+ * @param {{symbols: OmrSymbol[], key: number, chords?: {text: string, x: number}[], voice?: number, clef?: string}[]} staves
+ *   in Lesereihenfolge (je System die gewählten Stimmen von oben nach unten)
  * @param {{title?: string, minor?: boolean}} [opts]
  * @returns {string}  ABC ohne {start_of_abc}
  */
@@ -754,14 +795,17 @@ export function toAbc(staves, opts = {}) {
   const key = Number((nonzero.length ? nonzero : Object.entries(votes)).sort((a, b) => b[1] - a[1] || Math.abs(a[0]) - Math.abs(b[0]))[0]?.[0] ?? 0);
   const keySharps = new Set(key > 0 ? SHARPS.slice(0, key) : []);
   const keyFlats = new Set(key < 0 ? [...SHARPS].reverse().slice(0, -key) : []);
+  const voices = [...new Set(staves.map((st) => st.voice ?? 0))].sort((a, b) => a - b);
   const sums = [];
   let bar = 0;
-  const lines = staves.map(({ symbols, chords = [] }) => {
+  const lineOf = ({ symbols, chords = [], clef = 'treble', voice = 0 }) => {
+    const count = voice === voices[0]; // Taktart aus der ersten Stimme schätzen
+    const shift = CLEF_SHIFT[clef] ?? 0;
     let line = '';
     const pending = [...chords].sort((a, b) => a.x - b.x);
     for (const sym of symbols) {
       if (sym.kind === 'bar') {
-        if (bar) sums.push(bar);
+        if (bar && count) sums.push(bar);
         bar = 0;
         line += sym.repeat === ':|' ? ' :| ' : sym.repeat === '|:' ? ' |: ' : sym.double ? ' |] ' : ' | ';
         continue;
@@ -775,19 +819,33 @@ export function toAbc(staves, opts = {}) {
         line += 'z' + lenToAbc(sym.len) + ' ';
         continue;
       }
-      const pitch = stepToAbc(sym.step);
+      const pitch = stepToAbc(sym.step + shift);
       const letter = pitch[0].toUpperCase();
       // Vorzeichen der Tonart nicht doppelt schreiben
       const acc = sym.acc === '^' && keySharps.has(letter) ? '' : sym.acc === '_' && keyFlats.has(letter) ? '' : sym.acc;
       line += acc + pitch + lenToAbc(sym.len) + (sym.len < 2 ? '' : ' ');
     }
+    if (bar && count) sums.push(bar);
+    bar = 0;
     return line.replace(/\s+/g, ' ').replace(/^\s*\|\s*/, '').trim();
-  });
-  if (bar) sums.push(bar);
+  };
+  const lines = staves.map((st) => ({ st, text: lineOf(st) }));
   const head = ['X:1'];
   if (opts.title) head.push(`T:${opts.title}`);
-  head.push(`M:${guessMeter(sums)}`, 'L:1/8', `K:${(opts.minor ? MINOR : MAJOR)[key]}`);
-  return [...head, ...lines.filter(Boolean)].join('\n');
+  head.push(`M:${guessMeter(sums)}`, 'L:1/8');
+  const keyName = (opts.minor ? MINOR : MAJOR)[key];
+  const clefOf = (v) => staves.find((st) => (st.voice ?? 0) === v)?.clef || 'treble';
+  if (voices.length < 2) {
+    const clef = clefOf(voices[0] ?? 0);
+    head.push(`K:${keyName}${clef === 'treble' ? '' : ` clef=${clef}`}`);
+    return [...head, ...lines.map((l) => l.text).filter(Boolean)].join('\n');
+  }
+  // mehrstimmig: Stimmen im Kopf, dann je System jede Stimme mit [V:n]
+  head.push(`K:${keyName}`);
+  const num = (v) => voices.indexOf(v) + 1;
+  const defs = voices.map((v) => `V:${num(v)} clef=${clefOf(v)}`);
+  const body = lines.filter((l) => l.text).map((l) => `[V:${num(l.st.voice ?? 0)}] ${l.text}`);
+  return [...head, `%%score ${voices.length > 1 ? `[${voices.map(num).join(' ')}]` : '1'}`, ...defs, ...body].join('\n');
 }
 
 /**

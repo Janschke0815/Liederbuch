@@ -224,7 +224,9 @@ Einfügen-Dialog – dort prüfen und korrigieren, dann anlegen. Mehrere Dateien
   Gerüst zum Korrigieren (Vorschau zeichnet und spielt die Noten). Haltebögen und Triolen erkennt sie nicht.
 - **Noten prüfen:** Nach dem Lesen zeigt die App das Bild mit den erkannten Notenzeilen (blau = Melodie) und
   Noten. Schlüssel antippen wählt eine Notenzeile als Melodie oder nimmt sie heraus (bei mehrstimmigen Sätzen
-  ist zunächst die oberste Stimme gewählt). Note antippen und ändern: höher/tiefer, Länge, Punkt, Vorzeichen,
+  ist zunächst die oberste Stimme gewählt). Unter **Stimmen** wählst du bei mehrstimmigen Sätzen eine andere
+  Stimme oder mehrere zugleich – mehrere kommen als mehrstimmige Noten (ABC mit `V:1`, `V:2` …) ins Lied, je
+  Stimme mit ihrem Schlüssel (Violin-, Alt- oder Bassschlüssel, erkannt und änderbar). Note antippen und ändern: höher/tiefer, Länge, Punkt, Vorzeichen,
   Pause, löschen, Note oder Taktstrich einfügen – mit Knöpfen oder Tasten (↑ ↓ ← →, 1 2 4 8 6, ., #, B, N, P,
   +, |, Entf). Darunter stehen die Noten sofort wie im Lied. „Übernehmen“ setzt sie ins Lied, „Ohne Noten
   weiter“ nur den Text.

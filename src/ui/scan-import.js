@@ -251,8 +251,17 @@ async function readSheet(canvas, read) {
     const minY = i ? Math.round((staves[i - 1].bottom + st.top) / 2) : 0;
     const maxY = i + 1 < staves.length ? Math.round((st.bottom + staves[i + 1].top) / 2) : H - 1;
     Object.assign(st, readStaff(mask, { ...st, minY, maxY }, st.right));
-    st.melody = groups[st.group][0] === i;
+    st.voice = groups[st.group].indexOf(i); // Stimme im mehrstimmigen Satz (0 = oberste)
+    st.melody = st.voice === 0;
     st.chords ||= [];
+  }
+  // Schlüssel je Stimme: in allen Systemen gleich – die Mehrheit gilt (einzelne Fehllesungen fallen weg)
+  for (const v of new Set(staves.map((st) => st.voice))) {
+    const same = staves.filter((st) => st.voice === v);
+    const votes = {};
+    for (const st of same) votes[st.clef] = (votes[st.clef] || 0) + 1;
+    const clef = Object.entries(votes).sort((x, y) => y[1] - x[1])[0][0];
+    for (const st of same) st.clef = clef;
   }
   return { canvas, systems, staves };
 }

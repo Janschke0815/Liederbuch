@@ -51,6 +51,11 @@ dialog::backdrop { background: #0006; backdrop-filter: blur(2px); }
 .omr-body { display: flex; flex-direction: column; gap: .5em; }
 .omr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .8em; position: sticky; top: 0; z-index: 1; background: var(--surface); padding: .2em 0; }
 .omr-group { display: inline-flex; gap: .2em; }
+.omr-voices { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .9em; }
+.omr-voices[hidden] { display: none; }
+.omr-voice { display: inline-flex; align-items: center; gap: .3em; }
+.omr-voice button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.omr-voice select { font-size: .9em; }
 .omr-tools button { min-width: 2.2em; font-size: 1.05em; }
 .omr-view { flex: 0 0 auto; overflow: auto; height: 55vh; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
 .omr-view canvas { display: block; cursor: pointer; touch-action: manipulation; }
