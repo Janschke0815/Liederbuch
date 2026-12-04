@@ -191,6 +191,12 @@ export function findStaffPaths(mask) {
     }
   }
   const median = (a) => [...a].sort((p, q) => p - q)[Math.floor(a.length / 2)];
+  // Spalte fast über die ganze Bildhöhe dunkel: Rahmen oder Schatten
+  const border = (x) => {
+    let n = 0;
+    for (let y = 0; y < H; y += 2) n += data[y * W + x];
+    return n > (H / 2) * 0.8;
+  };
   return chains
     .filter((c) => c.path.length >= Math.max(2, n * 0.35))
     .map((c) => {
@@ -206,6 +212,9 @@ export function findStaffPaths(mask) {
       while (left < W - 1 && !(onLine(left) && onLine(left + 2) && onLine(left + 4))) left++;
       let right = Math.min(W - 1, Math.round(c.path[c.path.length - 1][0] + sw));
       while (right > left && !(onLine(right) && onLine(right - 2) && onLine(right - 4))) right--;
+      // Rahmen am Bildrand (Bildschirmfoto): durchgehend dunkle Spalten gehören nicht zum System
+      while (left < right && border(left)) left++;
+      while (right > left && border(right)) right--;
       const top = topAt(staff, left);
       return { ...staff, top, bottom: top + 4 * s, left, right };
     })
@@ -234,8 +243,9 @@ export function groupStaves(mask, staves) {
     let bridged = false;
     const x0 = Math.max(a.left, b.left) - Math.round(a.s);
     const x1 = Math.min(a.right, b.right) + 2;
-    // nicht ganz am Bildrand: dort steht oft ein Rahmen oder Schatten (Bildschirmfoto, Scan)
-    for (let x = Math.max(3, x0); x <= Math.min(W - 4, x1) && !bridged; x++) {
+    // nicht am Bildrand: dort steht oft ein Rahmen oder Schatten (Bildschirmfoto, Scan)
+    const edge = Math.max(3, Math.round(a.s * 1.5));
+    for (let x = Math.max(edge, x0); x <= Math.min(W - 1 - edge, x1) && !bridged; x++) {
       const ya = Math.round(topAt(a, x) + 4 * a.s);
       const yb = Math.round(topAt(b, x));
       if (yb - ya < a.s) continue;
@@ -600,6 +610,12 @@ export function readStaff(mask, staff, right = mask.width - 1) {
   // kleine runde Teile (Punkte hinter Noten)
   const dots = components(clean, x0, Math.max(yTop, Math.round(hiTop - s)), x1, Math.min(yBot, Math.round(loBottom + s)))
     .filter((c) => c.x1 - c.x0 + 1 <= s * 0.65 && c.y1 - c.y0 + 1 <= s * 0.65 && c.x1 - c.x0 + 1 >= Math.max(2, s * 0.15) && c.n >= 4)
+    // rund (nicht flach wie ein Rest einer Notenlinie neben einem Kopf) und nicht genau auf einer Linie
+    .filter((c) => c.x1 - c.x0 + 1 <= (c.y1 - c.y0 + 1) * 2 || c.y1 - c.y0 + 1 >= s * 0.3)
+    .filter((c) => {
+      const y = (c.y0 + c.y1) / 2;
+      return ![0, 1, 2, 3, 4].some((k) => Math.abs(y - lineY((c.x0 + c.x1) / 2, k)) < clean.thick / 2 + 1);
+    })
     .map((c) => ({ x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2 }));
 
   // --- Dauer je Note

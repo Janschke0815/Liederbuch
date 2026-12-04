@@ -217,8 +217,9 @@ async function readSheet(canvas, read) {
   let staves = findStaffPaths(mask);
   if (!staves.length) return { canvas, systems: [], staves: [] };
   const s = [...staves.map((st) => st.s)].sort((a, b) => a - b)[Math.floor(staves.length / 2)];
-  if (s < 13) {
-    canvas = scaled(canvas, Math.min(3, 16 / s));
+  // Notenköpfe, Hälse und Fähnchen brauchen Platz: auf etwa 18 Punkte Linienabstand vergrößern
+  if (s < 16) {
+    canvas = scaled(canvas, Math.min(3, 18 / s));
     mask = canvasMask(canvas);
     staves = findStaffPaths(mask);
   }

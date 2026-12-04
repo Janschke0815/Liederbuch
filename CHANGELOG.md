@@ -13,6 +13,9 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 - Ein dunkler Rand am Bildrand (z. B. bei Bildschirmfotos) verband alle Notenzeilen – einstimmige Lieder wurden
   so als mehrstimmiger Satz gelesen. Der äußerste Bildrand zählt jetzt nicht mehr.
 - Taktart-Ziffern (z. B. 2/4), die beim Lesen in Stücke zerfallen, werden wieder als Taktart erkannt statt als Note.
+- Kleine Bilder (z. B. Bildschirmfotos) werden vor dem Lesen stärker vergrößert: Noten mit Hals nach unten, Fähnchen
+  und Taktart werden so zuverlässig erkannt statt als Pause oder gar nicht.
+- Reste von Notenlinien neben einem Notenkopf gelten nicht mehr als Punkt (falsch punktierte Noten).
 
 ## 2.13.0 – 04.12.2026 · Akkord-Modus: verschieben, ziehen und Text ändern
 
