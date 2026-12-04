@@ -37,7 +37,8 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `onDragEnd(e)`
 - `placeCaret(lineEl, col)` – Senkrechten Strich an Spalte col in die gerenderte Zeile setzen.
 - `removeCaret()`
-- `lineText(src)`
+- `lineText(src, text = editor.value)`
+- `whereLabel(src, col, text, kind)` – Wo die Auswahl wirkt, als Text für die Kopfzeile: „vor „|sweet““ – in einer Zeile ohne Text (Intro)
 - `closePick()`
 - `onOutside(e)`
 - `onKey(e)`
@@ -50,7 +51,7 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `openPick(target, x, y)`
 - `modeSwitch()` – Umschalter oben in der Auswahl: Akkord, Mundharmonika-Tab (nur mit Schalter „Mundharmonika“) oder Text der Zeile.
 - `topRow()` – Oberste Zeile der Auswahl: Umschalter Akkord | Harp | ✎ Text und Schließen.
-- `arrows(col, len, has, what)` – Pfeile in der Kopfzeile: verschieben den angetippten Akkord/Tab, sonst die Einfügestelle.
+- `arrows(col, len, has, what, intro = false)` – Pfeile in der Kopfzeile: verschieben den angetippten Akkord/Tab, sonst die Einfügestelle (im Intro auch über den Rand).
 - `renderText()` – Text der Zeile ändern, neue Zeile darunter, Zeile löschen.
 - `renderHarp()` – Auswahl für Mundharmonika-Tabs: Töne des Liedes, Kanal 1–10 blasen/ziehen, Bending, eigener Ton.
 - `render()`

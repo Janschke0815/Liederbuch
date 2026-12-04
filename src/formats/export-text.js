@@ -89,11 +89,39 @@ function lyricsToSplitText(line, map) {
   return [rows.chords, rows.harp, text].filter((r) => r.trim()).map((r) => r.replace(/\s+$/, ''));
 }
 
+/**
+ * Zeile ohne Text mit Akkorden und Harp-Tabs (z. B. ein Intro) in zwei Reihen: Akkorde oben, Tabs darunter,
+ * was an derselben Stelle steht ([G][4]) untereinander; Taktstriche u. Ä. in der Tab-Reihe.
+ */
+function marksToSplitText(line, map) {
+  const rows = { chords: '', harp: '' };
+  const width = () => Math.max(rows.chords.length, rows.harp.length);
+  let column = [];
+  const flush = () => {
+    if (!column.length) return;
+    const at = width() && width() + 1;
+    for (const key of ['chords', 'harp']) {
+      const names = column.filter((s) => (key === 'harp') === Boolean(s.harp))
+        .map((s) => (s.harp ? harpLabel(s.chord) : s.annotation ? s.chord : map(s.chord)));
+      if (names.length) rows[key] = rows[key].padEnd(at) + names.join(' ');
+    }
+    column = [];
+  };
+  line.segments.forEach((s, i) => {
+    if (s.chord) column.push(s);
+    if (s.chord && !s.text && line.segments[i + 1]?.chord) return; // gleiche Stelle
+    flush();
+    if (s.text.trim()) rows.harp = rows.harp.padEnd(width() + 1) + s.text.trim();
+  });
+  flush();
+  return [rows.chords, rows.harp].filter((r) => r.trim()).map((r) => r.replace(/\s+$/, ''));
+}
+
 /** Eine Liedzeile als zwei Zeilen: Akkorde (an der richtigen Spalte) über dem Text. */
 function lyricsToText(line, map, harpLayout = 'inline') {
   const hasHarp = line.segments.some((s) => s.harp);
   const hasChord = line.segments.some((s) => s.chord && !s.harp);
-  if (harpLayout === 'split' && hasHarp && hasChord && !line.chordsOnly) return lyricsToSplitText(line, map);
+  if (harpLayout === 'split' && hasHarp && hasChord) return line.chordsOnly ? marksToSplitText(line, map) : lyricsToSplitText(line, map);
   let text = '';
   let chords = '';
   for (const s of line.segments) {

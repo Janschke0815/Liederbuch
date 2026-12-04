@@ -207,6 +207,32 @@ export function mergeChordLine(chordLine, lyricLine, harpLine = null) {
   return out + repeat;
 }
 
+/**
+ * Akkordzeile und Harp-Zeile ohne Text darunter (z. B. ein Intro) -> eine ChordPro-Zeile. Was untereinander
+ * steht (höchstens eine Spalte versetzt), kommt an dieselbe Stelle: „[G][4] [-4] [C][5]“; Taktstriche bleiben.
+ * @param {string} chordLine  z. B. „G      C“
+ * @param {string} harpLine   z. B. „4 -4 5 | -5“
+ * @returns {string}
+ */
+export function marksOnlyLine(chordLine, harpLine) {
+  const harps = harpTokens(harpLine, { loose: true }) || [];
+  const items = [
+    ...harps.map((t) => ({ col: t.col, harp: t.text })),
+    ...[...harpLine.matchAll(/\|{1,2}/g)].map((m) => ({ col: m.index, filler: m[0] })),
+  ];
+  for (const t of tokenize(chordLine)) {
+    if (PURE_PUNCT.test(t.text)) continue;
+    const name = tokenIsChord(t.text) ? stripParens(t.text) : null;
+    const under = name && items.find((x) => x.harp && !x.chord && Math.abs(x.col - t.col) <= 1);
+    if (under) under.chord = name;
+    else items.push(name ? { col: t.col, chord: name } : { col: t.col, filler: t.text });
+  }
+  return items
+    .sort((a, b) => a.col - b.col)
+    .map((x) => x.filler ?? `${x.chord ? `[${x.chord}]` : ''}${x.harp ? `[${x.harp}]` : ''}`)
+    .join(' ');
+}
+
 /** Reine Akkordzeile -> ChordPro, Füllzeichen (|, x2) bleiben als Text. */
 export function chordOnlyLine(chordLine) {
   const harp = harpTokens(chordLine);
@@ -374,6 +400,13 @@ export function ugToChordPro(input, meta = {}) {
         const [chords, harp] = isHarpRow(line) ? [next, line] : [line, next];
         emitContent(mergeChordLine(chords, lines[i + 2], harp));
         i += 2;
+        continue;
+      }
+      // … und ohne Text darunter (Intro, Solo): eine Zeile, Akkord und Ton an derselben Stelle
+      if (!nextIsLyrics && next !== undefined && isChordLine(next) && isHarpRow(line) !== isHarpRow(next)) {
+        const [chords, harp] = isHarpRow(line) ? [next, line] : [line, next];
+        emitContent(marksOnlyLine(chords, harp));
+        i++;
         continue;
       }
       if (nextIsLyrics) {

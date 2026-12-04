@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { visibleColumns, chordAt, setChordAt, removeChordAt, snapColumn, songChords, harpAt, setHarpAt, removeHarpAt, songHarps, moveMarkAt, replaceLineText, mapColumn, insertLine, deleteLine } from '../src/core/chord-place.js';
+import { visibleColumns, chordAt, setChordAt, removeChordAt, snapColumn, songChords, harpAt, setHarpAt, removeHarpAt, songHarps, moveMarkAt, replaceLineText, mapColumn, insertLine, deleteLine, marksOnly, markColumns, padLine } from '../src/core/chord-place.js';
 
 const SONG = '{title: Clementine}\n\n{start_of_verse}\nOh my [C]darling, oh my [G]darling\n{end_of_verse}';
 const L = 3; // Liedzeile
@@ -140,5 +140,29 @@ describe('Akkord-Modus: verschieben und Text ändern', () => {
   it('Zeile einfügen und löschen', () => {
     expect(insertLine('a\nb', 1, 'neu')).toBe('a\nneu\nb');
     expect(deleteLine('a\nb\nc', 1)).toBe('a\nc');
+  });
+});
+
+describe('Akkorde per Antippen: Zeile ohne Text (Intro)', () => {
+  const INTRO = '{start_of_part: Intro}\n[G][4] [-4] [5] [C][-5]\n{end_of_part}';
+  it('erkennt Zeilen nur aus Akkorden/Tabs und ihre Stellen', () => {
+    expect([marksOnly(INTRO, 1), marksOnly(SONG, L), marksOnly(INTRO, 0)]).toEqual([true, false, false]);
+    expect(markColumns(INTRO, 1)).toEqual([0, 1, 2, 3]);
+  });
+  it('Antippen rastet nicht ans Zeilenende: die getippte Stelle gilt', () => {
+    expect(snapColumn(INTRO, 1, 2)).toBe(2);
+  });
+  it('◀ ▶ tauschen mit dem Nachbarn derselben Art, statt ihn zu überschreiben', () => {
+    const t = moveMarkAt(INTRO, 1, 1, 'harp', 1, 2, { swap: true });
+    expect(t.split('\n')[1]).toBe('[G][4] [5] [-4] [C][-5]');
+    // ohne swap (Ziehen) wird ersetzt
+    expect(moveMarkAt(INTRO, 1, 1, 'harp', 1, 2).split('\n')[1]).toBe('[G][4]  [-4] [C][-5]');
+    // Akkord zu einem Tab ohne Akkord: steht danach darüber
+    expect(moveMarkAt(INTRO, 1, 0, 'chord', 1, 1, { swap: true }).split('\n')[1]).toBe('[4] [G][-4] [5] [C][-5]');
+  });
+  it('am Rand: Leerzeichen dazu ergibt eine neue Stelle', () => {
+    const padded = padLine(INTRO, 1, 'end');
+    expect(markColumns(padded, 1)).toEqual([0, 1, 2, 3]);
+    expect(moveMarkAt(padded, 1, 3, 'chord', 1, 4, { swap: true }).split('\n')[1]).toBe('[G][4] [-4] [5] [-5] [C]');
   });
 });

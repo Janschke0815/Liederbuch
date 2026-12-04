@@ -181,6 +181,58 @@ function chordColumns(raw) {
 }
 
 const SEPARATOR = /[\s-]/; // Wortgrenze bzw. Silbengrenze bei „Gas-o-line“
+// Zeile ohne Liedtext (z. B. Intro „[G][4] [-4] | [C][5]“): sichtbar nur Leerzeichen, Taktstriche, „x2“ …
+const FILLER_ONLY = /^[\s|/%.:\-()x×\d*]*$/i;
+
+/**
+ * Steht in der Zeile nur Akkorde bzw. Harp-Tabs, kein Liedtext (z. B. ein Intro)?
+ * @param {string} text  ganzer ChordPro-Text
+ * @param {number} line  Zeilennummer (ab 0)
+ * @returns {boolean}
+ */
+export function marksOnly(text, line) {
+  const raw = splitLines(text)[line];
+  return raw !== undefined && /\[[^\]]+\]/.test(raw) && FILLER_ONLY.test(visibleColumns(raw).text);
+}
+
+/**
+ * Stellen einer Zeile, an denen Akkorde oder Harp-Tabs stehen (sichtbare Spalten, aufsteigend, jede einmal) –
+ * in Zeilen ohne Text die „Stellen“ eines Intros.
+ * @param {string} text  ganzer ChordPro-Text
+ * @param {number} line  Zeilennummer (ab 0)
+ * @returns {number[]}
+ */
+export function markColumns(text, line) {
+  const raw = splitLines(text)[line] ?? '';
+  const cols = new Set();
+  let visible = 0;
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === '[') {
+      const end = raw.indexOf(']', i);
+      if (end > i) {
+        if (raw.slice(i + 1, end).trim()) cols.add(visible);
+        i = end;
+        continue;
+      }
+    }
+    visible++;
+  }
+  return [...cols].sort((a, b) => a - b);
+}
+
+/**
+ * Zeile ohne Text vorn bzw. hinten um ein Leerzeichen verlängern – Platz für eine neue Stelle.
+ * @param {string} text  ganzer ChordPro-Text
+ * @param {number} line  Zeilennummer (ab 0)
+ * @param {'start'|'end'} where
+ * @returns {string}
+ */
+export function padLine(text, line, where) {
+  const lines = splitLines(text);
+  if (lines[line] === undefined) return text;
+  lines[line] = where === 'start' ? ` ${lines[line]}` : `${lines[line]} `;
+  return lines.join('\n');
+}
 
 /**
  * Getippte Spalte am Anfang des Wortes bzw. der Silbe einrasten: Ein Tipp irgendwo auf „sweet“ setzt den
@@ -195,6 +247,8 @@ export function snapColumn(text, line, col) {
   const vis = visibleColumns(raw).text;
   let c = Math.max(0, Math.min(col, vis.length));
   if (c === vis.length) return c;
+  // Zeile ohne Text (Intro): genau die getippte Stelle – sonst spränge jeder Tipp auf ein Leerzeichen ans Ende
+  if (/\[[^\]]+\]/.test(raw) && FILLER_ONLY.test(vis)) return c;
   if (SEPARATOR.test(vis[c])) {
     while (c < vis.length && SEPARATOR.test(vis[c])) c++; // zum nächsten Wort bzw. zur nächsten Silbe
     return c;
@@ -224,21 +278,26 @@ export function songChords(text) {
 
 /**
  * Akkord bzw. Harp-Tab an einer Stelle an eine andere verschieben. Steht am Ziel schon einer derselben Art,
- * wird er ersetzt.
+ * wird er ersetzt – mit swap tauschen die beiden die Plätze (◀ ▶: nichts geht verloren).
  * @param {string} text  ganzer ChordPro-Text
  * @param {number} line  Zeile der Klammer
  * @param {number} col   Spalte der Klammer im sichtbaren Text
  * @param {'chord'|'harp'} kind
  * @param {number} toLine  Zielzeile
  * @param {number} toCol   Zielspalte
+ * @param {{swap?: boolean}} [opts]
  * @returns {string} neuer Text (unverändert, wenn dort nichts steht)
  */
-export function moveMarkAt(text, line, col, kind, toLine, toCol) {
+export function moveMarkAt(text, line, col, kind, toLine, toCol, { swap = false } = {}) {
   const harp = kind === 'harp';
-  const name = harp ? harpAt(text, line, col) : chordAt(text, line, col);
+  const at = harp ? harpAt : chordAt;
+  const set = harp ? setHarpAt : setChordAt;
+  const name = at(text, line, col);
   if (!name || (line === toLine && col === toCol)) return text;
+  const other = swap ? at(text, toLine, toCol) : null;
   const without = harp ? removeHarpAt(text, line, col) : removeChordAt(text, line, col);
-  return harp ? setHarpAt(without, toLine, toCol, name) : setChordAt(without, toLine, toCol, name);
+  const moved = set(without, toLine, toCol, name);
+  return other ? set(moved, line, col, other) : moved;
 }
 
 /**

@@ -8,6 +8,20 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.13.2 – 04.12.2026 · Intros für Gitarre und Mundharmonika
+
+- **Zwei Zeilen auch ohne Text:** Ist „Harp-Tabs in eigener Zeile“ eingestellt, stehen jetzt auch in Zeilen ohne
+  Liedtext – etwa einem Intro wie `[G][4] [-4] [5] [C][-5]` – die Akkorde oben und die Harp-Tabs darunter, was an
+  derselben Stelle steht, genau untereinander. Vorher lief dort alles in einer Reihe. Gilt für Vorschau,
+  Spielmodus, Druck und „Lied teilen als Text“.
+- **Einfügen:** Eine Akkordzeile und eine Harp-Zeile ohne Text darunter werden eine solche Zeile, Akkord und Ton
+  an derselben Stelle (vorher zwei getrennte Zeilen, die Zuordnung ging verloren).
+- **Akkord-Modus in Zeilen ohne Text:** Ein Tipp gilt genau der angetippten Stelle (sprang vorher ans Zeilenende);
+  in die leere Akkord-Reihe über einem Tab tippen setzt dort einen Akkord. Die Auswahl zeigt „Stelle 3 von 8 ·
+  über Harp -5“ statt „vor „|““.
+- **◀ ▶ überschreiben nichts mehr:** Trifft ein Akkord bzw. Harp-Tab beim Verschieben auf einen derselben Art,
+  tauschen beide die Plätze – vorher verschwand der andere. In Zeilen ohne Text entsteht am Rand eine neue Stelle.
+
 ## 2.13.1 – 04.12.2026 · Notenbild: einstimmige Lieder nicht mehr als mehrstimmig
 
 - Ein dunkler Rand am Bildrand (z. B. bei Bildschirmfotos) verband alle Notenzeilen – einstimmige Lieder wurden

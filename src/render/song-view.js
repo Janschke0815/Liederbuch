@@ -89,6 +89,24 @@ function chordSpan(s, chordName) {
   return el('span', 'chord', chordName(s.chord));
 }
 
+/** Eine Reihe über dem Text (Akkorde bzw. Harp-Tabs); leer behält sie ihre Höhe, damit die Reihen fluchten. */
+function markRow(cls, items, chordName) {
+  const r = el('span', cls);
+  if (items.length) r.append(...items.map((x) => chordSpan(x, chordName)));
+  else r.append(el('span', 'chord-pad', '​'));
+  return r;
+}
+
+/** Spalte einer Zeile ohne Text: Akkord- und Harp-Reihe an einer Stelle (wie über einer Silbe). */
+function markColumn(items, chordName) {
+  const seg = el('span', 'seg seg--marks');
+  if (items.some((x) => x.harp)) seg.classList.add('seg--harp');
+  const top = el('span', 'chord-top');
+  top.append(markRow('chord-row', items.filter((x) => !x.harp), chordName), markRow('harp-row', items.filter((x) => x.harp), chordName));
+  seg.append(top);
+  return seg;
+}
+
 function renderLyricsLineBody(line, chordName) {
   const div = el('div', line.chordsOnly ? 'line line--chords' : 'line');
   if (line.src !== undefined) div.dataset.src = line.src; // Textzeile – für Akkorde per Antippen
@@ -96,6 +114,24 @@ function renderLyricsLineBody(line, chordName) {
   if (line.harpOnly) div.classList.add('line--harp-only');
   // nur Gitarren-Akkorde (z. B. „| C | G |“): verschwindet, wenn Akkorde aus sind
   if (line.chordsOnly && !line.segments.some((s) => s.harp || s.annotation)) div.classList.add('line--chords-only');
+  const harpLine = line.segments.some((s) => s.harp);
+  const withChordRow = harpLine && line.segments.some((s) => s.chord && !s.harp);
+  // Zeile ohne Text, aber mit Akkorden und Harp-Tabs (z. B. ein Intro): wie eine Liedzeile in Spalten –
+  // je Stelle Akkord- und Harp-Reihe, damit „Harp-Tabs in eigener Zeile“ auch hier zwei Zeilen ergibt
+  if (line.chordsOnly && withChordRow) {
+    div.classList.add('line--mixed');
+    let stacked = [];
+    line.segments.forEach((s, i) => {
+      if (s.chord) stacked.push(s);
+      if (s.chord && !s.text && line.segments[i + 1]?.chord) return; // [C][4]: gleiche Stelle
+      if (stacked.length) {
+        div.append(markColumn(stacked, chordName));
+        stacked = [];
+      }
+      if (s.text) div.append(el('span', 'chord-filler', s.text));
+    });
+    return div;
+  }
   if (line.chordsOnly) {
     for (const s of line.segments) {
       if (s.chord) div.append(chordSpan(s, chordName));
@@ -108,8 +144,6 @@ function renderLyricsLineBody(line, chordName) {
   // Zeilen mit Mundharmonika-Tabs: über jeder Silbe eine Akkord- und eine Harp-Reihe.
   // Ob die beiden nebeneinander oder untereinander stehen, entscheidet allein das CSS
   // (data-harp-layout), damit die Einstellung ohne neues Zeichnen wirkt.
-  const harpLine = line.segments.some((s) => s.harp);
-  const withChordRow = harpLine && line.segments.some((s) => s.chord && !s.harp);
   let stacked = []; // Akkord und Mundharmonika-Ton an derselben Stelle: [C][4]Text
   line.segments.forEach((s, i) => {
     if (!s.chord) {
@@ -129,15 +163,8 @@ function renderLyricsLineBody(line, chordName) {
       const here = [...stacked, s];
       stacked = [];
       top = el('span', 'chord-top');
-      const row = (cls, items) => {
-        const r = el('span', cls);
-        // leere Reihe behält ihre Höhe, damit alle Reihen einer Zeile auf einer Linie liegen
-        if (items.length) r.append(...items.map((x) => chordSpan(x, chordName)));
-        else r.append(el('span', 'chord-pad', '​'));
-        return r;
-      };
-      if (withChordRow) top.append(row('chord-row', here.filter((x) => !x.harp)));
-      top.append(row('harp-row', here.filter((x) => x.harp)));
+      if (withChordRow) top.append(markRow('chord-row', here.filter((x) => !x.harp), chordName));
+      top.append(markRow('harp-row', here.filter((x) => x.harp), chordName));
     } else {
       top = chordSpan(s, chordName);
     }

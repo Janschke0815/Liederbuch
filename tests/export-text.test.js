@@ -34,3 +34,14 @@ describe('Akkorde über Gitarren-Tabs beim Teilen', () => {
     expect(chordproToText(src, 2)).toContain('A       D\ne|---3---0---|');
   });
 });
+
+describe('Lied teilen als Text: Intro ohne Text, Harp-Tabs in eigener Zeile', () => {
+  const src = '{title: X}\n{start_of_part: Intro}\n[G][4] [-4] [5] [C][-5] | [G][6]\n{end_of_part}';
+  it('Akkorde über den Tabs an derselben Stelle', () => {
+    expect(chordproToText(src, 0, 'auto', { harpLayout: 'split' })).toContain('G      C    G\n4 -4 5 -5 | 6');
+  });
+  it('lässt sich wieder einfügen', () => {
+    const back = ugToChordPro(chordproToText(src, 0, 'auto', { harpLayout: 'split' }));
+    expect(back).toContain('[G][4] [-4] [5] [C][-5] | [G][6]');
+  });
+});

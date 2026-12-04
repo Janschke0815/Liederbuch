@@ -344,6 +344,10 @@ In der Setlisten-Datei stehen sie in eckigen Klammern (`[Pause]`).
 - **PC:** Knopf **[A] Akkorde** in der Leiste über der Vorschau; oben erscheint der Hinweis mit **Fertig**.
 - Im selben Modus lassen sich auch Harp-Tabs setzen (mit Schalter *Mundharmonika*) und **Noten ändern** – eine
   Note antippen, knapp daneben reicht.
+- **Zeilen ohne Text** (Intro, Solo): Ein Tipp gilt genau der Stelle, die Auswahl zeigt „Stelle 3 von 8“ und was
+  dort schon steht („über Harp -5“). Ein Tipp in die leere Akkord-Reihe über einem Tab setzt dort einen Akkord.
+  **◀ ▶** schieben einen Akkord bzw. Tab eine Stelle weiter; steht dort einer derselben Art, **tauschen** beide
+  (nichts geht verloren). Am Anfang bzw. Ende entsteht eine neue Stelle.
 
 Ein Tipp auf ein Wort setzt den Akkord **vor das Wort** (bei „Gas-o-line“ vor die getippte Silbe); steht im
 Wort schon ein Akkord, wird dieser ausgewählt. Ein roter Strich zeigt die Einfügestelle, mit **◀ ▶** rückt
@@ -594,6 +598,15 @@ Rechtsklick auf die Vorschau → *Anzeigen → Harp-Tabs in eigener Zeile*) wäh
 Ton nebeneinander stehen oder untereinander – Akkorde oben, Tabs direkt über dem Text. Das gilt
 für Vorschau, Spielmodus und Druck, und **Lied teilen → als Text** schreibt die Tabs dann ebenfalls
 in eine eigene Zeile (die sich wieder einfügen lässt).
+
+Auch **Zeilen ohne Text**, z. B. ein Intro für Gitarre und Mundharmonika, stehen dann in zwei Reihen –
+was an derselben Stelle steht, untereinander:
+
+    {start_of_part: Intro}
+    [G][4] [-4] [5] [C][-5] | [G][6]        →     G      C    G
+    {end_of_part}                                 4 -4 5 -5 | 6
+
+Beim Einfügen wird aus einer Akkord- und einer Harp-Zeile ohne Text darunter wieder eine solche Zeile.
 
 **Harp-Hilfe – andere Mundharmonika:** Hat ein Lied Tabs, steht über der Vorschau „Harp C“ – die Harp,
 auf der die Tabs gerade passen (auch im Feld *Harp* der Liedinfo und per Rechtsklick auf die Vorschau).

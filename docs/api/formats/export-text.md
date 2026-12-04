@@ -28,4 +28,5 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `firstChordName(song)`
 - `chordMapper(song, steps, accidentals = 'auto')` – Funktion Akkord -> transponierter Akkord, mit derselben #/b-Wahl wie die Anzeige.
 - `lyricsToSplitText(line, map)` – Liedzeile mit Akkorden und Mundharmonika-Tabs in getrennten Reihen über dem Text
+- `marksToSplitText(line, map)` – Zeile ohne Text mit Akkorden und Harp-Tabs (z. B. ein Intro) in zwei Reihen: Akkorde oben, Tabs darunter,
 - `lyricsToText(line, map, harpLayout = 'inline')` – Eine Liedzeile als zwei Zeilen: Akkorde (an der richtigen Spalte) über dem Text.

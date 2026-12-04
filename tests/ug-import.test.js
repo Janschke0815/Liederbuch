@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { ugToChordPro, mergeChordLine, isChordLine, isTabLine } from '../src/formats/ug-import.js';
+import { ugToChordPro, mergeChordLine, isChordLine, isTabLine, marksOnlyLine } from '../src/formats/ug-import.js';
 
 // Baut eine Akkordzeile, deren Akkorde genau über dem angegebenen Wortanfang stehen.
 // place('There is a house', [['Am', 'is'], ['C', 'house']])
@@ -331,5 +331,12 @@ describe('Einfügen: Akkordzeile über einem Tab', () => {
     const out = ugToChordPro(['[Intro]', 'G         C', 'e|---3-----0---|', 'B|---0-----1---|', '', '[Verse]', 'G        C', 'Hello my friend'].join('\n'));
     expect(out).toContain('{start_of_tab: Intro}\nG         C\ne|---3-----0---|\nB|---0-----1---|\n{end_of_tab}');
     expect(out).toContain('[G]Hello my [C]friend');
+  });
+});
+
+describe('Einfügen: Akkord- und Harp-Zeile ohne Text (Intro)', () => {
+  it('wird eine Zeile, Akkord und Ton untereinander an derselben Stelle', () => {
+    expect(marksOnlyLine('G      C    D', '4 -4 5 -5 6 -6')).toBe('[G][4] [-4] [5] [C][-5] [6] [D][-6]');
+    expect(ugToChordPro('[Intro]\nG      C\n4 -4 5 -5 | 6\n\n[Verse]\nC\nOh my')).toContain('{start_of_part: Intro}\n[G][4] [-4] [5] [C][-5] | [6]');
   });
 });

@@ -114,3 +114,24 @@ describe('Vorschau: Akkorde über Gitarren-Tabs', () => {
     host.remove();
   });
 });
+
+describe('Vorschau: Intro ohne Text mit Akkorden und Harp-Tabs', () => {
+  const src = '{start_of_part: Intro}\n[G][4] [-4] | [C][5]\n{end_of_part}';
+  it('steht in Spalten: Akkord- und Harp-Reihe je Stelle', () => {
+    const host = render(src);
+    const line = host.querySelector('.line--mixed');
+    const cols = [...line.querySelectorAll('.seg')].map((s) => [s.querySelector('.chord-row').textContent.replace('​', ''), s.querySelector('.harp-row').textContent]);
+    expect(cols).toEqual([['G', '4'], ['', '-4'], ['C', '5']]);
+    host.remove();
+  });
+  it('„Harp-Tabs in eigener Zeile“: zwei Reihen übereinander, sonst eine', () => {
+    const host = render(src);
+    host.dataset.harpLayout = 'split';
+    const seg = host.querySelector('.line--mixed .seg');
+    const top = (sel) => seg.querySelector(sel).getBoundingClientRect().top;
+    expect(top('.harp-row') > top('.chord-row')).toBe(true);
+    host.dataset.harpLayout = 'inline';
+    expect(Math.abs(top('.harp-row') - top('.chord-row')) < 2).toBe(true);
+    host.remove();
+  });
+});

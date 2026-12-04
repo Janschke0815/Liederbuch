@@ -13,7 +13,7 @@
 import { parseChordPro } from '../core/chordpro.js';
 import { isChord } from '../core/chords.js';
 import {
-  chordAt, deleteLine, harpAt, insertLine, mapColumn, moveMarkAt, removeChordAt, removeHarpAt, replaceLineText, setChordAt, setHarpAt,
+  chordAt, deleteLine, harpAt, insertLine, mapColumn, markColumns, marksOnly, moveMarkAt, padLine, removeChordAt, removeHarpAt, replaceLineText, setChordAt, setHarpAt,
   snapColumn, songChords, songHarps, visibleColumns,
 } from '../core/chord-place.js';
 import { isHarpTab } from '../core/harp.js';
@@ -289,8 +289,27 @@ function removeCaret() {
 
 // ---------- Auswahl ----------
 
-function lineText(src) {
-  return visibleColumns(editor.value.replace(/\r\n?/g, '\n').split('\n')[src] ?? '').text;
+function lineText(src, text = editor.value) {
+  return visibleColumns(text.replace(/\r\n?/g, '\n').split('\n')[src] ?? '').text;
+}
+
+/**
+ * Wo die Auswahl wirkt, als Text für die Kopfzeile: „vor „|sweet““ – in einer Zeile ohne Text (Intro)
+ * stattdessen „Stelle 3 von 8“ und was dort schon steht („über Harp -5“ bzw. „unter Akkord C“).
+ */
+function whereLabel(src, col, text, kind) {
+  if (marksOnly(editor.value, src)) {
+    const cols = markColumns(editor.value, src);
+    const i = cols.indexOf(col);
+    const pos = i >= 0 ? `Stelle ${i + 1} von ${cols.length}` : 'neue Stelle';
+    const other = kind === 'harp' ? chordAt(editor.value, src, col) : harpAt(editor.value, src, col);
+    const with_ = other ? (kind === 'harp' ? ` · unter Akkord ${names().show(other)}` : ` · über Harp ${other}`) : '';
+    return [`${kind === 'harp' ? 'Harp' : 'Akkord'}: `, pos + with_];
+  }
+  const left = text.lastIndexOf(' ', col - 1) + 1;
+  let right = text.indexOf(' ', col);
+  if (right < 0) right = text.length;
+  return [kind === 'harp' ? 'vor „' : 'Akkord vor „', `${text.slice(left, col)}|${text.slice(col, right)}`.trim() || '|', '“'];
 }
 
 function closePick() {
@@ -342,21 +361,31 @@ function applyKeep(newText, msg) {
   toast(msg, { action: 'Rückgängig', onAction: () => { closePick(); setEditorText(before, true); } });
 }
 
-/** ◀ ▶ bzw. Pfeiltasten: angetippten Akkord/Tab einen Buchstaben weiter – ohne einen nur die Einfügestelle. */
+/**
+ * ◀ ▶ bzw. Pfeiltasten: angetippten Akkord/Tab einen Buchstaben weiter – ohne einen nur die Einfügestelle.
+ * Steht dort einer derselben Art, tauschen beide die Plätze. In einer Zeile ohne Text (Intro) darf es am
+ * Rand weitergehen: dann kommt dort ein Leerzeichen dazu (neue Stelle).
+ */
 function nudge(d) {
   const len = lineText(pick.src).length;
-  const to = Math.max(0, Math.min(len, pick.col + d));
-  if (to === pick.col) return;
   const cur = currentMark();
+  const kind = pick.mode === 'harp' ? 'harp' : 'chord';
+  let text = editor.value;
+  let from = pick.col;
+  let to = pick.col + d;
+  if (cur && marksOnly(text, pick.src) && (to < 0 || to > len)) {
+    text = padLine(text, pick.src, to < 0 ? 'start' : 'end');
+    if (to < 0) [from, to] = [from + 1, 0];
+  }
+  to = Math.max(0, Math.min(lineText(pick.src, text).length, to));
+  if (to === from) return;
   if (!cur) {
     pick.col = to;
     render();
     return;
   }
-  const kind = pick.mode === 'harp' ? 'harp' : 'chord';
-  const from = pick.col;
   pick.col = to;
-  applyKeep(moveMarkAt(editor.value, pick.src, from, kind, pick.src, to), `${kind === 'harp' ? 'Harp' : 'Akkord'} ${kind === 'harp' ? cur : names().show(cur)} verschoben`);
+  applyKeep(moveMarkAt(text, pick.src, from, kind, pick.src, to, { swap: true }), `${kind === 'harp' ? 'Harp' : 'Akkord'} ${kind === 'harp' ? cur : names().show(cur)} verschoben`);
 }
 
 function removeCurrent() {
@@ -435,13 +464,17 @@ function topRow() {
   return row;
 }
 
-/** Pfeile in der Kopfzeile: verschieben den angetippten Akkord/Tab, sonst die Einfügestelle. */
-function arrows(col, len, has, what) {
+/** Pfeile in der Kopfzeile: verschieben den angetippten Akkord/Tab, sonst die Einfügestelle (im Intro auch über den Rand). */
+function arrows(col, len, has, what, intro = false) {
   const btn = (label, title, d) => Object.assign(document.createElement('button'), { type: 'button', className: 'icon-btn', textContent: label, title, onclick: () => nudge(d) });
   const prev = btn('◀', has ? `${what} einen Buchstaben nach links (←)` : 'Einen Buchstaben nach links', -1);
   const next = btn('▶', has ? `${what} einen Buchstaben nach rechts (→)` : 'Einen Buchstaben nach rechts', 1);
-  prev.disabled = col === 0;
-  next.disabled = col >= len;
+  prev.disabled = col === 0 && !(intro && has);
+  next.disabled = col >= len && !(intro && has);
+  if (intro && has) {
+    prev.title = `${what} eine Stelle nach links (←) – steht dort einer, tauschen beide`;
+    next.title = `${what} eine Stelle nach rechts (→) – steht dort einer, tauschen beide`;
+  }
   return [prev, next];
 }
 
@@ -521,13 +554,11 @@ function renderHarp() {
 
   const head = document.createElement('div');
   head.className = 'cp-head';
-  const left = text.lastIndexOf(' ', col - 1) + 1;
-  let right = text.indexOf(' ', col);
-  if (right < 0) right = text.length;
   const where = document.createElement('span');
   where.className = 'cp-where';
-  where.append('vor „', Object.assign(document.createElement('strong'), { textContent: `${text.slice(left, col)}|${text.slice(col, right)}`.trim() || '|' }), '“');
-  head.append(where, ...arrows(col, text.length, current, 'Harp-Tab'));
+  const [pre, mid, post = ''] = whereLabel(src, col, text, 'harp');
+  where.append(pre, Object.assign(document.createElement('strong'), { textContent: mid }), post);
+  head.append(where, ...arrows(col, text.length, current, 'Harp-Tab', marksOnly(editor.value, src)));
 
   // Töne, die im Lied schon vorkommen
   const used = document.createElement('div');
@@ -595,19 +626,16 @@ function render() {
   const { show, write } = names();
   const current = chordAt(editor.value, src, col);
 
-  // Wort mit Markierung, wo der Akkord landet: „|sweet“, „dar|ling“
-  const left = text.lastIndexOf(' ', col - 1) + 1;
-  let right = text.indexOf(' ', col);
-  if (right < 0) right = text.length;
-  const word = `${text.slice(left, col)}|${text.slice(col, right)}`.trim() || '|';
 
   const btn = (label, cls, onclick, title = '') => Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: label, title, onclick });
   const head = document.createElement('div');
   head.className = 'cp-head';
   const where = document.createElement('span');
   where.className = 'cp-where';
-  where.append('Akkord vor „', Object.assign(document.createElement('strong'), { textContent: word }), '“');
-  head.append(where, ...arrows(col, text.length, current, 'Akkord'));
+  // Wort mit Markierung, wo der Akkord landet: „|sweet“, „dar|ling“ – im Intro „Stelle 3 von 8“
+  const [pre, mid, post = ''] = whereLabel(src, col, text, 'chord');
+  where.append(pre, Object.assign(document.createElement('strong'), { textContent: mid }), post);
+  head.append(where, ...arrows(col, text.length, current, 'Akkord', marksOnly(editor.value, src)));
 
   const chords = document.createElement('div');
   chords.className = 'cp-chords';

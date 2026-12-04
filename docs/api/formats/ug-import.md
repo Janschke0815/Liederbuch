@@ -49,6 +49,18 @@ Akkordzeile + Textzeile -> eine ChordPro-Zeile. Optional zusätzlich eine Zeile
 Mundharmonika-Töne (Akkorde und Tabs untereinander über dem Text); an derselben Stelle
 steht der Akkord vor dem Ton: [C][4]Text.
 
+### `marksOnlyLine(chordLine, harpLine)`
+
+Akkordzeile und Harp-Zeile ohne Text darunter (z. B. ein Intro) -> eine ChordPro-Zeile. Was untereinander
+steht (höchstens eine Spalte versetzt), kommt an dieselbe Stelle: „[G][4] [-4] [C][5]“; Taktstriche bleiben.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `chordLine` | `string` | z. B. „G      C“ |
+| `harpLine` | `string` | z. B. „4 -4 5 \| -5“ |
+
+**Rückgabe:** `string`
+
 ### `chordOnlyLine(chordLine)`
 
 Reine Akkordzeile -> ChordPro, Füllzeichen (|, x2) bleiben als Text.

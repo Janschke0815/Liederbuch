@@ -71,6 +71,41 @@ Alle Mundharmonika-Tabs des Liedes, jeder einmal, in der Reihenfolge ihres erste
 
 **Rückgabe:** `string[]`
 
+### `marksOnly(text, line)`
+
+Steht in der Zeile nur Akkorde bzw. Harp-Tabs, kein Liedtext (z. B. ein Intro)?
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | ganzer ChordPro-Text |
+| `line` | `number` | Zeilennummer (ab 0) |
+
+**Rückgabe:** `boolean`
+
+### `markColumns(text, line)`
+
+Stellen einer Zeile, an denen Akkorde oder Harp-Tabs stehen (sichtbare Spalten, aufsteigend, jede einmal) –
+in Zeilen ohne Text die „Stellen“ eines Intros.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | ganzer ChordPro-Text |
+| `line` | `number` | Zeilennummer (ab 0) |
+
+**Rückgabe:** `number[]`
+
+### `padLine(text, line, where)`
+
+Zeile ohne Text vorn bzw. hinten um ein Leerzeichen verlängern – Platz für eine neue Stelle.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | ganzer ChordPro-Text |
+| `line` | `number` | Zeilennummer (ab 0) |
+| `where` | `'start'\|'end'` |  |
+
+**Rückgabe:** `string`
+
 ### `snapColumn(text, line, col)`
 
 Getippte Spalte am Anfang des Wortes bzw. der Silbe einrasten: Ein Tipp irgendwo auf „sweet“ setzt den
@@ -86,10 +121,10 @@ Alle Gitarren-Akkorde des Liedes, jeder einmal, in der Reihenfolge ihres ersten 
 
 **Rückgabe:** `string[]`
 
-### `moveMarkAt(text, line, col, kind, toLine, toCol)`
+### `moveMarkAt(text, line, col, kind, toLine, toCol, { swap = false } = {})`
 
 Akkord bzw. Harp-Tab an einer Stelle an eine andere verschieben. Steht am Ziel schon einer derselben Art,
-wird er ersetzt.
+wird er ersetzt – mit swap tauschen die beiden die Plätze (◀ ▶: nichts geht verloren).
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
@@ -99,6 +134,7 @@ wird er ersetzt.
 | `kind` | `'chord'\|'harp'` |  |
 | `toLine` | `number` | Zielzeile |
 | `toCol` | `number` | Zielspalte |
+| `[opts]` | `{swap?: boolean}` |  |
 
 **Rückgabe:** `string` neuer Text (unverändert, wenn dort nichts steht)
 

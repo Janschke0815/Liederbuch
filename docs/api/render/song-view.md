@@ -66,6 +66,8 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `renderLyricsLine(original, chordName)`
 - `harpSpan(raw, map)` – Mundharmonika-Tab: wird nie transponiert (mehrere Löcher als „(7 8)“). Mit map (Harp-Hilfe, Weg B)
 - `chordSpan(s, chordName)` – Akkord, Anmerkung oder Mundharmonika-Tab über dem Text.
+- `markRow(cls, items, chordName)` – Eine Reihe über dem Text (Akkorde bzw. Harp-Tabs); leer behält sie ihre Höhe, damit die Reihen fluchten.
+- `markColumn(items, chordName)` – Spalte einer Zeile ohne Text: Akkord- und Harp-Reihe an einer Stelle (wie über einer Silbe).
 - `renderLyricsLineBody(line, chordName)`
 - `renderTabChords(tokens, chordName)` – Akkordzeile über einem Tab bzw. im Grid: Akkorde in ihrer Spalte (transponiert), in Akkordfarbe.
 - `renderLine(line, chordName)`
