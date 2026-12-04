@@ -81,6 +81,17 @@ describe('Notenerkennung (einfach)', () => {
     expect(groupStaves(mask, staves)).toEqual([[0, 1], [2]]);
   });
 
+  it('dunkler Bildrand (Bildschirmfoto) verbindet keine Notenzeilen', () => {
+    const W = 400;
+    const H = 200;
+    const data = new Uint8Array(W * H);
+    for (const top of [30, 120]) for (let k = 0; k < 5; k++) for (let x = 10; x < W; x++) data[(top + k * 10) * W + x] = 1;
+    for (let y = 0; y < H; y++) data[y * W + W - 1] = data[y * W] = 1; // Rahmen links und rechts
+    const mask = { width: W, height: H, data };
+    const staves = [30, 120].map((top) => ({ top, bottom: top + 40, s: 10, left: 10, right: W - 1 }));
+    expect(groupStaves(mask, staves)).toEqual([[0], [1]]);
+  });
+
   it('mehrere Stimmen: V:-Kopf, je System jede Stimme; Schlüssel bestimmt die Tonhöhe', () => {
     const n = (step, len = 2) => ({ kind: 'note', x: 0, step, len, acc: '' });
     const bar = { kind: 'bar', x: 0 };

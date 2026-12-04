@@ -234,7 +234,8 @@ export function groupStaves(mask, staves) {
     let bridged = false;
     const x0 = Math.max(a.left, b.left) - Math.round(a.s);
     const x1 = Math.min(a.right, b.right) + 2;
-    for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1) && !bridged; x++) {
+    // nicht ganz am Bildrand: dort steht oft ein Rahmen oder Schatten (Bildschirmfoto, Scan)
+    for (let x = Math.max(3, x0); x <= Math.min(W - 4, x1) && !bridged; x++) {
       const ya = Math.round(topAt(a, x) + 4 * a.s);
       const yb = Math.round(topAt(b, x));
       if (yb - ya < a.s) continue;
@@ -559,16 +560,25 @@ export function readStaff(mask, staff, right = mask.width - 1) {
   };
   const lt = lineY(x0, 0);
   const lb = lineY(x0, 4);
-  const parts = components(clean, Math.round(clefEnd), Math.max(yTop, Math.round(lt - s * 1.5)), Math.min(x1, Math.round(clefEnd + s * 12)), Math.min(yBot, Math.round(lb + s * 1.5)))
+  const headPieces = components(clean, Math.round(clefEnd), Math.max(yTop, Math.round(lt - s * 1.5)), Math.min(x1, Math.round(clefEnd + s * 12)), Math.min(yBot, Math.round(lb + s * 1.5)))
     .filter((c) => c.n > s * 0.6 && c.x1 - c.x0 + 1 >= 2)
-    .sort((a, b) => a.x0 - b.x0);
+    .sort((a, b) => a.y0 - b.y0);
+  // Ziffern der Taktart zerfallen beim Herausrechnen der Linien in Stücke: übereinander liegende Stücke
+  // (gleiche Spalte, kleine Lücke) wieder zu einem Teil zusammensetzen – Kreuze bleiben ganz
+  const parts = [];
+  for (const c of headPieces) {
+    const j = parts.find((o) => c.x0 < o.x1 - (o.x1 - o.x0) * 0.3 && o.x0 < c.x1 - (c.x1 - c.x0) * 0.3 && c.y0 - o.y1 <= clean.thick + 3);
+    if (j) Object.assign(j, { x0: Math.min(j.x0, c.x0), x1: Math.max(j.x1, c.x1), y1: Math.max(j.y1, c.y1), n: j.n + c.n });
+    else parts.push({ ...c });
+  }
+  parts.sort((a, b) => a.x0 - b.x0);
   let key = 0;
   // Reste des Schlüssels (beim Herausrechnen der Linien zerfallen): Teile, die gleich am Anfang beginnen
   let headerEnd = clefEnd;
   for (const c of parts) if (c.x0 < x0 + s * 3.0 && strokesOf(c).length < 2) headerEnd = Math.max(headerEnd, c.x1);
   let timeSig = false;
   for (const c of parts) {
-    if (c.x0 > headerEnd + s * 1.6) break; // Lücke: ab hier Noten
+    if (c.x0 > headerEnd + s * 2.4) break; // Lücke: ab hier Noten
     if (c.x1 <= headerEnd) continue; // Teil eines schon gezählten Zeichens
     const w = c.x1 - c.x0 + 1;
     const h = c.y1 - c.y0 + 1;
@@ -580,7 +590,7 @@ export function readStaff(mask, staff, right = mask.width - 1) {
     if (!timeSig && h >= s * 1.8 && h <= s * 5 && sharps >= 1 && w <= s * 1.3 * sharps) key += sharps;
     else if (!timeSig && h >= s * 1.8 && h <= s * 3.6 && w <= s * 1.2 && strokes.length === 1 && strokes[0] - c.x0 < s * 0.35 && lower > upper * 1.5) key--; // B
     // Taktart: Ziffern (übereinander, ganze Höhe) oder „C“, mittig im System
-    else if (h >= s * 1.0 && h <= s * 4.6 && w >= s * 0.7 && w <= s * 2.4 && c.y0 >= lt - s * 0.6 && c.y1 <= lb + s * 0.6 && Math.abs((c.y0 + c.y1) / 2 - (lt + lb) / 2) < s * 0.6) {
+    else if (h >= s * 1.0 && h <= s * 4.6 && w >= s * 0.7 && w <= s * 2.4 && c.y0 >= lt - s * 0.6 && c.y1 <= lb + s * 0.6 && !melody.some((m) => m.stem && m.x > c.x0 && m.x < c.x1)) { // keine Note mit Hals (Ziffern stehen je in einer Hälfte)
       timeSig = true; // Ziffern oder „C“
     } else break;
     headerEnd = c.x1;

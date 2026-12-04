@@ -8,6 +8,12 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.13.1 – 04.12.2026 · Notenbild: einstimmige Lieder nicht mehr als mehrstimmig
+
+- Ein dunkler Rand am Bildrand (z. B. bei Bildschirmfotos) verband alle Notenzeilen – einstimmige Lieder wurden
+  so als mehrstimmiger Satz gelesen. Der äußerste Bildrand zählt jetzt nicht mehr.
+- Taktart-Ziffern (z. B. 2/4), die beim Lesen in Stücke zerfallen, werden wieder als Taktart erkannt statt als Note.
+
 ## 2.13.0 – 04.12.2026 · Akkord-Modus: verschieben, ziehen und Text ändern
 
 - **Akkorde und Harp-Tabs anfassen:** Ein angeklickter Akkord bzw. Tab lässt sich mit **◀ ▶** (am PC auch
