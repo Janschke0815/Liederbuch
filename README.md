@@ -566,6 +566,16 @@ bei Wörtern mit Bindestrich („Gas-o-line“) auf den Silbenanfang. Ein „Int
 an der Leerzeile, wenn danach Liedtext kommt; „Key: C Major (… Harp)“ wird ein Hinweis. Das
 Lesezeichen „Ins Liederbuch“ übernimmt auf harptabs.com auch Titel und Interpret.
 
+**Akkord- und Harp-Fassung zusammenführen** (2.12): Oft gibt es ein Lied einmal mit Gitarren-Akkorden (Ultimate
+Guitar) und einmal mit Harp-Tabs (harptabs.com). Im Einfügen-Dialog **＋ Fassung mit Harp-Tabs dazu …** öffnet ein
+zweites Feld: oben die eine, unten die andere Fassung einfügen – die App erkennt, welche die Akkorde und welche die
+Tabs hat, und macht ein Lied daraus, Akkorde und Tabs über denselben Silben. Grundlage für Text und Abschnitte ist
+die Fassung mit mehr Zeilen; die Zeilen der anderen werden nach ähnlichem Text zugeordnet.
+**Hat eine Fassung mehr Strophen** (oder steht eine Strophe nur als Text da), kommen Akkorde bzw. Tabs dort nach
+dem Schema einer passenden Strophe dazu: gleiche Abschnittsart (Strophe/Refrain), gleiche Zeile, gleiche Silbe
+(Silben grob nach Vokalen geschätzt – bitte im Editor prüfen). Ein Intro nur mit Tabs kommt an seiner Stelle mit,
+Capo, Tonart und `{harp:}` aus beiden. Nur mit Mundharmonika sichtbar; Logik: `src/formats/merge-versions.js`.
+
 **Eine oder zwei Zeilen:** Unter *Einstellungen → Anzeigen → Akkorde und Harp-Tabs* (oder per
 Rechtsklick auf die Vorschau → *Anzeigen → Harp-Tabs in eigener Zeile*) wählst du, ob Akkord und
 Ton nebeneinander stehen oder untereinander – Akkorde oben, Tabs direkt über dem Text. Das gilt
@@ -918,7 +928,7 @@ und fasst beim Bauen alles zu wenigen Dateien in `dist/` zusammen. Abhängigkeit
                     Harp-Tabs, Wiederholungen, Liedinfo bearbeiten, Sortierung, Spielmodus-Rechnungen,
                     Textfunktionen (text.js)
     src/formats/    Dateiformate: .cho-Dateien und Dateinamen, ZIP, Sicherung, Text-/UG-Import, Bild/PDF (page-layout.js),
-                    Lesezeichen „Ins Liederbuch“, Export als Text
+                    Lesezeichen „Ins Liederbuch“, Export als Text, Akkord- und Harp-Fassung zusammenführen
     src/render/     Lied -> HTML (Vorschau, Spielmodus, Druck), Griffbilder, Noten (abc-view.js, abcjs)
     src/print/      Seitenumbruch, Deckblatt, Inhaltsverzeichnis, Druck-CSS, Druckschriften
     src/settings/   Darstellungs-Einstellungen (prüfen, speichern, als CSS-Variablen anwenden)
@@ -1035,6 +1045,9 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
     *Datei öffnen* oder Strg+V; PDF-Text direkt (pdf.js), sonst Texterkennung im Browser (Tesseract, Dateien in
     `ocr/`); Akkorde werden über die x-Lage auf den Buchstaben darunter gesetzt (auch bei Proportionalschrift);
     zweispaltige Seiten Spalte für Spalte, Lesefehler in Akkordzeilen werden gerichtet
-33. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
+33. ✅ Akkord- und Harp-Fassung zusammenführen (2.12): im Einfügen-Dialog zweite Fassung dazu, die App erkennt
+    Akkorde und Tabs und legt sie über dieselben Silben; fehlen in einer Strophe Akkorde oder Tabs, kommen sie nach
+    dem Schema einer passenden Strophe dazu; Intro nur mit Tabs und Liedkopf aus beiden
+34. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
     zuerst Englisch; Sprache folgt dem Browser und ist unter Einstellungen → App umstellbar. Schrittweise nach
     Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen

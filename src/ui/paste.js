@@ -1,8 +1,10 @@
 // Text einfügen: Akkorde-über-Text (z. B. von Ultimate Guitar) oder ChordPro wird zu Liedern.
 // Auch Strg+V irgendwo in der App und das Lesezeichen „Ins Liederbuch“ landen hier.
+// Mit Mundharmonika: zweite Fassung mit Harp-Tabs dazu – beide werden ein Lied (formats/merge-versions.js).
 
 import { parseChordPro } from '../core/chordpro.js';
 import { pastedToSongs } from '../formats/paste-import.js';
+import { countMarks, mergeVersions } from '../formats/merge-versions.js';
 import { bookmarkletHref, readUgHash, ugDataToText } from '../formats/ug-bookmarklet.js';
 import { renderSong } from '../render/song-view.js';
 import { applySettings, loadSettings } from '../settings/settings.js';
@@ -15,10 +17,64 @@ const dialog = $('#import-dialog');
 const preview = $('#imp-preview');
 let existing = []; // vorhandene Lieder, für den Hinweis auf Doppelte
 
+const mergeBox = $('#imp-merge');
+let mergeNote = ''; // was beim Zusammenführen passiert ist (für die Zeile unter dem Text)
+
+/**
+ * Zwei Fassungen zu einem Lied: welche die Akkorde und welche die Harp-Tabs hat, wird gezählt.
+ * @returns {{chordpro: string, title: string, artist: string}[]}
+ */
+function mergedSongs(override) {
+  const first = pastedToSongs($('#imp-text').value, override);
+  const second = pastedToSongs($('#imp-text2').value);
+  if (!first.length || !second.length) {
+    mergeNote = first.length || second.length ? 'Zweite Fassung fehlt noch – bis dahin wird nichts zusammengeführt' : '';
+    return first.length ? first : second;
+  }
+  const [a, b] = [first[0], second[0]];
+  const ca = countMarks(a.chordpro);
+  const cb = countMarks(b.chordpro);
+  // Die Fassung mit verhältnismäßig mehr Harp-Tabs liefert die Tabs
+  const harpShare = (c) => c.harp / Math.max(1, c.harp + c.chords);
+  const firstIsHarp = harpShare(ca) > harpShare(cb);
+  const [chords, harp] = firstIsHarp ? [b, a] : [a, b];
+  const r = mergeVersions(chords.chordpro, harp.chordpro);
+  // Titel/Interpret aus den Feldern gehen vor
+  for (const key of ['title', 'artist']) {
+    if (!override[key]) continue;
+    const line = `{${key}: ${override[key].replace(/[{}]/g, '')}}`;
+    const re = new RegExp(`^\\{${key}:[^}]*\\}$`, 'm');
+    r.chordpro = re.test(r.chordpro) ? r.chordpro.replace(re, line) : `${line}
+${r.chordpro}`;
+  }
+  const meta = parseChordPro(r.chordpro).meta;
+  const which = (isFirst) => (isFirst ? 'oben' : 'unten');
+  const notes = [`Zusammengeführt: Akkorde von ${which(!firstIsHarp)}, Harp-Tabs von ${which(firstIsHarp)}`];
+  if (!countMarks(harp.chordpro).harp) notes[0] = 'Keine Harp-Tabs gefunden – nur die Akkorde werden übernommen';
+  else if (!countMarks(chords.chordpro).chords) notes[0] = 'Keine Akkorde gefunden – nur die Harp-Tabs werden übernommen';
+  if (r.filled.length) notes.push(`nach dem Schema ergänzt: ${r.filled.join(', ')}`);
+  if (first.length > 1 || second.length > 1) notes.push('nur das jeweils erste Lied');
+  mergeNote = notes.join(' · ');
+  return [{ chordpro: r.chordpro, title: meta.title || '', artist: (meta.artist || []).join(', ') }];
+}
+
 /** Eingefügter Text -> Lieder (Titel/Interpret aus den Feldern gelten nur bei einem Lied). */
 function pastedSongs() {
-  return pastedToSongs($('#imp-text').value, { title: $('#imp-title').value.trim(), artist: $('#imp-artist').value.trim() });
+  const override = { title: $('#imp-title').value.trim(), artist: $('#imp-artist').value.trim() };
+  mergeNote = '';
+  if (!mergeBox.hidden && $('#imp-text2').value.trim()) return mergedSongs(override);
+  return pastedToSongs($('#imp-text').value, override);
 }
+
+function showMerge(on) {
+  mergeBox.hidden = !on;
+  $('#imp-merge-add').hidden = on;
+  if (!on) $('#imp-text2').value = '';
+  renderPreview();
+  if (on) $('#imp-text2').focus();
+}
+$('#imp-merge-add').onclick = () => showMerge(true);
+$('#imp-merge-remove').onclick = () => showMerge(false);
 
 function infoText(songs) {
   const n = songs.length;
@@ -31,10 +87,11 @@ function infoText(songs) {
 function renderPreview() {
   const songs = pastedSongs();
   const n = songs.length;
+  const merging = !mergeBox.hidden;
   $('#imp-ok').disabled = !n;
   $('#imp-ok').textContent = n > 1 ? `${n} Lieder anlegen` : 'Als neues Lied anlegen';
   // Erkanntes als Platzhalter zeigen; bei mehreren Liedern gelten die Felder nicht
-  const auto = n === 1 ? pastedToSongs($('#imp-text').value)[0] : null;
+  const auto = n === 1 ? (merging ? songs[0] : pastedToSongs($('#imp-text').value)[0]) : null;
   for (const [id, key] of [['#imp-title', 'title'], ['#imp-artist', 'artist']]) {
     $(id).disabled = n > 1;
     $(id).placeholder = n > 1 ? 'aus dem Text' : auto?.[key] ? `erkannt: ${auto[key]}` : '';
@@ -42,7 +99,9 @@ function renderPreview() {
   // schon vorhandene Lieder gleich hier anzeigen (gefragt wird beim Anlegen)
   const dups = countDuplicates(existing, songs);
   const info = $('#imp-info');
-  info.textContent = infoText(songs) + (dups ? (n === 1 ? ' – ⚠ gibt es schon im Liederbuch' : ` – ⚠ ${dups} davon gibt es schon`) : '');
+  info.textContent = infoText(songs) + (dups ? (n === 1 ? ' – ⚠ gibt es schon im Liederbuch' : ` – ⚠ ${dups} davon gibt es schon`) : '') +
+    (mergeNote ? `
+${mergeNote}` : '');
   info.classList.toggle('warn', dups > 0);
   if (!n) {
     preview.replaceChildren(el('p', { className: 'empty', textContent: 'Links Text einfügen – hier erscheint das Ergebnis.' }));
@@ -63,6 +122,9 @@ export async function openImport(text = '') {
   $('#imp-title').value = '';
   $('#imp-artist').value = '';
   $('#imp-text').value = text;
+  $('#imp-text2').value = '';
+  mergeBox.hidden = true;
+  $('#imp-merge-add').hidden = false;
   applySettings(preview, loadSettings());
   renderPreview();
   dialog.showModal();

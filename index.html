@@ -426,6 +426,15 @@
             <label>Interpret <input id="imp-artist"></label>
           </div>
           <textarea id="imp-text" spellcheck="false" placeholder="Clementine Chords by Traditional&#10;&#10;[Verse 1]&#10;      C              G&#10;Oh my darling, oh my darling …"></textarea>
+          <button type="button" id="imp-merge-add" class="link-btn imp-merge-add" data-harp-tool title="Dasselbe Lied noch einmal mit Harp-Tabs (z. B. von harptabs.com) einfügen – Akkorde und Tabs kommen in ein Lied">＋ Fassung mit Harp-Tabs dazu …</button>
+          <div id="imp-merge" class="imp-merge" hidden>
+            <div class="imp-merge-head">
+              <span class="mini-label">Zweite Fassung – wird mit der ersten zusammengeführt</span>
+              <button type="button" id="imp-merge-remove" class="link-btn" title="Zweite Fassung entfernen">✕</button>
+            </div>
+            <p class="hint">Dasselbe Lied, einmal mit Gitarren-Akkorden, einmal mit Harp-Tabs – welche Fassung was hat, erkennt die App. Hat eine Fassung mehr Strophen, kommen Akkorde bzw. Tabs dort nach dem Schema der anderen Strophen dazu.</p>
+            <textarea id="imp-text2" spellcheck="false" placeholder="Clementine&#10;&#10; 4  4    4  3&#10;In a cavern, in a canyon …"></textarea>
+          </div>
           <p id="imp-info" class="hint imp-info"></p>
         </div>
         <div class="import-preview">

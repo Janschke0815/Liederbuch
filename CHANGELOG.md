@@ -8,6 +8,18 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.12.0 – 04.12.2026 · Akkorde und Harp-Tabs aus zwei Fassungen zusammenführen
+
+- **Zwei Fassungen, ein Lied:** Im Einfügen-Dialog gibt es (mit Mundharmonika) **＋ Fassung mit Harp-Tabs dazu …**.
+  Oben das Lied mit Gitarren-Akkorden einfügen (z. B. von Ultimate Guitar), unten dasselbe Lied mit Harp-Tabs
+  (z. B. von harptabs.com). Die App legt beides zu einem Lied zusammen: Akkorde und Tabs stehen über denselben
+  Silben. Welche Fassung die Akkorde und welche die Tabs hat, erkennt sie selbst.
+- **Mehr Strophen in einer Fassung:** Fehlen in einer Strophe die Tabs oder Akkorde (weil die andere Fassung
+  sie nicht hat oder nur den Text zeigt), ergänzt die App sie nach dem Schema einer passenden Strophe – gleiche
+  Zeile, gleiche Silbe. Unter dem Text steht, welche Strophen so ergänzt wurden.
+- Ein Intro oder Solo, das nur in der Harp-Fassung steht, kommt an seiner Stelle mit ins Lied; Angaben wie
+  Capo, Tonart oder `{harp: C}` werden aus beiden übernommen.
+
 ## 2.11.11 – 01.12.2026 · Bedienung der neuen Funktionen verbessert
 
 - **Noten am Handy ändern:** In *Bearbeiten → Akkorde* waren die Noten bisher ausgeblendet – jetzt stehen sie

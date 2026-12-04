@@ -71,6 +71,19 @@ dialog::backdrop { background: #0006; backdrop-filter: blur(2px); }
   border: 1px solid var(--border-strong); border-radius: var(--radius); white-space: pre;
 }
 .import-preview { min-width: 0; display: flex; flex-direction: column; }
+/* Einfügen: zweite Fassung (Akkorde + Harp-Tabs zusammenführen) */
+.imp-merge-add { align-self: flex-start; }
+.imp-merge-add[hidden] { display: none; }
+.imp-merge { display: flex; flex-direction: column; gap: .3em; }
+.imp-merge[hidden] { display: none; }
+.imp-merge-head { display: flex; align-items: center; justify-content: space-between; }
+.imp-merge .hint { margin: 0; }
+#imp-text2 {
+  min-height: 25vh; padding: .7em; resize: vertical;
+  font: 13px/1.4 ui-monospace, Consolas, 'Courier New', monospace;
+  border: 1px solid var(--border-strong); border-radius: var(--radius); white-space: pre;
+}
+.import-input:has(.imp-merge:not([hidden])) #imp-text { min-height: 25vh; }
 @media (max-width: 760px) {
   .toast { bottom: calc(4.4em + env(safe-area-inset-bottom)); }
   dialog { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; margin: 0; }
@@ -136,7 +149,7 @@ kbd { font-family: inherit; font-size: .85em; border: 1px solid var(--border-str
 /* Teilen */
 .share-body { display: flex; flex-direction: column; gap: .5em; }
 .share-body button { justify-content: flex-start; min-height: 2.8rem; padding-inline: 1em; }
-.imp-info { min-height: 1.2em; font-weight: 600; color: var(--text); }
+.imp-info { min-height: 1.2em; font-weight: 600; color: var(--text); white-space: pre-line; }
 #imp-preview hr { border: 0; border-top: 2px dashed var(--border-strong); margin: 1.5em 0; }
 .dialog-head code { background: var(--hover); padding: 0 .3em; border-radius: 4px; }
 /* Einfügen: Hinweis auf schon vorhandene Lieder */
