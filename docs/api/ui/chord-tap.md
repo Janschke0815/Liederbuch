@@ -2,7 +2,7 @@
 
 [← Übersicht](../README.md)
 
-Akkorde per Antippen. Am Handy: Bearbeiten → „Text | Akkorde“ – unter „Akkorde“ steht das Lied wie in der Vorschau, Antippen setzt Akkorde. Am PC: Knopf „Akkorde“ in der Leiste über der Vorschau. Ein Tipp öffnet eine Auswahl mit den Akkorden des Liedes, „anderer Akkord …“ und „entfernen“; der Akkord landet im ChordPro-Text (Logik ohne Bildschirm: core/chord-place.js).
+Akkorde per Antippen. Am Handy: Bearbeiten → „Text | Akkorde“ – unter „Akkorde“ steht das Lied wie in der Vorschau, Antippen setzt Akkorde. Am PC: Knopf „Akkorde“ in der Leiste über der Vorschau. Ein Tipp öffnet eine Auswahl mit den Akkorden des Liedes, „anderer Akkord …“ und „entfernen“; der Akkord landet im ChordPro-Text (Logik ohne Bildschirm: core/chord-place.js). Außerdem: angetippte Akkorde und Harp-Tabs verschieben (◀ ▶, Pfeiltasten, Ziehen mit Maus oder Finger), Entf löscht, und „✎ Text“ (am PC auch Doppelklick) ändert den Text der Zeile – Akkorde und Tabs bleiben dabei an ihren Buchstaben (replaceLineText); dazu neue Zeile darunter und Zeile löschen.
 
 Welche Textzeile: data-src an jeder .line (Renderer). Welche Spalte: sichtbare Liedtext-Zeichen der Zeile vor der getippten Stelle zählen (Akkord-Spans und unsichtbare Leerzeichen zählen nicht), dann am Wort- bzw. Silbenanfang einrasten (snapColumn). Ein Tipp auf einen Akkord wählt genau diesen.
 
@@ -31,15 +31,26 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `syncChordView()` – Akkord-Ansicht am Handy: dieselbe Darstellung wie die Vorschau.
 - `setPreviewOn(value)` – PC: Antippen in der Vorschau an/aus.
 - `onTap(host)`
+- `columnAtPoint(lineEl, x, y)` – Spalte an einer Bildschirmstelle in einer Zeile (für das Ziehen): genau dort, ohne Einrasten.
+- `onDragStart(host)`
+- `onDragMove(e)`
+- `onDragEnd(e)`
 - `placeCaret(lineEl, col)` – Senkrechten Strich an Spalte col in die gerenderte Zeile setzen.
 - `removeCaret()`
 - `lineText(src)`
 - `closePick()`
 - `onOutside(e)`
 - `onKey(e)`
+- `currentMark()` – Akkord bzw. Harp-Tab an der Stelle der Auswahl (je nach Umschalter) oder null.
+- `applyKeep(newText, msg)` – Text ändern, Auswahl bleibt offen; „Rückgängig“ führt zum Stand vor der ersten Änderung dieser Auswahl.
+- `nudge(d)` – ◀ ▶ bzw. Pfeiltasten: angetippten Akkord/Tab einen Buchstaben weiter – ohne einen nur die Einfügestelle.
+- `removeCurrent()`
 - `names()` – Ansicht wie in der Vorschau (transponiert) und zurück in den Text.
 - `apply(newText, msg)`
 - `openPick(target, x, y)`
-- `modeSwitch()` – Umschalter oben in der Auswahl: Akkord oder Mundharmonika-Tab setzen (nur mit Schalter „Mundharmonika“).
+- `modeSwitch()` – Umschalter oben in der Auswahl: Akkord, Mundharmonika-Tab (nur mit Schalter „Mundharmonika“) oder Text der Zeile.
+- `topRow()` – Oberste Zeile der Auswahl: Umschalter Akkord | Harp | ✎ Text und Schließen.
+- `arrows(col, len, has, what)` – Pfeile in der Kopfzeile: verschieben den angetippten Akkord/Tab, sonst die Einfügestelle.
+- `renderText()` – Text der Zeile ändern, neue Zeile darunter, Zeile löschen.
 - `renderHarp()` – Auswahl für Mundharmonika-Tabs: Töne des Liedes, Kanal 1–10 blasen/ziehen, Bending, eigener Ton.
 - `render()`

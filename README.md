@@ -352,6 +352,17 @@ sie um einen Buchstaben. Die Auswahl bietet die **Akkorde des Liedes**, **andere
 in der Meldung macht es ungeschehen. Transponiert wählt man in der angezeigten Tonart, geschrieben wird
 zurücktransponiert. Nicht in Nur-Lesen-Büchern. Logik: `src/core/chord-place.js`.
 
+**Anfassen, verschieben, ziehen** (2.13): Ein angeklickter Akkord bzw. Harp-Tab ist ausgewählt – **◀ ▶** (am PC
+auch ← →) verschieben **ihn** um einen Buchstaben (ohne Akkord an der Stelle nur die Einfügestelle), **Entf**
+löscht ihn. Mit Maus oder Finger lässt er sich auch **ziehen**, in dieselbe oder eine andere Zeile; ein roter
+Strich zeigt das Ziel.
+
+**Text ändern** (2.13): oben in der Auswahl **✎ Text**, am PC auch Doppelklick auf den Liedtext. Die Zeile steht
+in einem Feld, das angetippte Wort ist markiert; **Übernehmen** (Enter) ändert sie. Akkorde und Tabs bleiben an
+ihren Buchstaben („Oh my [C]darling“ → „Oh my dear [C]darling“); wird das Wort unter einem Akkord ersetzt, steht
+er am Anfang des neuen. Dazu **＋ neue Zeile darunter** (danach gleich Akkorde antippen) und **Zeile löschen**;
+ein leeres Feld löscht die Zeile ebenfalls. Esc führt zurück zur Akkord-Auswahl.
+
 **Harp-Tabs** gehen genauso: oben in der Auswahl **Akkord | Harp** umschalten (ein angetippter Harp-Tab öffnet
 gleich „Harp“). Dort stehen die Harp-Töne des Liedes, **Blasen/Ziehen**, **Bending** und die Kanäle **1–10**,
 dazu **anderer Ton …** (z. B. `-3'`, `(4 5)`) und **entfernen**. Der Tab kommt als `[-4]` in den Text, hinter einen
@@ -1050,6 +1061,9 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
 33. ✅ Akkord- und Harp-Fassung zusammenführen (2.12): im Einfügen-Dialog zweite Fassung dazu, die App erkennt
     Akkorde und Tabs und legt sie über dieselben Silben; fehlen in einer Strophe Akkorde oder Tabs, kommen sie nach
     dem Schema einer passenden Strophe dazu; Intro nur mit Tabs und Liedkopf aus beiden
-34. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
+34. ✅ Akkord-Modus mächtiger (2.13): angeklickte Akkorde und Harp-Tabs verschieben (◀ ▶, Pfeiltasten), ziehen
+    und mit Entf löschen; Text der Zeile direkt im Akkord-Modus ändern (✎ Text, Doppelklick), Akkorde und Tabs
+    bleiben an ihren Buchstaben; neue Zeile darunter, Zeile löschen
+35. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
     zuerst Englisch; Sprache folgt dem Browser und ist unter Einstellungen → App umstellbar. Schrittweise nach
     Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen

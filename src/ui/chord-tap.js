@@ -2,6 +2,9 @@
 // der Vorschau, Antippen setzt Akkorde. Am PC: Knopf „Akkorde“ in der Leiste über der Vorschau.
 // Ein Tipp öffnet eine Auswahl mit den Akkorden des Liedes, „anderer Akkord …“ und „entfernen“; der
 // Akkord landet im ChordPro-Text (Logik ohne Bildschirm: core/chord-place.js).
+// Außerdem: angetippte Akkorde und Harp-Tabs verschieben (◀ ▶, Pfeiltasten, Ziehen mit Maus oder Finger),
+// Entf löscht, und „✎ Text“ (am PC auch Doppelklick) ändert den Text der Zeile – Akkorde und Tabs bleiben
+// dabei an ihren Buchstaben (replaceLineText); dazu neue Zeile darunter und Zeile löschen.
 //
 // Welche Textzeile: data-src an jeder .line (Renderer). Welche Spalte: sichtbare Liedtext-Zeichen der
 // Zeile vor der getippten Stelle zählen (Akkord-Spans und unsichtbare Leerzeichen zählen nicht), dann
@@ -9,7 +12,10 @@
 
 import { parseChordPro } from '../core/chordpro.js';
 import { isChord } from '../core/chords.js';
-import { chordAt, harpAt, removeChordAt, removeHarpAt, setChordAt, setHarpAt, snapColumn, songChords, songHarps, visibleColumns } from '../core/chord-place.js';
+import {
+  chordAt, deleteLine, harpAt, insertLine, mapColumn, moveMarkAt, removeChordAt, removeHarpAt, replaceLineText, setChordAt, setHarpAt,
+  snapColumn, songChords, songHarps, visibleColumns,
+} from '../core/chord-place.js';
 import { isHarpTab } from '../core/harp.js';
 import { harpToolsOn } from '../modes.js';
 import { prefs } from '../prefs.js';
@@ -23,7 +29,7 @@ const pane = $('.pane-editor');
 const chordView = $('#chord-view');
 const chordSheet = $('#chord-view-sheet');
 let previewOn = false; // PC: Antippen in der Vorschau an
-let pick = null; // offene Auswahl: { src, col, el, lineEl, scroller }
+let pick = null; // offene Auswahl: { src, col, mode, el, lineEl, host, scroller, keep, origin }
 
 const visibleLen = (s) => s.replace(/​/g, '').length;
 const isChordText = (n) => n.parentElement?.closest('.chord, .chord-top');
@@ -75,6 +81,16 @@ function syncChordView() {
 }
 addEventListener('previewrendered', () => {
   syncChordView();
+  if (pick?.keep) {
+    // eigene Änderung (verschieben, Text): Auswahl bleibt offen, an der neu gezeichneten Zeile
+    pick.keep = false;
+    const lineEl = pick.host.querySelector(`.line[data-src="${pick.src}"]`);
+    if (lineEl) {
+      pick.lineEl = lineEl;
+      render();
+      return;
+    }
+  }
   if (pick && !pick.lineEl.isConnected) closePick(); // neu gezeichnet (z. B. Abgleich) – Auswahl passt nicht mehr
 });
 // Noten zeichnet die Vorschau erst danach (abcjs lädt nach) – dann noch einmal kopieren, sonst fehlen sie hier
@@ -112,6 +128,13 @@ export const active = (host) => (host === preview ? previewOn && !isMobile() : p
 function onTap(host) {
   return (e) => {
     if (!active(host)) return;
+    if (dragged) {
+      // Klick am Ende des Ziehens: nicht noch eine Auswahl öffnen
+      dragged = false;
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     const lineEl = e.target.closest('.line[data-src]');
     if (!lineEl || !state.current) return;
     e.preventDefault();
@@ -135,11 +158,100 @@ function onTap(host) {
       }
       col = snapColumn(editor.value, src, col);
     }
-    openPick({ src, col, lineEl, mode, scroller: host === preview ? host.closest('.preview-scroll') : chordView }, e.clientX, e.clientY);
+    if (pick && pick.src === src && pick.mode === 'text') return; // Text wird gerade bearbeitet
+    openPick({ src, col, lineEl, mode, host, scroller: host === preview ? host.closest('.preview-scroll') : chordView }, e.clientX, e.clientY);
   };
 }
 preview.addEventListener('click', onTap(preview), true);
 chordView.addEventListener('click', onTap(chordView), true);
+
+// PC: Doppelklick auf den Liedtext ändert den Text der Zeile (das Wort ist gleich markiert)
+for (const host of [preview, chordView]) {
+  host.addEventListener('dblclick', (e) => {
+    if (!active(host) || !pick || e.target.closest('.chord')) return;
+    const lineEl = e.target.closest('.line[data-src]');
+    if (!lineEl || Number(lineEl.dataset.src) !== pick.src) return;
+    e.preventDefault();
+    getSelection()?.removeAllRanges();
+    pick.mode = 'text';
+    render();
+  });
+}
+
+/** Spalte an einer Bildschirmstelle in einer Zeile (für das Ziehen): genau dort, ohne Einrasten. */
+function columnAtPoint(lineEl, x, y) {
+  const seg = document.elementFromPoint(x, y)?.closest('.seg');
+  const c = caretAt(x, y);
+  if (c && lineEl.contains(c.node) && !isChordText(c.node)) return columnIn(lineEl, c);
+  if (seg && lineEl.contains(seg)) return columnIn(lineEl, { before: seg }); // über einem Akkord: Anfang der Silbe
+  const r = lineEl.getBoundingClientRect();
+  return x > r.left + r.width / 2 ? Infinity : 0;
+}
+
+// ---------- Ziehen: Akkord oder Harp-Tab mit Maus bzw. Finger an eine andere Stelle ----------
+
+let drag = null; // { kind, name, src, col, el, ghost, x, y, host, target }
+let dragged = false; // gerade gezogen – der folgende Klick zählt nicht
+
+function onDragStart(host) {
+  return (e) => {
+    if (!active(host) || e.button > 0) return;
+    const el = e.target.closest('.chord:not(.annotation)');
+    const lineEl = el?.closest('.line[data-src]');
+    if (!el || !lineEl || !state.current) return;
+    const kind = el.classList.contains('harp') ? 'harp' : 'chord';
+    const src = Number(lineEl.dataset.src);
+    const col = columnIn(lineEl, { before: el.closest('.seg') || el });
+    if (e.pointerType === 'mouse') e.preventDefault(); // keine Textauswahl beim Ziehen
+    drag = { kind, src, col, el, host, x: e.clientX, y: e.clientY, ghost: null, target: null, id: e.pointerId };
+  };
+}
+
+function onDragMove(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.ghost) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    closePick();
+    drag.ghost = Object.assign(document.createElement('div'), { className: `mark-ghost${drag.kind === 'harp' ? ' harp' : ''}`, textContent: drag.el.textContent });
+    document.body.append(drag.ghost);
+    drag.el.classList.add('mark-dragging');
+    drag.el.setPointerCapture?.(e.pointerId);
+  }
+  e.preventDefault();
+  drag.ghost.style.left = `${e.clientX}px`;
+  drag.ghost.style.top = `${e.clientY}px`;
+  drag.ghost.hidden = true;
+  const lineEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.line[data-src]');
+  drag.ghost.hidden = false;
+  removeCaret();
+  drag.target = null;
+  if (!lineEl || !drag.host.contains(lineEl)) return;
+  const src = Number(lineEl.dataset.src);
+  const col = Math.min(columnAtPoint(lineEl, e.clientX, e.clientY), lineText(src).length);
+  drag.target = { src, col };
+  placeCaret(lineEl, col);
+}
+
+function onDragEnd(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  drag = null;
+  if (!d.ghost) return; // nur angetippt: das macht der Klick
+  d.ghost.remove();
+  d.el.classList.remove('mark-dragging');
+  removeCaret();
+  dragged = true;
+  setTimeout(() => { dragged = false; }, 400); // falls kein Klick mehr folgt (Finger)
+  if (e.type === 'pointercancel' || !d.target) return;
+  const label = d.kind === 'harp' ? `Harp ${d.el.textContent}` : `Akkord ${d.el.textContent}`;
+  const t = moveMarkAt(editor.value, d.src, d.col, d.kind, d.target.src, d.target.col);
+  if (t !== editor.value) apply(t, `${label} verschoben`);
+}
+
+for (const host of [preview, chordView]) host.addEventListener('pointerdown', onDragStart(host), true);
+addEventListener('pointermove', onDragMove, { passive: false });
+addEventListener('pointerup', onDragEnd);
+addEventListener('pointercancel', onDragEnd);
 
 // ---------- Einfügestrich ----------
 
@@ -149,9 +261,11 @@ function placeCaret(lineEl, col) {
   const mark = Object.assign(document.createElement('span'), { className: 'chord-caret' });
   mark.setAttribute('aria-hidden', 'true');
   let left = col;
-  for (const n of lyricNodes(lineEl)) {
+  const nodes = lyricNodes(lineEl).filter((n) => visibleLen(n.data) > 0);
+  for (const [i, n] of nodes.entries()) {
     const len = visibleLen(n.data);
-    if (left <= len && len > 0) {
+    // genau am Ende eines Textstücks: an den Anfang des nächsten (dort steht die Silbe, um die es geht)
+    if (left < len || (left === len && i === nodes.length - 1)) {
       // Offset im Knoten: unsichtbare Leerzeichen überspringen
       let off = 0;
       for (let seen = 0; off < n.data.length && seen < left; off++) if (n.data[off] !== '​') seen++;
@@ -190,10 +304,66 @@ function onOutside(e) {
   if (pick && !pick.el.contains(e.target) && !e.target.closest('.line[data-src], .ctx-menu')) closePick();
 }
 function onKey(e) {
-  if (e.key === 'Escape' && pick) {
+  if (!pick) return;
+  if (e.key === 'Escape') {
     e.stopPropagation();
-    closePick();
+    if (pick.mode === 'text') {
+      pick.mode = pick.prevMode || 'chord';
+      render();
+    } else closePick();
+    return;
   }
+  // Tasten für den angetippten Akkord bzw. Tab (nicht beim Tippen in einem Feld)
+  if (pick.mode === 'text' || e.target.closest?.('input, textarea')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    e.stopPropagation();
+    nudge(e.key === 'ArrowLeft' ? -1 : 1);
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && currentMark()) {
+    e.preventDefault();
+    e.stopPropagation();
+    removeCurrent();
+  }
+}
+
+/** Akkord bzw. Harp-Tab an der Stelle der Auswahl (je nach Umschalter) oder null. */
+function currentMark() {
+  if (!pick || pick.mode === 'text') return null;
+  return pick.mode === 'harp' ? harpAt(editor.value, pick.src, pick.col) : chordAt(editor.value, pick.src, pick.col);
+}
+
+/** Text ändern, Auswahl bleibt offen; „Rückgängig“ führt zum Stand vor der ersten Änderung dieser Auswahl. */
+function applyKeep(newText, msg) {
+  if (newText === editor.value) return;
+  pick.origin ??= editor.value;
+  const before = pick.origin;
+  pick.keep = true;
+  setEditorText(newText, true);
+  toast(msg, { action: 'Rückgängig', onAction: () => { closePick(); setEditorText(before, true); } });
+}
+
+/** ◀ ▶ bzw. Pfeiltasten: angetippten Akkord/Tab einen Buchstaben weiter – ohne einen nur die Einfügestelle. */
+function nudge(d) {
+  const len = lineText(pick.src).length;
+  const to = Math.max(0, Math.min(len, pick.col + d));
+  if (to === pick.col) return;
+  const cur = currentMark();
+  if (!cur) {
+    pick.col = to;
+    render();
+    return;
+  }
+  const kind = pick.mode === 'harp' ? 'harp' : 'chord';
+  const from = pick.col;
+  pick.col = to;
+  applyKeep(moveMarkAt(editor.value, pick.src, from, kind, pick.src, to), `${kind === 'harp' ? 'Harp' : 'Akkord'} ${kind === 'harp' ? cur : names().show(cur)} verschoben`);
+}
+
+function removeCurrent() {
+  const cur = currentMark();
+  if (!cur) return;
+  if (pick.mode === 'harp') apply(removeHarpAt(editor.value, pick.src, pick.col), `Harp ${cur} entfernt`);
+  else apply(removeChordAt(editor.value, pick.src, pick.col), `Akkord ${names().show(cur)} entfernt`);
 }
 
 /** Ansicht wie in der Vorschau (transponiert) und zurück in den Text. */
@@ -233,18 +403,107 @@ function openPick(target, x, y) {
   el.querySelector('.cp-chords button')?.focus({ preventScroll: true });
 }
 
-/** Umschalter oben in der Auswahl: Akkord oder Mundharmonika-Tab setzen (nur mit Schalter „Mundharmonika“). */
+/** Umschalter oben in der Auswahl: Akkord, Mundharmonika-Tab (nur mit Schalter „Mundharmonika“) oder Text der Zeile. */
 function modeSwitch() {
   const box = document.createElement('span');
-  if (!harpToolsOn() && pick.mode !== 'harp') return box; // leer: ohne Mundharmonika nur Akkorde
   box.className = 'cp-mode';
   box.setAttribute('role', 'group');
-  for (const [m, label] of [['chord', 'Akkord'], ['harp', 'Harp']]) {
-    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label, onclick: () => { pick.mode = m; render(); } });
+  const modes = [['chord', 'Akkord', 'Akkord setzen oder ändern']];
+  if (harpToolsOn() || pick.mode === 'harp') modes.push(['harp', 'Harp', 'Harp-Tab setzen oder ändern']);
+  modes.push(['text', '✎ Text', 'Text dieser Zeile ändern (am PC auch Doppelklick) – Akkorde und Tabs bleiben an ihren Buchstaben']);
+  for (const [m, label, title] of modes) {
+    const b = Object.assign(document.createElement('button'), {
+      type: 'button', textContent: label, title,
+      onclick: () => {
+        if (m === 'text' && pick.mode !== 'text') pick.prevMode = pick.mode;
+        pick.mode = m;
+        render();
+      },
+    });
     b.setAttribute('aria-pressed', String(pick.mode === m));
     box.append(b);
   }
   return box;
+}
+
+/** Oberste Zeile der Auswahl: Umschalter Akkord | Harp | ✎ Text und Schließen. */
+function topRow() {
+  const row = document.createElement('div');
+  row.className = 'cp-top';
+  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'icon-btn', textContent: '✕', title: 'Schließen (Esc)', onclick: closePick });
+  row.append(modeSwitch(), close);
+  return row;
+}
+
+/** Pfeile in der Kopfzeile: verschieben den angetippten Akkord/Tab, sonst die Einfügestelle. */
+function arrows(col, len, has, what) {
+  const btn = (label, title, d) => Object.assign(document.createElement('button'), { type: 'button', className: 'icon-btn', textContent: label, title, onclick: () => nudge(d) });
+  const prev = btn('◀', has ? `${what} einen Buchstaben nach links (←)` : 'Einen Buchstaben nach links', -1);
+  const next = btn('▶', has ? `${what} einen Buchstaben nach rechts (→)` : 'Einen Buchstaben nach rechts', 1);
+  prev.disabled = col === 0;
+  next.disabled = col >= len;
+  return [prev, next];
+}
+
+/** Text der Zeile ändern, neue Zeile darunter, Zeile löschen. */
+function renderText() {
+  const { src, el } = pick;
+  removeCaret();
+  const text = lineText(src);
+  const btn = (label, cls, onclick, title = '') => Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: label, title, onclick });
+  const head = document.createElement('div');
+  head.className = 'cp-head';
+  const where = Object.assign(document.createElement('span'), { className: 'cp-where', textContent: pick.newLine ? 'Neue Zeile darunter' : 'Text der Zeile – Akkorde und Tabs bleiben an ihren Buchstaben' });
+  head.append(where);
+
+  const form = document.createElement('form');
+  form.className = 'cp-custom cp-text';
+  const input = Object.assign(document.createElement('input'), {
+    value: pick.newLine ? '' : text, autocomplete: 'off', spellcheck: true,
+    placeholder: pick.newLine ? 'Text der neuen Zeile – Akkorde wie gewohnt antippen oder [G] schreiben' : '',
+  });
+  input.setAttribute('aria-label', pick.newLine ? 'Neue Zeile' : 'Text der Zeile');
+  const ok = btn(pick.newLine ? 'Einfügen' : 'Übernehmen', 'primary', null);
+  ok.type = 'submit';
+  form.append(input, ok);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (pick.newLine) {
+      if (!input.value.trim()) return input.focus();
+      pick.newLine = false;
+      pick.src++;
+      pick.col = 0;
+      pick.mode = 'chord';
+      applyKeep(insertLine(editor.value, src + 1, input.value), 'Zeile eingefügt');
+      return;
+    }
+    if (!input.value.trim()) {
+      apply(deleteLine(editor.value, src), 'Zeile gelöscht');
+      return;
+    }
+    pick.mode = pick.prevMode || 'chord';
+    if (input.value === text) return render();
+    pick.col = mapColumn(text, input.value, pick.col); // die Auswahl wandert mit ihrem Buchstaben
+    applyKeep(replaceLineText(editor.value, src, input.value), 'Text geändert');
+  };
+
+  const foot = document.createElement('div');
+  foot.className = 'cp-foot';
+  foot.append(
+    btn(pick.newLine ? 'diese Zeile ändern' : '＋ neue Zeile darunter', 'link-btn', () => { pick.newLine = !pick.newLine; render(); }),
+    btn('Zeile löschen', 'link-btn danger', () => apply(deleteLine(editor.value, src), 'Zeile gelöscht')),
+  );
+  el.replaceChildren(topRow(), head, form, foot);
+  input.focus({ preventScroll: true });
+  // Wort an der getippten Stelle markieren – gleich drübertippen
+  if (!pick.newLine) {
+    const col = Math.min(pick.col, text.length);
+    let a = col;
+    while (a > 0 && /\S/.test(text[a - 1])) a--;
+    let b = col;
+    while (b < text.length && /\S/.test(text[b])) b++;
+    input.setSelectionRange(a, b);
+  }
 }
 
 /** Auswahl für Mundharmonika-Tabs: Töne des Liedes, Kanal 1–10 blasen/ziehen, Bending, eigener Ton. */
@@ -268,11 +527,7 @@ function renderHarp() {
   const where = document.createElement('span');
   where.className = 'cp-where';
   where.append('vor „', Object.assign(document.createElement('strong'), { textContent: `${text.slice(left, col)}|${text.slice(col, right)}`.trim() || '|' }), '“');
-  const prev = btn('◀', 'icon-btn', () => { pick.col--; render(); }, 'Einen Buchstaben nach links');
-  const next = btn('▶', 'icon-btn', () => { pick.col++; render(); }, 'Einen Buchstaben nach rechts');
-  prev.disabled = col === 0;
-  next.disabled = col >= text.length;
-  head.append(modeSwitch(), where, prev, next, btn('✕', 'icon-btn', closePick, 'Schließen (Esc)'));
+  head.append(where, ...arrows(col, text.length, current, 'Harp-Tab'));
 
   // Töne, die im Lied schon vorkommen
   const used = document.createElement('div');
@@ -325,11 +580,12 @@ function renderHarp() {
     form.hidden = false;
     input.focus();
   }));
-  if (current) foot.append(btn('entfernen', 'link-btn danger', () => apply(removeHarpAt(editor.value, src, col), `Harp ${current} entfernt`)));
-  el.replaceChildren(head, ...(used.children.length ? [used] : []), kind, holes, foot, form);
+  if (current) foot.append(btn('entfernen', 'link-btn danger', removeCurrent, 'Entf'));
+  el.replaceChildren(topRow(), head, ...(used.children.length ? [used] : []), kind, holes, foot, form);
 }
 
 function render() {
+  if (pick.mode === 'text') return renderText();
   if (pick.mode === 'harp') return renderHarp();
   const { src, el } = pick;
   const text = lineText(src);
@@ -351,11 +607,7 @@ function render() {
   const where = document.createElement('span');
   where.className = 'cp-where';
   where.append('Akkord vor „', Object.assign(document.createElement('strong'), { textContent: word }), '“');
-  const prev = btn('◀', 'icon-btn', () => { pick.col--; render(); }, 'Einen Buchstaben nach links');
-  const next = btn('▶', 'icon-btn', () => { pick.col++; render(); }, 'Einen Buchstaben nach rechts');
-  prev.disabled = col === 0;
-  next.disabled = col >= text.length;
-  head.append(modeSwitch(), where, prev, next, btn('✕', 'icon-btn', closePick, 'Schließen (Esc)'));
+  head.append(where, ...arrows(col, text.length, current, 'Akkord'));
 
   const chords = document.createElement('div');
   chords.className = 'cp-chords';
@@ -392,6 +644,6 @@ function render() {
     form.hidden = false;
     input.focus();
   }));
-  if (current) foot.append(btn('entfernen', 'link-btn danger', () => apply(removeChordAt(editor.value, src, col), `Akkord ${show(current)} entfernt`)));
-  el.replaceChildren(head, chords, foot, form);
+  if (current) foot.append(btn('entfernen', 'link-btn danger', removeCurrent, 'Entf'));
+  el.replaceChildren(topRow(), head, chords, foot, form);
 }

@@ -8,6 +8,19 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.13.0 – 04.12.2026 · Akkord-Modus: verschieben, ziehen und Text ändern
+
+- **Akkorde und Harp-Tabs anfassen:** Ein angeklickter Akkord bzw. Tab lässt sich mit **◀ ▶** (am PC auch
+  mit ← →) Buchstabe für Buchstabe verschieben. **Entf** löscht ihn.
+- **Ziehen:** Akkorde und Harp-Tabs mit der Maus oder dem Finger an eine andere Stelle ziehen, auch in eine
+  andere Zeile. Ein roter Strich zeigt, wo sie landen.
+- **Text ändern, ohne in den Editor zu wechseln:** In der Auswahl oben **✎ Text** (am PC auch Doppelklick auf
+  den Text) – die Zeile erscheint in einem Feld, das angetippte Wort ist schon markiert. Akkorde und Tabs
+  bleiben an ihren Buchstaben: Aus „Oh my [C]darling“ wird mit „Oh my dear darling“ „Oh my dear [C]darling“.
+- Dort auch **＋ neue Zeile darunter** und **Zeile löschen**; alles lässt sich mit „Rückgängig“ zurücknehmen.
+- Die Auswahl hat jetzt oben eine eigene Zeile mit **Akkord | Harp | ✎ Text** und ✕, damit „Akkord vor …“
+  nicht mehr abgeschnitten wird. Der rote Strich steht jetzt immer vor der richtigen Silbe.
+
 ## 2.12.1 – 04.12.2026 · Zusammenführen: Akkorde und Tabs auf der richtigen Silbe
 
 - Kopierte Lieder haben Akkorde und Tabs oft eine Spalte neben der Silbe („c[C]avern“). Beim Zusammenführen

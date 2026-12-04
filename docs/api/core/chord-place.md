@@ -86,6 +86,62 @@ Alle Gitarren-Akkorde des Liedes, jeder einmal, in der Reihenfolge ihres ersten 
 
 **Rückgabe:** `string[]`
 
+### `moveMarkAt(text, line, col, kind, toLine, toCol)`
+
+Akkord bzw. Harp-Tab an einer Stelle an eine andere verschieben. Steht am Ziel schon einer derselben Art,
+wird er ersetzt.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | ganzer ChordPro-Text |
+| `line` | `number` | Zeile der Klammer |
+| `col` | `number` | Spalte der Klammer im sichtbaren Text |
+| `kind` | `'chord'\|'harp'` |  |
+| `toLine` | `number` | Zielzeile |
+| `toCol` | `number` | Zielspalte |
+
+**Rückgabe:** `string` neuer Text (unverändert, wenn dort nichts steht)
+
+### `replaceLineText(text, line, newText)`
+
+Text einer Zeile ändern, Akkorde und Harp-Tabs bleiben an ihren Buchstaben: Aus „Oh my [C]darling“ wird
+mit „Oh my dear darling“ „Oh my dear [C]darling“. Wird das Wort unter einer Klammer ersetzt, steht sie am
+Anfang des neuen Textes („[C]darling“ -> „[C]honey“).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | ganzer ChordPro-Text |
+| `line` | `number` | Zeilennummer (ab 0) |
+| `newText` | `string` | neuer sichtbarer Text der Zeile (ohne Klammern) |
+
+**Rückgabe:** `string`
+
+### `mapColumn(before, after, col)`
+
+Wo steht eine Spalte nach einer Textänderung? Gleiche Regel wie bei den Klammern in replaceLineText.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `before` | `string` | alter sichtbarer Text |
+| `after` | `string` | neuer sichtbarer Text |
+| `col` | `number` |  |
+
+**Rückgabe:** `number`
+
+### `insertLine(text, line, content)`
+
+Neue Zeile einfügen.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` |  |
+| `line` | `number` | an dieser Stelle (die bisherige Zeile rückt nach unten) |
+| `content` | `string` | Inhalt (ChordPro) |
+
+### `deleteLine(text, line)`
+
+Eine Zeile löschen.
+
 ## Intern
 
 Nicht exportiert – nur innerhalb des Moduls benutzt.
@@ -94,3 +150,6 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `chordBracket(raw, from, to)` – Gitarren-Akkord-Klammer im Bereich (keine Anmerkung [*…], kein Mundharmonika-Tab).
 - `harpBracket(raw, from, to)` – Mundharmonika-Tab-Klammer im Bereich.
 - `chordColumns(raw)` – Sichtbare Spalten, an denen ein Gitarren-Akkord steht.
+- `keptChars(a, b)` – Welche Zeichen von a in b erhalten bleiben: Index in a -> Index in b (oder -1). Gleicher Anfang und gleiches
+- `lcsMap(a, b)` – Längste gemeinsame Folge zweier Texte: Index in a -> Index in b (oder -1).
+- `columnMapper(before, after)` – Abbildung Spalte im alten Text -> Spalte im neuen (siehe replaceLineText).

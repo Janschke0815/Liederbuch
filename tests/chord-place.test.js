@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { visibleColumns, chordAt, setChordAt, removeChordAt, snapColumn, songChords, harpAt, setHarpAt, removeHarpAt, songHarps } from '../src/core/chord-place.js';
+import { visibleColumns, chordAt, setChordAt, removeChordAt, snapColumn, songChords, harpAt, setHarpAt, removeHarpAt, songHarps, moveMarkAt, replaceLineText, mapColumn, insertLine, deleteLine } from '../src/core/chord-place.js';
 
 const SONG = '{title: Clementine}\n\n{start_of_verse}\nOh my [C]darling, oh my [G]darling\n{end_of_verse}';
 const L = 3; // Liedzeile
@@ -106,5 +106,39 @@ describe('Akkorde per Antippen: Akkorde des Liedes', () => {
     expect(removeHarpAt(t, 0, 6)).toBe('Oh [C]my darling');
     expect(chordAt(setHarpAt(t, 0, 3, '4'), 0, 3)).toBe('C');
     expect(songHarps('[4]a [-4]b [C]c [4]d')).toEqual(['4', '-4']);
+  });
+});
+
+describe('Akkord-Modus: verschieben und Text ändern', () => {
+  const t = 'Oh my [C][4]darling, oh [-4]my [G]darling';
+  it('Akkord verschieben – der Harp-Tab an der Stelle bleibt', () => {
+    expect(moveMarkAt(t, 0, 6, 'chord', 0, 3)).toBe('Oh [C]my [4]darling, oh [-4]my [G]darling');
+    expect(moveMarkAt(t, 0, 6, 'chord', 0, 7)).toBe('Oh my [4]d[C]arling, oh [-4]my [G]darling');
+  });
+  it('Harp-Tab verschieben, auch in eine andere Zeile', () => {
+    expect(moveMarkAt(t, 0, 6, 'harp', 0, 0)).toBe('[4]Oh my [C]darling, oh [-4]my [G]darling');
+    expect(moveMarkAt(`${t}\nla la`, 0, 18, 'harp', 1, 3)).toBe('Oh my [C][4]darling, oh my [G]darling\nla [-4]la');
+  });
+  it('nichts an der Stelle: unverändert', () => {
+    expect(moveMarkAt(t, 0, 1, 'chord', 0, 3)).toBe(t);
+  });
+  it('Text ändern: Klammern bleiben an ihren Buchstaben', () => {
+    expect(replaceLineText(t, 0, 'Oh my dear darling, oh my darling')).toBe('Oh my dear [C][4]darling, oh [-4]my [G]darling');
+    expect(replaceLineText(t, 0, 'Oh my darling, my darling')).toBe('Oh my [C][4]darling, [-4]my [G]darling');
+  });
+  it('Wort unter der Klammer ersetzt: Klammer am Anfang des neuen Wortes', () => {
+    expect(replaceLineText('Oh my [C]darling now', 0, 'Oh my honey now')).toBe('Oh my [C]honey now');
+  });
+  it('Akkord am Zeilenende und Tippfehler am Anfang', () => {
+    expect(replaceLineText('Oh my darlin[G]', 0, 'Oh my darling')).toBe('Oh my darling[G]');
+    expect(replaceLineText('[C]Oh my', 0, 'Ooh my')).toBe('[C]Ooh my');
+  });
+  it('Spalte wandert mit dem Text', () => {
+    expect(mapColumn('Dwelt a miner', 'Dwelt a young miner', 8)).toBe(14);
+    expect(mapColumn('Oh my darling', 'Oh my darling', 99)).toBe(13);
+  });
+  it('Zeile einfügen und löschen', () => {
+    expect(insertLine('a\nb', 1, 'neu')).toBe('a\nneu\nb');
+    expect(deleteLine('a\nb\nc', 1)).toBe('a\nc');
   });
 });

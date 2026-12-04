@@ -219,3 +219,141 @@ export function songChords(text) {
   }
   return [...seen];
 }
+
+// ---------- Verschieben und Text ändern (Akkord-Modus) ----------
+
+/**
+ * Akkord bzw. Harp-Tab an einer Stelle an eine andere verschieben. Steht am Ziel schon einer derselben Art,
+ * wird er ersetzt.
+ * @param {string} text  ganzer ChordPro-Text
+ * @param {number} line  Zeile der Klammer
+ * @param {number} col   Spalte der Klammer im sichtbaren Text
+ * @param {'chord'|'harp'} kind
+ * @param {number} toLine  Zielzeile
+ * @param {number} toCol   Zielspalte
+ * @returns {string} neuer Text (unverändert, wenn dort nichts steht)
+ */
+export function moveMarkAt(text, line, col, kind, toLine, toCol) {
+  const harp = kind === 'harp';
+  const name = harp ? harpAt(text, line, col) : chordAt(text, line, col);
+  if (!name || (line === toLine && col === toCol)) return text;
+  const without = harp ? removeHarpAt(text, line, col) : removeChordAt(text, line, col);
+  return harp ? setHarpAt(without, toLine, toCol, name) : setChordAt(without, toLine, toCol, name);
+}
+
+/**
+ * Welche Zeichen von a in b erhalten bleiben: Index in a -> Index in b (oder -1). Gleicher Anfang und gleiches
+ * Ende zählen zuerst (der Anfang nur bis zu einer Wortgrenze – sonst hielte „Oh my d|arling“ -> „Oh my d|ear
+ * darling“ das „d“ für dasselbe), dazwischen die längste gemeinsame Folge.
+ */
+function keptChars(a, b) {
+  let end = 0;
+  while (end < a.length && end < b.length && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+  let start = 0;
+  const max = Math.min(a.length, b.length) - end;
+  while (start < max && a[start] === b[start]) start++;
+  if (start < a.length - end || start < b.length - end) while (start > 0 && /\S/.test(a[start - 1])) start--; // zurück zur Wortgrenze
+  const map = new Array(a.length).fill(-1);
+  for (let i = 0; i < start; i++) map[i] = i;
+  for (let k = 1; k <= end; k++) map[a.length - k] = b.length - k;
+  const mid = lcsMap(a.slice(start, a.length - end), b.slice(start, b.length - end));
+  mid.forEach((j, i) => { if (j >= 0) map[start + i] = start + j; });
+  return map;
+}
+
+/** Längste gemeinsame Folge zweier Texte: Index in a -> Index in b (oder -1). */
+function lcsMap(a, b) {
+  const n = a.length;
+  const m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const map = new Array(n).fill(-1);
+  for (let i = 0, j = 0; i < n && j < m; ) {
+    if (a[i] === b[j]) map[i++] = j++;
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  return map;
+}
+
+/**
+ * Text einer Zeile ändern, Akkorde und Harp-Tabs bleiben an ihren Buchstaben: Aus „Oh my [C]darling“ wird
+ * mit „Oh my dear darling“ „Oh my dear [C]darling“. Wird das Wort unter einer Klammer ersetzt, steht sie am
+ * Anfang des neuen Textes („[C]darling“ -> „[C]honey“).
+ * @param {string} text     ganzer ChordPro-Text
+ * @param {number} line     Zeilennummer (ab 0)
+ * @param {string} newText  neuer sichtbarer Text der Zeile (ohne Klammern)
+ * @returns {string}
+ */
+export function replaceLineText(text, line, newText) {
+  const lines = splitLines(text);
+  const raw = lines[line];
+  if (raw === undefined) return text;
+  const tags = []; // { col, tag } in der Reihenfolge im Rohtext
+  let vis = '';
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === '[') {
+      const end = raw.indexOf(']', i);
+      if (end > i) {
+        tags.push({ col: vis.length, tag: raw.slice(i, end + 1) });
+        i = end;
+        continue;
+      }
+    }
+    vis += raw[i];
+  }
+  const now = String(newText).replace(/[\r\n]+/g, ' ');
+  const target = columnMapper(vis, now);
+  let out = '';
+  let at = 0;
+  for (const t of tags) {
+    const pos = Math.max(at, target(t.col));
+    out += now.slice(at, pos) + t.tag;
+    at = pos;
+  }
+  lines[line] = out + now.slice(at);
+  return lines.join('\n');
+}
+
+/** Abbildung Spalte im alten Text -> Spalte im neuen (siehe replaceLineText). */
+function columnMapper(before, after) {
+  const map = keptChars(before, after);
+  return (c) => {
+    if (c >= before.length) return after.length;
+    if (map[c] >= 0) return map[c];
+    for (let k = c - 1; k >= 0; k--) if (map[k] >= 0) return map[k] + 1; // Anfang des geänderten Stücks
+    return 0;
+  };
+}
+
+/**
+ * Wo steht eine Spalte nach einer Textänderung? Gleiche Regel wie bei den Klammern in replaceLineText.
+ * @param {string} before  alter sichtbarer Text
+ * @param {string} after   neuer sichtbarer Text
+ * @param {number} col
+ * @returns {number}
+ */
+export function mapColumn(before, after, col) {
+  return columnMapper(before, after)(col);
+}
+
+/**
+ * Neue Zeile einfügen.
+ * @param {string} text
+ * @param {number} line     an dieser Stelle (die bisherige Zeile rückt nach unten)
+ * @param {string} content  Inhalt (ChordPro)
+ */
+export function insertLine(text, line, content) {
+  const lines = splitLines(text);
+  lines.splice(Math.max(0, Math.min(line, lines.length)), 0, String(content).replace(/[\r\n]+/g, ' '));
+  return lines.join('\n');
+}
+
+/** Eine Zeile löschen. */
+export function deleteLine(text, line) {
+  const lines = splitLines(text);
+  if (line < 0 || line >= lines.length) return text;
+  lines.splice(line, 1);
+  return lines.join('\n');
+}
