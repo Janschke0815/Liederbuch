@@ -1,6 +1,6 @@
 // Akkord- und Harp-Fassung eines Liedes zusammenführen
 import { describe, it, expect } from './runner.js';
-import { splitMarks, joinMarks, syllableStarts, transferMarks, lineSimilarity, countMarks, mergeVersions } from '../src/formats/merge-versions.js';
+import { splitMarks, joinMarks, syllableStarts, transferMarks, snapMarks, lineSimilarity, countMarks, mergeVersions } from '../src/formats/merge-versions.js';
 
 const syl = (t) => syllableStarts(t).map((s, i, a) => t.slice(s, a[i + 1] ?? t.length).trim()).join('|');
 const lineWith = (cp, start) => cp.split('\n').find((l) => l.replace(/\[[^\]]*\]/g, '').startsWith(start));
@@ -62,6 +62,20 @@ describe('Fassungen zusammenführen: Bausteine', () => {
     const { lyric, marks } = splitMarks('[4]a [5]b [6]c');
     expect(joinMarks('x y', transferMarks(lyric, marks, 'x y'))).toBe('[4]x [5]y[6]');
   });
+  it('Akkorde rasten auf den Silbenanfang ein: im Wort auf ihre Silbe, über dem Leerzeichen aufs nächste Wort', () => {
+    const snap = (line) => { const { lyric, marks } = splitMarks(line); return joinMarks(lyric, snapMarks(lyric, marks)); };
+    expect(snap('In a c[C]avern')).toBe('In a [C]cavern');
+    expect(snap('Dwelt a[G] miner')).toBe('Dwelt a [G]miner');
+    expect(snap('his daughte[C]r')).toBe('his daugh[C]ter');
+    expect(snap('Clementine[G]')).toBe('Clementine[G]');
+  });
+  it('Harp-Tabs: je eine eigene Silbe, Reihenfolge bleibt', () => {
+    const snap = (line) => { const { lyric, marks } = splitMarks(line); return joinMarks(lyric, snapMarks(lyric, marks)); };
+    expect(snap('[4]exc[4]ava[5]ting [6]for')).toBe('[4]ex[4]cava[5]ting [6]for');
+    expect(snap('[4]ex[4]c[5]a[6]vating')).toBe('[4]ex[4]ca[5]va[6]ting'); // zusammengedrängt: verteilt
+    expect(snap('his [5]daug[-4]hter')).toBe('his [5]daugh[-4]ter');
+    expect(snap('a [-5]min[5]e[-4]')).toBe('a [-5][5]mine[-4]'); // mehr Töne als Silben
+  });
   it('Ähnlichkeit zweier Zeilen', () => {
     expect(lineSimilarity('Oh my darling!', 'oh my Darling')).toBe(1);
     expect(lineSimilarity('Oh my darling', 'Light she was')).toBe(0);
@@ -107,6 +121,10 @@ describe('Fassungen zusammenführen', () => {
     const chords = CHORDS.replace('[C]Light she was and like a [G]fairy\n[C]Herring boxes [G]without [C]topses', 'Light she was and like a fairy\nHerring boxes without topses');
     const m = mergeVersions(chords, HARP);
     expect(lineWith(m.chordpro, 'Light')).toBe('[C][4]Light [4]she [4]was [3]and [5]like [5]a [G][5]fai[4]ry');
+  });
+  it('verrutschte Spalten aus dem Einfügen: Akkorde und Tabs landen trotzdem auf ihrer Silbe', () => {
+    const m = mergeVersions('In a c[C]avern, in a canyon\n', '[4]In [4]a [4]cav[3]ern, [5]in [5]a [5]can[5]yon\n');
+    expect(m.chordpro.trim()).toBe('[4]In [4]a [C][4]ca[3]vern, [5]in [5]a [5]can[5]yon');
   });
   it('fremde Klammern fallen weg: Tabs aus der Akkord-Fassung, Akkorde aus der Harp-Fassung', () => {
     const m = mergeVersions('[C]Oh my [4]darling\n', '[G][-4]Oh my [5]darling\n');

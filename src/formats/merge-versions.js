@@ -6,7 +6,8 @@
 //   1. Aus der Akkord-Fassung zählen nur die Akkorde, aus der Harp-Fassung nur die Harp-Tabs.
 //   2. Grundlage ist die Fassung mit mehr Liedzeilen; die Zeilen der anderen werden ihr zugeordnet
 //      (gleicher oder ähnlicher Text, in derselben Reihenfolge).
-//   3. Zugeordnete Zeilen: Akkorde und Tabs stehen danach über denselben Silben.
+//   3. Zugeordnete Zeilen: Akkorde und Tabs stehen danach über denselben Silben. Alle Klammern rasten auf
+//      Silbenanfänge ein (kopierte Lieder stehen oft eine Spalte daneben), Harp-Tabs je auf eine eigene Silbe.
 //   4. Zeilen ohne Gegenstück (z. B. Strophe 3 gibt es nur in einer Fassung): Die fehlenden Akkorde bzw.
 //      Tabs kommen nach dem Schema einer passenden Strophe dazu – gleiche Zeile, gleiche Silbe.
 //   5. Reine Spielteile der anderen Fassung (z. B. „Intro“ nur mit Tabs) werden an ihrer Stelle eingefügt.
@@ -23,7 +24,8 @@ const RAW_SECTIONS = new Set(['tab', 'grid', 'abc']);
 const HEADER = /^(?:title|subtitle|artist|composer|lyricist|album|year|key|capo|time|tempo|duration|harp|copyright|tag|meta|transpose|x_[\w-]+)$/;
 
 const LETTER = /\p{L}/u;
-const VOWELS = /[aeiouyäöüàáâèéêìíîòóôùúûæœø]+/giu;
+// y vor einem Vokal ist ein Mitlaut („can-yon“, „be-yond“), sonst ein Vokal („fai-ry“, „my“)
+const VOWELS = /(?:[aeiouäöüàáâèéêìíîòóôùúûæœø]|y(?![aeiouäöü]))+/giu;
 
 /** Name einer Direktive (Kurzformen ausgeschrieben) oder null. */
 function directive(line) {
@@ -121,6 +123,46 @@ export function transferMarks(fromLyric, marks, toLyric) {
     const s = syllableAt(a, m.pos);
     return { ...m, pos: s < b.length ? b[s] : toLyric.trimEnd().length };
   });
+}
+
+/**
+ * Klammern auf Silbenanfänge setzen. In kopierten Liedern stehen Akkorde und Tabs oft eine Spalte neben der
+ * Silbe („c[C]avern“, „daug[-4]hter“) – das wird hier gerichtet:
+ *   - Akkorde: über einem Buchstaben an den Anfang seiner Silbe, über Leerzeichen oder Satzzeichen an die
+ *     nächste Silbe; hinter dem Text bleibt hinten.
+ *   - Harp-Tabs: in ihrer Reihenfolge je auf eine eigene Silbe, so nah wie möglich an der alten Stelle
+ *     (ein Ton gehört meist zu einer Silbe). Gibt es mehr Töne als Silben, wie Akkorde.
+ * @param {string} lyric
+ * @param {{pos: number, text: string}[]} marks  Klammern einer Art
+ */
+export function snapMarks(lyric, marks) {
+  const starts = syllableStarts(lyric);
+  const end = lyric.trimEnd().length;
+  if (!starts.length || !marks.length) return marks;
+  const nearest = (pos) => {
+    if (/[\p{L}'’]/u.test(lyric[pos] || '')) return starts.filter((s) => s <= pos).pop() ?? starts[0];
+    return starts.find((s) => s >= pos) ?? end;
+  };
+  const sorted = marks.map((m, i) => ({ ...m, i })).sort((a, b) => a.pos - b.pos || a.i - b.i);
+  const harp = sorted.every((m) => isHarpTab(m.text));
+  const inside = sorted.filter((m) => !(m.pos >= end && !harp));
+  const after = sorted.filter((m) => m.pos >= end && !harp).map((m) => ({ ...m, pos: end }));
+  if (!harp || inside.length > starts.length) return [...inside.map((m) => ({ ...m, pos: nearest(m.pos) })), ...after];
+  // Harp: jedem Ton eine eigene Silbe, Reihenfolge bleibt, Verschiebung insgesamt möglichst klein
+  const m = inside.length;
+  const n = starts.length;
+  const cost = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(Infinity));
+  for (let j = 0; j <= n; j++) cost[0][j] = 0;
+  for (let i = 1; i <= m; i++)
+    for (let j = i; j <= n; j++)
+      cost[i][j] = Math.min(cost[i][j - 1], cost[i - 1][j - 1] + Math.abs(inside[i - 1].pos - starts[j - 1]));
+  const out = new Array(m);
+  for (let i = m, j = n; i > 0; j--) {
+    if (cost[i][j] === cost[i][j - 1] && j > i) continue;
+    out[i - 1] = { ...inside[i - 1], pos: starts[j - 1] };
+    i--;
+  }
+  return out;
 }
 
 const words = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').match(/[\p{L}\d]+/gu) || [];
@@ -249,7 +291,7 @@ export function mergeVersions(chordCp, harpCp) {
     const marks = a.lyric.trim() === b.lyric.trim()
       ? b.marks.map((m) => ({ ...m, pos: m.pos + a.lyric.indexOf(a.lyric.trim()) - b.lyric.indexOf(b.lyric.trim()) }))
       : transferMarks(b.lyric, b.marks, a.lyric);
-    added.set(a, marks);
+    added.set(a, snapMarks(a.lyric, marks));
   }
 
   // 2. Strophen ohne Gegenstück nach dem Schema einer zugeordneten Strophe ergänzen
@@ -296,7 +338,7 @@ export function mergeVersions(chordCp, harpCp) {
   // Akkorde bzw. Tabs der anderen Fassung: Zeilen ohne Gegenstück
   fill(added, (s) => s.lines.filter((l) => !added.has(l)), true);
   // Eigene Klammern der Grundlage: ganze Strophen ohne (z. B. Strophe 3 nur als Text bei Ultimate Guitar)
-  const own = new Map(baseLyrics.map((l) => [l, l.marks]));
+  const own = new Map(baseLyrics.map((l) => [l, snapMarks(l.lyric, l.marks)]));
   fill(own, (s) => (s.lines.some((l) => own.get(l).length) ? [] : s.lines), false);
 
   // 3. Reine Spielteile der anderen Fassung (ohne Liedtext) vor der passenden Stelle einfügen

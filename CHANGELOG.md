@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.12.1 – 04.12.2026 · Zusammenführen: Akkorde und Tabs auf der richtigen Silbe
+
+- Kopierte Lieder haben Akkorde und Tabs oft eine Spalte neben der Silbe („c[C]avern“). Beim Zusammenführen
+  rasten sie jetzt auf den Anfang der Silbe ein: Ein Akkord über einem Buchstaben gehört zu dessen Silbe, über
+  einem Leerzeichen zum nächsten Wort. Harp-Tabs bekommen der Reihe nach je eine eigene Silbe.
+- Dadurch stimmen auch die ergänzten Strophen besser, weil die Vorlage sauber ist.
+- Silbentrennung genauer: „can-yon“ statt „ca-nyon“, „with-out“, „ma-chen“.
+
 ## 2.12.0 – 04.12.2026 · Akkorde und Harp-Tabs aus zwei Fassungen zusammenführen
 
 - **Zwei Fassungen, ein Lied:** Im Einfügen-Dialog gibt es (mit Mundharmonika) **＋ Fassung mit Harp-Tabs dazu …**.

@@ -10,7 +10,8 @@ So geht es:
   1. Aus der Akkord-Fassung zählen nur die Akkorde, aus der Harp-Fassung nur die Harp-Tabs.
   2. Grundlage ist die Fassung mit mehr Liedzeilen; die Zeilen der anderen werden ihr zugeordnet
      (gleicher oder ähnlicher Text, in derselben Reihenfolge).
-  3. Zugeordnete Zeilen: Akkorde und Tabs stehen danach über denselben Silben.
+  3. Zugeordnete Zeilen: Akkorde und Tabs stehen danach über denselben Silben. Alle Klammern rasten auf
+     Silbenanfänge ein (kopierte Lieder stehen oft eine Spalte daneben), Harp-Tabs je auf eine eigene Silbe.
   4. Zeilen ohne Gegenstück (z. B. Strophe 3 gibt es nur in einer Fassung): Die fehlenden Akkorde bzw.
      Tabs kommen nach dem Schema einer passenden Strophe dazu – gleiche Zeile, gleiche Silbe.
   5. Reine Spielteile der anderen Fassung (z. B. „Intro“ nur mit Tabs) werden an ihrer Stelle eingefügt.
@@ -51,6 +52,20 @@ Tabs aus einer Strophe in die nächste zu übertragen (gleiche Silbe, gleicher T
 
 Klammern von einer Zeile auf eine andere übertragen – gleiche Silbe. Am Zeilenende stehende
 (nach dem letzten Wort) bleiben am Ende.
+
+### `snapMarks(lyric, marks)`
+
+Klammern auf Silbenanfänge setzen. In kopierten Liedern stehen Akkorde und Tabs oft eine Spalte neben der
+Silbe („c[C]avern“, „daug[-4]hter“) – das wird hier gerichtet:
+  - Akkorde: über einem Buchstaben an den Anfang seiner Silbe, über Leerzeichen oder Satzzeichen an die
+    nächste Silbe; hinter dem Text bleibt hinten.
+  - Harp-Tabs: in ihrer Reihenfolge je auf eine eigene Silbe, so nah wie möglich an der alten Stelle
+    (ein Ton gehört meist zu einer Silbe). Gibt es mehr Töne als Silben, wie Akkorde.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `lyric` | `string` |  |
+| `marks` | `{pos: number, text: string}[]` | Klammern einer Art |
 
 ### `lineSimilarity(x, y)`
 

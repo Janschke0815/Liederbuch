@@ -573,7 +573,9 @@ Tabs hat, und macht ein Lied daraus, Akkorde und Tabs über denselben Silben. Gr
 die Fassung mit mehr Zeilen; die Zeilen der anderen werden nach ähnlichem Text zugeordnet.
 **Hat eine Fassung mehr Strophen** (oder steht eine Strophe nur als Text da), kommen Akkorde bzw. Tabs dort nach
 dem Schema einer passenden Strophe dazu: gleiche Abschnittsart (Strophe/Refrain), gleiche Zeile, gleiche Silbe
-(Silben grob nach Vokalen geschätzt – bitte im Editor prüfen). Ein Intro nur mit Tabs kommt an seiner Stelle mit,
+(Silben grob nach Vokalen geschätzt – bitte im Editor prüfen). Verrutschte Spalten aus dem kopierten Text werden
+dabei gerichtet: Akkorde rasten auf den Anfang ihrer Silbe ein (über einem Leerzeichen: nächstes Wort), Harp-Tabs
+bekommen der Reihe nach je eine eigene Silbe. Tipp: Mit *Harp-Tabs in eigener Zeile* bleiben die Wörter zusammen. Ein Intro nur mit Tabs kommt an seiner Stelle mit,
 Capo, Tonart und `{harp:}` aus beiden. Nur mit Mundharmonika sichtbar; Logik: `src/formats/merge-versions.js`.
 
 **Eine oder zwei Zeilen:** Unter *Einstellungen → Anzeigen → Akkorde und Harp-Tabs* (oder per
