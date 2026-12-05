@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-115 Module, 520 exportierte Funktionen, Konstanten und Klassen.
+116 Module, 525 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -94,6 +94,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`core/song-order.js`](core/song-order.md) | Ablauf eines Liedes ({meta: order S1 R S2 R B R}): die Abschnitte stehen nur einmal im Text, Vorschau und Spielmodus zeigen sie in dieser Reihenfolge (Wiederholungen ausgeschrieben). |
 | [`core/text.js`](core/text.md) | Textfunktionen, die an mehreren Stellen gebraucht werden: deutsch sortieren, für die Suche vereinfachen, Zeilenenden vereinheitlichen. |
 | [`core/toolbar-pins.js`](core/toolbar-pins.md) | Angeheftete Aktionen der Kopfleiste: welche, in welcher Reihenfolge. |
+| [`core/undo-history.js`](core/undo-history.md) | Rückgängig/Wiederholen für den Liedtext: eine Folge von Ständen, ein Zeiger darauf. |
 
 ## `src/formats/` – Dateiformate: ChordPro-Dateien, ZIP, Sicherung, Import
 

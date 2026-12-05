@@ -7,7 +7,7 @@ import { bumpRepeat } from '../core/repeat.js';
 import { state } from './app-state.js';
 import { $, closeOnBackdrop, toast } from './dom.js';
 import { SHORTCUTS, findShortcut, shortcutLabel, shortcutTable } from './shortcuts.js';
-import { editor } from './song.js';
+import { editor, separateNextEdit } from './song.js';
 
 /**
  * Text an der Cursorstelle des Editors einfügen (mit Rückgängig); danach optional einen Teil markieren.
@@ -18,7 +18,7 @@ import { editor } from './song.js';
 export function insertText(text, selectFrom, selectTo) {
   editor.focus();
   const start = editor.selectionStart;
-  // execCommand erhält den Rückgängig-Verlauf des Browsers
+  separateNextEdit(); // Baustein = eigener Schritt beim Rückgängigmachen
   if (!document.execCommand?.('insertText', false, text)) {
     editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, 'end');
     editor.dispatchEvent(new Event('input'));

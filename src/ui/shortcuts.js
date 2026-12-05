@@ -12,6 +12,8 @@ export const SHORTCUTS = {
   app: [
     { id: 'search', keys: ['Mod+k'], show: 'Strg+K', label: 'Suchen' },
     { id: 'save', keys: ['Mod+s'], show: 'Strg+S', label: 'Speichern (passiert auch automatisch)' },
+    { id: 'undo', keys: ['Mod+z'], show: 'Strg+Z', label: 'Rückgängig (Liedtext, auch Akkord-Modus und Liedinfo)' },
+    { id: 'redo', keys: ['Mod+y'], show: 'Strg+Y', label: 'Wiederholen (auch Strg+Umschalt+Z)' },
     { id: 'print', keys: ['Mod+p'], show: 'Strg+P', label: 'Drucken / PDF' },
     { id: 'focus', keys: ['Mod+e'], show: 'Strg+E', label: 'Editor ein-/ausblenden' },
     { id: 'listPane', keys: ['Mod+b'], show: 'Strg+B', label: 'Liederliste ein-/ausblenden' },

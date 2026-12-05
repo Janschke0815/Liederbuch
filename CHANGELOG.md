@@ -8,6 +8,16 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.13.3 – 05.12.2026 · Rückgängig und Wiederholen
+
+- **Rückgängig ↶ und Wiederholen ↷** als Knöpfe über dem Editor (neben der Diskette), dazu **Strg+Z** und
+  **Strg+Y** bzw. **Strg+Umschalt+Z**. Das gilt für alle Änderungen am Liedtext – Getipptes, Akkorde und
+  Harp-Tabs aus dem Akkord-Modus, Liedinfo (Titel, Capo …), Bausteine, Capo- und Harp-Hilfe –, auch am Handy.
+- Getipptes am Stück ist ein Schritt, jede Änderung per Knopf ein eigener. Nach dem Zurücknehmen ist die
+  wiederhergestellte Stelle markiert.
+- Der Verlauf gilt je Lied, solange die App offen ist – auch nach dem Wechsel zu einem anderen Lied und zurück.
+- In anderen Feldern (Suche, Titel …) macht Strg+Z wie gewohnt nur dort etwas rückgängig.
+
 ## 2.13.2 – 04.12.2026 · Intros für Gitarre und Mundharmonika
 
 - **Zwei Zeilen auch ohne Text:** Ist „Harp-Tabs in eigener Zeile“ eingestellt, stehen jetzt auch in Zeilen ohne

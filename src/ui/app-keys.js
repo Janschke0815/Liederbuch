@@ -6,7 +6,7 @@ import { $, anyDialogOpen, isTyping } from './dom.js';
 import { focusSearch } from './list.js';
 import { toggleMetronome } from './preview-tools.js';
 import { SHORTCUTS, findShortcut, shortcutTable } from './shortcuts.js';
-import { saveNow } from './song.js';
+import { editor, redoEdit, saveNow, undoEdit } from './song.js';
 import { togglePane } from './view.js';
 
 const ACTIONS = {
@@ -23,7 +23,12 @@ const ACTIONS = {
   up: () => $('#tr-up').click(),
   down: () => $('#tr-down').click(),
   help: () => openShortcuts(),
+  undo: (e) => (e.shiftKey ? redoEdit() : undoEdit()),
+  redo: redoEdit,
 };
+
+// In anderen Eingabefeldern (Suche, Titel …) bleibt Strg+Z das des Feldes
+const OWN_FIELD = new Set(['undo', 'redo']);
 
 // Diese gehen auch, während ein Dialog oder die Druckvorschau offen ist
 const ALWAYS = new Set(['save', 'print']);
@@ -36,8 +41,9 @@ addEventListener('keydown', (e) => {
   const plain = !s.keys.some((k) => k.startsWith('Mod+'));
   if (plain && isTyping(document.activeElement)) return;
   if (s.song && !state.current) return;
+  if (OWN_FIELD.has(s.id) && isTyping(document.activeElement) && document.activeElement !== editor) return;
   e.preventDefault();
-  ACTIONS[s.id]();
+  ACTIONS[s.id](e);
 });
 
 // ---------- Übersicht ----------

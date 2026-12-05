@@ -7,6 +7,7 @@ import { getAllMeta, setMeta, getTags, setTags } from '../core/meta-edit.js';
 import { harpView, songHarpTabs } from '../core/harp-transpose.js';
 import { renderSong, songKey } from '../render/song-view.js';
 import { renderScores, stopAbc } from '../render/abc-view.js';
+import { UndoHistory, changedRange } from '../core/undo-history.js';
 import { prefs } from '../prefs.js';
 import { diagramOptions, loadSettings } from '../settings/settings.js';
 import { readOnly, repo, state } from './app-state.js';
@@ -21,6 +22,71 @@ export const editor = $('#editor');
 export const preview = $('#preview');
 
 let saveTimer = null;
+
+// ---------- Rückgängig / Wiederholen ----------
+// Eigener Verlauf je Lied (solange die App offen ist): Der des Browsers kennt nur Getipptes und geht
+// verloren, sobald der Akkord-Modus, die Liedinfo oder ein Knopf den Text ändert.
+
+const histories = new Map(); // Lied-ID -> UndoHistory
+let nextGroup; // Gruppe der nächsten Änderung: undefined = Tippen, null = eigener Schritt
+let applyingHistory = false;
+
+function history() {
+  const id = state.current?.id;
+  if (!id) return null;
+  let h = histories.get(id);
+  if (!h) histories.set(id, (h = new UndoHistory(editor.value)));
+  return h;
+}
+
+/** Getipptes: Schreiben bzw. Löschen am Stück wird ein Schritt; Einfügen, Ziehen u. Ä. je ein eigener. */
+function typingGroup(e) {
+  const t = e.inputType || '';
+  if (/^insert(Text|CompositionText|ReplacementText)$/.test(t)) return 'type';
+  if (/^delete(Content|Word|SoftLine|HardLine)/.test(t)) return 'delete';
+  return null;
+}
+
+function updateUndoButtons() {
+  const h = state.current && !readOnly ? history() : null;
+  $('#btn-undo').disabled = !h?.canUndo;
+  $('#btn-redo').disabled = !h?.canRedo;
+}
+
+function stepHistory(dir) {
+  if (!state.current || readOnly) return;
+  const h = history();
+  const before = editor.value;
+  const text = dir < 0 ? h.undo() : h.redo();
+  if (text === null) return;
+  applyingHistory = true;
+  editor.value = text;
+  const { start, end } = changedRange(before, text);
+  editor.setSelectionRange(start, end); // Wiederhergestelltes markiert, sonst Cursor an der Stelle
+  editor.dispatchEvent(new Event('input'));
+  applyingHistory = false;
+  updateUndoButtons();
+}
+
+/** Letzte Änderung am Liedtext zurücknehmen (Strg+Z, Knopf ↶). */
+export const undoEdit = () => stepHistory(-1);
+
+/** Zurückgenommene Änderung wiederherstellen (Strg+Y bzw. Strg+Umschalt+Z, Knopf ↷). */
+export const redoEdit = () => stepHistory(1);
+
+/** Die nächste Änderung im Editor wird ein eigener Schritt im Verlauf (Bausteine). */
+export function separateNextEdit() {
+  nextGroup = null;
+}
+
+$('#btn-undo').onclick = undoEdit;
+$('#btn-redo').onclick = redoEdit;
+// Rückgängig aus dem Kontextmenü bzw. der Handy-Tastatur: auch über den eigenen Verlauf
+editor.addEventListener('beforeinput', (e) => {
+  if (e.inputType !== 'historyUndo' && e.inputType !== 'historyRedo') return;
+  e.preventDefault();
+  stepHistory(e.inputType === 'historyUndo' ? -1 : 1);
+});
 
 /** Anzeige rechts über dem Editor (Punkt an der Diskette): „Ungespeichert …“, „Gespeichert“, Fehler. */
 export function setStatus(text, kind = '') {
@@ -100,6 +166,8 @@ export function updateControls() {
   editor.readOnly = readOnly; // Abo: lesen, markieren, kopieren – aber nicht ändern
   for (const b of $$('#tr-up, #tr-down, #acc-btn, #btn-play, #btn-save, .snippets button[data-snippet]')) b.disabled = !current;
   if (readOnly) for (const b of $$('.snippets button[data-snippet]')) b.disabled = true;
+  $('#btn-undo').hidden = $('#btn-redo').hidden = readOnly;
+  updateUndoButtons();
   const t = current?.transpose || 0;
   const out = $('#tr-value');
   out.textContent = (t > 0 ? '+' : '') + t;
@@ -121,6 +189,7 @@ export async function openSong(id) {
   await flushSave();
   state.current = id ? await repo.get(id) : null;
   editor.value = state.current?.chordpro ?? '';
+  history()?.record(editor.value); // anderswo geändert (z. B. anderes Gerät): ein Schritt im Verlauf
   if (state.current) prefs.set('lastSong', state.current.id);
   setStatus('');
   updateControls();
@@ -144,7 +213,10 @@ export async function flushSave() {
   }
 }
 
-editor.addEventListener('input', () => {
+editor.addEventListener('input', (e) => {
+  if (!applyingHistory) history()?.record(editor.value, { group: nextGroup === undefined ? typingGroup(e) : nextGroup });
+  nextGroup = undefined;
+  updateUndoButtons();
   renderPreview();
   setStatus('Ungespeichert …', 'dirty');
   clearTimeout(saveTimer);
@@ -201,6 +273,7 @@ repo.addEventListener('remote-change', async (e) => {
     const { selectionStart: a, selectionEnd: b } = editor;
     editor.value = fresh.chordpro;
     editor.setSelectionRange(a, b);
+    history()?.record(fresh.chordpro);
   }
   updateControls();
   renderPreview();
@@ -255,9 +328,15 @@ function fillMeta() {
   timeChip.title = [m.time && `${m.time}-Takt`, m.tempo && `Tempo ${m.tempo} Schläge/Minute`].filter(Boolean).join(', ');
 }
 
-/** Text im Editor ersetzen, als hätte man getippt (Vorschau, Speichern). */
-export function setEditorText(text, keepCursor = true) {
+/**
+ * Text im Editor ersetzen, als hätte man getippt (Vorschau, Speichern, Rückgängig).
+ * @param {string} text
+ * @param {boolean} [keepCursor]
+ * @param {string|null} [group]  gleiche Gruppe kurz hintereinander = ein Schritt im Verlauf (z. B. Titel tippen)
+ */
+export function setEditorText(text, keepCursor = true, group = null) {
   const { selectionStart: a, selectionEnd: b, value: before } = editor;
+  nextGroup = group;
   editor.value = text;
   if (keepCursor) {
     const shift = editor.value.length - before.length; // Cursor ungefähr halten
@@ -268,7 +347,7 @@ export function setEditorText(text, keepCursor = true) {
 
 for (const input of metaInputs) {
   input.addEventListener('input', () => {
-    if (state.current) setEditorText(setMeta(editor.value, input.dataset.meta, input.value));
+    if (state.current) setEditorText(setMeta(editor.value, input.dataset.meta, input.value), true, `meta:${input.dataset.meta}`);
   });
 }
 

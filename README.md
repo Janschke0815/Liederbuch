@@ -134,6 +134,7 @@ und fällt nur offline oder bei sehr langsamem Netz (> 3,5 s) auf den Cache zur�
 | Strg+E | Editor ein-/ausblenden |
 | Strg+B | Liederliste ein-/ausblenden |
 | Strg+S | sofort speichern (sonst automatisch) |
+| Strg+Z / Strg+Y | Rückgängig / Wiederholen (Liedtext; auch Strg+Umschalt+Z) – ebenso die Knöpfe ↶ ↷ über dem Editor |
 | Strg+P | Drucken |
 | F | Spielmodus |
 | M | Metronom an/aus |
