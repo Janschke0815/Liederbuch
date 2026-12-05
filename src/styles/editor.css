@@ -76,6 +76,10 @@
   .editor-bar .snippets { flex: 1 1 0; flex-wrap: wrap; overflow: visible; gap: .2em; }
   .snippets button { min-height: 2.2rem; }
   .editor-bar .snippets button { min-height: 2.5rem; min-width: 2.2rem; padding-inline: .4em; font-size: .82em; }
+  /* Rückgängig/Wiederholen schmal; ↷ nur, wenn es etwas wiederherzustellen gibt */
+  .editor-bar :is(#btn-undo, #btn-redo) { padding-inline: .2em; }
+  .editor-bar #btn-redo:disabled { display: none; }
+  .editor-bar > .icon-btn + .icon-btn { margin-left: -.15em; }
   #editor { font-size: 15px; padding: .8em; }
   /* Liedinfo: höchstens die halbe Höhe, Rest scrollt – der Editor bleibt sichtbar */
   .song-meta summary { min-height: 2.4rem; align-items: center; }
