@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { alignVoices, binarize, clefShift, findStaffPaths, groupStaves, guessMeter, lenToAbc, lineDarkness, readStaff, stepToAbc, toAbc, topAt } from '../src/formats/omr.js';
+import { abcLyrics, alignVoices, binarize, clefShift, findStaffPaths, groupStaves, guessMeter, lenToAbc, lineDarkness, readStaff, stepToAbc, toAbc, topAt } from '../src/formats/omr.js';
 import { findStaves } from '../src/formats/page-layout.js';
 import { pastedToSongs } from '../src/formats/paste-import.js';
 
@@ -90,6 +90,17 @@ describe('Notenerkennung (einfach)', () => {
     const mask = { width: W, height: H, data };
     const staves = [30, 120].map((top) => ({ top, bottom: top + 40, s: 10, left: 10, right: W - 1 }));
     expect(groupStaves(mask, staves)).toEqual([[0], [1]]);
+  });
+
+  it('Liedtext unter den Noten: Silben den Noten zuordnen, getrennte Silben verbinden, Lücken mit *', () => {
+    const n = (x) => ({ kind: 'note', x, step: 0, len: 2, acc: '' });
+    const w = (text, x) => ({ text, x0: x - 5, x1: x + 5 });
+    const notes = [100, 200, 300, 400, 500, 600, 700].map(n);
+    const words = [w('1.I', 100), w('see', 200), w('bad', 300), w('a', 500), w('-', 550), w('ris', 600), w('-', 650), w('ing.____', 700)];
+    expect(abcLyrics(notes, words, 10)).toBe('I see bad * a-ris-ing.');
+    expect(abcLyrics([n(100), n(200)], [w('Refrain:', 40), w('Don’t', 100), w('go', 200)], 10)).toBe('Don’t go');
+    const staff = { symbols: [n(100), n(200), { kind: 'bar', x: 250 }], key: 0, lyrics: [[w('Oh', 100), w('my', 200)], [w('in', 100), w('a', 200)]] };
+    expect(toAbc([staff]).split('\n').slice(-3)).toEqual(['E2 E2 |', 'w: Oh my', 'w: in a']);
   });
 
   it('mehrere Stimmen: V:-Kopf, je System jede Stimme; Schlüssel bestimmt die Tonhöhe', () => {

@@ -164,9 +164,32 @@ async function startOcr() {
     show(`${name}: Text wird erkannt …`, 0);
     const sheet = await readSheet(await toCanvas(image), read);
     const lines = ocrLines(await read(sheet.canvas, '4'));
+    attachLyrics(sheet, lines);
     return sheet.systems.length ? { lines, systems: sheet.systems, sheet } : lines;
   };
   return { recognize, stop: () => worker.terminate() };
+}
+
+/**
+ * Liedtext unter jeder Notenzeile merken (für die Liedtextzeile in den Noten): Textzeilen zwischen der
+ * Notenzeile und dem Akkordstreifen der nächsten, dicht untereinander (Strophen).
+ */
+function attachLyrics(sheet, lines) {
+  const mid = (l) => l.reduce((a, w) => a + (w.y0 + w.y1) / 2, 0) / l.length;
+  sheet.staves.forEach((st, i) => {
+    const next = sheet.staves[i + 1];
+    const end = next ? chordBand(next).y0 : Infinity;
+    const below = lines
+      .filter((l) => mid(l) > st.bottom + st.s * 0.8 && mid(l) < end && mid(l) < st.bottom + st.s * 9)
+      .filter((l) => l.filter((w) => /\p{L}/u.test(w.text)).length >= 2) // Textzeile, kein Zeichenmüll
+      .sort((a, b) => mid(a) - mid(b));
+    const verses = [];
+    for (const l of below) {
+      if (verses.length && mid(l) - mid(verses.at(-1)) > st.s * 3) break; // Abstand: kein Liedtext mehr
+      verses.push(l);
+    }
+    st.lyrics = verses.slice(0, 4);
+  });
 }
 
 /** Bild (Datei oder Canvas) als Canvas. */
@@ -261,6 +284,14 @@ async function readSheet(canvas, read) {
   for (const g of groups) {
     const cut = staves[g[0]].headerEnd;
     for (const i of g) staves[i].symbols = staves[i].symbols.filter((x) => x.x > cut);
+  }
+  // Schlüssel und Vorzeichen sind auf einer Seite überall gleich breit: was eine Zeile nicht ganz erkannt
+  // hat (zusammengelaufene Kreuze), ist trotzdem keine Note
+  const widths = staves.map((st) => st.headerEnd - st.left).sort((a, b) => a - b);
+  const usual = widths[Math.floor(widths.length / 2)] ?? 0;
+  for (const st of staves) {
+    const cut = st.left + usual + st.s * 0.3;
+    st.symbols = st.symbols.filter((x) => x.x > cut || x.x > st.headerEnd + st.s * 3);
   }
   // Schlüssel je Stimme: in allen Systemen gleich – die Mehrheit gilt (einzelne Fehllesungen fallen weg)
   for (const v of new Set(staves.map((st) => st.voice))) {

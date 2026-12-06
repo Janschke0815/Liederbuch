@@ -37,6 +37,7 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `async readPdf(file, ocr)`
 - `async pagesToText(pages, name = '')` – Erkannte Seiten -> Text. Bei Notenblättern zuerst „Noten prüfen“ zeigen; die gewählte Melodie kommt
 - `async startOcr()` – Texterkennung starten; liefert eine Funktion Bild -> Zeilen und eine zum Beenden.
+- `attachLyrics(sheet, lines)` – Liedtext unter jeder Notenzeile merken (für die Liedtextzeile in den Noten): Textzeilen zwischen der
 - `async toCanvas(image)` – Bild (Datei oder Canvas) als Canvas.
 - `canvasMask(canvas)` – Maske (dunkel/hell) eines Canvas, angepasst an ungleichmäßiges Licht.
 - `scaled(canvas, k)` – Canvas um den Faktor k vergrößern.

@@ -223,6 +223,8 @@ Einfügen-Dialog – dort prüfen und korrigieren, dann anlegen. Mehrere Dateien
   Notenkopf, Hals, Fähnchen bzw. Balken und Punkt, dazu Taktstriche, Pausen, Vorzeichen und Tonart; die Taktart
   wird aus den Takten geschätzt. Bei sauber gedruckten, einfachen Melodien stimmt das meiste, sonst ist es ein
   Gerüst zum Korrigieren (Vorschau zeichnet und spielt die Noten). Haltebögen und Triolen erkennt sie nicht.
+- **Liedtext unter den Noten** kommt mit in die Noten: jede Silbe unter ihre Note (ABC-Zeile `w:`), mehrere
+  Strophen als mehrere Textzeilen.
 - **Noten prüfen:** Nach dem Lesen zeigt die App das Bild mit den erkannten Notenzeilen (blau = Melodie) und
   Noten. Schlüssel antippen wählt eine Notenzeile als Melodie oder nimmt sie heraus (bei mehrstimmigen Sätzen
   ist zunächst die oberste Stimme gewählt). Unter **Stimmen** wählst du bei mehrstimmigen Sätzen eine andere

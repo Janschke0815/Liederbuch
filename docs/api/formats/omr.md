@@ -104,6 +104,20 @@ Violinschlüssel.
 
 **Rückgabe:** `number`
 
+### `abcLyrics(symbols, words, s = 10)`
+
+Liedtext unter einer Notenzeile den Noten zuordnen -> ABC-Liedtextzeile (`w:`). Jede Silbe gehört zur
+nächsten Note darüber; Silben eines Wortes („a - ris - ing“) werden mit „-“ verbunden, Noten ohne Silbe
+(übergebundene Noten, Melismen) bekommen „*“. Strophennummern („1.“) und „Refrain:“ fallen weg.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `symbols` | `OmrSymbol[]` | Zeichen der Notenzeile |
+| `words` | `{text: string, x0: number, x1: number}[]` | erkannte Wörter einer Textzeile darunter |
+| `s` | `number` | Linienabstand (für die Nähe) |
+
+**Rückgabe:** `string` Inhalt der w:-Zeile (ohne „w:“), leer, wenn nichts passt
+
 ### `alignVoices(staves)`
 
 Mehrstimmig: Takte der Stimmen eines Systems untereinander bringen. Taktstriche laufen durch das ganze
@@ -149,7 +163,7 @@ System. `clef` (treble, alto, bass) bestimmt die Tonhöhen und den Schlüssel de
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
-| `staves` | `{symbols: OmrSymbol[], key: number, chords?: {text: string, x: number}[], voice?: number, clef?: string}[]` | in Lesereihenfolge (je System die gewählten Stimmen von oben nach unten) |
+| `staves` | `{symbols: OmrSymbol[], key: number, chords?: {text: string, x: number}[], voice?: number, clef?: string, lyrics?: {text: string, x0: number, x1: number}[][], s?: number}[]` | lyrics: erkannte Textzeilen unter der Notenzeile (Strophen), werden w:-Zeilen (siehe abcLyrics) in Lesereihenfolge (je System die gewählten Stimmen von oben nach unten) |
 | `[opts]` | `{title?: string, minor?: boolean}` |  |
 
 **Rückgabe:** `string` ABC ohne {start_of_abc}

@@ -600,7 +600,7 @@ export function readStaff(mask, staff, right = mask.width - 1) {
     if (!timeSig && h >= s * 1.8 && h <= s * 5 && sharps >= 1 && w <= s * 1.3 * sharps) key += sharps;
     else if (!timeSig && h >= s * 1.8 && h <= s * 3.6 && w <= s * 1.2 && strokes.length === 1 && strokes[0] - c.x0 < s * 0.35 && lower > upper * 1.5) key--; // B
     // Taktart: Ziffern (übereinander, ganze Höhe) oder „C“, mittig im System
-    else if (h >= s * 1.0 && h <= s * 4.6 && w >= s * 0.7 && w <= s * 2.4 && c.y0 >= lt - s * 0.6 && c.y1 <= lb + s * 0.6 && !melody.some((m) => m.stem && m.x > c.x0 && m.x < c.x1)) { // keine Note mit Hals (Ziffern stehen je in einer Hälfte)
+    else if (h >= s * 1.0 && h <= s * 4.6 && w >= s * 0.7 && w <= s * 2.4 && c.y0 >= lt - s * 0.6 && c.y1 <= lb + s * 0.6 && (!melody.some((m) => m.stem && m.x > c.x0 && m.x < c.x1) || (h >= s * 3.2 && Math.abs((c.y0 + c.y1) / 2 - (lt + lb) / 2) < s * 0.5))) { // keine Note mit Hals (Ziffern stehen je in einer Hälfte)
       timeSig = true; // Ziffern oder „C“
     } else break;
     headerEnd = c.x1;
@@ -765,6 +765,48 @@ export function clefShift(clef) {
 // ---------- ABC ----------
 
 /**
+ * Liedtext unter einer Notenzeile den Noten zuordnen -> ABC-Liedtextzeile (`w:`). Jede Silbe gehört zur
+ * nächsten Note darüber; Silben eines Wortes („a - ris - ing“) werden mit „-“ verbunden, Noten ohne Silbe
+ * (übergebundene Noten, Melismen) bekommen „*“. Strophennummern („1.“) und „Refrain:“ fallen weg.
+ * @param {OmrSymbol[]} symbols  Zeichen der Notenzeile
+ * @param {{text: string, x0: number, x1: number}[]} words  erkannte Wörter einer Textzeile darunter
+ * @param {number} s  Linienabstand (für die Nähe)
+ * @returns {string}  Inhalt der w:-Zeile (ohne „w:“), leer, wenn nichts passt
+ */
+export function abcLyrics(symbols, words, s = 10) {
+  const syl = [];
+  for (const w of [...words].sort((a, b) => a.x0 - b.x0)) {
+    let t = w.text.replace(/[_~\\|*]+/g, '').trim();
+    // Strophennummer an der ersten Silbe („1.I“; „1.1“ = „1. I“, das I als 1 gelesen)
+    const num = !syl.length && /^\d+\.(\S+)$/.exec(t);
+    if (num) t = num[1] === '1' ? 'I' : num[1];
+    if (!t || /^\d+\.$/.test(t) || (/^\p{L}+:$/u.test(t) && !syl.length)) continue; // „1.“, „Refrain:“
+    if (/^[-–—]+$/.test(t)) {
+      if (syl.length) syl.at(-1).join = true;
+      continue;
+    }
+    const join = /[-–—]$/.test(t);
+    t = t.replace(/^[-–—]+|[-–—]+$/g, '');
+    if (t) syl.push({ text: t, x: (w.x0 + w.x1) / 2, join });
+  }
+  const notes = symbols.filter((x) => x.kind === 'note');
+  if (!syl.length || !notes.length) return '';
+  let j = 0;
+  let out = '';
+  for (const [i, n] of notes.entries()) {
+    const next = notes[i + 1];
+    const sy = syl[j];
+    // Silbe gehört zu dieser Note, wenn sie näher an ihr liegt als an der nächsten
+    if (sy && (!next || Math.abs(sy.x - n.x) <= Math.abs(sy.x - next.x)) && sy.x > n.x - s * 4) {
+      out += sy.text + (sy.join ? '-' : ' ');
+      j++;
+    } else out += '* ';
+  }
+  // Rest-Silben ohne Note: an die letzte hängen wäre falsch – weglassen
+  return out.replace(/(\* )+$/, '').trim();
+}
+
+/**
  * Mehrstimmig: Takte der Stimmen eines Systems untereinander bringen. Taktstriche laufen durch das ganze
  * System – darum gelten für alle Stimmen dieselben (aus allen Stimmen zusammengetragen). Ist ein Takt in
  * einer Stimme kürzer als in den anderen (Lesefehler), wird er mit einer unsichtbaren Pause aufgefüllt
@@ -860,7 +902,8 @@ export function guessMeter(sums) {
  * Gelesene Notenzeilen -> ABC-Noten, mit Akkorden über den Noten. Eine Stimme: eine Zeile je Notenzeile.
  * Mehrere Stimmen (mehrstimmiger Satz, `voice` je Notenzeile): übliches ABC mit `V:1`, `V:2` …, System für
  * System. `clef` (treble, alto, bass) bestimmt die Tonhöhen und den Schlüssel der Stimme.
- * @param {{symbols: OmrSymbol[], key: number, chords?: {text: string, x: number}[], voice?: number, clef?: string}[]} staves
+ * @param {{symbols: OmrSymbol[], key: number, chords?: {text: string, x: number}[], voice?: number, clef?: string, lyrics?: {text: string, x0: number, x1: number}[][], s?: number}[]} staves
+ *   lyrics: erkannte Textzeilen unter der Notenzeile (Strophen), werden w:-Zeilen (siehe abcLyrics)
  *   in Lesereihenfolge (je System die gewählten Stimmen von oben nach unten)
  * @param {{title?: string, minor?: boolean}} [opts]
  * @returns {string}  ABC ohne {start_of_abc}
@@ -919,6 +962,8 @@ export function toAbc(staves, opts = {}) {
     return line.replace(/\s+/g, ' ').replace(/^\s*\|\s*/, '').trim();
   };
   const lines = (voices.length > 1 ? alignVoices(staves) : staves).map((st) => ({ st, text: lineOf(st) }));
+  // Liedtext unter der Notenzeile (je Strophe eine w:-Zeile)
+  const wLines = (st) => (st.lyrics || []).map((words) => abcLyrics(st.symbols, words, st.s)).filter(Boolean).map((t) => `w: ${t}`);
   const head = ['X:1'];
   if (opts.title) head.push(`T:${opts.title}`);
   head.push(`M:${guessMeter(sums)}`, 'L:1/8');
@@ -927,13 +972,13 @@ export function toAbc(staves, opts = {}) {
   if (voices.length < 2) {
     const clef = clefOf(voices[0] ?? 0);
     head.push(`K:${keyName}${clef === 'treble' ? '' : ` clef=${clef}`}`);
-    return [...head, ...lines.map((l) => l.text).filter(Boolean)].join('\n');
+    return [...head, ...lines.filter((l) => l.text).flatMap((l) => [l.text, ...wLines(l.st)])].join('\n');
   }
   // mehrstimmig: Stimmen im Kopf, dann je System jede Stimme mit [V:n]
   head.push(`K:${keyName}`);
   const num = (v) => voices.indexOf(v) + 1;
   const defs = voices.map((v) => `V:${num(v)} clef=${clefOf(v)}`);
-  const body = lines.filter((l) => l.text).map((l) => `[V:${num(l.st.voice ?? 0)}] ${l.text}`);
+  const body = lines.filter((l) => l.text).flatMap((l) => [`[V:${num(l.st.voice ?? 0)}] ${l.text}`, ...wLines(l.st)]);
   return [...head, `%%score ${voices.length > 1 ? `[${voices.map(num).join(' ')}]` : '1'}`, ...defs, ...body].join('\n');
 }
 

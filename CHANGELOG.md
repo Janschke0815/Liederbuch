@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.13.4 – 06.12.2026 · Notenbild: Liedtext unter den Noten
+
+- Steht unter der Melodie Text, gehört er jetzt auch zu den Noten: Jede Silbe kommt unter ihre Note
+  (Liedtextzeile in den Noten), getrennte Silben bleiben verbunden („a-ris-ing“), übergebundene Noten werden
+  übersprungen. Mehrere Strophen unter den Noten werden mehrere Textzeilen.
+- Taktart aus zwei Ziffern übereinander (z. B. 4/4) und unvollständig erkannte Vorzeichen werden nicht mehr
+  als Noten am Zeilenanfang gelesen.
+
 ## 2.13.3 – 05.12.2026 · Rückgängig und Wiederholen
 
 - **Rückgängig ↶ und Wiederholen ↷** als Knöpfe über dem Editor (neben der Diskette), dazu **Strg+Z** und
