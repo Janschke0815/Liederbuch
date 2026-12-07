@@ -113,6 +113,8 @@ dialog::backdrop { background: #0006; backdrop-filter: blur(2px); }
 .ugm-link { display: inline-block; margin: .3em 0 0 .3em; padding: .35em .9em; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; cursor: grab; }
 .ugm-link:active { cursor: grabbing; }
 .ugm-warn { color: var(--accent); }
+.ugm-app { display: block; margin-top: .6em; }
+.ugm-app .hint { display: inline; }
 kbd { font-family: inherit; font-size: .85em; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35em; background: var(--surface); }
 .capo-dialog { width: min(560px, 95vw); }
 /* Melodie als Harp-Tabs (ui/harp-from-notes.js) */

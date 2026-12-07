@@ -8,6 +8,17 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.1 – 07.12.2026 · Lesezeichen öffnet die installierte App
+
+- Das Lesezeichen **„Ins Liederbuch“** kann am PC (Chrome, Edge) jetzt die **installierte App**
+  öffnen statt eines neuen Browser-Tabs: im Dialog „Direkt von Ultimate Guitar …“ das Häkchen
+  „In der installierten App öffnen“ setzen und den Knopf neu in die Lesezeichenleiste ziehen.
+  Beim ersten Klick fragt der Browser einmal nach („Immer erlauben“ ankreuzen).
+- Ist das App-Fenster schon offen, kommt das Lied dort an – es öffnet sich kein zweites Fenster.
+  Auch Klicks auf das App-Symbol holen jetzt das offene Fenster nach vorn.
+- Das Häkchen ist schon gesetzt, wenn die App auf diesem PC installiert ist (sie muss dafür einmal
+  als App gelaufen sein).
+
 ## 2.14.0 – 07.12.2026 · Alle Liederbücher auf einen Blick
 
 - **Neu: „Alle Liederbücher“** ganz oben in der Liederbuch-Auswahl (sobald es mehr als ein Liederbuch gibt).

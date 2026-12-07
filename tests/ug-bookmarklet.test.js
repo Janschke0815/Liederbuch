@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { bookmarkletHref, readUgHash, stripUgMarkup, ugDataToText } from '../src/formats/ug-bookmarklet.js';
+import { bookmarkletHref, readUgHash, stripUgMarkup, ugDataToText, ugHashFromLink } from '../src/formats/ug-bookmarklet.js';
 import { pastedToSongs } from '../src/formats/paste-import.js';
 import { parseChordPro } from '../src/core/chordpro.js';
 
@@ -107,5 +107,34 @@ describe('Lesezeichen: andere Seiten (harptabs.com)', () => {
   });
   it('das Lesezeichen schickt den Seitentitel mit', () => {
     expect(decodeURIComponent(bookmarkletHref('https://x/')).includes('d.page = document.title')).toBe(true);
+  });
+});
+
+describe('Lesezeichen: installierte App am PC (web+liederbuch:)', () => {
+  const run = () => {
+    const code = decodeURIComponent(bookmarkletHref('https://example.org/liederbuch/', { installedApp: true }).slice('javascript:'.length));
+    const loc = {};
+    const opened = [];
+    const win = { UGAPP: { store: { page: { data: { tab: { song_name: 'X' }, tab_view: { wiki_tab: { content: 'C\nla' } } } } } }, getSelection: () => '', open: (u) => opened.push(u) };
+    new Function('window', 'document', 'location', 'alert', code)(win, { title: '', querySelector: () => null, querySelectorAll: () => [] }, loc, () => {});
+    return { loc, opened };
+  };
+
+  it('öffnet die eigene Adressart statt eines Browser-Tabs', () => {
+    const { loc, opened } = run();
+    expect(opened.length).toBe(0);
+    expect(loc.href.startsWith('web+liederbuch:ug=')).toBe(true);
+  });
+
+  it('die App liest die Daten aus ?link=… (so übergibt der Browser die Adresse)', () => {
+    const target = 'https://example.org/liederbuch/?link=' + encodeURIComponent(run().loc.href);
+    const d = readUgHash(ugHashFromLink(target));
+    expect([d.title, d.content]).toEqual(['X', 'C\nla']);
+  });
+
+  it('andere Adressen sind kein Lesezeichen-Link', () => {
+    expect(ugHashFromLink('https://example.org/liederbuch/')).toBe(null);
+    expect(ugHashFromLink('https://example.org/?link=' + encodeURIComponent('mailto:x'))).toBe(null);
+    expect(ugHashFromLink('kein url')).toBe(null);
   });
 });

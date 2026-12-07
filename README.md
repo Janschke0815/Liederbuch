@@ -253,6 +253,12 @@ und Stimmung (wenn nicht Standard) inklusive. Angelegt wird erst nach dem Bestä
 - Ein **Takt** kommt nur mit, wenn er im Liedtext steht; Ultimate Guitar speichert ihn nicht.
 - Auf anderen Seiten: Liedtext markieren, dann das Lesezeichen anklicken.
 - In der Ultimate-Guitar-App geht es nicht – das Lied im Browser öffnen.
+- **Installierte App am PC (Chrome, Edge):** Im Dialog „In der installierten App öffnen“ ankreuzen,
+  dann den Knopf ziehen – das Lied landet im App-Fenster statt in einem neuen Browser-Tab (ist es
+  schon offen, kommt es dort an). Dafür meldet die App die eigene Adressart `web+liederbuch:` an
+  (Manifest `protocol_handlers`); beim ersten Klick fragt der Browser „Liederbuch öffnen?“. Das
+  Häkchen ist vorbelegt, wenn die App auf dem PC schon einmal installiert lief. Wer die App schon
+  vor 2.14.1 installiert hatte: einmal die App öffnen, damit der Browser die neue Adressart lernt.
 - Das Lesezeichen öffnet die Adresse, von der aus es eingerichtet wurde – also am besten in der
   Online-Version (GitHub Pages) einrichten, nicht unter `localhost`.
 - Ändert Ultimate Guitar den Aufbau seiner Seiten, nimmt das Lesezeichen den markierten bzw.

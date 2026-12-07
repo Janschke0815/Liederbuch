@@ -11,6 +11,7 @@ import { myBook } from '../books.js';
 import { book, readOnly, repo, sets, state, services } from './app-state.js';
 import { $, el, download, toast } from './dom.js';
 import { addSongs } from './add-songs.js';
+import { takeUgLink } from './paste.js';
 import { importScans, isScanFile } from './scan-import.js';
 import { flushSave, openSong } from './song.js';
 import { prefs } from '../prefs.js';
@@ -170,9 +171,11 @@ addEventListener('drop', async (e) => {
   await importFiles([...e.dataTransfer.files]);
 });
 
-// Installierte App: Dateien per "Öffnen mit Liederbuch" (Desktop-Chrome/Edge)
+// Installierte App (Desktop-Chrome/Edge): Dateien per "Öffnen mit Liederbuch" und das Lesezeichen
+// „Ins Liederbuch“ (web+liederbuch:) – bei schon offenem Fenster kommen beide hier an
 if ('launchQueue' in window) {
   window.launchQueue.setConsumer(async (params) => {
+    if (params.targetURL) takeUgLink(params.targetURL);
     if (!params.files?.length) return;
     await services.started;
     await importFiles(await Promise.all(params.files.map((h) => h.getFile())));

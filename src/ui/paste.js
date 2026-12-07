@@ -5,7 +5,9 @@
 import { parseChordPro } from '../core/chordpro.js';
 import { pastedToSongs } from '../formats/paste-import.js';
 import { countMarks, mergeVersions } from '../formats/merge-versions.js';
-import { bookmarkletHref, readUgHash, ugDataToText } from '../formats/ug-bookmarklet.js';
+import { bookmarkletHref, readUgHash, ugDataToText, ugHashFromLink } from '../formats/ug-bookmarklet.js';
+import { prefs } from '../prefs.js';
+import { detectPlatform } from './install-help.js';
 import { renderSong } from '../render/song-view.js';
 import { applySettings, loadSettings } from '../settings/settings.js';
 import { repo, services } from './app-state.js';
@@ -159,9 +161,30 @@ dialog.addEventListener('close', async () => {
 // Angelegt wird erst, wenn man im Dialog bestätigt.
 
 async function takeUgFromHash() {
+  const fromLink = ugHashFromLink(location.href);
+  if (fromLink) return takeUgLink(location.href);
   if (!location.hash.startsWith('#ug=')) return;
   const data = readUgHash(location.hash);
   history.replaceState(null, '', location.pathname + location.search); // Daten nicht in der Adresse lassen
+  await showUgData(data);
+}
+
+let lastLink = '';
+/**
+ * Installierte App, über das Lesezeichen (web+liederbuch:) geöffnet: beim Start aus der eigenen Adresse,
+ * bei schon offenem Fenster über launchQueue (ui/files.js). Derselbe Link zweimal (Start meldet beides) zählt einmal.
+ * @param {string} href
+ */
+export async function takeUgLink(href) {
+  const hash = ugHashFromLink(href);
+  if (!hash) return;
+  if (new URL(location.href).searchParams.has('link')) history.replaceState(null, '', location.pathname);
+  if (hash === lastLink) return;
+  lastLink = hash;
+  await showUgData(readUgHash(hash));
+}
+
+async function showUgData(data) {
   if (!data) {
     toast('Die Daten vom Lesezeichen waren unvollständig – bitte noch einmal versuchen');
     return;
@@ -180,9 +203,26 @@ addEventListener('hashchange', takeUgFromHash);
 export const checkBookmarkHash = takeUgFromHash;
 
 const appUrl = () => location.origin + location.pathname.replace(/index\.html$/, '');
+const platform = detectPlatform({
+  userAgent: navigator.userAgent,
+  maxTouchPoints: navigator.maxTouchPoints,
+  displayStandalone: matchMedia?.('(display-mode: standalone)').matches,
+});
+// Am PC merken, dass die App installiert ist – das Lesezeichen wird meist im Browser-Tab angelegt
+if (platform.os === 'desktop' && platform.installed) prefs.set('appInstalled', true);
+addEventListener('appinstalled', () => platform.os === 'desktop' && prefs.set('appInstalled', true));
+// Installierte App öffnen können nur Chrome und Edge am PC
+const canOpenApp = () => platform.os === 'desktop' && (platform.browser === 'chrome' || platform.browser === 'edge');
+const wantsApp = () => canOpenApp() && $('#ugm-app').checked;
+function updateBookmarkLink() {
+  $('#ugm-link').href = bookmarkletHref(appUrl(), { installedApp: wantsApp() });
+  $('#ugm-target').textContent = wantsApp() ? 'die installierte App (beim ersten Mal fragt der Browser nach)' : appUrl();
+}
+$('#ugm-app').onchange = updateBookmarkLink;
 function openBookmarkDialog() {
-  $('#ugm-link').href = bookmarkletHref(appUrl());
-  $('#ugm-target').textContent = appUrl();
+  $('#ugm-app-opt').hidden = !canOpenApp();
+  $('#ugm-app').checked = prefs.get('appInstalled');
+  updateBookmarkLink();
   $('#ugm-local').hidden = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   $('#ug-bookmark-dialog').showModal();
 }

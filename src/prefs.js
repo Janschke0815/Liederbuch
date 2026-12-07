@@ -62,6 +62,8 @@ export const PREFS = {
   // Funktionsumfang (src/modes.js) – '' = noch nicht festgelegt, dann entscheidet der erste Start (core/modes.js)
   uiLevel: { key: 'uiLevel', def: '' }, // 'simple' (einfache Ansicht) | 'expert' (alle Funktionen)
   harpTools: { key: 'harpTools', def: '' }, // 'on' | 'off' – Mundharmonika-Werkzeuge
+  // Installierte App
+  appInstalled: { key: 'appInstalled', def: false }, // am PC schon einmal als installierte App gelaufen (Lesezeichen „Ins Liederbuch“)
   // Einstellungsdialog
   settingsCollapsed: { key: 'settingsCollapsed', def: [] }, // eingeklappte Bereiche
   settingsSampleHidden: { key: 'settingsSampleHidden', def: false },

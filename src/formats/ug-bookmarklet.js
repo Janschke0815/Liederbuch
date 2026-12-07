@@ -4,6 +4,10 @@
 // sie gehen an keinen Server). Es wird nichts automatisch abgerufen – wie Kopieren und
 // Einfügen, nur ohne Handarbeit.
 //
+// Ist die App am PC installiert, kann das Lesezeichen sie statt eines Browser-Tabs öffnen: über die
+// eigene Adressart web+liederbuch: (protocol_handlers im Manifest) – die App bekommt dann
+// ./?link=web%2Bliederbuch%3Aug%3D… und liest die Daten daraus (ugHashFromLink).
+//
 // Das Lesezeichen selbst sammelt nur Rohdaten; die Umwandlung in Einfügetext passiert hier in
 // der App (ugDataToText). So wirken Verbesserungen sofort, ohne das Lesezeichen neu anzulegen.
 
@@ -11,7 +15,7 @@
  * Läuft als Lesezeichen auf der fremden Seite. Muss für sich allein lauffähig sein (wird als
  * Text eingebettet): keine Importe, keine Kommentare im Rumpf, jede Anweisung mit Semikolon.
  */
-function liederbuchBookmarklet(app) {
+function liederbuchBookmarklet(app, proto) {
   var d = {};
   try {
     var p = window.UGAPP && window.UGAPP.store && window.UGAPP.store.page && window.UGAPP.store.page.data;
@@ -53,13 +57,25 @@ function liederbuchBookmarklet(app) {
     alert('Liederbuch: Hier wurde kein Lied gefunden. Öffne ein Lied auf Ultimate Guitar oder markiere den Liedtext und tippe dann noch einmal auf das Lesezeichen.');
     return;
   }
+  if (proto) {
+    location.href = proto + ':ug=' + encodeURIComponent(JSON.stringify(d));
+    return;
+  }
   var w = window.open(app + '#ug=' + encodeURIComponent(JSON.stringify(d)), 'liederbuch');
   if (!w) location.href = app + '#ug=' + encodeURIComponent(JSON.stringify(d));
 }
 
-/** Adresse "javascript:…" für das Lesezeichen, das die App unter appUrl öffnet. */
-export function bookmarkletHref(appUrl) {
-  const code = `(${liederbuchBookmarklet.toString()})(${JSON.stringify(appUrl)})`
+/** Eigene Adressart der installierten App (Manifest: protocol_handlers). */
+export const APP_PROTOCOL = 'web+liederbuch';
+
+/**
+ * Adresse "javascript:…" für das Lesezeichen, das die App unter appUrl öffnet.
+ * @param {string} appUrl
+ * @param {{ installedApp?: boolean }} [opts]  installedApp: die installierte App öffnen (PC, Chrome/Edge)
+ */
+export function bookmarkletHref(appUrl, { installedApp = false } = {}) {
+  const proto = installedApp ? APP_PROTOCOL : '';
+  const code = `(${liederbuchBookmarklet.toString()})(${JSON.stringify(appUrl)}, ${JSON.stringify(proto)})`
     .replace(/\s*\n\s*/g, ' ') // eine Zeile: Lesezeichen-Adressen vertragen keine Umbrüche
     .replace(/\s{2,}/g, ' ');
   return 'javascript:' + encodeURIComponent(code);
@@ -77,6 +93,22 @@ export function readUgHash(hash) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Start über die eigene Adressart: aus ?link=web%2Bliederbuch%3Aug%3D… wird "#ug=…" (für readUgHash);
+ * null, wenn die Adresse keinen solchen Link trägt.
+ * @param {string} href  Adresse, mit der die App geöffnet wurde
+ */
+export function ugHashFromLink(href) {
+  let link;
+  try {
+    link = new URL(href).searchParams.get('link');
+  } catch {
+    return null;
+  }
+  const m = link && new RegExp(`^${APP_PROTOCOL.replace('+', '\\+')}:(ug=.*)$`, 's').exec(link);
+  return m ? `#${m[1]}` : null;
 }
 
 const clean = (v) => String(v ?? '').replace(/[\r\n]+/g, ' ').trim();
