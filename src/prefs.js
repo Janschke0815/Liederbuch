@@ -17,6 +17,7 @@ export const PREFS = {
   lastSong: { key: 'lastSong', def: '' }, // zuletzt geöffnetes Lied
   listSort: { key: 'listSort', def: 'title' }, // title | artist | updated | played
   listSortReverse: { key: 'listSortReverse', def: false }, // umgekehrt: Z–A bzw. älteste zuerst
+  listSortAll: { key: 'listSortAll', def: 'book' }, // Sortierung in „Alle Liederbücher“ (wie listSort, dazu book)
   activeTag: { key: 'activeTag', def: '' },
   chordFilterOpen: { key: 'cfOpen', def: false }, // „Was kann ich spielen?“ eingeschaltet (filtert)
   chordFilterExpanded: { key: 'cfExpanded', def: true }, // … Eingabefeld aufgeklappt (eingeklappt filtert es weiter)

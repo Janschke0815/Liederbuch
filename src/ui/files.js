@@ -94,7 +94,8 @@ function showImportReport(summary, report) {
 /** Importiert Dateien (Sicherung, ZIP, ChordPro, Text; Bilder und PDFs über den Einfügen-Dialog). */
 export async function importFiles(files) {
   if (readOnly) {
-    toast(`Ein abonniertes Liederbuch ist nur zum Lesen – zum Öffnen von Dateien oben zu „${myBook().name}“ wechseln`);
+    toast(book.all ? `„Alle Liederbücher“ ist nur zum Ansehen – zum Öffnen von Dateien oben zu „${myBook().name}“ wechseln`
+      : `Ein abonniertes Liederbuch ist nur zum Lesen – zum Öffnen von Dateien oben zu „${myBook().name}“ wechseln`);
     return;
   }
   await flushSave();
@@ -180,6 +181,10 @@ if ('launchQueue' in window) {
 
 /** Sichern: eine ZIP-Datei mit lesbaren ChordPro-Dateien, Setlisten und vollständiger JSON. */
 export async function saveBackup() {
+  if (book.all) {
+    toast('Gesichert wird jedes Liederbuch für sich – oben ein Liederbuch wählen, dann „Sichern“');
+    return;
+  }
   await flushSave();
   const data = await bookData();
   download(`Liederbuch-${new Date().toISOString().slice(0, 10)}.zip`, new Blob([createZip(backupFiles(data))], { type: 'application/zip' }));

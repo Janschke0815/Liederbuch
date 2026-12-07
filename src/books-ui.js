@@ -4,7 +4,7 @@
 
 import {
   listBooks, setActiveBook, addBook, renameBook, removeBook, bookKey, homeBook, isPersonalHidden, PERSONAL,
-  removePersonal, restorePersonal,
+  removePersonal, restorePersonal, ALL, hasAllBooks,
 } from './books.js';
 import { prefs } from './prefs.js';
 import { SongRepository } from './storage/repository.js';
@@ -17,7 +17,7 @@ import { $, askConfirm, askText, el, textButton, textSpan } from './ui/dom.js';
 const fmtWhen = (iso) => (iso ? new Date(iso).toLocaleString('de', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–');
 
 /** Name in Auswahl und Menü: „(nur lesen)“ bzw. 👥 für gemeinsame Bücher. */
-const bookLabel = (b) => (b.abo || b.readOnly ? `${b.name} (nur lesen)` : b.shared ? `${b.name} 👥` : b.name);
+const bookLabel = (b) => (b.all ? b.name : b.abo || b.readOnly ? `${b.name} (nur lesen)` : b.shared ? `${b.name} 👥` : b.name);
 
 /** Wo ein Liederbuch abgeglichen wird, kurz (für die Liste). */
 function whereOf(b) {
@@ -86,6 +86,7 @@ export function setupBooks({ book, repo, toast, beforeSync, beforeSwitch, leaveA
   /** Optionen zu einem Liederbuch (Rechtsklick bzw. lang drücken in der Auswahl). */
   function bookOptions(b) {
     const isActive = b.id === book.id;
+    if (b.all) return [{ label: 'Liederbücher verwalten …', action: () => open() }];
     return [
       !isActive && { label: 'Öffnen', icon: 'open', action: () => switchTo(b.id) },
       !b.abo && { label: 'Umbenennen …', icon: 'edit', action: () => rename(b) },
@@ -112,6 +113,15 @@ export function setupBooks({ book, repo, toast, beforeSync, beforeSwitch, leaveA
     };
     btn.onclick = () => {
       showMenu([
+        // Gesamtansicht: alle Lieder aller Bücher zusammen ansehen und durchsuchen (ab zwei Büchern)
+        hasAllBooks() && {
+          label: ALL.name,
+          icon: 'search',
+          checked: Boolean(book.all),
+          hint: 'ansehen & suchen',
+          action: () => !book.all && switchTo(ALL.id),
+        },
+        hasAllBooks() && '-',
         ...listBooks().map((b) => ({
           label: bookLabel(b),
           checked: b.id === book.id,

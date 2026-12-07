@@ -12,15 +12,18 @@
 //   repo/sets 'remote-change'  nur Änderungen vom Abgleich (detail: IDs)                  storage/*.js
 //   'remote-name' (BookNameStore)  Buch auf einem anderen Gerät umbenannt                 sync/book-name.js
 
-import { activeBook } from '../books.js';
+import { activeBook, listBooks } from '../books.js';
+import { openAllBooksStore } from '../storage/all-books.js';
 import { SongRepository } from '../storage/repository.js';
 import { SetlistRepository } from '../storage/setlists.js';
-import { openIdbStore } from '../storage/stores.js';
+import { createMemoryStore, openIdbStore } from '../storage/stores.js';
 
-/** Persönliches oder gemeinsames Liederbuch. */
+/** Persönliches, eigenes, gemeinsames oder abonniertes Liederbuch – oder ALL („Alle Liederbücher“). */
 export const book = activeBook();
-export const repo = new SongRepository(await openIdbStore(book.dbName));
-export const sets = new SetlistRepository(await openIdbStore(book.dbName, 'setlists'));
+/** Gesamtansicht: Lieder aller Bücher zusammen, nur zum Lesen; Setlisten gibt es dort nicht. */
+export const allBooks = Boolean(book.all);
+export const repo = new SongRepository(allBooks ? await openAllBooksStore(listBooks()) : await openIdbStore(book.dbName));
+export const sets = new SetlistRepository(allBooks ? createMemoryStore() : await openIdbStore(book.dbName, 'setlists'));
 // Lieder liegen im Speicher (SongRepository): wer zurück in die App kommt, könnte sie in einem anderen Tab
 // geändert haben – dann beim nächsten Lesen frisch aus der Datenbank
 document.addEventListener('visibilitychange', () => {
@@ -28,10 +31,10 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /**
- * Nur lesen (Text ändern, anlegen, löschen gesperrt): abonniertes Liederbuch oder ein in Google Drive
- * geteiltes Liederbuch, für das man nur Leserechte hat.
+ * Nur lesen (Text ändern, anlegen, löschen gesperrt): abonniertes Liederbuch, ein in Google Drive
+ * geteiltes Liederbuch, für das man nur Leserechte hat, oder die Gesamtansicht „Alle Liederbücher“.
  */
-export const readOnly = Boolean(book.abo || book.readOnly);
+export const readOnly = Boolean(book.abo || book.readOnly || book.all);
 
 /** Veränderlicher Zustand. current: das geöffnete Lied (Datensatz aus repo) oder null. */
 export const state = { current: null };

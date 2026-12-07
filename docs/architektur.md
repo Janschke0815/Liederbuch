@@ -100,7 +100,16 @@ geändert (`ConflictError`), liest sie neu und versucht es noch einmal.
 
 `books.js` führt die Liederbücher eines Geräts: das persönliche (`PERSONAL`), eigene (`own`, ab 2.2),
 geteilte (`shared`, Drive-Datei eines anderen) und Abos. Jedes hat eine eigene IndexedDB (`dbName`);
-`ui/app-state.js` öffnet nur die des aktiven Buchs, ein Wechsel lädt die Seite neu. Das persönliche
+`ui/app-state.js` öffnet nur die des aktiven Buchs, ein Wechsel lädt die Seite neu.
+
+**Gesamtansicht „Alle Liederbücher“ (ab 2.14):** `ALL` aus `books.js` ist kein Eintrag der Liste, sondern
+ein eigener Wert für `activeBook` (ab zwei Büchern). `app-state.js` öffnet dann `storage/all-books.js`: einen
+Speicher mit der üblichen Schnittstelle über alle Datenbanken. Er liefert die Lieder mit `bookId`, `bookName`,
+`bookIndex` und der ID „<Buch>~<Lied>“; Schreiben (Transposition, Notiz) geht in die Datenbank des Buchs,
+Anlegen und Löschen nicht. So funktionieren `SongRepository`, Liste, Suche, Vorschau, Spielmodus und Druck
+unverändert; die Ansicht läuft als `readOnly` (`allBooks` in app-state.js, `body[data-readonly=all]`),
+ohne Setlisten (Speicher im RAM) und ohne Abgleich. `ui/all-books.js` zeigt die Leiste und öffnet ein Lied
+im eigenen Buch (Buch merken, `lastSong` setzen, neu laden). Das persönliche
 lässt sich umbenennen (`personalName`, `personalBookName()`). Oberfläche (ab 2.6 ein Dialog `#books-dialog`):
 oben Liste, Einladungen und „Hinzufügen …“ aus `books-ui.js`, darunter Abgleich und Teilen des geöffneten
 Buchs aus `sync-ui.js`; `setupSync` richtet beides ein und reicht dem Liederbuch-Teil nur, was er von der

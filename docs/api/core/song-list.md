@@ -20,7 +20,7 @@ Lieder sortieren (neues Array).
 | Parameter | Typ | Bedeutung |
 |---|---|---|
 | `songs` |  | Liste aus repo.list() |
-| `mode` |  | title \| artist \| updated \| played \| number \| often |
+| `mode` |  | title \| artist \| updated \| played \| number \| often \| book (Gesamtansicht: nach Liederbuch, darin nach Titel – bookIndex aus storage/all-books.js) |
 | `played` |  | Lied-ID -> Zeitpunkt (ISO oder ms) des letzten Spielens |
 | `reverse` |  | umgekehrt (Z–A bzw. älteste zuerst); Lieder ohne Titel/Interpret bzw. nie gespielte bleiben am Ende |
 | `counts` |  | Lied-ID -> wie oft gespielt (für „Oft gespielt“) |

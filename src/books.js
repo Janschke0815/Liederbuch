@@ -9,11 +9,22 @@
 //   geteilt (Drive):         { id: 'shared-…', name, dbName, shared, fileId, readOnly?, ownAuth? }
 //                            readOnly: nur Leserechte; ownAuth: eigene Google-Anmeldung (ab 2.2)
 //   abonniert (nur lesen):   { id: 'abo-…', name, dbName, abo: { url, publisher, user, password } }
+//   alle zusammen:           ALL – keine eigene Datenbank: zeigt die Lieder aller Bücher gemeinsam, nur zum
+//                            Ansehen und Suchen (ab 2.14, storage/all-books.js). Steht nicht in listBooks().
 
 export const PERSONAL = Object.freeze({
   id: 'personal',
   name: 'Mein Liederbuch',
   dbName: 'liederbuch',
+  shared: false,
+  fileId: null,
+});
+
+/** Gesamtansicht „Alle Liederbücher“ (nur, wenn es mehr als ein Liederbuch gibt). */
+export const ALL = Object.freeze({
+  id: 'all',
+  name: 'Alle Liederbücher',
+  all: true,
   shared: false,
   fileId: null,
 });
@@ -87,14 +98,21 @@ export function getBook(id, storage = localStorage) {
   return listBooks(storage).find((b) => b.id === id) || null;
 }
 
-/** Das Liederbuch, das gerade geöffnet ist (sonst das erste der Liste). */
-export function activeBook(storage = localStorage) {
-  return getBook(storage.getItem(ACTIVE), storage) || homeBook(storage);
+/** Gibt es die Gesamtansicht „Alle Liederbücher“? Erst ab zwei Liederbüchern. */
+export function hasAllBooks(storage = localStorage) {
+  return listBooks(storage).length > 1;
 }
 
-/** Liederbuch für den nächsten Start merken (nur bekannte IDs). */
+/** Das Liederbuch, das gerade geöffnet ist (sonst das erste der Liste); ALL für die Gesamtansicht. */
+export function activeBook(storage = localStorage) {
+  const id = storage.getItem(ACTIVE);
+  if (id === ALL.id && hasAllBooks(storage)) return { ...ALL };
+  return getBook(id, storage) || homeBook(storage);
+}
+
+/** Liederbuch für den nächsten Start merken (nur bekannte IDs und ALL). */
 export function setActiveBook(id, storage = localStorage) {
-  if (getBook(id, storage)) storage.setItem(ACTIVE, id);
+  if (getBook(id, storage) || (id === ALL.id && hasAllBooks(storage))) storage.setItem(ACTIVE, id);
 }
 
 /**

@@ -52,6 +52,8 @@
   display: inline-flex; align-items: center; gap: .35em; min-width: 0; max-width: min(14em, 45vw);
   font-weight: 700; font-size: 1.05em; border-color: transparent; background-color: transparent; padding-inline: .4em;
 }
+/* Gesamtansicht „Alle Liederbücher“: im Dialog nur die Liste, kein Abgleich/Teilen (gehört zu einem Buch) */
+body[data-readonly='all'] #books-dialog .sync-body > :not(#books-section) { display: none !important; }
 .book-select-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .book-caret { flex-shrink: 0; width: .45em; height: .45em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-30%); }.book-select:hover { background-color: var(--hover); }
 /* Handy: Name des Liederbuchs passt neben Neu, Cloud und Menü in die Kopfleiste */

@@ -14,15 +14,23 @@ Mehrere Liederbücher auf einem Gerät. Jedes hat eine eigene lokale Datenbank.
   geteilt (Drive):         { id: 'shared-…', name, dbName, shared, fileId, readOnly?, ownAuth? }
                            readOnly: nur Leserechte; ownAuth: eigene Google-Anmeldung (ab 2.2)
   abonniert (nur lesen):   { id: 'abo-…', name, dbName, abo: { url, publisher, user, password } }
+  alle zusammen:           ALL – keine eigene Datenbank: zeigt die Lieder aller Bücher gemeinsam, nur zum
+                           Ansehen und Suchen (ab 2.14, storage/all-books.js). Steht nicht in listBooks().
 ```
 
-**Benutzt von:** [`app.js`](app.md), [`books-ui.js`](books-ui.md), [`sync-ui.js`](sync-ui.md), [`sync/book-name.js`](sync/book-name.md), [`sync/book-settings.js`](sync/book-settings.md), [`ui/abo.js`](ui/abo.md), [`ui/add-songs.js`](ui/add-songs.md), [`ui/app-state.js`](ui/app-state.md), [`ui/context-menus.js`](ui/context-menus.md), [`ui/files.js`](ui/files.md), [`ui/publish.js`](ui/publish.md), [`ui/selection.js`](ui/selection.md), [`ui/song-actions.js`](ui/song-actions.md)
+**Benutzt von:** [`app.js`](app.md), [`books-ui.js`](books-ui.md), [`sync-ui.js`](sync-ui.md), [`sync/book-name.js`](sync/book-name.md), [`sync/book-settings.js`](sync/book-settings.md), [`ui/abo.js`](ui/abo.md), [`ui/add-songs.js`](ui/add-songs.md), [`ui/all-books.js`](ui/all-books.md), [`ui/app-state.js`](ui/app-state.md), [`ui/context-menus.js`](ui/context-menus.md), [`ui/files.js`](ui/files.md), [`ui/publish.js`](ui/publish.md), [`ui/selection.js`](ui/selection.md), [`ui/song-actions.js`](ui/song-actions.md)
 
 ## Exportiert
 
 ### `PERSONAL`
 
 `= Object.freeze({`
+
+### `ALL`
+
+`= Object.freeze({`
+
+Gesamtansicht „Alle Liederbücher“ (nur, wenn es mehr als ein Liederbuch gibt).
 
 ### `personalBookName(storage = localStorage)`
 
@@ -60,13 +68,17 @@ Entferntes persönliches Liederbuch wieder anlegen (leer; verbunden wird es wie 
 
 Liederbuch mit dieser ID oder null.
 
+### `hasAllBooks(storage = localStorage)`
+
+Gibt es die Gesamtansicht „Alle Liederbücher“? Erst ab zwei Liederbüchern.
+
 ### `activeBook(storage = localStorage)`
 
-Das Liederbuch, das gerade geöffnet ist (sonst das erste der Liste).
+Das Liederbuch, das gerade geöffnet ist (sonst das erste der Liste); ALL für die Gesamtansicht.
 
 ### `setActiveBook(id, storage = localStorage)`
 
-Liederbuch für den nächsten Start merken (nur bekannte IDs).
+Liederbuch für den nächsten Start merken (nur bekannte IDs und ALL).
 
 ### `addSharedBook({ fileId, name, readOnly = false, ownAuth }, storage = localStorage)`
 

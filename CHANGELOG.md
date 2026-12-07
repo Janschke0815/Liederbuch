@@ -8,6 +8,23 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.0 – 07.12.2026 · Alle Liederbücher auf einen Blick
+
+- **Neu: „Alle Liederbücher“** ganz oben in der Liederbuch-Auswahl (sobald es mehr als ein Liederbuch gibt).
+  Die Liste zeigt dann die Lieder aus allen Liederbüchern zusammen – eigene, gemeinsame und abonnierte –,
+  nach Liederbuch gegliedert, mit dem Buchnamen als Überschrift. Andere Sortierungen gehen auch; dann steht
+  der Buchname am Lied.
+- **Suchen in allen Liederbüchern:** Das Suchfeld findet wie gewohnt Titel, Interpret, Tags, Liedtext,
+  Anfangsbuchstaben, Nummern und „Tonart G“ – jetzt über alle Bücher. Am Treffer steht, aus welchem Buch er
+  kommt.
+- Die Gesamtansicht ist zum **Ansehen, Spielen und Drucken**. Bearbeiten geht im eigenen Buch: oben in der
+  Leiste **„In ‚Band' öffnen“** (oder per Rechtsklick bzw. lang drücken) wechselt ins Buch des Liedes und
+  öffnet es dort. Lieder lassen sich von hier auch in „Mein Liederbuch“ kopieren (einzeln oder mit
+  Mehrfachauswahl in jedes eigene Buch).
+- Transposition und Notiz, die du hier änderst, gelten im Buch des Liedes. Setlisten und Abgleich gehören
+  zu den einzelnen Büchern und stehen in der Gesamtansicht nicht zur Verfügung; gezeigt wird der Stand,
+  den jedes Buch auf diesem Gerät zuletzt hatte.
+
 ## 2.13.4 – 06.12.2026 · Notenbild: Liedtext unter den Noten
 
 - Steht unter der Melodie Text, gehört er jetzt auch zu den Noten: Jede Silbe kommt unter ihre Note

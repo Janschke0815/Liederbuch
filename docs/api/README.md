@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-116 Module, 526 exportierte Funktionen, Konstanten und Klassen.
+118 Module, 534 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -35,6 +35,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`ui/abc-tap.js`](ui/abc-tap.md) | Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „Akkorde“ über der Vorschau, Handy: Bearbeiten → „Akkorde“), wie bei „Noten prüfen“ nach dem Bild-Import. |
 | [`ui/abo.js`](ui/abo.md) | Abonnierte Liederbücher: per Einladungslink abonnieren, regelmäßig aktualisieren, beenden. |
 | [`ui/add-songs.js`](ui/add-songs.md) | Neue Lieder anlegen – mit Nachfrage, wenn es Titel und Interpret schon gibt (eingefügter Text, Lesezeichen von Ultimate Guitar, ChordPro-/Textdateien). |
+| [`ui/all-books.js`](ui/all-books.md) | Gesamtansicht „Alle Liederbücher“ (ab 2.14): Leiste über der Liste mit Anzahl und „In … öffnen“, und der Sprung vom Lied in sein eigenes Liederbuch (dort lässt es sich bearbeiten). |
 | [`ui/app-keys.js`](ui/app-keys.md) | Tastenkürzel der Hauptansicht (die des Spielmodus stehen in play-mode.js). |
 | [`ui/app-state.js`](ui/app-state.md) | Gemeinsamer Zustand der Oberfläche: welches Liederbuch, seine Datenbanken und das gerade geöffnete Lied. |
 | [`ui/capo-help.js`](ui/capo-help.md) | Capo-Hilfe: schlägt Capo-Lagen vor, in denen das Lied mit möglichst einfachen Griffen klingt wie bisher. |
@@ -144,6 +145,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 
 | Modul | Inhalt |
 |---|---|
+| [`storage/all-books.js`](storage/all-books.md) | Gesamtansicht „Alle Liederbücher“: ein Speicher, der die Lieder aller Liederbücher zusammen liefert. |
 | [`storage/repository.js`](storage/repository.md) | Lieder verwalten: anlegen, ändern, löschen, suchen, Export/Import. |
 | [`storage/setlists.js`](storage/setlists.md) | Setlisten: geordnete Auswahl von Liedern, z. |
 | [`storage/stores.js`](storage/stores.md) | Speicher-Backends. |

@@ -1,6 +1,7 @@
 // Setlisten in der linken Spalte: Übersicht, Bearbeiten (Reihenfolge, Notiz, eigene
 // Transposition), Spielen und Drucken in Setlisten-Reihenfolge.
 
+import { allBooks } from './ui/app-state.js';
 import { attachContextMenu } from './context-menu.js';
 import { $ } from './ui/dom.js';
 import { prefs } from './prefs.js';
@@ -44,11 +45,11 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
 
   // ---------- Reiter ----------
 
-  function setTab(tab) {
+  function setTab(tab, remember = true) {
     for (const b of document.querySelectorAll('.list-tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
     tabSongs.hidden = tab !== 'songs';
     tabSets.hidden = tab !== 'sets';
-    prefs.set('listTab', tab);
+    if (remember) prefs.set('listTab', tab);
     if (tab === 'sets') render();
   }
   for (const b of document.querySelectorAll('.list-tabs button')) b.onclick = () => setTab(b.dataset.tab);
@@ -511,7 +512,9 @@ export function setupSetlists({ repo, sets, getCurrentId, openSong, play, printS
     render.t = setTimeout(render, 300);
   });
 
-  setTab(prefs.get('listTab') === 'sets' ? 'sets' : 'songs');
+  // Gesamtansicht „Alle Liederbücher“: keine Setlisten (der gemerkte Reiter bleibt für die Bücher)
+  if (allBooks) setTab('songs', false);
+  else setTab(prefs.get('listTab') === 'sets' ? 'sets' : 'songs');
 
   /** Liste neu zeichnen, z. B. wenn ein anderes Lied geöffnet wurde (Markierung). */
   return {

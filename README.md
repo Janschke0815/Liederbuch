@@ -151,7 +151,7 @@ was nützlich und selbsterklärend ist. Alles Weitere schaltet **Einstellungen �
 - **Immer da (auch für Anfänger):** Lieder schreiben, einfügen, ansehen, transponieren, spielen, drucken;
   Liedinfo mit Titel, Interpret, Tonart, Capo, Capo-Hilfe, Tags und Notiz; Bausteine Akkord, Strophe,
   Refrain, Bridge, Hinweis und Hilfe; Speichern-Knopf; „Was kann ich spielen?“, Sortierung, Tag-Leiste;
-  Live-Modus; mehrere Liederbücher; Abgleich über Google Drive oder Dropbox; Teilen zum Mitbearbeiten
+  Live-Modus; mehrere Liederbücher und „Alle Liederbücher“; Abgleich über Google Drive oder Dropbox; Teilen zum Mitbearbeiten
   und nur zum Lesen (Abo); Duplizieren; alle Schalter unter „Anzeigen“; Druck-Einstellungen Papier,
   Spalten, Seitenzahlen.
 - **Nur im Expertenmodus:** Setlisten; Noten (Einstellungen und Baustein); Metronom, Takt, Tempo, Dauer
@@ -786,6 +786,14 @@ die Lieder des geöffneten Buchs übernommen.
 
 - Gewechselt wird oben links in der Kopfleiste; abgeglichen wird immer das **geöffnete** Buch (die
   anderen beim Öffnen).
+- **Alle Liederbücher** (ab 2.14, ganz oben in der Auswahl, sobald es mindestens zwei Bücher gibt): zeigt die
+  Lieder aller Bücher zusammen – nach Liederbuch gegliedert (Sortierung *Liederbuch*, die Gesamtansicht merkt
+  sich ihre eigene Sortierung) oder wie gewohnt sortiert, dann mit dem Buchnamen am Lied. Die **Suche** läuft
+  über alle Bücher. Die Ansicht ist nur zum Ansehen, Spielen, Drucken und Kopieren; **In „Band“ öffnen** (Leiste
+  über der Liste oder Rechtsklick bzw. lang drücken) wechselt ins Buch des Liedes, dort lässt es sich bearbeiten.
+  Transposition und Notiz gelten im Buch des Liedes. Keine Setlisten, kein Abgleich: Gezeigt wird der Stand,
+  den jedes Buch auf diesem Gerät zuletzt hatte. Technik: `storage/all-books.js` (ein Speicher über alle
+  Datenbanken, Lied-IDs mit dem Buch davor) und `ui/all-books.js`.
 - **Rechtsklick** (am Handy: lang drücken) auf ein Buch in der Auswahl zeigt seine Optionen: Öffnen,
   Umbenennen, Entfernen bzw. Verlassen/Abo beenden, beim geöffneten Buch auch die Cloud-Einstellungen.
   Rechtsklick auf den Namen oben öffnet die Optionen des geöffneten Buchs.
@@ -961,7 +969,7 @@ und fasst beim Bauen alles zu wenigen Dateien in `dist/` zusammen. Abhängigkeit
     src/render/     Lied -> HTML (Vorschau, Spielmodus, Druck), Griffbilder, Noten (abc-view.js, abcjs)
     src/print/      Seitenumbruch, Deckblatt, Inhaltsverzeichnis, Druck-CSS, Druckschriften
     src/settings/   Darstellungs-Einstellungen (prüfen, speichern, als CSS-Variablen anwenden)
-    src/storage/    IndexedDB hinter einer Schnittstelle: Lieder, Setlisten
+    src/storage/    IndexedDB hinter einer Schnittstelle: Lieder, Setlisten; all-books.js: alle Bücher zusammen
     src/sync/       Abgleich (sync-engine.js), Google Drive, Dropbox, WebDAV (webdav.js: Lieder <-> Dateien,
                     webdav-client.js: HTTP)
     src/ui/         Hauptansicht, ein Modul pro Aufgabe:
@@ -1080,6 +1088,8 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
 34. ✅ Akkord-Modus mächtiger (2.13): angeklickte Akkorde und Harp-Tabs verschieben (◀ ▶, Pfeiltasten), ziehen
     und mit Entf löschen; Text der Zeile direkt im Akkord-Modus ändern (✎ Text, Doppelklick), Akkorde und Tabs
     bleiben an ihren Buchstaben; neue Zeile darunter, Zeile löschen
-35. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
+35. ✅ Alle Liederbücher (2.14): Gesamtansicht aller Liederbücher in der Auswahl oben, nach Buch gegliedert,
+    Suche über alle Bücher, Lied mit einem Klick im eigenen Buch öffnen; nur zum Ansehen, Spielen, Drucken, Kopieren
+36. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
     zuerst Englisch; Sprache folgt dem Browser und ist unter Einstellungen → App umstellbar. Schrittweise nach
     Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen

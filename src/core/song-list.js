@@ -9,6 +9,7 @@ export const SORT_MODES = {
   played: 'Zuletzt gespielt',
   often: 'Oft gespielt',
   number: 'Nummer',
+  book: 'Liederbuch', // nur in der Gesamtansicht „Alle Liederbücher“
 };
 
 const titleOf = (s) => (s.sortTitle || s.title || '').trim();
@@ -17,7 +18,8 @@ const byTitle = (a, b) => (!titleOf(a) - !titleOf(b)) || collator.compare(titleO
 /**
  * Lieder sortieren (neues Array).
  * @param songs  Liste aus repo.list()
- * @param mode   title | artist | updated | played | number | often
+ * @param mode   title | artist | updated | played | number | often | book (Gesamtansicht: nach Liederbuch,
+ *               darin nach Titel – bookIndex aus storage/all-books.js)
  * @param played Lied-ID -> Zeitpunkt (ISO oder ms) des letzten Spielens
  * @param reverse umgekehrt (Z–A bzw. älteste zuerst); Lieder ohne Titel/Interpret bzw. nie gespielte
  *                bleiben am Ende
@@ -81,6 +83,8 @@ function sortForward(songs, mode, played, counts = {}) {
       const t = (s) => (played[s.id] ? new Date(played[s.id]).getTime() : 0);
       return list.sort((a, b) => t(b) - t(a) || byTitle(a, b));
     }
+    case 'book':
+      return list.sort((a, b) => (a.bookIndex ?? 0) - (b.bookIndex ?? 0) || byTitle(a, b));
     case 'often': {
       const n = (s) => playCount(s.id, counts, played);
       return list.sort((a, b) => n(b) - n(a) || byTitle(a, b));

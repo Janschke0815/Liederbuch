@@ -4,7 +4,7 @@
 import { attachContextMenu } from '../context-menu.js';
 import { loadSettings, saveSettings } from '../settings/settings.js';
 import { myBook } from '../books.js';
-import { readOnly, repo, state } from './app-state.js';
+import { allBooks, readOnly, repo, state } from './app-state.js';
 import { $, isMobile, toast } from './dom.js';
 import { isKnownChord, setKnownChord } from './chord-filter.js';
 import { listEl } from './list.js';
@@ -17,6 +17,7 @@ import { openHarpHelp } from './harp-help.js';
 import { shareSong } from './share.js';
 import { setView } from './view.js';
 import { asExpert } from '../modes.js';
+import { openInBookItem } from './all-books.js';
 
 /** Abo: „In ‚Mein Liederbuch' kopieren“. */
 const copyMineItem = (song) => ({
@@ -33,9 +34,10 @@ attachContextMenu(listEl, '.song-item', async (btn) => {
     return [
       { label: 'Öffnen', icon: 'eye', action: async () => { await openSong(id); if (isMobile()) setView('preview'); } },
       { label: 'Spielen', icon: 'stage', hint: 'Doppelklick', action: () => playSong(id) },
+      openInBookItem(song),
       { label: 'Auswählen', icon: 'select', hint: 'Strg+Klick', expert: true, action: () => startSelection(id) },
       '-',
-      copyMineItem(song),
+      song.bookId !== myBook().id && copyMineItem(song),
       { label: 'Drucken / PDF', icon: 'print', action: () => printSong(song) },
     ];
   }
@@ -124,6 +126,7 @@ attachContextMenu($('.preview-scroll'), '#preview', async (_target, origin) => {
     '-',
     { label: 'Spielen', icon: 'stage', hint: 'F', action: () => playSong() },
     ...(readOnly ? [] : [{ label: 'Bearbeiten', icon: 'edit', action: editSong }]),
+    openInBookItem(current),
     {
       label: 'Anzeigen',
       items: [
@@ -150,8 +153,8 @@ attachContextMenu($('.preview-scroll'), '#preview', async (_target, origin) => {
       ],
     },
     '-',
-    asExpert(await setlistMenu(songsById(current.id))),
-    readOnly && copyMineItem(current),
+    !allBooks && asExpert(await setlistMenu(songsById(current.id))),
+    readOnly && current.bookId !== myBook().id && copyMineItem(current),
     { label: 'Teilen …', icon: 'share', action: shareSong },
     { label: 'Drucken / PDF', icon: 'print', action: () => printSong({ ...current, chordpro: editor.value }) },
   ];

@@ -5,7 +5,7 @@
 
 import { SORT_MODES, sortSongs, sortDirectionLabel, letterOf, listTags, playCount } from '../core/song-list.js';
 import { prefs } from '../prefs.js';
-import { book, repo, state } from './app-state.js';
+import { allBooks, book, repo, state } from './app-state.js';
 import { applyChordFilter, capoFor, chordFilterActive, onChordFilterChange } from './chord-filter.js';
 import { $, $$, el, isMobile } from './dom.js';
 import { selection, selectRange, toggleSelected } from './list-select.js';
@@ -61,8 +61,10 @@ $('#tag-filter').addEventListener('wheel', (e) => {
 
 const sortSelect = $('#sort-select');
 const sortDir = $('#sort-dir');
-sortSelect.replaceChildren(...Object.entries(SORT_MODES).map(([v, l]) => new Option(l, v)));
-sortSelect.value = SORT_MODES[prefs.get('listSort')] ? prefs.get('listSort') : 'title';
+// Gesamtansicht „Alle Liederbücher“: eigene Sortierung (Standard: nach Liederbuch), „Liederbuch“ nur dort
+const sortPref = allBooks ? 'listSortAll' : 'listSort';
+sortSelect.replaceChildren(...Object.entries(SORT_MODES).filter(([v]) => allBooks || v !== 'book').map(([v, l]) => new Option(l, v)));
+sortSelect.value = SORT_MODES[prefs.get(sortPref)] && (allBooks || prefs.get(sortPref) !== 'book') ? prefs.get(sortPref) : 'title';
 /** Knopf für die Richtung: zeigt die aktuelle („A–Z“, „neueste zuerst“), Klick kehrt sie um. */
 function syncSortDir() {
   const reverse = prefs.get('listSortReverse');
@@ -72,7 +74,7 @@ function syncSortDir() {
   sortDir.title = `Umkehren: ${sortDirectionLabel(sortSelect.value, !reverse)}`;
 }
 sortSelect.onchange = () => {
-  prefs.set('listSort', sortSelect.value);
+  prefs.set(sortPref, sortSelect.value);
   syncSortDir();
   refreshList();
 };
@@ -119,6 +121,8 @@ function songButton(s) {
     const n = playCount(s.id, prefs.get('playCount'), prefs.get('playedAt'));
     artist += `${artist ? ' · ' : ''}${n ? `${n}× gespielt` : 'noch nie gespielt'}`;
   }
+  // Gesamtansicht: aus welchem Liederbuch (außer die Liste ist schon nach Büchern gegliedert)
+  if (s.bookName && (search.value || sortSelect.value !== 'book')) artist += `${artist ? ' · ' : ''}${s.bookName}`;
   if (s.number) btn.append(el('span', { className: 'song-item-num', textContent: s.number, title: `Nr. ${s.number}` }));
   btn.append(el('span', { className: 'song-item-text' },
     el('span', { className: 'song-item-title', textContent: s.title || 'Ohne Titel' }),
@@ -138,7 +142,7 @@ function songButton(s) {
 
 function emptyText() {
   if (chordFilterActive()) return 'Kein Lied nur mit diesen Griffen – „auch mit Capo“ probieren oder Griffe ergänzen.';
-  if (search.value) return 'Nichts gefunden.';
+  if (search.value) return allBooks ? 'In keinem Liederbuch gefunden.' : 'Nichts gefunden.';
   return book.shared ? 'Noch keine Lieder – sie erscheinen nach dem Abgleich oder mit „Neues Lied“.' : 'Noch keine Lieder.';
 }
 
@@ -151,12 +155,12 @@ async function render() {
   const items = [];
   let letter = null;
   for (const s of songs) {
-    // Zwischenüberschriften A, B, C … nur bei Sortierung nach Titel oder Interpret
-    if (!search.value && (mode === 'title' || mode === 'artist')) {
-      const l = mode === 'artist' ? (s.artist ? letterOf(s.artist) : '–') : letterOf(s.sortTitle || s.title);
+    // Zwischenüberschriften A, B, C … nur bei Sortierung nach Titel oder Interpret; nach Liederbuch: Buchname
+    if (!search.value && (mode === 'title' || mode === 'artist' || mode === 'book')) {
+      const l = mode === 'book' ? s.bookName || '–' : mode === 'artist' ? (s.artist ? letterOf(s.artist) : '–') : letterOf(s.sortTitle || s.title);
       if (l !== letter) {
         letter = l;
-        items.push(el('li', { className: 'song-letter', textContent: l }));
+        items.push(el('li', { className: 'song-letter' + (mode === 'book' ? ' song-letter-book' : ''), textContent: l }));
       }
     }
     items.push(songButton(s));

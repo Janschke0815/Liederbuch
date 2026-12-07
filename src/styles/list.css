@@ -121,6 +121,14 @@
 .abo-bar.warn .hint { color: #a3600b; }
 .abo-bar .link-btn { font-size: .95em; padding-inline: .3em; }
 
+/* Gesamtansicht „Alle Liederbücher“: Buchname als Zwischenüberschrift, keine Setlisten */
+.song-letter-book { font-size: .8em; letter-spacing: .02em; color: var(--accent); }
+body[data-readonly='all'] .list-tabs { display: none !important; }
+/* Leiste: Text oben, darunter „In ‚Band' öffnen“ (der Buchname kann lang sein) */
+body[data-readonly='all'] .abo-bar { flex-wrap: wrap; row-gap: .15em; }
+body[data-readonly='all'] .abo-bar-text { flex-basis: 100%; }
+body[data-readonly='all'] #abo-home { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: -.3em; }
+
 /* Mehrfachauswahl (ui/selection.js): Kreis vor jedem Lied, Leiste unten */
 .sel-start { min-height: 1.8rem; padding: .15em .35em; color: var(--muted); border-color: transparent; background: transparent; }
 .song-list.selecting .song-item { position: relative; padding-left: 2.5em; }

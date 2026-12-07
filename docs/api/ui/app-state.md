@@ -18,8 +18,8 @@ Ereignisse, auf die sich Module anmelden können (auf window, wenn nicht anders 
   'remote-name' (BookNameStore)  Buch auf einem anderen Gerät umbenannt                 sync/book-name.js
 ```
 
-**Benutzt:** [`books.js`](../books.md), [`storage/repository.js`](../storage/repository.md), [`storage/setlists.js`](../storage/setlists.md), [`storage/stores.js`](../storage/stores.md)  
-**Benutzt von:** [`app.js`](../app.md), [`live-ui.js`](../live-ui.md), [`print-ui.js`](../print-ui.md), [`ui/abc-tap.js`](abc-tap.md), [`ui/abo.js`](abo.md), [`ui/add-songs.js`](add-songs.md), [`ui/app-keys.js`](app-keys.md), [`ui/capo-help.js`](capo-help.md), [`ui/chord-tap.js`](chord-tap.md), [`ui/context-menus.js`](context-menus.md), [`ui/files.js`](files.md), [`ui/harp-from-notes.js`](harp-from-notes.md), [`ui/harp-help.js`](harp-help.md), [`ui/list.js`](list.md), [`ui/notes-import.js`](notes-import.md), [`ui/paste.js`](paste.md), [`ui/publish.js`](publish.md), [`ui/selection.js`](selection.md), [`ui/share-with.js`](share-with.md), [`ui/share.js`](share.md), [`ui/snippets.js`](snippets.md), [`ui/song-actions.js`](song-actions.md), [`ui/song.js`](song.md), [`ui/trash.js`](trash.md)
+**Benutzt:** [`books.js`](../books.md), [`storage/all-books.js`](../storage/all-books.md), [`storage/repository.js`](../storage/repository.md), [`storage/setlists.js`](../storage/setlists.md), [`storage/stores.js`](../storage/stores.md)  
+**Benutzt von:** [`app.js`](../app.md), [`live-ui.js`](../live-ui.md), [`print-ui.js`](../print-ui.md), [`setlist-ui.js`](../setlist-ui.md), [`ui/abc-tap.js`](abc-tap.md), [`ui/abo.js`](abo.md), [`ui/add-songs.js`](add-songs.md), [`ui/all-books.js`](all-books.md), [`ui/app-keys.js`](app-keys.md), [`ui/capo-help.js`](capo-help.md), [`ui/chord-tap.js`](chord-tap.md), [`ui/context-menus.js`](context-menus.md), [`ui/files.js`](files.md), [`ui/harp-from-notes.js`](harp-from-notes.md), [`ui/harp-help.js`](harp-help.md), [`ui/list.js`](list.md), [`ui/notes-import.js`](notes-import.md), [`ui/paste.js`](paste.md), [`ui/publish.js`](publish.md), [`ui/selection.js`](selection.md), [`ui/share-with.js`](share-with.md), [`ui/share.js`](share.md), [`ui/snippets.js`](snippets.md), [`ui/song-actions.js`](song-actions.md), [`ui/song.js`](song.md), [`ui/trash.js`](trash.md)
 
 ## Exportiert
 
@@ -27,22 +27,28 @@ Ereignisse, auf die sich Module anmelden können (auf window, wenn nicht anders 
 
 `= activeBook()`
 
-Persönliches oder gemeinsames Liederbuch.
+Persönliches, eigenes, gemeinsames oder abonniertes Liederbuch – oder ALL („Alle Liederbücher“).
+
+### `allBooks`
+
+`= Boolean(book.all)`
+
+Gesamtansicht: Lieder aller Bücher zusammen, nur zum Lesen; Setlisten gibt es dort nicht.
 
 ### `repo`
 
-`= new SongRepository(await openIdbStore(book.dbName))`
+`= new SongRepository(allBooks ? await openAllBooksStore(listBooks()) : await openIdbStore(bo`
 
 ### `sets`
 
-`= new SetlistRepository(await openIdbStore(book.dbName, 'setlists'))`
+`= new SetlistRepository(allBooks ? createMemoryStore() : await openIdbStore(book.dbName, 'se`
 
 ### `readOnly`
 
-`= Boolean(book.abo \|\| book.readOnly)`
+`= Boolean(book.abo \|\| book.readOnly \|\| book.all)`
 
-Nur lesen (Text ändern, anlegen, löschen gesperrt): abonniertes Liederbuch oder ein in Google Drive
-geteiltes Liederbuch, für das man nur Leserechte hat.
+Nur lesen (Text ändern, anlegen, löschen gesperrt): abonniertes Liederbuch, ein in Google Drive
+geteiltes Liederbuch, für das man nur Leserechte hat, oder die Gesamtansicht „Alle Liederbücher“.
 
 ### `state`
 

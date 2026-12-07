@@ -13,6 +13,7 @@
 //   ui/add-songs.js     Anlegen mit Nachfrage bei doppelten Liedern
 //   ui/files.js         Dateien öffnen, ZIP-Sicherung
 //   ui/abo.js, ui/publish.js   Liederbuch abonnieren bzw. für eine Gruppe veröffentlichen
+//   ui/all-books.js     Gesamtansicht „Alle Liederbücher“ (Leiste, Lied im eigenen Buch öffnen)
 //   ui/trash.js, share.js, capo-help.js, harp-help.js, context-menus.js
 //   ui/app-keys.js, ui/shortcuts.js   Tastenkürzel
 //   ui/modes-ui.js      Expertenmodus und Mundharmonika an/aus (Logik: modes.js, core/modes.js)
@@ -22,6 +23,7 @@ import { bookKey, listBooks, PERSONAL } from './books.js';
 import { prefs } from './prefs.js';
 import { SAMPLE_SONG } from './sample.js';
 import { slimSetlist } from './storage/setlists.js';
+import { splitAllBooksId } from './storage/all-books.js';
 import { versionLabel } from './version.js';
 import { setupPlayMode } from './play-mode.js';
 import { setupPrint } from './print-ui.js';
@@ -37,6 +39,7 @@ import { setView } from './ui/view.js';
 import { checkBookmarkHash, openImport } from './ui/paste.js';
 import { leaveAbo, openSubscribe, refreshAbo, startAbo } from './ui/abo.js';
 import './ui/publish.js';
+import './ui/all-books.js';
 import { newSong, playSong } from './ui/song-actions.js';
 import './ui/snippets.js';
 import './ui/notes-import.js';
@@ -159,8 +162,12 @@ async function start() {
     prefs.remove('draft');
     songs = await repo.list();
   }
+  // zuletzt geöffnetes Lied – auch beim Wechsel zwischen einem Buch und „Alle Liederbücher“ (dort hat es
+  // das Buch vor der ID, storage/all-books.js)
   const last = prefs.get('lastSong');
-  await openSong(songs.some((s) => s.id === last) ? last : songs[0]?.id);
+  const plain = splitAllBooksId(last)?.songId || last;
+  const again = songs.find((s) => s.id === last) || songs.find((s) => (splitAllBooksId(s.id)?.songId || s.id) === plain);
+  await openSong((again || songs[0])?.id);
   setTimeout(remindBackup, 8000); // nicht gleich beim Öffnen dazwischenreden
 }
 

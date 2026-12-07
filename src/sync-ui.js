@@ -240,6 +240,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
         : `Die ${dbx ? 'Dropbox' : 'Google'}-Anmeldung${account ? ` (${account})` : ''} ist abgelaufen. „Neu anmelden“ tippen – deine Lieder bleiben erhalten.`;
     } else if (state === 'error') text = engine.error?.message || '';
     else if (book.abo) text = 'Abonniertes Liederbuch – wird über das Abo aktualisiert, nicht über die Cloud.';
+    else if (book.all) text = 'Alle Liederbücher zusammen – abgeglichen wird jedes Buch, wenn es geöffnet ist.';
     else if (book.readOnly) text = 'Gemeinsames Liederbuch, nur lesen – mit Google anmelden, um den neuesten Stand zu holen.';
     else if (book.shared) text = 'Dieses gemeinsame Liederbuch braucht die Verbindung zu Google Drive.';
     else if (dav) text = 'Adresse und Zugangsdaten eintragen, dann „Verbinden“.';
