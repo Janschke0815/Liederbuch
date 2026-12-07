@@ -94,6 +94,12 @@ export async function listedSongs() {
   const all = await repo.list({ query: search.value, tag: activeTag });
   const songs = applyChordFilter(all);
   beforeChordFilter = all.length;
+  // Ähnlich geschriebene Treffer (Tippfehler) stehen am Ende – die Stelle nach dem Griff-Filter merken
+  if (all.fuzzyFrom !== undefined) {
+    const fuzzy = new Set(all.slice(all.fuzzyFrom));
+    const at = songs.findIndex((s) => fuzzy.has(s));
+    if (at >= 0) songs.fuzzyFrom = at;
+  }
   return search.value ? songs : sortSongs(songs, sortSelect.value, prefs.get('playedAt'), prefs.get('listSortReverse'), prefs.get('playCount'));
 }
 
@@ -154,7 +160,10 @@ async function render() {
   const mode = sortSelect.value;
   const items = [];
   let letter = null;
-  for (const s of songs) {
+  for (const [i, s] of songs.entries()) {
+    if (i === songs.fuzzyFrom) {
+      items.push(el('li', { className: 'song-letter song-letter-fuzzy', textContent: i ? 'Ähnlich geschrieben' : 'Ähnlich geschrieben – meintest du …?' }));
+    }
     // Zwischenüberschriften A, B, C … nur bei Sortierung nach Titel oder Interpret; nach Liederbuch: Buchname
     if (!search.value && (mode === 'title' || mode === 'artist' || mode === 'book')) {
       const l = mode === 'book' ? s.bookName || '–' : mode === 'artist' ? (s.artist ? letterOf(s.artist) : '–') : letterOf(s.sortTitle || s.title);

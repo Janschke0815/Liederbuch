@@ -9,6 +9,7 @@
 //   createdAt, updatedAt, deletedAt    – ISO-Zeitstempel; deletedAt = gelöscht (für späteren Sync)
 // }
 
+import { fuzzyScore, fuzzyWords } from '../core/fuzzy.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { collator, foldText } from '../core/text.js';
 import { playedKey, sameKey, splitKeyQuery, writtenKey } from '../core/song-key.js';
@@ -19,6 +20,8 @@ export const EXPORT_VERSION = 2; // 2: zusätzlich Papierkorb (trash); Setlisten
 
 /** Für die Suche vereinfachen (siehe core/text.js) – alter Name, bleibt für bestehende Aufrufer. */
 export const normalize = foldText;
+
+const fuzzyOf = (t) => (t.words ??= fuzzyWords(`${t.head} ${t.first}`));
 
 /**
  * Titel, Interpret, Sortiertitel, Tags, Liednummer und Tonart aus dem ChordPro-Text ableiten (für Liste und Suche).
@@ -166,9 +169,12 @@ export class SongRepository extends EventTarget {
     let t = this.#search.get(s);
     if (!t) {
       const title = normalize(s.title);
+      const first = normalize(firstLine(s.chordpro));
       t = {
         head: normalize(`${s.title} ${s.artist} ${s.tags.join(' ')}`),
-        abbrev: [initials(title), initials(normalize(firstLine(s.chordpro)))],
+        first,
+        abbrev: [initials(title), initials(first)],
+        words: null, // Wörter für die fehlertolerante Suche, erst bei Bedarf
         body: null, // Liedtext erst bei Bedarf (nur wenn Titel usw. nicht passen)
       };
       this.#search.set(s, t);
@@ -225,6 +231,9 @@ export class SongRepository extends EventTarget {
   /**
    * Alle Lieder alphabetisch; optional gefiltert (Titel/Interpret, sonst Liedtext).
    * „Tonart G“ in der Suche filtert nach der Tonart, wie gespielt (mit gespeicherter Transposition).
+   * Passt kein Titel, Interpret oder Tag, kommen ähnlich geschriebene dazu (Tippfehler, core/fuzzy.js) –
+   * sie stehen am Ende, ab der Stelle fuzzyFrom des Ergebnisses.
+   * @returns {Promise<object[] & {fuzzyFrom?: number}>}
    */
   async list({ query = '', tag = '' } = {}) {
     let songs = await this.#live();
@@ -252,7 +261,20 @@ export class SongRepository extends EventTarget {
       else if (abbrev && t.abbrev.some((a) => a.startsWith(q))) short.push(s);
       else if (matches((t.body ??= normalize(lyricsText(s.chordpro))))) body.push(s);
     }
-    return [...exact, ...SongRepository.sort(head), ...SongRepository.sort(short), ...SongRepository.sort(body)];
+    const result = [...exact, ...SongRepository.sort(head), ...SongRepository.sort(short), ...SongRepository.sort(body)];
+    if (exact.length || head.length || short.length) return result;
+    // Tippfehler: ähnlich geschriebene Titel, Interpreten, Tags und erste Zeilen, die besten zuerst
+    const found = new Set(body);
+    const fuzzy = [];
+    for (const s of songs) {
+      if (found.has(s)) continue;
+      const score = fuzzyScore(words, fuzzyOf(this.#searchText(s)));
+      if (score !== null) fuzzy.push({ s, score });
+    }
+    if (!fuzzy.length) return result;
+    const order = new Map(SongRepository.sort(fuzzy.map((f) => f.s)).map((s, i) => [s, i]));
+    fuzzy.sort((a, b) => a.score - b.score || order.get(a.s) - order.get(b.s));
+    return Object.assign([...result, ...fuzzy.map((f) => f.s)], { fuzzyFrom: result.length });
   }
 
   /**

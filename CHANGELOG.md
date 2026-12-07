@@ -8,6 +8,15 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.2 – 07.12.2026 · Suche verzeiht Tippfehler
+
+- Die **Suche findet Lieder auch, wenn sie falsch geschrieben sind**: „Amazng Grase“ findet
+  *Amazing Grace*, „Bohemien Rapsody“ *Bohemian Rhapsody*, „Leonhard Coen“ die Lieder von Leonard Cohen.
+  Gesucht wird in Titel, Interpret, Tags und der ersten Liedzeile.
+- Solche Treffer stehen in der Liste unter **„Ähnlich geschrieben“** – nur, wenn die genaue Suche
+  bei Titel, Interpret und Tags nichts findet. Kurze Wörter (bis 3 Buchstaben) müssen stimmen.
+- Gilt auch in der Gesamtansicht aller Liederbücher und beim Hinzufügen zu einer Setliste.
+
 ## 2.14.1 – 07.12.2026 · Lesezeichen öffnet die installierte App
 
 - Das Lesezeichen **„Ins Liederbuch“** kann am PC (Chrome, Edge) jetzt die **installierte App**

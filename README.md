@@ -121,6 +121,10 @@ und fällt nur offline oder bei sehr langsamem Netz (> 3,5 s) auf den Cache zur�
   take me home*). **„Tonart G“** zeigt alle Lieder in G (wie gespielt, also mit gespeicherter Transposition;
   ohne Angabe zählt der erste Akkord) – praktisch, um Lieder für eine Mundharmonika zu finden. Beim Tippen von
   „Ton…“ schlägt das Feld die vorhandenen Tonarten vor; weitere Wörter suchen darin weiter („Tonart G Beatles“).
+  **Tippfehler** stören nicht: Passt kein Titel, Interpret oder Tag genau, zeigt die Liste darunter
+  „Ähnlich geschrieben“ – „Amazng Grase“ findet *Amazing Grace*, „Leonhard Coen“ *Hallelujah*. Je Wort
+  sind ein (ab 8 Buchstaben zwei) Fehler erlaubt, Wörter bis 3 Buchstaben müssen stimmen
+  (`src/core/fuzzy.js`).
 - **Doppelte Lieder**: Beim Einfügen, über das Lesezeichen und beim Öffnen von Dateien fragt die App
   nach, wenn es Titel und Interpret schon gibt – überspringen, vorhandenes ersetzen oder als Kopie anlegen.
 - **ZIP öffnen** zeigt danach, welche Lieder und Setlisten geändert oder neu angelegt wurden.
