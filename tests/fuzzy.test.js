@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { editDistance, fuzzyScore, fuzzyWords, tolerance, wordDistance } from '../src/core/fuzzy.js';
+import { DeepMatcher, editDistance, fuzzyScore, fuzzyWords, phonetic, tolerance, withPairs, wordDistance } from '../src/core/fuzzy.js';
 import { SongRepository } from '../src/storage/repository.js';
 import { createMemoryStore } from '../src/storage/stores.js';
 import { foldText } from '../src/core/text.js';
@@ -55,5 +55,46 @@ describe('Suche mit Tippfehlern: Liederliste', () => {
 
   it('ganz anderes Wort findet nichts', async () => {
     expect((await (await make()).list({ query: 'Wonderwall' })).length).toBe(0);
+  });
+});
+
+describe('Gründliche Suche (Enter)', () => {
+  it('Klang: verschieden geschrieben, gleich gesprochen', () => {
+    expect(phonetic('rhapsody')).toBe(phonetic('rapsodie'));
+    expect(phonetic('phantom')).toBe(phonetic('fantom'));
+    expect(phonetic('walzer')).toBe(phonetic('valser'));
+    expect(phonetic('halleluja')).toBe(phonetic('hallelujah'));
+  });
+
+  it('mehr Tippfehler, fehlendes Leerzeichen, ein fehlendes Wort bei drei Suchwörtern', () => {
+    const song = { head: withPairs(fuzzyWords('country roads john denver')), body: fuzzyWords('almost heaven west virginia') };
+    expect(new DeepMatcher(['cuntri', 'rods']).score(song) !== null).toBe(true);
+    expect(new DeepMatcher(['countryroads']).score(song)).toBe(0);
+    expect(new DeepMatcher(['west', 'virginya', 'beatles']).score(song) !== null).toBe(true);
+    expect(new DeepMatcher(['beatles', 'yesterday']).score(song)).toBe(null);
+  });
+
+  const make = async () => {
+    const repo = new SongRepository(createMemoryStore());
+    await repo.create('{title: Bohemian Rhapsody}\n{artist: Queen}\nIs this the real life');
+    await repo.create('{title: Country Roads}\n{artist: John Denver}\nAlmost heaven, West Virginia');
+    await repo.create('{title: Kein schöner Land}\nKein schöner Land in dieser Zeit');
+    return repo;
+  };
+
+  it('findet, was die schnelle Suche nicht findet', async () => {
+    const repo = await make();
+    expect((await repo.list({ query: 'Bohemmien Rapsodie Kween' })).length).toBe(0);
+    const r = await repo.list({ query: 'Bohemmien Rapsodie Kween', deep: true });
+    expect(r[0].title).toBe('Bohemian Rhapsody');
+    expect([r.fuzzyFrom, r.deep]).toEqual([0, true]);
+    expect((await repo.list({ query: 'westvirginia', deep: true }))[0].title).toBe('Country Roads');
+    expect((await repo.list({ query: 'diser zeid', deep: true }))[0].title).toBe('Kein schöner Land');
+  });
+
+  it('genaue Treffer bleiben, wie sie sind', async () => {
+    const r = await (await make()).list({ query: 'Queen', deep: true });
+    expect(r.map((s) => s.title)).toEqual(['Bohemian Rhapsody']);
+    expect(r.deep).toBe(undefined);
   });
 });

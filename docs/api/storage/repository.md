@@ -109,14 +109,20 @@ Lieder nach Sortiertitel, dann Interpret sortieren (ändert das Array).
 
 Alle verwendeten Tonarten (wie gespielt, also mit gespeicherter Transposition) mit Anzahl.
 
-#### `async list({ query = '', tag = '' } = {})`
+#### `async list({ query = '', tag = '', deep = false } = {})`
 
 Alle Lieder alphabetisch; optional gefiltert (Titel/Interpret, sonst Liedtext).
 „Tonart G“ in der Suche filtert nach der Tonart, wie gespielt (mit gespeicherter Transposition).
 Passt kein Titel, Interpret oder Tag, kommen ähnlich geschriebene dazu (Tippfehler, core/fuzzy.js) –
 sie stehen am Ende, ab der Stelle fuzzyFrom des Ergebnisses.
+deep (Enter im Suchfeld): gründlicher – mehr Tippfehler, nach Klang, im ganzen Liedtext; höchstens 50,
+die besten zuerst (Ergebnis mit deep: true).
 
-**Rückgabe:** `Promise<object[] & {fuzzyFrom?: number}>`
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `[opts]` | `{query?: string, tag?: string, deep?: boolean}` |  |
+
+**Rückgabe:** `Promise<object[] & {fuzzyFrom?: number, deep?: boolean}>`
 
 #### `async get(id)`
 

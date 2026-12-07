@@ -125,6 +125,10 @@ und fällt nur offline oder bei sehr langsamem Netz (> 3,5 s) auf den Cache zur�
   „Ähnlich geschrieben“ – „Amazng Grase“ findet *Amazing Grace*, „Leonhard Coen“ *Hallelujah*. Je Wort
   sind ein (ab 8 Buchstaben zwei) Fehler erlaubt, Wörter bis 3 Buchstaben müssen stimmen
   (`src/core/fuzzy.js`).
+  Findet auch das nichts, sucht **Enter** (oder „Gründlicher suchen“ unter der Liste) noch gründlicher:
+  mehr Tippfehler, Vergleich **nach Klang** („Rapsodie“ = *Rhapsody*, „Valser“ = *Walzer*), im **ganzen
+  Liedtext**, fehlende Leerzeichen („westvirginia“), und bei drei und mehr Wörtern darf eines ganz falsch
+  sein. Das darf einen Moment dauern; das nächste Enter öffnet den besten Treffer.
 - **Doppelte Lieder**: Beim Einfügen, über das Lesezeichen und beim Öffnen von Dateien fragt die App
   nach, wenn es Titel und Interpret schon gibt – überspringen, vorhandenes ersetzen oder als Kopie anlegen.
 - **ZIP öffnen** zeigt danach, welche Lieder und Setlisten geändert oder neu angelegt wurden.

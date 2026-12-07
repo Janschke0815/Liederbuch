@@ -88,10 +88,13 @@ syncSortDir();
 // ---------- Liste ----------
 
 let beforeChordFilter = 0; // Anzahl vor dem Griff-Filter – für „Gefiltert: 12 von 40“ über der Liste
+let deepFor = ''; // gründlich gesucht (Enter) nach diesem Suchtext
+const deepActive = () => Boolean(deepFor) && deepFor === search.value;
+let lastShown = { count: 0, fuzzyFrom: undefined }; // was die Liste gerade zeigt (für Enter)
 
 /** Lieder in der Reihenfolge der Liste (Suche, Tag, Griff-Filter, Sortierung) – auch fürs Blättern im Spielmodus. */
 export async function listedSongs() {
-  const all = await repo.list({ query: search.value, tag: activeTag });
+  const all = await repo.list({ query: search.value, tag: activeTag, deep: deepActive() });
   const songs = applyChordFilter(all);
   beforeChordFilter = all.length;
   // Ähnlich geschriebene Treffer (Tippfehler) stehen am Ende – die Stelle nach dem Griff-Filter merken
@@ -100,6 +103,7 @@ export async function listedSongs() {
     const at = songs.findIndex((s) => fuzzy.has(s));
     if (at >= 0) songs.fuzzyFrom = at;
   }
+  songs.deep = all.deep;
   return search.value ? songs : sortSongs(songs, sortSelect.value, prefs.get('playedAt'), prefs.get('listSortReverse'), prefs.get('playCount'));
 }
 
@@ -148,6 +152,7 @@ function songButton(s) {
 
 function emptyText() {
   if (chordFilterActive()) return 'Kein Lied nur mit diesen Griffen – „auch mit Capo“ probieren oder Griffe ergänzen.';
+  if (search.value && deepActive()) return 'Auch gründlich gesucht – nichts gefunden.';
   if (search.value) return allBooks ? 'In keinem Liederbuch gefunden.' : 'Nichts gefunden.';
   return book.shared ? 'Noch keine Lieder – sie erscheinen nach dem Abgleich oder mit „Neues Lied“.' : 'Noch keine Lieder.';
 }
@@ -162,7 +167,8 @@ async function render() {
   let letter = null;
   for (const [i, s] of songs.entries()) {
     if (i === songs.fuzzyFrom) {
-      items.push(el('li', { className: 'song-letter song-letter-fuzzy', textContent: i ? 'Ähnlich geschrieben' : 'Ähnlich geschrieben – meintest du …?' }));
+      const label = songs.deep ? 'Gründlich gesucht – meintest du …?' : i ? 'Ähnlich geschrieben' : 'Ähnlich geschrieben – meintest du …?';
+      items.push(el('li', { className: 'song-letter song-letter-fuzzy', textContent: label }));
     }
     // Zwischenüberschriften A, B, C … nur bei Sortierung nach Titel oder Interpret; nach Liederbuch: Buchname
     if (!search.value && (mode === 'title' || mode === 'artist' || mode === 'book')) {
@@ -175,6 +181,13 @@ async function render() {
     items.push(songButton(s));
   }
   if (!songs.length) items.push(el('li', { className: 'list-empty', textContent: emptyText() }));
+  // Nichts Genaues gefunden: gründlicher suchen (auch per Enter)
+  if (search.value.trim() && !songs.deep && (!songs.length || songs.fuzzyFrom === 0)) {
+    const btn = el('button', { type: 'button', className: 'link-btn deep-search', textContent: '🔍 Gründlicher suchen (Enter) – mehr Tippfehler, nach Klang, im ganzen Liedtext' });
+    btn.onclick = deepSearch;
+    items.push(el('li', { className: 'list-deep' }, btn));
+  }
+  lastShown = { count: songs.length, fuzzyFrom: songs.fuzzyFrom, deep: songs.deep };
   listEl.replaceChildren(...items);
   const filtered = search.value || activeTag || chordFilterActive();
   $('#song-count').textContent = filtered ? `${songs.length} Treffer` : `${songs.length} ${songs.length === 1 ? 'Lied' : 'Lieder'}`;
@@ -300,6 +313,15 @@ listEl.addEventListener('keydown', (e) => {
   next.click();
 });
 
+/** Gründliche Suche (Enter): darf einen Moment dauern – solange steht „Suche gründlich …“ unten. */
+async function deepSearch() {
+  clearTimeout(searchTimer);
+  deepFor = search.value;
+  $('#song-count').textContent = 'Suche gründlich …';
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r))); // Hinweis erst zeichnen
+  await refreshList();
+}
+
 let searchTimer;
 search.addEventListener('input', () => {
   clearTimeout(searchTimer);
@@ -334,7 +356,9 @@ search.addEventListener('keydown', (e) => {
     e.preventDefault();
     $('.song-item', listEl)?.focus();
   } else if (e.key === 'Enter') {
-    $('.song-item', listEl)?.click();
+    // Nur Ähnliches oder nichts gefunden: erst gründlich suchen, beim nächsten Enter das beste Lied öffnen
+    if (search.value.trim() && !deepActive() && (!lastShown.count || lastShown.fuzzyFrom === 0)) deepSearch();
+    else $('.song-item', listEl)?.click();
   } else if (e.key === 'Escape' && search.value) {
     clearSearch();
   }

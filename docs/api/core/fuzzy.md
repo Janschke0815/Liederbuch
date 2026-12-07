@@ -36,3 +36,34 @@ Passt die Suche ungefähr zu diesen Wörtern? Jedes Suchwort muss in der Nähe e
 ### `fuzzyWords(text)`
 
 Text in Wörter für fuzzyScore zerlegen (Text schon vereinfacht).
+
+### `deepTolerance(length)`
+
+Erlaubte Tippfehler je Wortlänge in der gründlichen Suche.
+
+### `phonetic(word)`
+
+Wort nach Klang vereinfacht (deutsch und englisch grob): „Rhapsody“ und „Rapsodie“, „Phantom“ und
+„Fantom“, „Walzer“ und „Valser“ werden gleich. Wort schon mit foldText vereinfacht.
+
+### `withPairs(words)`
+
+Wörter eines Liedkopfs (Titel, Interpret …) plus je zwei zusammengeschrieben („countryroads“).
+
+### `class DeepMatcher`
+
+Vergleicht die Suchwörter der gründlichen Suche mit Liedern; merkt sich jeden Wortvergleich.
+
+#### `new DeepMatcher(queryWords)`
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `queryWords` | `string[]` | vereinfachte Suchwörter |
+
+#### `score({ head, body })`
+
+Wie gut passt ein Lied? Kleiner = besser, null = gar nicht.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `song` | `{head: string[], body: string[]}` | head: Titel, Interpret, Tags, erste Zeile (mit withPairs); body: Liedtext |

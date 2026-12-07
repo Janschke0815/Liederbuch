@@ -8,6 +8,16 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.3 – 07.12.2026 · Gründliche Suche mit Enter
+
+- Findet die Suche nichts oder nur Ähnliches, sucht **Enter** (oder „🔍 Gründlicher suchen“ unter der
+  Liste) **gründlich**: mehr Tippfehler je Wort, Vergleich **nach Klang** („Bohemmien Rapsodie Kween“ findet
+  *Bohemian Rhapsody*, „Ameising Gräis“ *Amazing Grace*), im **ganzen Liedtext**, auch ohne Leerzeichen
+  („westvirginia“). Bei drei und mehr Suchwörtern darf eines ganz falsch sein.
+- Die besten Treffer stehen oben unter „Gründlich gesucht – meintest du …?“; das nächste Enter öffnet
+  den ersten. Bei sehr vielen Liedern kann die gründliche Suche beim ersten Mal ein, zwei Sekunden dauern.
+- Werden genaue Treffer gefunden, öffnet Enter wie bisher sofort das erste Lied.
+
 ## 2.14.2 – 07.12.2026 · Suche verzeiht Tippfehler
 
 - Die **Suche findet Lieder auch, wenn sie falsch geschrieben sind**: „Amazng Grase“ findet

@@ -9,7 +9,7 @@
 //   createdAt, updatedAt, deletedAt    – ISO-Zeitstempel; deletedAt = gelöscht (für späteren Sync)
 // }
 
-import { fuzzyScore, fuzzyWords } from '../core/fuzzy.js';
+import { DeepMatcher, fuzzyScore, fuzzyWords, withPairs } from '../core/fuzzy.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { collator, foldText } from '../core/text.js';
 import { playedKey, sameKey, splitKeyQuery, writtenKey } from '../core/song-key.js';
@@ -164,6 +164,27 @@ export class SongRepository extends EventTarget {
     return songs;
   }
 
+  /** Gründliche Suche (core/fuzzy.js, DeepMatcher) über alle Lieder, die noch nicht gefunden sind. */
+  #deepSearch(songs, words, result, found) {
+    const matcher = new DeepMatcher(words);
+    const hits = [];
+    for (const s of songs) {
+      if (found.has(s)) continue;
+      const t = this.#searchText(s);
+      t.deep ??= {
+        head: withPairs(fuzzyWords(`${t.head} ${t.first}`)),
+        body: fuzzyWords((t.body ??= normalize(lyricsText(s.chordpro)))),
+      };
+      const score = matcher.score(t.deep);
+      if (score !== null) hits.push({ s, score });
+    }
+    const order = new Map(SongRepository.sort(hits.map((h) => h.s)).map((s, i) => [s, i]));
+    hits.sort((a, b) => a.score - b.score || order.get(a.s) - order.get(b.s));
+    // nur, was fast so gut passt wie der beste Treffer – sonst stehen viele Zufallstreffer darunter
+    const good = hits.filter((h) => h.score <= hits[0].score + 1.5).slice(0, 50);
+    return Object.assign([...result, ...good.map((h) => h.s)], { fuzzyFrom: result.length, deep: true });
+  }
+
   /** Suchtext eines Liedes (vereinfacht), einmal berechnet und gemerkt. */
   #searchText(s) {
     let t = this.#search.get(s);
@@ -233,9 +254,12 @@ export class SongRepository extends EventTarget {
    * „Tonart G“ in der Suche filtert nach der Tonart, wie gespielt (mit gespeicherter Transposition).
    * Passt kein Titel, Interpret oder Tag, kommen ähnlich geschriebene dazu (Tippfehler, core/fuzzy.js) –
    * sie stehen am Ende, ab der Stelle fuzzyFrom des Ergebnisses.
-   * @returns {Promise<object[] & {fuzzyFrom?: number}>}
+   * deep (Enter im Suchfeld): gründlicher – mehr Tippfehler, nach Klang, im ganzen Liedtext; höchstens 50,
+   * die besten zuerst (Ergebnis mit deep: true).
+   * @param {{query?: string, tag?: string, deep?: boolean}} [opts]
+   * @returns {Promise<object[] & {fuzzyFrom?: number, deep?: boolean}>}
    */
-  async list({ query = '', tag = '' } = {}) {
+  async list({ query = '', tag = '', deep = false } = {}) {
     let songs = await this.#live();
     if (tag) songs = songs.filter((s) => s.tags.includes(tag));
     const byKey = splitKeyQuery(query);
@@ -263,6 +287,7 @@ export class SongRepository extends EventTarget {
     }
     const result = [...exact, ...SongRepository.sort(head), ...SongRepository.sort(short), ...SongRepository.sort(body)];
     if (exact.length || head.length || short.length) return result;
+    if (deep) return this.#deepSearch(songs, words, result, new Set(body));
     // Tippfehler: ähnlich geschriebene Titel, Interpreten, Tags und erste Zeilen, die besten zuerst
     const found = new Set(body);
     const fuzzy = [];

@@ -43,4 +43,5 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `songButton(s)`
 - `emptyText()`
 - `async render()`
+- `async deepSearch()` – Gründliche Suche (Enter): darf einen Moment dauern – solange steht „Suche gründlich …“ unten.
 - `async suggestKeys()`

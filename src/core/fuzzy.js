@@ -97,3 +97,94 @@ export function fuzzyScore(queryWords, words) {
 
 /** Text in Wörter für fuzzyScore zerlegen (Text schon vereinfacht). */
 export const fuzzyWords = (text) => [...new Set(String(text).split(/[^a-z0-9]+/).filter(Boolean))];
+
+// ---------- Gründliche Suche (Enter im Suchfeld) ----------
+// Darf länger dauern: mehr Tippfehler, Vergleich nach Klang, ganzer Liedtext, fehlende Leerzeichen,
+// bei drei und mehr Suchwörtern darf eins ganz fehlen.
+
+/** Erlaubte Tippfehler je Wortlänge in der gründlichen Suche. */
+export function deepTolerance(length) {
+  return length < 3 ? 0 : length < 5 ? 1 : length < 8 ? 2 : 3;
+}
+
+const phoneticCache = new Map();
+
+/**
+ * Wort nach Klang vereinfacht (deutsch und englisch grob): „Rhapsody“ und „Rapsodie“, „Phantom“ und
+ * „Fantom“, „Walzer“ und „Valser“ werden gleich. Wort schon mit foldText vereinfacht.
+ */
+export function phonetic(word) {
+  let p = phoneticCache.get(word);
+  if (p !== undefined) return p;
+  p = word
+    .replace(/sch/g, 's').replace(/ph/g, 'f').replace(/th/g, 't').replace(/ck/g, 'k').replace(/qu/g, 'kw')
+    .replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/x/g, 'ks').replace(/z/g, 's')
+    .replace(/[wv]/g, 'f').replace(/ie|ee|y/g, 'i').replace(/ou|oo/g, 'u').replace(/e[iy]|a[iy]/g, 'ai')
+    .replace(/dt\b|d\b/g, 't').replace(/(?<=.)h/g, '')
+    .replace(/(.)\1+/g, '$1');
+  if (phoneticCache.size > 50000) phoneticCache.clear();
+  phoneticCache.set(word, p);
+  return p;
+}
+
+/** Wörter eines Liedkopfs (Titel, Interpret …) plus je zwei zusammengeschrieben („countryroads“). */
+export function withPairs(words) {
+  const out = [...words];
+  for (let i = 1; i < words.length; i++) out.push(words[i - 1] + words[i]);
+  return out;
+}
+
+/** Vergleicht die Suchwörter der gründlichen Suche mit Liedern; merkt sich jeden Wortvergleich. */
+export class DeepMatcher {
+  /** @param {string[]} queryWords  vereinfachte Suchwörter */
+  constructor(queryWords) {
+    const make = (q) => ({ q, p: phonetic(q), max: deepTolerance(q.length), memo: new Map() });
+    this.parts = queryWords.map(make);
+    // alles zusammen: „hallelu jah“ -> „hallelujah“
+    this.joined = queryWords.length > 1 && queryWords.join('').length >= 5 ? make(queryWords.join('')) : null;
+    this.allowMissing = queryWords.length >= 3 ? 1 : 0;
+  }
+
+  /** Abstand eines Suchworts zu einem Wort: buchstäblich oder nach Klang (der kleinere). */
+  #distance(part, word) {
+    let d = part.memo.get(word);
+    if (d !== undefined) return d;
+    d = wordDistance(part.q, word, part.max);
+    if (d > 0 && part.max > 0) d = Math.min(d, wordDistance(part.p, phonetic(word), part.max));
+    part.memo.set(word, d);
+    return d;
+  }
+
+  #best(part, words) {
+    let best = part.max + 1;
+    for (const w of words) {
+      const d = this.#distance(part, w);
+      if (d < best && !(best = d)) break;
+    }
+    return best;
+  }
+
+  /**
+   * Wie gut passt ein Lied? Kleiner = besser, null = gar nicht.
+   * @param {{head: string[], body: string[]}} song  head: Titel, Interpret, Tags, erste Zeile (mit withPairs); body: Liedtext
+   */
+  score({ head, body }) {
+    let sum = 0;
+    let missing = 0;
+    for (const part of this.parts) {
+      let best = this.#best(part, head);
+      if (best > 0) {
+        const b = this.#best(part, body) + 0.5; // nur im Liedtext: etwas schlechter
+        if (b < best) best = b;
+      }
+      if (best > part.max + 0.5) missing++;
+      else sum += best;
+    }
+    if (this.joined) {
+      const j = this.#best(this.joined, head);
+      if (j <= this.joined.max && (missing || j < sum)) return j;
+    }
+    if (missing > this.allowMissing) return null;
+    return sum + missing * 3;
+  }
+}
