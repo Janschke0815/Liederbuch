@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.5 – 07.12.2026 · Google-Abgleich ohne Tipp auf ☁
+
+- Die App **gleicht mit Google Drive ab, ohne dass man erst auf ☁ tippen muss**: Ist die Anmeldung
+  abgelaufen (Google erlaubt reinen Web-Apps nur eine Stunde), erneuert die App sie beim Öffnen und beim
+  Zurückkehren in die App selbst – mit einem kurzen Sprung zu Google und zurück, ohne Rückfrage.
+- Das passiert nicht mitten im Tippen, in einem offenen Dialog oder im Spielmodus und höchstens alle
+  10 Minuten. Geht es nicht (offline, bei Google abgemeldet), bleibt es beim Tipp auf ☁ wie bisher.
+
 ## 2.14.4 – 07.12.2026 · Wischen im Spielmodus
 
 - Im **Spielmodus** wechselt **waagerechtes Wischen** jetzt auch einspaltig das Lied: nach links zum

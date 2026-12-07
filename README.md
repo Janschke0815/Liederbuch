@@ -850,8 +850,11 @@ zusammengeführt.
 
 Anmelden: **Cloud → Mit Google anmelden** – mehr ist auf keinem Gerät einzutragen (OAuth 2 im
 Browser, ohne eigenen Server; auf iPhone/iPad per Weiterleitung). Google meldet nach etwa einer
-Stunde ab; dann zeigt der Cloud-Knopf „Anmelden“, ein Tipp genügt (bis dahin wird lokal
-weitergespeichert).
+Stunde ab. **Beim Öffnen der App und beim Zurückkehren in die App erneuert sie die Anmeldung von
+selbst** (2.14.5): kurz zu Google und zurück, ohne Rückfrage, solange man im Browser bei Google
+angemeldet ist und schon zugestimmt hat. Nicht mitten im Tippen, in einem Dialog oder im Spielmodus,
+und höchstens alle 10 Minuten. Klappt es nicht (offline, bei Google abgemeldet), zeigt der Cloud-Knopf
+wie bisher „Anmelden“ – ein Tipp genügt (bis dahin wird lokal weitergespeichert).
 
 - **Mein Liederbuch** – `Liederbuch.json` im eigenen Drive, für alle eigenen Geräte.
 - **Teilen per E-Mail-Einladung** – unter **Cloud → Mit anderen teilen → Mitglieder** E-Mail-Adresse eintragen und Rechte

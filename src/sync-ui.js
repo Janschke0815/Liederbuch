@@ -491,7 +491,12 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       if (!saved) return;
     } catch (err) {
       history.replaceState(null, '', location.pathname + location.search);
-      if (err.retry) return redirectToGoogle({ extra: err.saved }); // still ging nicht: mit Rückfrage
+      // still ging nicht: mit Rückfrage – außer beim automatischen Erneuern, da bleibt es beim Tipp auf ☁
+      if (err.retry && !err.saved?.auto) return redirectToGoogle({ extra: err.saved });
+      if (err.saved?.auto) {
+        render();
+        return;
+      }
       toast(`Anmelden fehlgeschlagen: ${err.message}`);
       render();
       return;
@@ -501,6 +506,36 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     if (saved.join) return joinDrive(saved.join);
     if (saved.bookId === book.id && kind() === 'gdrive') await startGoogle();
   }
+
+  // ---------- Abgelaufene Google-Anmeldung von selbst erneuern ----------
+  // Google gibt reinen Browser-Apps nur Tokens für eine Stunde. Das kleine Anmeldefenster darf nur nach
+  // einem Tipp aufgehen – eine kurze Weiterleitung zu Google und zurück aber jederzeit: Wer zugestimmt hat
+  // und im Browser bei Google angemeldet ist, ist nach einem Augenblick wieder da, ohne Rückfrage.
+  // Klappt das nicht (abgemeldet, offline), bleibt es beim Tipp auf ☁ – und wird höchstens alle 10 Minuten
+  // versucht, damit die App nicht immer wieder wegspringt.
+  const RENEW_PAUSE = 10 * 60_000;
+
+  /** Weiterleitung zum Erneuern starten, wenn nötig und möglich; true = die Seite wird gleich verlassen. */
+  function renewGoogle() {
+    if (book.abo || kind() !== 'gdrive' || !clientId() || !auth.known || auth.signedIn) return false;
+    if (!(book.shared || connectedFlag()) || navigator.onLine === false) return false;
+    if (/access_token=|[#&]error=/.test(location.hash)) return false; // kommt gerade von Google zurück
+    const last = Number(localStorage.getItem(K('sync.autoRenewAt')) || 0);
+    if (Date.now() - last < RENEW_PAUSE) return false;
+    localStorage.setItem(K('sync.autoRenewAt'), String(Date.now()));
+    redirectToGoogle({ silent: true, extra: { auto: true } });
+    return true;
+  }
+
+  // Zurück in der App (lag z. B. stundenlang im Hintergrund): ebenso erneuern – aber nicht mitten im
+  // Tippen, in einem Dialog oder im Spielmodus
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || auth?.signedIn !== false) return;
+    if (document.querySelector('dialog[open]') || !$('#play-view')?.hidden) return;
+    const a = document.activeElement;
+    if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+    renewGoogle();
+  });
 
   // ---------- Einladung per Link öffnen (#drive=<Datei-ID>) ----------
 
@@ -937,7 +972,8 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
   // Abo: wird über das Abo aktualisiert, nie mit der eigenen Cloud abgeglichen.
   // Geteilte Liederbücher gehören immer zu Google Drive: abgleichen, sobald einmal angemeldet.
   const autoStart = book.shared ? auth.known : connectedFlag();
-  if (!book.abo && autoStart && configured()) engine.start();
+  // Google-Anmeldung abgelaufen (gilt nur eine Stunde): beim Öffnen still erneuern statt auf ☁ zu warten
+  if (!book.abo && autoStart && configured() && !renewGoogle()) engine.start();
   // Konto des Buchs nachtragen, falls die Anmeldung von vor 2.2 stammt (für die Anzeige im Dialog)
   if (kind() === 'gdrive' && auth.signedIn && !auth.account) auth.ensureAccount().then(() => render()).catch(() => {});
   finishDropbox();
