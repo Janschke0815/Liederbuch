@@ -34,7 +34,8 @@
 #pl-speed { display: grid; place-items: center; min-width: 3.4em; font-variant-numeric: tabular-nums; font-weight: 600; background: #fff; font-size: .9em; }
 #pl-toggle .icon { width: 1.1em; height: 1.1em; }
 #pl-night[aria-pressed='true'] { background: #22201c; color: #fff; border-color: #22201c; }
-.play-scroll { flex: 1; overflow-y: auto; outline: none; padding: 4.2em 1.5em 0; scroll-behavior: auto; }
+.play-scroll { flex: 1; overflow-y: auto; outline: none; padding: 4.2em 1.5em 0; scroll-behavior: auto;
+  touch-action: pan-y pinch-zoom; } /* waagerecht wischen wechselt das Lied (play-mode.js) */
 .play-sheet { zoom: var(--play-zoom); max-width: 46em; margin: 0 auto; }
 .play-end { display: flex; justify-content: center; padding: 2.5em 1em 45vh; }
 .play-end button { font-size: 1.05em; padding: .6em 1.2em; }

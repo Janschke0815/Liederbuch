@@ -568,10 +568,11 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
   });
   $('#pl-page-prev').onclick = () => page(-1);
   $('#pl-page-next').onclick = () => page(1);
-  // Zweispaltig: waagerecht wischen blättert (nach links = weiter)
+  // Waagerecht wischen (nach links = weiter): zweispaltig blättert es, am Ende ins nächste Lied;
+  // einspaltig wechselt es gleich das Lied – wie die Pfeiltasten ← →
   let touchStart = null;
   scroller.addEventListener('pointerdown', (e) => {
-    touchStart = cols && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY } : null;
+    touchStart = e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY } : null;
   });
   scroller.addEventListener('pointerup', (e) => {
     if (!touchStart) return;
@@ -581,7 +582,8 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
     swiped = true;
     setTimeout(() => (swiped = false), 400);
-    page(dx < 0 ? 1 : -1);
+    if (cols) page(dx < 0 ? 1 : -1);
+    else go(dx < 0 ? 1 : -1);
   });
   scroller.addEventListener('pointercancel', () => (touchStart = null));
   // Zweispaltig: Mausrad/Touchpad blättert seitenweise (eine Seite je Dreh-Bewegung)

@@ -8,6 +8,12 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.4 – 07.12.2026 · Wischen im Spielmodus
+
+- Im **Spielmodus** wechselt **waagerechtes Wischen** jetzt auch einspaltig das Lied: nach links zum
+  nächsten, nach rechts zum vorigen – so wie zweispaltig, wo Wischen blättert und nach der letzten
+  Seite zum nächsten Lied führt. Senkrecht scrollen geht wie gewohnt.
+
 ## 2.14.3 – 07.12.2026 · Gründliche Suche mit Enter
 
 - Findet die Suche nichts oder nur Ähnliches, sucht **Enter** (oder „🔍 Gründlicher suchen“ unter der

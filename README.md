@@ -279,7 +279,8 @@ Knopf **Spielen** über der Vorschau (oder Taste **F**): Vollbild nur mit dem Li
 Bildschirm bleibt an. **Automatisch scrollen** läuft so, dass das Lied in seiner Dauer
 (`{duration: 3:20}`, sonst 3 Minuten) einmal durchläuft; mit − / + schneller oder langsamer,
 Geschwindigkeit und Schriftgröße werden pro Lied gemerkt. Tippen aufs Lied blendet die Leiste
-ein/aus. Am Handy stehen nur Schließen, Liedwechsel, Titel und Start/Stopp in der Leiste, alles
+ein/aus, **waagerecht wischen** wechselt das Lied (nach links = nächstes, nach rechts = voriges – wie
+→ / ←). Am Handy stehen nur Schließen, Liedwechsel, Titel und Start/Stopp in der Leiste, alles
 Weitere unter **⋯**. Bei einer Setliste steht unter dem Titel die Position und das nächste Lied
 („3 / 12 · Nächstes: …“).
 
@@ -291,7 +292,7 @@ der Vorschau mit dem Lied; kommt die Tonart aus einer Setliste, gilt die Änderu
 |---|---|
 | Bild↓ / ↓ | eine Seite weiter, am Ende: nächstes Lied |
 | Bild↑ / ↑ | eine Seite zurück, am Anfang: voriges Lied |
-| → / ← | nächstes / voriges Lied – zweispaltig: eine Doppelseite weiter / zurück |
+| → / ←, wischen | nächstes / voriges Lied – zweispaltig: eine Doppelseite weiter / zurück |
 | Leertaste / Enter | automatisches Scrollen an/aus |
 | + / − | Schrift größer / kleiner |
 | > / < | schneller / langsamer scrollen |
