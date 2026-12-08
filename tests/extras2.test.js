@@ -8,7 +8,8 @@ import { SongRepository } from '../src/storage/repository.js';
 import { createMemoryStore } from '../src/storage/stores.js';
 import { slimSetlist, isTextItem } from '../src/storage/setlists.js';
 import { setlistToFile, fileToSetlist } from '../src/formats/chordpro-files.js';
-import { sortSongs, sortDirectionLabel, playCount, countsAsPlay, PLAY_GAP } from '../src/core/song-list.js';
+import { sortSongs, sortDirectionLabel, playCount, countsAsPlay, PLAY_GAP, yearNumber, decadeOf } from '../src/core/song-list.js';
+import { deriveSummary } from '../src/storage/repository.js';
 import { QUICK_OPTIONS } from '../src/print/print-quick.js';
 import { DEFAULT_PRINT_OPTIONS } from '../src/print/songbook.js';
 
@@ -109,3 +110,39 @@ describe('Statistik: wie oft gespielt', () => {
     expect(countsAsPlay(new Date(now - PLAY_GAP).toISOString(), now)).toBe(true);
   });
 });
+
+describe('Erscheinungsjahr', () => {
+  it('Liedinfo liest und setzt {year:} gleich hinter dem Interpreten', () => {
+    const t = setMeta('{title: X}\n{artist: Y}\n{key: G}\nla', 'year', '1972');
+    expect(t).toBe('{title: X}\n{artist: Y}\n{year: 1972}\n{key: G}\nla');
+    expect(getMeta(t, 'year')).toBe('1972');
+    expect(setMeta(t, 'year', '')).toBe('{title: X}\n{artist: Y}\n{key: G}\nla');
+  });
+  it('steht im Liedkopf hinter dem Interpreten, ohne Interpret in der Infozeile', () => {
+    const a = renderSong(parseChordPro('{title: X}\n{artist: John Denver}\n{year: 1971}\nla'));
+    expect(a.querySelector('.song-artist').textContent).toBe('John Denver (1971)');
+    expect(a.querySelector('.song-year').textContent).toBe(' (1971)');
+    const b = renderSong(parseChordPro('{title: X}\n{year: 1779}\n{key: G}\nla'));
+    expect(b.querySelector('.song-info').textContent).toBe('1779 · Tonart: G');
+    expect(renderSong(parseChordPro('{title: X}\n{artist: Y}\nla')).querySelector('.song-year')).toBe(null);
+  });
+  it('Jahreszahl lesen und Jahrzehnt', () => {
+    expect(yearNumber('1972')).toBe(1972);
+    expect(yearNumber('um 1880')).toBe(1880);
+    expect(yearNumber('1965/1990')).toBe(1965);
+    expect(Number.isNaN(yearNumber(''))).toBe(true);
+    expect(Number.isNaN(yearNumber('19'))).toBe(true);
+    expect(decadeOf('1972')).toBe('1970er');
+    expect(decadeOf('')).toBe('–');
+  });
+  it('Liste: Jahr abgeleitet, nach Jahr sortiert (ohne Jahr am Ende)', () => {
+    expect(deriveSummary('{title: A}\n{year: 1968}').year).toBe('1968');
+    expect(deriveSummary('{title: A}').year).toBe('');
+    const songs = [{ title: 'Ohne' }, { title: 'Neu', year: '1999' }, { title: 'Alt', year: 'um 1800' }, { title: 'Mitte', year: '1972' }];
+    expect(sortSongs(songs, 'year').map((s) => s.title)).toEqual(['Alt', 'Mitte', 'Neu', 'Ohne']);
+    expect(sortSongs(songs, 'year', {}, true).map((s) => s.title)).toEqual(['Neu', 'Mitte', 'Alt', 'Ohne']);
+    expect(sortDirectionLabel('year')).toBe('älteste zuerst');
+    expect(sortDirectionLabel('year', true)).toBe('neueste zuerst');
+  });
+});
+

@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.7 – 08.12.2026 · Erscheinungsjahr
+
+- **Jahr** in der Liedinfo unter „Erweitert“: das Jahr, in dem das Lied erschienen ist (z. B. 1972, auch „um 1880“).
+  Es steht im Liedkopf hinter dem Interpreten – „John Denver (1971)“ – in Vorschau, Spielmodus und Druck.
+- **Liste nach Jahr sortieren:** neue Sortierung „Jahr“ (sobald ein Lied ein Jahr hat), älteste zuerst und nach
+  Jahrzehnten gegliedert („1970er“); das Jahr steht dann an jedem Lied.
+- Gespeichert wird es als ChordPro-Standard `{year: 1972}` – andere ChordPro-Programme lesen es mit.
+
 ## 2.14.6 – 08.12.2026 · Kein Sprung mehr auf Googles Fehlerseite
 
 - 2.14.5 schickte beim Öffnen zu Google, auch wenn die Adresse der App dort nicht als Weiterleitung

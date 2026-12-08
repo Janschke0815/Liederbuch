@@ -109,7 +109,7 @@ und fällt nur offline oder bei sehr langsamem Netz (> 3,5 s) auf den Cache zur�
 - **Kopf der Liste** (Suche, „Was kann ich spielen?“, Tags) gleitet beim Runterscrollen weg und beim
   Hochscrollen sofort wieder herein – ohne dass die Liste nach oben springt.
 - **Sortieren** (über der Liste): nach Titel, Interpret, zuletzt geändert, zuletzt gespielt, **oft gespielt** oder –
-  sobald Lieder Nummern haben – nach **Nummer**; der Knopf daneben zeigt und dreht die Richtung (*A–Z* / *Z–A* bzw.
+  sobald Lieder Nummern bzw. ein Jahr haben – nach **Nummer** oder **Jahr** (gegliedert nach Jahrzehnten, „1970er“); der Knopf daneben zeigt und dreht die Richtung (*A–Z* / *Z–A* bzw.
   *neueste zuerst* / *älteste zuerst*).
 - **Statistik:** Bei *Oft gespielt* steht an jedem Lied, wie oft es im Spielmodus geöffnet wurde („12× gespielt“,
   „noch nie gespielt“) – so findet man Dauerbrenner und vergessene Lieder. Erneut gezählt wird ein Lied erst nach einer
@@ -398,7 +398,7 @@ Art ändern (einfach, doppelt, Schluss), eine **Wiederholung** eintragen (**|: W
 **:|: Ende + Anfang**) samt **1. / 2. Klammer** (erster und zweiter Durchgang) oder **+ Note** dahinter. Am PC gehen auch die Tasten (↑ ↓ ← →, 1 2 4 8 6, ., #, B, N, P, +, |, Entf).
 Die Änderung steht sofort im ABC-Text des Liedes. Logik: `src/core/abc-edit.js`, Oberfläche `src/ui/abc-tap.js`.
 
-## Liedinfo: Capo, Takt, Tempo, Dauer, Nummer, Ablauf, Link, Urheberrecht
+## Liedinfo: Capo, Takt, Tempo, Dauer, Nummer, Jahr, Ablauf, Link, Urheberrecht
 
 Über dem Editor gibt es das Feld **Liedinfo** (einklappbar) mit Titel, Interpret, Tonart,
 Capo, Takt, Tempo und Dauer. Es schreibt die üblichen ChordPro-Angaben in den Kopf des Liedes
@@ -408,7 +408,7 @@ Capo und Takt erscheinen im Liedkopf (auch im Druck) und als Kennzeichen über d
 beim Import aus Ultimate Guitar werden „Capo“, „Time“ und „Tempo“ erkannt.
 
 Seltener Gebrauchtes steckt unten in der Liedinfo unter **Erweitert** (eingeklappt; daneben steht, was gesetzt ist):
-**Nr.**, **Spalten**, **Ablauf**, **Link zum Anhören** und **Urheberrecht**. Eigene Angaben stehen nach ChordPro-Art als
+**Nr.**, **Spalten**, **Jahr**, **Ablauf**, **Link zum Anhören** und **Urheberrecht**. Eigene Angaben stehen nach ChordPro-Art als
 `{meta: name wert}` im Lied – andere Programme lesen sie mit:
 
 - **Nr.** (`{meta: number 34}`): Liednummer wie im gedruckten Liederbuch – vor dem Titel, in der Liste, im
@@ -423,6 +423,10 @@ Seltener Gebrauchtes steckt unten in der Liedinfo unter **Erweitert** (eingeklap
   ein kleiner **QR-Code** oben rechts, den man mit der Handy-Kamera scannt.
 - **Urheberrecht** (`{copyright: …}`, ChordPro-Standard): steht klein unter dem Lied – in Vorschau, Spielmodus
   und Druck; fehlt das „©“, wird es ergänzt.
+- **Jahr** (`{year: 1972}`, ChordPro-Standard): Erscheinungsjahr – steht im Liedkopf hinter dem Interpreten
+  („John Denver (1971)“), ohne Interpret in der Infozeile; in Vorschau, Spielmodus und Druck. Die Liste lässt sich
+  danach sortieren (älteste zuerst, nach Jahrzehnten gegliedert). Auch „um 1880“ oder „1965/1990“ geht – sortiert
+  wird nach der ersten Jahreszahl.
 
 **Spalten pro Lied:** Unter *Spalten* lässt sich je Lied **einspaltig** oder **zweispaltig**
 wählen (ChordPro `{columns: 1}` bzw. `{columns: 2}`). Das geht im Druck vor der allgemeinen

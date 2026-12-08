@@ -38,13 +38,13 @@ Für die Suche vereinfachen (siehe core/text.js) – alter Name, bleibt für bes
 
 ### `deriveSummary(chordpro)`
 
-Titel, Interpret, Sortiertitel, Tags, Liednummer und Tonart aus dem ChordPro-Text ableiten (für Liste und Suche).
+Titel, Interpret, Sortiertitel, Tags, Liednummer, Jahr und Tonart aus dem ChordPro-Text ableiten (für Liste und Suche).
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
 | `chordpro` | `string` |  |
 
-**Rückgabe:** `{title: string, artist: string, sortTitle: string, tags: string[], number: string, key: string}` key: {key:} oder ersatzweise der erste Akkord (ohne Transposition)
+**Rückgabe:** `{title: string, artist: string, sortTitle: string, tags: string[], number: string, year: string, key: string}` key: {key:} oder ersatzweise der erste Akkord (ohne Transposition)
 
 ### `initials(text)`
 

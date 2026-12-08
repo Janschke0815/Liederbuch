@@ -31,6 +31,27 @@ Beschriftung der Sortierrichtung: „A–Z“/„Z–A“ (Titel, Interpret) bzw
 
 **Rückgabe:** `string`
 
+### `yearNumber(text)`
+
+Jahreszahl aus der Angabe {year:} lesen – erste drei- oder vierstellige Zahl („um 1880“ -> 1880,
+„1965/1990“ -> 1965).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `[text]` | `string` |  |
+
+**Rückgabe:** `number` NaN, wenn keine Jahreszahl darin steht
+
+### `decadeOf(text)`
+
+Zwischenüberschrift für die Sortierung nach Jahr: das Jahrzehnt („1970er“), ohne Jahr „–“.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `[text]` | `string` |  |
+
+**Rückgabe:** `string`
+
 ### `playCount(id, counts = {}, played = {})`
 
 Wie oft ein Lied im Spielmodus gespielt wurde. Lieder, die vor der Zählung schon gespielt wurden

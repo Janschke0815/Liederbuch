@@ -407,9 +407,16 @@ export function renderSong(song, opts = {}) {
   if (song.meta.number) h1.prepend(el('span', 'song-number', song.meta.number)); // {meta: number 34}
   header.append(h1);
   for (const st of song.meta.subtitle || []) header.append(el('p', 'song-subtitle', st));
-  if (song.meta.artist?.length) header.append(el('p', 'song-artist', song.meta.artist.join(', ')));
+  // Erscheinungsjahr ({year: 1972}) hinter dem Interpreten, ohne Interpret in der Infozeile
+  const year = String(song.meta.year || '').trim();
+  if (song.meta.artist?.length) {
+    const artist = el('p', 'song-artist', song.meta.artist.join(', '));
+    if (year) artist.append(el('span', 'song-year', ` (${year})`));
+    header.append(artist);
+  }
 
   const info = [];
+  if (year && !song.meta.artist?.length) info.push(year);
   if (key) info.push(`Tonart: ${untouched ? key : transposeKey(key, steps, useFlats)}`);
   if (song.meta.capo && Number(song.meta.capo) > 0) info.push(`Capo ${song.meta.capo}. Bund`);
   else if (song.meta.capo && !/^0*$/.test(song.meta.capo)) info.push(`Capo ${song.meta.capo}`);

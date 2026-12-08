@@ -44,7 +44,7 @@ describe('Liste sortieren', () => {
     expect(sortDirectionLabel('updated')).toBe('neueste zuerst');
     expect(sortDirectionLabel('played', true)).toBe('älteste zuerst');
   });
-  it('kennt sieben Sortierungen (Liederbuch nur in der Gesamtansicht)', () => expect(Object.keys(SORT_MODES)).toEqual(['title', 'artist', 'updated', 'played', 'often', 'number', 'book']));
+  it('kennt acht Sortierungen (Liederbuch nur in der Gesamtansicht)', () => expect(Object.keys(SORT_MODES)).toEqual(['title', 'artist', 'updated', 'played', 'often', 'number', 'year', 'book']));
   it('Anfangsbuchstabe', () => {
     expect(letterOf('Ärger')).toBe('A');
     expect(letterOf('99 Luftballons')).toBe('#');

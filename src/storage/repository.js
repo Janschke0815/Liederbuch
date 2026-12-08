@@ -24,9 +24,9 @@ export const normalize = foldText;
 const fuzzyOf = (t) => (t.words ??= fuzzyWords(`${t.head} ${t.first}`));
 
 /**
- * Titel, Interpret, Sortiertitel, Tags, Liednummer und Tonart aus dem ChordPro-Text ableiten (für Liste und Suche).
+ * Titel, Interpret, Sortiertitel, Tags, Liednummer, Jahr und Tonart aus dem ChordPro-Text ableiten (für Liste und Suche).
  * @param {string} chordpro
- * @returns {{title: string, artist: string, sortTitle: string, tags: string[], number: string, key: string}}
+ * @returns {{title: string, artist: string, sortTitle: string, tags: string[], number: string, year: string, key: string}}
  *   key: {key:} oder ersatzweise der erste Akkord (ohne Transposition)
  */
 export function deriveSummary(chordpro) {
@@ -39,6 +39,7 @@ export function deriveSummary(chordpro) {
     sortTitle: (meta.sorttitle || title).trim(),
     tags: [...new Set((meta.tag || []).map((t) => t.trim()).filter(Boolean))],
     number: String(meta.number || '').trim(), // {meta: number 34}
+    year: String(meta.year || '').trim(), // {year: 1972}
     key: writtenKey(song),
   };
 }
@@ -108,7 +109,7 @@ export function isNewer(a, b, slim = slimRecord) {
 }
 
 /** Felder, die in der Liederliste zu sehen sind oder ihre Reihenfolge bestimmen (Titel, Tags, Tonart …). */
-const LIST_FIELDS = ['title', 'artist', 'sortTitle', 'number', 'key', 'transpose', 'deletedAt'];
+const LIST_FIELDS = ['title', 'artist', 'sortTitle', 'number', 'year', 'key', 'transpose', 'deletedAt'];
 
 /** Ändert sich durch die Änderung etwas, das die Liederliste zeigt? */
 const listFieldsChanged = (a, b) =>
@@ -156,10 +157,10 @@ export class SongRepository extends EventTarget {
   async #live() {
     if (this.#cache) return this.#cache;
     const gen = this.#gen;
-    // ältere Datensätze haben noch keine Tags, Liednummer bzw. Tonart -> aus dem Text ableiten
+    // ältere Datensätze haben noch keine Tags, Liednummer, Jahr bzw. Tonart -> aus dem Text ableiten
     const songs = (await this.store.getAll())
       .filter((s) => !s.deletedAt)
-      .map((s) => (Array.isArray(s.tags) && typeof s.number === 'string' && typeof s.key === 'string' ? s : { ...s, ...deriveSummary(s.chordpro) }));
+      .map((s) => (Array.isArray(s.tags) && typeof s.number === 'string' && typeof s.year === 'string' && typeof s.key === 'string' ? s : { ...s, ...deriveSummary(s.chordpro) }));
     if (gen === this.#gen) this.#cache = songs;
     return songs;
   }

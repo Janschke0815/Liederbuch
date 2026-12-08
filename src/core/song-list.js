@@ -9,6 +9,7 @@ export const SORT_MODES = {
   played: 'Zuletzt gespielt',
   often: 'Oft gespielt',
   number: 'Nummer',
+  year: 'Jahr',
   book: 'Liederbuch', // nur in der Gesamtansicht „Alle Liederbücher“
 };
 
@@ -29,7 +30,7 @@ export function sortSongs(songs, mode = 'title', played = {}, reverse = false, c
   const sorted = sortForward(songs, mode, played, counts);
   if (!reverse) return sorted;
   const missing = (s) => (mode === 'artist' ? !s.artist : mode === 'played' ? !played[s.id] : mode === 'title' ? !titleOf(s)
-    : mode === 'number' ? !s.number : mode === 'often' ? !playCount(s.id, counts, played) : false);
+    : mode === 'number' ? !s.number : mode === 'year' ? Number.isNaN(yearNumber(s.year)) : mode === 'often' ? !playCount(s.id, counts, played) : false);
   return [...sorted.filter((s) => !missing(s)).reverse(), ...sorted.filter(missing)];
 }
 
@@ -40,8 +41,30 @@ export function sortSongs(songs, mode = 'title', played = {}, reverse = false, c
 export function sortDirectionLabel(mode, reverse = false) {
   if (mode === 'updated' || mode === 'played') return reverse ? 'älteste zuerst' : 'neueste zuerst';
   if (mode === 'number') return reverse ? '9–1' : '1–9';
+  if (mode === 'year') return reverse ? 'neueste zuerst' : 'älteste zuerst';
   if (mode === 'often') return reverse ? 'selten zuerst' : 'oft zuerst';
   return reverse ? 'Z–A' : 'A–Z';
+}
+
+/**
+ * Jahreszahl aus der Angabe {year:} lesen – erste drei- oder vierstellige Zahl („um 1880“ -> 1880,
+ * „1965/1990“ -> 1965).
+ * @param {string} [text]
+ * @returns {number} NaN, wenn keine Jahreszahl darin steht
+ */
+export function yearNumber(text) {
+  const m = /(?:^|\D)(\d{3,4})(?!\d)/.exec(String(text || ''));
+  return m ? Number(m[1]) : NaN;
+}
+
+/**
+ * Zwischenüberschrift für die Sortierung nach Jahr: das Jahrzehnt („1970er“), ohne Jahr „–“.
+ * @param {string} [text]
+ * @returns {string}
+ */
+export function decadeOf(text) {
+  const y = yearNumber(text);
+  return Number.isNaN(y) ? '–' : `${Math.floor(y / 10) * 10}er`;
 }
 
 /**
@@ -78,6 +101,11 @@ function sortForward(songs, mode, played, counts = {}) {
       // Liednummern wie im Liederbuch: 2 vor 10, „12a“ nach 12; ohne Nummer ans Ende
       const n = (s) => (s.number ? parseFloat(s.number) : NaN);
       return list.sort((a, b) => (Number.isNaN(n(a)) - Number.isNaN(n(b))) || (n(a) - n(b)) || collator.compare(a.number || '', b.number || '') || byTitle(a, b));
+    }
+    case 'year': {
+      // Erscheinungsjahr, älteste zuerst; ohne Jahr ans Ende
+      const y = (s) => yearNumber(s.year);
+      return list.sort((a, b) => (Number.isNaN(y(a)) - Number.isNaN(y(b))) || (y(a) - y(b)) || byTitle(a, b));
     }
     case 'played': {
       const t = (s) => (played[s.id] ? new Date(played[s.id]).getTime() : 0);

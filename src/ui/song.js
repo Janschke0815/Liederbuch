@@ -313,7 +313,7 @@ function fillMeta() {
   // „Erweitert“ eingeklappt: zeigen, was darin gesetzt ist
   $('#meta-more-summary').textContent = [
     m.number && `Nr. ${m.number}`, m.columns === '2' && 'zweispaltig', m.columns === '1' && 'einspaltig',
-    m.order && `Ablauf ${m.order}`, m.link && 'Link', m.copyright && '©',
+    m.year && `Jahr ${m.year}`, m.order && `Ablauf ${m.order}`, m.link && 'Link', m.copyright && '©',
   ].filter(Boolean).join(' · ');
   const capoChip = $('#capo-chip');
   capoChip.hidden = !(capo > 0);

@@ -3,7 +3,7 @@
 // „Was kann ich spielen?“ steht in chord-filter.js, die Mehrfachauswahl in list-select.js (Zustand)
 // und selection.js (Leiste, Aktionen).
 
-import { SORT_MODES, sortSongs, sortDirectionLabel, letterOf, listTags, playCount } from '../core/song-list.js';
+import { SORT_MODES, sortSongs, sortDirectionLabel, letterOf, listTags, playCount, decadeOf } from '../core/song-list.js';
 import { prefs } from '../prefs.js';
 import { allBooks, book, repo, state } from './app-state.js';
 import { applyChordFilter, capoFor, chordFilterActive, onChordFilterChange } from './chord-filter.js';
@@ -127,6 +127,8 @@ function songButton(s) {
   let artist = s.artist;
   if (capoFor(s.id)) artist += `${s.artist ? ' · ' : ''}mit Capo ${capoFor(s.id)}`;
   // Sortierung „Oft gespielt“: Anzahl dazuschreiben (Statistik)
+  // Sortierung nach Jahr: Jahr dazuschreiben
+  if (sortSelect.value === 'year' && s.year) artist += `${artist ? ' · ' : ''}${s.year}`;
   if (sortSelect.value === 'often' && !search.value) {
     const n = playCount(s.id, prefs.get('playCount'), prefs.get('playedAt'));
     artist += `${artist ? ' · ' : ''}${n ? `${n}× gespielt` : 'noch nie gespielt'}`;
@@ -162,6 +164,8 @@ async function render() {
   const songs = await listedSongs();
   // „Nummer“ zum Sortieren nur anbieten, wenn Lieder Nummern haben
   sortSelect.querySelector('option[value=number]').hidden = !songs.some((s) => s.number) && sortSelect.value !== 'number';
+  // ebenso „Jahr“ nur, wenn Lieder ein Jahr haben
+  sortSelect.querySelector('option[value=year]').hidden = !songs.some((s) => s.year) && sortSelect.value !== 'year';
   const mode = sortSelect.value;
   const items = [];
   let letter = null;
@@ -170,9 +174,10 @@ async function render() {
       const label = songs.deep ? 'Gründlich gesucht – meintest du …?' : i ? 'Ähnlich geschrieben' : 'Ähnlich geschrieben – meintest du …?';
       items.push(el('li', { className: 'song-letter song-letter-fuzzy', textContent: label }));
     }
-    // Zwischenüberschriften A, B, C … nur bei Sortierung nach Titel oder Interpret; nach Liederbuch: Buchname
-    if (!search.value && (mode === 'title' || mode === 'artist' || mode === 'book')) {
-      const l = mode === 'book' ? s.bookName || '–' : mode === 'artist' ? (s.artist ? letterOf(s.artist) : '–') : letterOf(s.sortTitle || s.title);
+    // Zwischenüberschriften A, B, C … nur bei Sortierung nach Titel oder Interpret; nach Liederbuch: Buchname;
+    // nach Jahr: Jahrzehnt
+    if (!search.value && (mode === 'title' || mode === 'artist' || mode === 'book' || mode === 'year')) {
+      const l = mode === 'book' ? s.bookName || '–' : mode === 'year' ? decadeOf(s.year) : mode === 'artist' ? (s.artist ? letterOf(s.artist) : '–') : letterOf(s.sortTitle || s.title);
       if (l !== letter) {
         letter = l;
         items.push(el('li', { className: 'song-letter' + (mode === 'book' ? ' song-letter-book' : ''), textContent: l }));
