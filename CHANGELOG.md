@@ -8,6 +8,16 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.6 – 08.12.2026 · Kein Sprung mehr auf Googles Fehlerseite
+
+- 2.14.5 schickte beim Öffnen zu Google, auch wenn die Adresse der App dort nicht als Weiterleitung
+  eingetragen ist – dann zeigte Google „Fehler 400: redirect_uri_mismatch“, und zwar bei jedem Öffnen.
+  Jetzt erneuert die App die Anmeldung nur noch von selbst, wenn die Weiterleitung nachweislich klappt.
+- Neu unter **Cloud → Google-Einrichtung**: **„Weiterleitung testen“**. Klappt der Test, erneuert die App
+  abgelaufene Anmeldungen auf diesem Gerät ab dann von selbst.
+- Bleibt ein automatischer Versuch ohne Rückkehr, versucht die App es nicht wieder und sagt Bescheid;
+  bis dahin wie früher: auf ☁ tippen.
+
 ## 2.14.5 – 07.12.2026 · Google-Abgleich ohne Tipp auf ☁
 
 - Die App **gleicht mit Google Drive ab, ohne dass man erst auf ☁ tippen muss**: Ist die Anmeldung

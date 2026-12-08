@@ -6,6 +6,12 @@
 export const GOOGLE_CLIENT_ID = '307242381251-2k2ifpsp04aiomdtd51v922ljdseo8hi.apps.googleusercontent.com'; // OAuth-Client-ID (Webanwendung)
 export const GOOGLE_API_KEY = 'AIzaSyAvJSJFxzI0AGxhkVWzhhk7wbCYeTcFQiw'; // API-Schlüssel, nur für die Dateiauswahl (Einladung öffnen)
 export const GOOGLE_APP_ID = '307242381251'; // Projektnummer des Google-Cloud-Projekts
+// Adressen, die beim OAuth-Client unter „Autorisierte Weiterleitungs-URIs“ eingetragen sind. Nur dort
+// erneuert die App eine abgelaufene Anmeldung von selbst (Weiterleitung zu Google und zurück) – sonst
+// landet man bei Google auf „Fehler 400: redirect_uri_mismatch“. Andere Adressen: einmal im Cloud-Dialog
+// unter „Google-Einrichtung“ → „Weiterleitung testen“.
+// Leer, bis bestätigt ist, dass die Adresse bei Google eingetragen ist (2.14.5 landete sonst auf dem Fehler).
+export const GOOGLE_REDIRECT_URIS = [];
 
 // Dropbox (siehe README, „Dropbox einrichten“): App-Schlüssel einer Dropbox-App mit Zugriff „App folder“.
 // Ebenfalls nicht geheim; alternativ im Cloud-Dialog unter „Dropbox-Einrichtung“ pro Gerät eintragen.

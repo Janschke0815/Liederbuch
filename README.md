@@ -852,7 +852,11 @@ Anmelden: **Cloud → Mit Google anmelden** – mehr ist auf keinem Gerät einzu
 Browser, ohne eigenen Server; auf iPhone/iPad per Weiterleitung). Google meldet nach etwa einer
 Stunde ab. **Beim Öffnen der App und beim Zurückkehren in die App erneuert sie die Anmeldung von
 selbst** (2.14.5): kurz zu Google und zurück, ohne Rückfrage, solange man im Browser bei Google
-angemeldet ist und schon zugestimmt hat. Nicht mitten im Tippen, in einem Dialog oder im Spielmodus,
+angemeldet ist und schon zugestimmt hat. Voraussetzung: Die Adresse der App ist beim OAuth-Client als
+**Weiterleitungs-URI** eingetragen (docs/google-einrichtung.md, Schritt 3) und entweder in
+`GOOGLE_REDIRECT_URIS` (`src/sync/config.js`) bestätigt oder auf dem Gerät einmal mit **Cloud →
+Google-Einrichtung → Weiterleitung testen** ausprobiert. Kommt man von einem Versuch nicht zurück
+(Google zeigt „redirect_uri_mismatch“), versucht die App es dort nicht wieder (2.14.6). Nicht mitten im Tippen, in einem Dialog oder im Spielmodus,
 und höchstens alle 10 Minuten. Klappt es nicht (offline, bei Google abgemeldet), zeigt der Cloud-Knopf
 wie bisher „Anmelden“ – ein Tipp genügt (bis dahin wird lokal weitergespeichert).
 

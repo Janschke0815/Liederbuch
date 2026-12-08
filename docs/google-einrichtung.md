@@ -61,6 +61,9 @@ nur von den Adressen an, die du unten einträgst.
   - `https://janschke0815.github.io/Liederbuch/`
   - `http://localhost:5173/`
   - ggf. `https://DEIN-NAS.myqnapcloud.com:8081/`
+  Seit 2.14.5 erneuert die App damit auch auf allen anderen Geräten eine abgelaufene Anmeldung von selbst.
+  Ist eine Adresse eingetragen, kommt sie in `GOOGLE_REDIRECT_URIS` in `src/sync/config.js` – erst dann
+  nutzt die App sie automatisch (sonst endet der Versuch bei Google mit „Fehler 400: redirect_uri_mismatch“).
 - **Erstellen** → die **Client-ID** kopieren (`….apps.googleusercontent.com`).
   Das angezeigte **Client-Secret wird nicht gebraucht** – nirgends eintragen, nicht weitergeben.
 

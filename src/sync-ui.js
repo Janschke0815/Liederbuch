@@ -16,7 +16,7 @@ import { GoogleAuth, googleRedirectUri, prefersRedirect } from './sync/google-au
 import { GoogleDriveProvider } from './sync/google-drive.js';
 import { WebDavProvider, webdavUrlProblem } from './sync/webdav.js';
 import { DropboxProvider, dropboxRedirectUri } from './sync/dropbox.js';
-import { GOOGLE_CLIENT_ID, GOOGLE_API_KEY, GOOGLE_APP_ID, DROPBOX_APP_KEY } from './sync/config.js';
+import { GOOGLE_CLIENT_ID, GOOGLE_API_KEY, GOOGLE_APP_ID, DROPBOX_APP_KEY, GOOGLE_REDIRECT_URIS } from './sync/config.js';
 import {
   listBooks, addSharedBook, removeBook, driveBookName, bookKey, unknownDriveBooks, adoptDriveBook, homeBook, myBook,
 } from './books.js';
@@ -503,6 +503,10 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     }
     // Token nicht in der Adresse (und im Verlauf) lassen
     history.replaceState(null, '', location.pathname + location.search);
+    // Weiterleitung klappt für diese Adresse: ab jetzt darf die App damit von selbst erneuern
+    localStorage.setItem(REDIRECT_OK, googleRedirectUri());
+    localStorage.removeItem(REDIRECT_BROKEN);
+    if (saved.test) toast('Weiterleitung klappt – abgelaufene Anmeldungen erneuert die App hier jetzt von selbst');
     if (saved.join) return joinDrive(saved.join);
     if (saved.bookId === book.id && kind() === 'gdrive') await startGoogle();
   }
@@ -514,15 +518,37 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
   // Klappt das nicht (abgemeldet, offline), bleibt es beim Tipp auf ☁ – und wird höchstens alle 10 Minuten
   // versucht, damit die App nicht immer wieder wegspringt.
   const RENEW_PAUSE = 10 * 60_000;
+  // Ob die Weiterleitung für diese Adresse bei Google eingetragen ist: aus config.js oder weil sie hier
+  // schon einmal geklappt hat. Kam man von einem automatischen Versuch nicht zurück (Google zeigte einen
+  // Fehler), gilt sie als kaputt – kein weiterer Versuch, bis „Weiterleitung testen“ klappt.
+  const REDIRECT_OK = 'gdrive.redirectOk';
+  const REDIRECT_BROKEN = 'gdrive.redirectBroken';
+  const RENEW_PENDING = 'gdrive.renewPending';
+  const redirectReady = () => {
+    const uri = googleRedirectUri();
+    if (localStorage.getItem(REDIRECT_BROKEN) === uri) return false;
+    return GOOGLE_REDIRECT_URIS.includes(uri) || localStorage.getItem(REDIRECT_OK) === uri;
+  };
+
+  /** Beim Start: Ist ein automatischer Versuch ohne Rückkehr geblieben? Dann nicht wieder versuchen. */
+  function checkRenewFailed() {
+    const pending = localStorage.getItem(RENEW_PENDING);
+    if (!pending) return;
+    localStorage.removeItem(RENEW_PENDING);
+    if (/access_token=|[#&]error=/.test(location.hash)) return; // zurück von Google: finishGoogle wertet aus
+    localStorage.setItem(REDIRECT_BROKEN, pending);
+    setTimeout(() => toast('Automatisch bei Google anmelden geht hier noch nicht (Weiterleitung fehlt bei Google) – bis dahin auf ☁ tippen'), 1500);
+  }
 
   /** Weiterleitung zum Erneuern starten, wenn nötig und möglich; true = die Seite wird gleich verlassen. */
   function renewGoogle() {
-    if (book.abo || kind() !== 'gdrive' || !clientId() || !auth.known || auth.signedIn) return false;
+    if (book.abo || kind() !== 'gdrive' || !clientId() || !auth.known || auth.signedIn || !redirectReady()) return false;
     if (!(book.shared || connectedFlag()) || navigator.onLine === false) return false;
     if (/access_token=|[#&]error=/.test(location.hash)) return false; // kommt gerade von Google zurück
     const last = Number(localStorage.getItem(K('sync.autoRenewAt')) || 0);
     if (Date.now() - last < RENEW_PAUSE) return false;
     localStorage.setItem(K('sync.autoRenewAt'), String(Date.now()));
+    localStorage.setItem(RENEW_PENDING, googleRedirectUri());
     redirectToGoogle({ silent: true, extra: { auto: true } });
     return true;
   }
@@ -935,6 +961,16 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
 
   const reopenDialog = () => openDialog();
 
+  // „Weiterleitung testen“ (Google-Einrichtung): einmal per Weiterleitung anmelden; klappt es, erneuert die
+  // App ab dann von selbst. Ist die Adresse bei Google nicht eingetragen, zeigt Google einen Fehler –
+  // zurück in der App steht dann der Hinweis (checkRenewFailed).
+  $('#sync-redirect-test').onclick = () => {
+    if (!clientId()) return toast('Bitte zuerst die Google-Client-ID eintragen');
+    localStorage.removeItem(REDIRECT_BROKEN);
+    localStorage.setItem(RENEW_PENDING, googleRedirectUri());
+    redirectToGoogle({ extra: { test: true } });
+  };
+
   // Abgelaufene Anmeldung: Klick auf den Cloud-Knopf erneuert sie direkt
   btn.onclick = async () => {
     if (engine?.state === 'auth' && kind() === 'gdrive' && (await connect({ silent: true }))) return;
@@ -972,6 +1008,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
   // Abo: wird über das Abo aktualisiert, nie mit der eigenen Cloud abgeglichen.
   // Geteilte Liederbücher gehören immer zu Google Drive: abgleichen, sobald einmal angemeldet.
   const autoStart = book.shared ? auth.known : connectedFlag();
+  checkRenewFailed();
   // Google-Anmeldung abgelaufen (gilt nur eine Stunde): beim Öffnen still erneuern statt auf ☁ zu warten
   if (!book.abo && autoStart && configured() && !renewGoogle()) engine.start();
   // Konto des Buchs nachtragen, falls die Anmeldung von vor 2.2 stammt (für die Anzeige im Dialog)
