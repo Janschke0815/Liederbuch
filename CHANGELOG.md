@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.8 – 08.12.2026 · Flüssiges Auto-Scrollen
+
+- Das **automatische Scrollen im Spielmodus läuft flüssig** statt ruckelig: Bei langsamem Tempo sprang
+  die Seite bisher in unregelmäßigen Abständen um ganze Pixel. Jetzt bewegt sie sich in jedem Bild ein
+  kleines Stück weiter (feiner als ein Pixel, von der Grafikkarte gerechnet).
+- Weniger Arbeit pro Bild: Liedlänge und Ende werden nur noch zweimal pro Sekunde gemessen statt in jedem
+  Bild – das schont den Akku und verhindert ausgelassene Bilder bei langen Liedern.
+
 ## 2.14.7 – 08.12.2026 · Erscheinungsjahr
 
 - **Jahr** in der Liedinfo unter „Erweitert“: das Jahr, in dem das Lied erschienen ist (z. B. 1972, auch „um 1880“).

@@ -47,7 +47,16 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
   let meta = {};
   let playing = false;
   let speed = 1; // Faktor
-  let carry = 0; // Bruchteile von Pixeln
+  let exact = null; // genaue Scroll-Stelle beim automatischen Scrollen (mit Bruchteilen von Pixeln)
+  let measured = null; // { at, rate, endTop, height } – nicht in jedem Bild neu messen
+  let subShift = 0; // Bruchteil eines Pixels, um den der Inhalt per transform verschoben ist
+
+  /** Inhalt um einen Bruchteil eines Pixels nach oben schieben (0 = zurück); scrollTop kennt nur ganze. */
+  function setSubPixel(px) {
+    if (px === subShift) return;
+    subShift = px;
+    for (const c of scroller.children) c.style.transform = px ? `translate3d(0, ${-px}px, 0)` : '';
+  }
   let lastT = 0;
   let raf = 0;
   let hideTimer = 0;
@@ -254,7 +263,9 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
     stopGlide(); // eine Blätter-Bewegung des vorigen Liedes darf hier nicht nachwirken
     scroller.scrollTop = 0;
     scroller.scrollLeft = 0;
-    carry = 0;
+    exact = null;
+    measured = null;
+    setSubPixel(0);
     pageClock = 0;
     updateProgress();
     // Für den Live-Modus (Vorsinger): welches Lied gerade gezeigt wird, mit Tonart aus der Setliste
@@ -296,15 +307,27 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
       raf = requestAnimationFrame(step);
       return;
     }
-    carry += basePxPerSecond() * speed * dt;
-    const whole = Math.floor(carry);
-    if (whole >= 1) {
-      carry -= whole;
-      scroller.scrollTop += whole;
+    // Messen kostet (der Browser muss das Layout berechnen): nur alle 0,5 s, nicht in jedem Bild
+    if (!measured || t - measured.at > 500) {
+      const end = $('.play-end');
+      measured = {
+        at: t,
+        rate: basePxPerSecond(),
+        endTop: end.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop,
+        height: scroller.clientHeight,
+        max: maxScroll(),
+      };
     }
+    // Von Hand verschoben (Finger, Pfeiltasten)? Dann von dort weiter
+    if (exact === null || Math.abs(scroller.scrollTop - Math.floor(exact)) > 2) exact = scroller.scrollTop;
+    // Ganze Pixel per scrollTop, den Rest per transform (rechnet die Grafikkarte, kann Bruchteile) –
+    // sonst springt die Seite bei langsamem Tempo unregelmäßig um ganze Pixel und ruckelt
+    exact = Math.min(measured.max, exact + measured.rate * speed * dt);
+    const whole = Math.floor(exact);
+    if (scroller.scrollTop !== whole) scroller.scrollTop = whole;
+    setSubPixel(Math.round((exact - whole) * 100) / 100);
     // Ende des Liedtextes erreicht (Knopf "Nächstes Lied" sichtbar) -> anhalten
-    const end = $('.play-end').getBoundingClientRect().top;
-    if (end < scroller.getBoundingClientRect().bottom - 40 || scroller.scrollTop >= maxScroll() - 1) {
+    if (measured.endTop < exact + measured.height - 40 || exact >= measured.max - 1) {
       setPlaying(false);
       return;
     }
@@ -314,11 +337,15 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
   function setPlaying(on) {
     playing = on;
     cancelAnimationFrame(raf);
+    view.classList.toggle('autoscrolling', on);
+    if (!on) setSubPixel(0);
     toggleBtn.innerHTML = `<svg class="icon"><use href="#i-${on ? 'pause' : 'play'}"/></svg>`;
     toggleBtn.setAttribute('aria-label', on ? 'Scrollen anhalten' : 'Scrollen starten');
     if (on) setExtra(false);
     if (on) {
       lastT = 0;
+      exact = null;
+      measured = null;
       raf = requestAnimationFrame(step);
       showBar(true);
     } else {
@@ -605,7 +632,7 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
   }, { passive: false });
   $('#pl-bar').addEventListener('pointerdown', () => showBar(playing));
   // Von Hand scrollen hält das automatische Scrollen nicht an, verschiebt nur die Stelle
-  scroller.addEventListener('wheel', () => (carry = 0), { passive: true });
+  scroller.addEventListener('wheel', () => (exact = null), { passive: true });
 
   // Was die Tasten aus SHORTCUTS.play bewirken
   const KEY_ACTIONS = {
