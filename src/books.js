@@ -80,7 +80,7 @@ export function homeBook(storage = localStorage) {
  */
 export function removePersonal(storage = localStorage) {
   if (!read(storage).length) return false;
-  for (const k of ['sync.kind', 'sync.provider', 'webdav.url', 'webdav.user', 'webdav.pass', 'gdrive.fileId', 'dropbox.token', PERSONAL_NAME]) {
+  for (const k of ['sync.kind', 'sync.provider', 'webdav.url', 'webdav.user', 'webdav.pass', 'gdrive.fileId', 'gdrive.fixedFileId', 'dropbox.token', PERSONAL_NAME]) {
     storage.removeItem(k);
   }
   storage.setItem(PERSONAL_HIDDEN, '1');
@@ -252,7 +252,7 @@ export function adoptDriveBook({ fileId, name, shared = false }, auth = {}, stor
 /** Einstellungen, die bookKey pro Liederbuch trennt. */
 export const BOOK_KEYS = Object.freeze([
   'sync.kind', 'sync.provider', 'webdav.url', 'webdav.user', 'webdav.pass',
-  'gdrive.token', 'gdrive.account', 'gdrive.fileId', 'dropbox.token', 'book.name',
+  'gdrive.token', 'gdrive.account', 'gdrive.fileId', 'gdrive.fixedFileId', 'dropbox.token', 'book.name',
 ]);
 
 /** Aus der Liste entfernen (samt eigener Einstellungen); die lokale Datenbank löscht der Aufrufer. */

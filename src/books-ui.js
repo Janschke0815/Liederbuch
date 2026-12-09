@@ -363,7 +363,7 @@ export function setupBooks({ book, repo, toast, beforeSync, beforeSwitch, leaveA
           toast(`„${PERSONAL.name}“ ist wieder da (leer – zum Abgleichen öffnen und verbinden)`);
         },
       },
-      cloud.googleReady() && { label: 'Einladung öffnen …', icon: 'open', action: () => cloud.join() },
+      cloud.googleReady() && { label: 'Geteiltes Liederbuch öffnen …', icon: 'open', action: () => cloud.join() },
       { label: 'Abo hinzufügen …', icon: 'paste', action: () => openSubscribe?.() },
       cloud.googleReady() && { label: 'Aus meinem Google Drive …', icon: 'cloud', expert: true, action: () => cloud.findInDrive() },
     ], { x: r.left, y: r.bottom + 4, title: 'Hinzufügen' }).focusFirst();

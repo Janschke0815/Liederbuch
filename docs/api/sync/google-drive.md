@@ -16,6 +16,8 @@ Rechte: Wer eine Datei nur lesen darf (Drive-Freigabe „Betrachter“), dem ver
 
 Berechtigung "drive.file": Die App sieht ausschließlich Dateien, die sie selbst angelegt hat oder die man ihr über die Google-Dateiauswahl (Picker) gibt – nicht den Rest des Drives.
 
+Geteilte Ordner und geteilte Ablagen (Shared Drives): Liegt die Datei in einem Ordner, den mehrere nutzen, gelten dessen Rechte – wer im Ordner bearbeiten darf, darf auch das Liederbuch bearbeiten, ohne eigene Einladung. Er öffnet die Datei einmal über die Dateiauswahl (drive.file). Alle Aufrufe tragen supportsAllDrives=true, sonst meldet Google Dateien in geteilten Ablagen als „nicht gefunden“. Rechte, die vom Ordner kommen (inherited), lassen sich nur im Ordner ändern, nicht an der Datei.
+
 **Benutzt:** [`formats/file-format.js`](../formats/file-format.md), [`sync/google-auth.js`](google-auth.md), [`sync/sync-engine.js`](sync-engine.md)  
 **Benutzt von:** [`sync-ui.js`](../sync-ui.md), [`sync/book-name.js`](book-name.md)
 
@@ -31,6 +33,10 @@ Fehler: Auf ein gemeinsames Liederbuch gibt es keinen Zugriff mehr (gelöscht od
 
 #### `new NoAccessError()`
 
+### `withAllDrives(url)`
+
+Drive-Adresse mit supportsAllDrives=true (nötig für Dateien in geteilten Ablagen).
+
 ### `class GoogleDriveProvider`
 
 Speicherschicht Google Drive: eine JSON-Datei pro Liederbuch, Teilen über Drive-Freigaben.
@@ -39,7 +45,7 @@ Speicherschicht Google Drive: eine JSON-Datei pro Liederbuch, Teilen über Drive
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
-| `{{auth: import('./google-auth.js').GoogleAuth, apiKey?: string, appId?: string,` |  | book?: {shared?: boolean, fileId?: string\|null, readOnly?: boolean}, storage?: Storage, fetch?: typeof fetch, fileName?: string, fileIdKey?: string}} opts apiKey/appId: nur für die Google-Dateiauswahl (Einladung öffnen); nicht geheim fileName/fileIdKey: eigene Datei dieses Liederbuchs und wo ihre ID gemerkt wird |
+| `{{auth: import('./google-auth.js').GoogleAuth, apiKey?: string, appId?: string,` |  | book?: {shared?: boolean, fileId?: string\|null, readOnly?: boolean}, storage?: Storage, fetch?: typeof fetch, fileName?: string, fileIdKey?: string}} opts apiKey/appId: nur für die Google-Dateiauswahl (Einladung öffnen); nicht geheim fileName/fileIdKey: eigene Datei dieses Liederbuchs und wo ihre ID gemerkt wird fixedIdKey: wo die ID gemerkt wird, sobald die eigene Datei in einer geteilten Ablage liegt oder nicht mehr mir gehört (Standard: aus fileIdKey abgeleitet, „gdrive.fixedFileId…“) |
 
 #### `get signedIn`
 
@@ -91,6 +97,7 @@ Neue gemeinsame Datei anlegen. @returns {Promise<{id, name}>}
 #### `async info()`
 
 Name, eigene Rechte und Besitzer der aktuellen Datei (null, wenn es noch keine gibt).
+driveId: gesetzt, wenn die Datei in einer geteilten Ablage liegt (dann gibt es keinen Besitzer).
 
 #### `async role()`
 
@@ -99,9 +106,10 @@ Google setzt sie beim Schreiben selbst durch; die App richtet danach nur die Anz
 
 #### `async members()`
 
-Wer Zugriff auf das Liederbuch hat.
+Wer Zugriff auf das Liederbuch hat (Personen und Gruppen).
+inherited: Zugriff kommt vom Ordner bzw. der geteilten Ablage – ändern oder entfernen geht nur dort.
 
-**Rückgabe:** `Promise<{id: string, emailAddress: string, displayName: string, role: string}[]>`
+**Rückgabe:**  {Promise<{id: string, type: string, emailAddress: string, displayName: string, role: string, inherited: boolean}[]>}
 
 #### `async invite(email, message, role = 'reader')`
 

@@ -82,7 +82,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
   const joinAuth = () => new GoogleAuth({ clientId: clientId(), tokenKey: 'gdrive.token:join', accountKey: 'gdrive.account:join' });
   const driveFor = (b, a = auth) => new GoogleDriveProvider({
     auth: a, apiKey: apiKey(), appId: appId(), book: b,
-    ...(b === book && book.own ? { fileName: book.file, fileIdKey: K('gdrive.fileId') } : {}),
+    ...(b === book && book.own ? { fileName: book.file, fileIdKey: K('gdrive.fileId'), fixedIdKey: K('gdrive.fixedFileId') } : {}),
   });
 
   function build() {
@@ -304,11 +304,19 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       const members = await provider.members().catch(() => null);
       $('#members-readonly').hidden = canShare;
       $('#invite-box').hidden = !canShare;
-      $('#member-list').replaceChildren(...(members || []).map((m) => {
+      // Erst die direkt Eingeladenen, dann alle, die über den Ordner bzw. die geteilte Ablage Zugriff haben
+      const sorted = [...(members || [])].sort((x, y) => Number(x.inherited) - Number(y.inherited));
+      $('#member-list').replaceChildren(...sorted.map((m) => {
         const owner = m.role === 'owner';
-        const row = el('li', {}, textSpan('member-name', m.displayName || m.emailAddress, owner ? 'Besitzer' : m.emailAddress));
+        const viaFolder = Boolean(m.inherited);
+        const reads = m.role === 'reader' || m.role === 'commenter';
+        const label = owner ? 'Besitzer'
+          : viaFolder ? `${m.emailAddress || ''} · über den Ordner (${reads ? 'liest' : 'bearbeitet'})`
+            : m.emailAddress;
+        const row = el('li', {}, textSpan('member-name', m.displayName || m.emailAddress, label));
         row.dataset.email = m.emailAddress || '';
-        if (!owner && canShare) {
+        // Zugriff über den Ordner: ändern/entfernen geht nur im Ordner selbst (Google Drive)
+        if (!owner && !viaFolder && canShare) {
           const role = document.createElement('select');
           role.title = 'Rechte';
           role.append(new Option('liest', 'reader'), new Option('bearbeitet', 'writer'));
@@ -349,7 +357,8 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
 
   /** Eingeladene, deren Einladung noch im Briefkasten liegt: „Einladung offen“ an die Zeile. */
   async function markOpenInvites(members) {
-    const emails = members.filter((m) => m.role !== 'owner' && m.emailAddress).map((m) => m.emailAddress);
+    // nur direkt Eingeladene – wer über den Ordner Zugriff hat, wurde nicht von hier eingeladen
+    const emails = members.filter((m) => m.role !== 'owner' && !m.inherited && m.emailAddress).map((m) => m.emailAddress);
     if (!emails.length) return;
     const open = await fetchInvites(emails, { lingerMs: 1500 }).catch(() => []);
     const pending = new Set(open.filter((i) => i.fileId === provider.fileId).map((i) => normalizeEmail(i.email)));

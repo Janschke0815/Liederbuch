@@ -12,6 +12,12 @@
 //
 // Berechtigung "drive.file": Die App sieht ausschließlich Dateien, die sie selbst angelegt hat oder
 // die man ihr über die Google-Dateiauswahl (Picker) gibt – nicht den Rest des Drives.
+//
+// Geteilte Ordner und geteilte Ablagen (Shared Drives): Liegt die Datei in einem Ordner, den mehrere
+// nutzen, gelten dessen Rechte – wer im Ordner bearbeiten darf, darf auch das Liederbuch bearbeiten,
+// ohne eigene Einladung. Er öffnet die Datei einmal über die Dateiauswahl (drive.file). Alle Aufrufe
+// tragen supportsAllDrives=true, sonst meldet Google Dateien in geteilten Ablagen als „nicht gefunden“.
+// Rechte, die vom Ordner kommen (inherited), lassen sich nur im Ordner ändern, nicht an der Datei.
 
 import { AuthError, ConflictError, ReadOnlyError } from './sync-engine.js';
 import { loadScript } from './google-auth.js';
@@ -20,6 +26,7 @@ import { toFileJson } from '../formats/file-format.js';
 const GAPI_URL = 'https://apis.google.com/js/api.js';
 const API = 'https://www.googleapis.com/drive/v3/files';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
+const FOLDER = 'application/vnd.google-apps.folder';
 export const PERSONAL_FILE = 'Liederbuch.json';
 const MARK_KEY = 'liederbuch';
 const MARK_PERSONAL = 'sync';
@@ -45,6 +52,14 @@ async function driveError(res) {
   }
 }
 
+/** Drive-Adresse mit supportsAllDrives=true (nötig für Dateien in geteilten Ablagen). */
+export function withAllDrives(url) {
+  const u = String(url);
+  if (!u.startsWith(API) && !u.startsWith(UPLOAD)) return u;
+  if (/[?&]supportsAllDrives=/.test(u)) return u;
+  return `${u}${u.includes('?') ? '&' : '?'}supportsAllDrives=true`;
+}
+
 /** Speicherschicht Google Drive: eine JSON-Datei pro Liederbuch, Teilen über Drive-Freigaben. */
 export class GoogleDriveProvider {
   id = 'gdrive';
@@ -56,14 +71,21 @@ export class GoogleDriveProvider {
    *          storage?: Storage, fetch?: typeof fetch, fileName?: string, fileIdKey?: string}} opts
    *   apiKey/appId: nur für die Google-Dateiauswahl (Einladung öffnen); nicht geheim
    *   fileName/fileIdKey: eigene Datei dieses Liederbuchs und wo ihre ID gemerkt wird
+   *   fixedIdKey: wo die ID gemerkt wird, sobald die eigene Datei in einer geteilten Ablage liegt oder
+   *   nicht mehr mir gehört (Standard: aus fileIdKey abgeleitet, „gdrive.fixedFileId…“)
    */
   constructor({
     auth, apiKey = '', appId = '', book = { shared: false, fileId: null },
     storage = globalThis.localStorage, fetch: f = globalThis.fetch?.bind(globalThis),
     fileName = PERSONAL_FILE, fileIdKey = 'gdrive.fileId',
+    fixedIdKey = fileIdKey.replace(/^gdrive\.fileId/, 'gdrive.fixedFileId'),
   } = {}) {
     this.fileName = fileName;
     this.fileIdKey = fileIdKey;
+    // Liegt die eigene Datei in einer geteilten Ablage (oder gehört sie jemand anderem), findet die Suche
+    // ('me' in owners) sie nicht mehr – ohne diese feste ID entstünde nach dem Abmelden oder auf einem
+    // neuen Anmeldestand still eine zweite Datei. Bleibt auch beim Abmelden erhalten.
+    this.fixedIdKey = fixedIdKey === fileIdKey ? `${fileIdKey}.fixed` : fixedIdKey;
     this.auth = auth;
     this.apiKey = apiKey;
     this.appId = appId;
@@ -71,7 +93,7 @@ export class GoogleDriveProvider {
     this.readOnly = Boolean(book.readOnly);
     this.storage = storage;
     this.fetch = f;
-    this.fileId = this.shared ? book.fileId : storage.getItem(fileIdKey) || null;
+    this.fileId = this.shared ? book.fileId : storage.getItem(fileIdKey) || storage.getItem(this.fixedIdKey) || null;
     // Persönliches Liederbuch: an einer unsichtbaren Kennung erkennbar, nicht am Namen – so darf die
     // Datei in Drive den Namen des Buchs tragen („Liederbuch – DPSG Liederbuch.json“)
     this.personal = !this.shared && fileName === PERSONAL_FILE;
@@ -104,7 +126,7 @@ export class GoogleDriveProvider {
     if (!token) throw new AuthError('Die Google-Anmeldung ist abgelaufen – bitte neu anmelden');
     let res;
     try {
-      res = await this.fetch(url, { ...opts, headers: { Authorization: `Bearer ${token}`, ...opts.headers } });
+      res = await this.fetch(withAllDrives(url), { ...opts, headers: { Authorization: `Bearer ${token}`, ...opts.headers } });
     } catch {
       throw new Error('Google Drive nicht erreichbar (offline?)');
     }
@@ -154,6 +176,13 @@ export class GoogleDriveProvider {
 
   async #findFile() {
     if (this.fileId || this.shared) return this.fileId;
+    // Datei liegt in einer geteilten Ablage: nicht suchen (die Suche fände sie nicht), sondern die feste ID
+    const fixed = this.storage.getItem(this.fixedIdKey);
+    if (fixed) {
+      this.fileId = fixed;
+      this.storage.setItem(this.fileIdKey, fixed);
+      return fixed;
+    }
     const byName = () => this.#search(`name='${this.fileName.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`);
     if (this.personal) {
       this.fileId = await this.#search(`appProperties has { key='${BOOK_KEY}' and value='${BOOK_PERSONAL}' }`);
@@ -192,11 +221,14 @@ export class GoogleDriveProvider {
 
   /** Version der Datei oder null, wenn sie fehlt/im Papierkorb ist/kein Zugriff besteht. */
   async #version() {
-    const res = await this.#api(`${API}/${this.fileId}?fields=version,trashed`);
+    const res = await this.#api(`${API}/${this.fileId}?fields=version,trashed,driveId,ownedByMe`);
     if (res.status === 404 || res.status === 403) return null;
     if (!res.ok) await this.#fail(res);
     const meta = await res.json();
-    return meta.trashed ? null : meta.version;
+    if (meta.trashed) return null;
+    // Eigene Datei wurde in eine geteilte Ablage verschoben (oder gehört nicht mehr mir): ID festhalten
+    if (!this.shared && (meta.driveId || meta.ownedByMe === false)) this.storage.setItem(this.fixedIdKey, this.fileId);
+    return meta.version;
   }
 
   #forget() {
@@ -204,6 +236,7 @@ export class GoogleDriveProvider {
     this.fileId = null;
     this.knownName = null;
     this.storage.removeItem(this.fileIdKey);
+    this.storage.removeItem(this.fixedIdKey);
   }
 
   /**
@@ -270,10 +303,13 @@ export class GoogleDriveProvider {
     return { id: r.id, name: r.name };
   }
 
-  /** Name, eigene Rechte und Besitzer der aktuellen Datei (null, wenn es noch keine gibt). */
+  /**
+   * Name, eigene Rechte und Besitzer der aktuellen Datei (null, wenn es noch keine gibt).
+   * driveId: gesetzt, wenn die Datei in einer geteilten Ablage liegt (dann gibt es keinen Besitzer).
+   */
   async info() {
     if (!(await this.#findFile())) return null;
-    return this.#json(`${API}/${this.fileId}?fields=id,name,ownedByMe,owners(displayName,emailAddress),capabilities(canShare,canEdit)`);
+    return this.#json(`${API}/${this.fileId}?fields=id,name,driveId,ownedByMe,owners(displayName,emailAddress),capabilities(canShare,canEdit)`);
   }
 
   /**
@@ -288,13 +324,30 @@ export class GoogleDriveProvider {
   }
 
   /**
-   * Wer Zugriff auf das Liederbuch hat.
-   * @returns {Promise<{id: string, emailAddress: string, displayName: string, role: string}[]>}
+   * Wer Zugriff auf das Liederbuch hat (Personen und Gruppen).
+   * inherited: Zugriff kommt vom Ordner bzw. der geteilten Ablage – ändern oder entfernen geht nur dort.
+   * @returns {Promise<{id: string, type: string, emailAddress: string, displayName: string, role: string,
+   *   inherited: boolean}[]>}
    */
   async members() {
     if (!(await this.#findFile())) return [];
-    const r = await this.#json(`${API}/${this.fileId}/permissions?fields=permissions(id,type,role,emailAddress,displayName)`);
-    return (r.permissions || []).filter((p) => p.type === 'user');
+    // In einer geteilten Ablage können es viele sein: Google liefert höchstens 100 pro Seite
+    const all = [];
+    let page = '';
+    for (let i = 0; i < 20; i++) {
+      const r = await this.#json(`${API}/${this.fileId}/permissions?pageSize=100${page ? `&pageToken=${encodeURIComponent(page)}` : ''}`
+        + '&fields=nextPageToken,permissions(id,type,role,emailAddress,displayName,permissionDetails(inherited))');
+      all.push(...(r.permissions || []));
+      page = r.nextPageToken;
+      if (!page) break;
+    }
+    return all
+      .filter((p) => p.type === 'user' || p.type === 'group')
+      .map((p) => {
+        const details = p.permissionDetails || [];
+        const { permissionDetails, ...rest } = p;
+        return { ...rest, inherited: details.length > 0 && details.every((d) => d.inherited) };
+      });
   }
 
   /**
@@ -315,7 +368,7 @@ export class GoogleDriveProvider {
 
   /** Rechte einer Person ändern ('reader' oder 'writer'). */
   async setMemberRole(permissionId, role) {
-    await this.#json(`${API}/${this.fileId}/permissions/${permissionId}`, {
+    await this.#changePermission(permissionId, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ role: role === 'writer' ? 'writer' : 'reader' }),
@@ -324,7 +377,23 @@ export class GoogleDriveProvider {
 
   /** Zugriff einer Person entfernen. */
   async removeMember(permissionId) {
-    await this.#json(`${API}/${this.fileId}/permissions/${permissionId}`, { method: 'DELETE' });
+    await this.#changePermission(permissionId, { method: 'DELETE' });
+  }
+
+  /**
+   * Freigabe ändern oder entfernen. Rechte, die vom Ordner geerbt sind, lehnt Google ab (403) – auch in
+   * „Meine Ablage“, wo Google sie nicht immer als geerbt kennzeichnet. Dann eine verständliche Meldung
+   * statt des englischen Google-Texts.
+   */
+  async #changePermission(permissionId, opts) {
+    const res = await this.#api(`${API}/${this.fileId}/permissions/${permissionId}`, opts);
+    if (res.ok) return;
+    const { reason, message } = await driveError(res);
+    if (res.status === 403 && !/insufficientFilePermissions|rateLimit/i.test(reason)) {
+      throw new Error(`Das geht hier nicht${/inherit/i.test(`${reason} ${message}`) ? '' : ' – vermutlich'}: `
+        + 'Dieser Zugriff kommt vom Ordner bzw. der geteilten Ablage. Ändern lässt er sich nur dort, in Google Drive.');
+    }
+    await this.#fail(res);
   }
 
   /**
@@ -337,7 +406,7 @@ export class GoogleDriveProvider {
    */
   async pickShared({ fileId = '', onForcedClose = null } = {}) {
     if (!this.apiKey || !this.appId) {
-      throw new Error('Für „Einladung öffnen“ fehlen API-Schlüssel und Projektnummer (Einrichtung)');
+      throw new Error('Für „Geteiltes Liederbuch öffnen“ fehlen API-Schlüssel und Projektnummer (Einrichtung)');
     }
     const token = this.auth.token();
     if (!token) throw new AuthError('Bitte zuerst bei Google anmelden');
@@ -358,13 +427,30 @@ export class GoogleDriveProvider {
         resolve(result);
       };
       const onKey = (e) => e.key === 'Escape' && finish(null);
-      const view = new google.picker.DocsView(google.picker.ViewId.DOCS)
-        .setMimeTypes('application/json')
-        .setMode(google.picker.DocsViewMode.LIST);
-      if (fileId) view.setFileIds(fileId);
-      else view.setOwnedByMe(false);
-      picker = new google.picker.PickerBuilder()
-        .addView(view)
+      // folders: Ordner zeigen (zum Hineinklicken, nicht zum Auswählen). Der Typfilter gilt laut Google
+      // auch für Ordner – daher deren Typ mit erlauben.
+      const docs = (folders = false) => {
+        const v = new google.picker.DocsView(google.picker.ViewId.DOCS)
+          .setMimeTypes(folders ? `application/json,${FOLDER}` : 'application/json')
+          .setMode(google.picker.DocsViewMode.LIST);
+        if (folders) v.setIncludeFolders(true).setSelectFolderEnabled(false);
+        return v;
+      };
+      // Mit Datei-ID (Einladungslink): genau diese Datei. Sonst drei Reiter: mit mir geteilte Dateien und
+      // Ordner (geteilten Ordner öffnen, Datei darin wählen), alle Liederbücher, auf die ich Zugriff habe
+      // (mit Suche), und die geteilten Ablagen (Shared Drives) zum Durchklicken. setEnableDrives verträgt
+      // sich laut Google nicht mit setOwnedByMe/setParent/setFileIds – daher ein eigener Reiter.
+      // Geteilte Ablagen zeigt die Auswahl inzwischen immer (Feature.SUPPORT_DRIVES ist veraltet).
+      const views = fileId
+        ? [docs().setFileIds(fileId)]
+        : [
+          docs(true).setOwnedByMe(false).setLabel('Für mich freigegeben'),
+          docs().setLabel('Alle Liederbücher'),
+          docs(true).setEnableDrives(true).setLabel('Geteilte Ablagen'),
+        ];
+      const builder = new google.picker.PickerBuilder();
+      for (const v of views) builder.addView(v);
+      picker = builder
         .setOAuthToken(token)
         .setDeveloperKey(this.apiKey)
         .setAppId(this.appId)
@@ -376,7 +462,8 @@ export class GoogleDriveProvider {
         .setCallback((d) => {
           if (d.action === google.picker.Action.PICKED) {
             const f = d.docs[0];
-            finish({ id: f.id, name: f.name });
+            // Ordner sind nicht auswählbar (setSelectFolderEnabled(false)) – falls doch: wie Abbrechen
+            finish(f.mimeType === FOLDER ? null : { id: f.id, name: f.name });
           } else if (d.action === google.picker.Action.CANCEL) {
             finish(null);
           }

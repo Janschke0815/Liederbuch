@@ -3,7 +3,7 @@ import { SongRepository } from '../src/storage/repository.js';
 import { createMemoryStore } from '../src/storage/stores.js';
 import { SyncEngine, AuthError, ConflictError, ReadOnlyError } from '../src/sync/sync-engine.js';
 import { GoogleAuth, DRIVE_SCOPE, authMessage, googleRedirectUri } from '../src/sync/google-auth.js';
-import { GoogleDriveProvider } from '../src/sync/google-drive.js';
+import { GoogleDriveProvider, withAllDrives } from '../src/sync/google-drive.js';
 import { BookNameStore, slimName, driveFileName } from '../src/sync/book-name.js';
 import { addBook, adoptDriveBook, bookKey, personalBookName, renameBook, unknownDriveBooks } from '../src/books.js';
 
@@ -46,9 +46,12 @@ function fakeGis({ error = null, scope = DRIVE_SCOPE, token = 'tok-a' } = {}) {
  * Attrappe von Google Drive: Dateien mit Version und Freigaben; jedes Token gehört einer Person.
  * tokens: { 'tok-a': 'anna', 'tok-b': 'ben' } – anna besitzt, was sie anlegt.
  */
-function fakeDrive(tokens = { 'tok-a': 'anna', 'tok-b': 'ben' }) {
+function fakeDrive(tokens = { 'tok-a': 'anna', 'tok-b': 'ben', 'tok-c': 'carla', 'tok-d': 'dora' }) {
   const d = { files: new Map(), next: 1, calls: [], online: true };
-  const roleOf = (f, who) => (f.owner === who ? 'owner' : f.perms.find((p) => p.who === who)?.role || null);
+  // Rechte: Besitzer, direkte Freigabe oder – in einer geteilten Ablage – Mitglied der Ablage
+  const roleOf = (f, who) => (f.owner === who ? 'owner'
+    : f.perms.find((p) => p.who === who)?.role || f.drive?.find((p) => p.who === who)?.role
+      || f.folder?.find((p) => p.who === who)?.role || null);
   d.fetch = async (url, opts = {}) => {
     if (!d.online) throw new TypeError('Failed to fetch');
     const u = new URL(url);
@@ -62,6 +65,8 @@ function fakeDrive(tokens = { 'tok-a': 'anna', 'tok-b': 'ben' }) {
     const id = m?.[1];
     const f = id ? d.files.get(id) : null;
     if (id && (!f || !roleOf(f, who))) return json({ error: { code: 404, message: 'File not found' } }, 404);
+    // wie Google: Dateien in geteilten Ablagen nur mit supportsAllDrives=true
+    if (f?.drive && u.searchParams.get('supportsAllDrives') !== 'true') return json({ error: { code: 404, message: 'File not found' } }, 404);
     // Datei anlegen
     if (method === 'POST' && !id) {
       const meta = JSON.parse(await opts.body.get('metadata').text());
@@ -91,9 +96,20 @@ function fakeDrive(tokens = { 'tok-a': 'anna', 'tok-b': 'ben' }) {
     if (m[2]) {
       // Freigaben
       if (method === 'GET') {
-        return json({ permissions: [{ id: 'p0', type: 'user', role: 'owner', emailAddress: `${f.owner}@x.de` }, ...f.perms.map((p) => ({ id: p.id, type: 'user', role: p.role, emailAddress: `${p.who}@x.de` }))] });
+        const inherited = (f.drive || []).map((p, i) => ({ id: `d${i}`, type: 'user', role: p.role, emailAddress: `${p.who}@x.de`, permissionDetails: [{ inherited: true }] }));
+        const owner = f.owner ? [{ id: 'p0', type: 'user', role: 'owner', emailAddress: `${f.owner}@x.de` }] : [];
+        const direct = f.perms.map((p) => ({ id: p.id, type: 'user', role: p.role, emailAddress: `${p.who}@x.de`, ...(f.drive ? { permissionDetails: [{ inherited: false }] } : {}) }));
+        // „Meine Ablage“: vom Ordner geerbte Rechte ohne Kennzeichnung (wie Google es nicht immer liefert)
+        const folder = (f.folder || []).map((p, i) => ({ id: `o${i}`, type: 'user', role: p.role, emailAddress: `${p.who}@x.de` }));
+        const all = [...owner, ...direct, ...inherited, ...folder];
+        const start = Number(u.searchParams.get('pageToken') || 0);
+        const size = Number(u.searchParams.get('pageSize') || 100);
+        const next = start + size < all.length ? String(start + size) : undefined;
+        return json({ permissions: all.slice(start, start + size), ...(next ? { nextPageToken: next } : {}) });
       }
-      if (role !== 'owner' && role !== 'writer') return json({ error: { errors: [{ reason: 'insufficientFilePermissions' }] } }, 403);
+      if (!['owner', 'writer', 'organizer', 'fileOrganizer'].includes(role)) return json({ error: { errors: [{ reason: 'insufficientFilePermissions' }] } }, 403);
+      if (method !== 'POST' && /^d/.test(m[3])) return json({ error: { code: 403, errors: [{ reason: 'cannotModifyInheritedPermission' }], message: 'inherited' } }, 403);
+      if (method !== 'POST' && /^o/.test(m[3])) return json({ error: { code: 403, errors: [{ reason: 'cannotDeletePermission' }], message: 'The permission cannot be removed.' } }, 403);
       if (method === 'POST') {
         const b = JSON.parse(opts.body);
         const p = { id: `p${f.perms.length + 1}`, who: b.emailAddress.split('@')[0], role: b.role, message: u.searchParams.get('emailMessage') };
@@ -111,7 +127,8 @@ function fakeDrive(tokens = { 'tok-a': 'anna', 'tok-b': 'ben' }) {
     }
     if (method === 'GET' && u.searchParams.get('alt') === 'media') return new Response(f.content);
     if (method === 'GET') {
-      return json({ id: f.id, name: f.name, version: f.version, trashed: false, ownedByMe: role === 'owner', capabilities: { canEdit: role !== 'reader', canShare: role !== 'reader' } });
+      // in geteilten Ablagen: driveId statt Besitzer (ownedByMe liefert Google dort nicht)
+      return json({ id: f.id, name: f.name, version: f.version, trashed: false, ...(f.drive ? { driveId: 'drv' } : { ownedByMe: role === 'owner' }), capabilities: { canEdit: role !== 'reader', canShare: role !== 'reader' } });
     }
     if (method === 'PATCH') {
       if (role === 'reader') return json({ error: { code: 403, errors: [{ reason: 'insufficientFilePermissions' }], message: 'no write' } }, 403);
@@ -120,6 +137,17 @@ function fakeDrive(tokens = { 'tok-a': 'anna', 'tok-b': 'ben' }) {
       return json({ version: f.version });
     }
     return json({}, 400);
+  };
+  /** Datei in eine geteilte Ablage verschieben: gehört dann der Ablage, ihre Mitglieder erben die Rechte. */
+  d.moveToSharedDrive = (fileId, members) => {
+    const f = d.files.get(fileId);
+    f.owner = null;
+    f.drive = Object.entries(members).map(([who, role]) => ({ who, role }));
+  };
+  /** Datei liegt in einem geteilten Ordner in „Meine Ablage“: who erbt die Rechte vom Ordner. */
+  d.shareViaFolder = (fileId, who, role) => {
+    const f = d.files.get(fileId);
+    (f.folder ||= []).push({ who, role });
   };
   /** Datei für eine Person freigeben (wie über Drive). */
   d.share = (fileId, who, role) => d.files.get(fileId).perms.push({ id: `p${Math.random()}`, who, role });
@@ -571,5 +599,142 @@ describe('Google: Name des Liederbuchs gleicht mit ab (2.3.10)', () => {
     const f = [...drive.files.values()][0];
     expect(f.appProperties.liederbuchBook).toBe('personal');
     expect(driveFileName(laptop.book, laptop.book.name)).toBe('Liederbuch.json');
+  });
+});
+
+describe('Google: geteilte Ablage (Shared Drive)', () => {
+  // anna legt ein gemeinsames Liederbuch an und verschiebt es in die Ablage der Pfadfinder;
+  // ben bearbeitet dort, carla darf dort nur lesen, dora ist nicht Mitglied
+  async function stammesBook(drive) {
+    const anna = person(drive, 'tok-a');
+    const { id } = await anna.provider.createShared('Liederbuch – Stamm.json', { format: 'liederbuch-sync', version: 2, songs: [] });
+    drive.moveToSharedDrive(id, { anna: 'organizer', ben: 'writer', carla: 'reader' });
+    return id;
+  }
+
+  it('Mitglieder der Ablage lesen und schreiben ohne Einladung; Leser der Ablage bleiben Leser', async () => {
+    const drive = fakeDrive();
+    const fileId = await stammesBook(drive);
+    const ben = person(drive, 'tok-b', { book: { shared: true, fileId } });
+    expect(await ben.provider.role()).toBe('writer');
+    const { version } = await ben.provider.read();
+    const v2 = await ben.provider.write({ format: 'liederbuch-sync', version: 2, songs: [] }, version);
+    expect(v2).toBe(String(Number(version) + 1));
+    const carla = person(drive, 'tok-c', { book: { shared: true, fileId } });
+    expect(await carla.provider.role()).toBe('reader');
+    expect((await carla.provider.info()).driveId).toBe('drv');
+  });
+
+  it('wer in der Ablage bearbeitet, lädt Leser von außen ein und entfernt sie wieder', async () => {
+    const drive = fakeDrive();
+    const fileId = await stammesBook(drive);
+    const ben = person(drive, 'tok-b', { book: { shared: true, fileId } });
+    await ben.provider.invite('dora@x.de', 'Hallo', 'reader');
+    const dora = person(drive, 'tok-d', { book: { shared: true, fileId } });
+    expect(await dora.provider.role()).toBe('reader');
+    const members = await ben.provider.members();
+    const fromFolder = members.filter((m) => m.inherited).map((m) => m.emailAddress).sort();
+    expect(fromFolder).toEqual(['anna@x.de', 'ben@x.de', 'carla@x.de']);
+    const invited = members.find((m) => m.emailAddress === 'dora@x.de');
+    expect(invited.inherited).toBe(false);
+    await ben.provider.removeMember(invited.id);
+    expect(await dora.provider.role().catch(() => 'kein Zugriff')).toBe('kein Zugriff');
+  });
+
+  it('Leser der Ablage kann niemanden einladen', async () => {
+    const drive = fakeDrive();
+    const fileId = await stammesBook(drive);
+    const carla = person(drive, 'tok-c', { book: { shared: true, fileId } });
+    expect(await fails(() => carla.provider.invite('dora@x.de', 'Hallo')) instanceof ReadOnlyError).toBe(true);
+  });
+
+  it('das eigene Gerät des Anlegers schreibt nach dem Verschieben weiter in dieselbe Datei', async () => {
+    const drive = fakeDrive();
+    const anna = person(drive, 'tok-a');
+    await anna.provider.write({ format: 'liederbuch-sync', version: 2, songs: [] }, null);
+    const fileId = anna.provider.fileId;
+    drive.moveToSharedDrive(fileId, { anna: 'organizer' });
+    const r = await anna.provider.read();
+    await anna.provider.write({ format: 'liederbuch-sync', version: 2, songs: [] }, r.version);
+    expect(anna.provider.fileId).toBe(fileId);
+    expect(drive.files.size).toBe(1);
+  });
+
+  it('eigenes Buch in der Ablage: nach Abmelden und neu Anmelden entsteht keine zweite Datei', async () => {
+    const drive = fakeDrive();
+    const own = { fileName: 'Liederbuch – Stamm.json', fileIdKey: 'gdrive.fileId:book-s' };
+    const anna = person(drive, 'tok-a');
+    const p1 = new GoogleDriveProvider({ auth: anna.auth, storage: anna.storage, fetch: drive.fetch, ...own });
+    await p1.write({ format: 'liederbuch-sync', version: 2, songs: [{ id: 'a' }] }, null);
+    const fileId = p1.fileId;
+    drive.moveToSharedDrive(fileId, { anna: 'organizer', ben: 'writer' });
+    await p1.read(); // bemerkt die geteilte Ablage und merkt sich die ID fest
+    expect(anna.storage.getItem('gdrive.fixedFileId:book-s')).toBe(fileId);
+    p1.signOut();
+    expect(anna.storage.getItem('gdrive.fileId:book-s')).toBe(null);
+    // neu anmelden (neue Anmeldung, gleicher Gerätespeicher)
+    anna.storage.setItem('gdrive.token', JSON.stringify({ accessToken: 'tok-a', expiresAt: Date.now() + 3600_000 }));
+    const auth = new GoogleAuth({ clientId: 'cid', storage: anna.storage, session: memory(), fetch: drive.fetch });
+    const p2 = new GoogleDriveProvider({ auth, storage: anna.storage, fetch: drive.fetch, ...own });
+    const r = await p2.read();
+    expect(r.data.songs[0].id).toBe('a');
+    await p2.write({ format: 'liederbuch-sync', version: 2, songs: [{ id: 'b' }] }, r.version);
+    expect(p2.fileId).toBe(fileId);
+    expect(drive.files.size).toBe(1);
+  });
+
+  it('eigenes Buch, das gelöscht wurde: feste ID wird vergessen, neue Datei wie bisher', async () => {
+    const drive = fakeDrive();
+    const anna = person(drive, 'tok-a');
+    await anna.provider.write({ format: 'liederbuch-sync', version: 2, songs: [] }, null);
+    const fileId = anna.provider.fileId;
+    drive.moveToSharedDrive(fileId, { anna: 'organizer' });
+    await anna.provider.read();
+    expect(anna.storage.getItem('gdrive.fixedFileId')).toBe(fileId);
+    drive.files.delete(fileId);
+    expect(await anna.provider.read()).toBe(null);
+    expect(anna.storage.getItem('gdrive.fixedFileId')).toBe(null);
+  });
+
+  it('vom Ordner geerbtes Recht entfernen: verständliche Meldung', async () => {
+    const drive = fakeDrive();
+    const fileId = await stammesBook(drive);
+    const ben = person(drive, 'tok-b', { book: { shared: true, fileId } });
+    const carla = (await ben.provider.members()).find((m) => m.emailAddress === 'carla@x.de');
+    const err = await fails(() => ben.provider.removeMember(carla.id));
+    expect(/kommt vom Ordner/.test(err.message)).toBe(true);
+    expect(/vermutlich/.test(err.message)).toBe(false);
+  });
+
+  it('geteilter Ordner in „Meine Ablage“ ohne Kennzeichnung: Entfernen scheitert verständlich', async () => {
+    const drive = fakeDrive();
+    const anna = person(drive, 'tok-a');
+    const { id } = await anna.provider.createShared('Liederbuch – Chor.json', { format: 'liederbuch-sync', version: 2, songs: [] });
+    drive.shareViaFolder(id, 'ben', 'writer');
+    const annaBook = person(drive, 'tok-a', { book: { shared: true, fileId: id } });
+    const ben = (await annaBook.provider.members()).find((m) => m.emailAddress === 'ben@x.de');
+    expect(ben.inherited).toBe(false); // Google kennzeichnet es hier nicht
+    const err = await fails(() => annaBook.provider.setMemberRole(ben.id, 'reader'));
+    expect(/vermutlich.*kommt vom Ordner/.test(err.message)).toBe(true);
+    expect(err instanceof ReadOnlyError).toBe(false);
+  });
+
+  it('große Ablage: Mitgliederliste wird seitenweise vollständig geladen', async () => {
+    const drive = fakeDrive();
+    const fileId = await stammesBook(drive);
+    const many = Object.fromEntries(Array.from({ length: 230 }, (_, i) => [`m${i}`, 'writer']));
+    drive.moveToSharedDrive(fileId, { anna: 'organizer', ben: 'writer', ...many });
+    const ben = person(drive, 'tok-b', { book: { shared: true, fileId } });
+    expect((await ben.provider.members()).length).toBe(232);
+  });
+});
+
+describe('Google: supportsAllDrives', () => {
+  it('wird an Drive-Adressen angehängt, sonst nichts', () => {
+    expect(withAllDrives('https://www.googleapis.com/drive/v3/files/x?fields=id'))
+      .toBe('https://www.googleapis.com/drive/v3/files/x?fields=id&supportsAllDrives=true');
+    expect(withAllDrives('https://www.googleapis.com/upload/drive/v3/files'))
+      .toBe('https://www.googleapis.com/upload/drive/v3/files?supportsAllDrives=true');
+    expect(withAllDrives('https://www.googleapis.com/drive/v3/about?fields=user')).toBe('https://www.googleapis.com/drive/v3/about?fields=user');
   });
 });

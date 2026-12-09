@@ -120,6 +120,26 @@ eintragen kann (praktisch zum Ausprobieren, z. B. mit einem eigenen Projekt für
 - **Einladung annehmen:** Link aus der Mail öffnen → *Mit Google anmelden und öffnen* → in der
   Google-Auswahl die vorgewählte Datei bestätigen. Mit Leserechten ist das Liederbuch schreibgeschützt
   und holt Änderungen automatisch; einzelne Lieder lassen sich ins eigene Liederbuch kopieren.
+- **Liederbuch für eine Gruppe (geteilte Ablage oder geteilter Ordner, z. B. Pfadfinder-Drive):**
+  1. In der App ein eigenes Liederbuch anlegen (z. B. „Stamm“) und mit Google Drive abgleichen – es
+     entsteht `Liederbuch – Stamm.json` in deiner Ablage.
+  2. Diese Datei in Google Drive in den Ordner bzw. die geteilte Ablage der Gruppe verschieben (in einer
+     geteilten Ablage braucht man dafür mindestens die Rolle *Mitbearbeiter* bzw. *Inhaltsmanager*). Die
+     Datei-ID bleibt gleich, die App schreibt weiter hinein. In einer geteilten Ablage gehört die Datei
+     danach der Gruppe, nicht mehr dir; die App merkt sich die Datei dann fest (auch nach Abmelden).
+     Auf einem weiteren eigenen Gerät öffnest du sie wie alle anderen über *Geteiltes Liederbuch öffnen …*.
+     „Mein Liederbuch“ (das persönliche) besser nicht verschieben, sondern ein eigenes Buch dafür anlegen.
+  3. Alle anderen: *Geteiltes Liederbuch öffnen …* → Reiter *Geteilte Ablagen* (geteilte Ablage) bzw.
+     *Für mich freigegeben* (geteilter Ordner: Ordner antippen, darin die Datei) → Datei antippen. Das ist einmal pro Person nötig, weil die App nur Dateien sieht, die man ihr in der
+     Google-Auswahl gibt (`drive.file`). Danach gelten die Rechte des Ordners: wer dort bearbeiten darf,
+     bearbeitet das Liederbuch.
+  4. Leute ohne Zugriff auf den Ordner lädt jeder mit Bearbeitungsrecht unter *Mitglieder* ein (z. B.
+     **nur lesen**) und kann sie dort wieder entfernen. Ob Bearbeiter teilen dürfen, legt Google fest: in
+     geteilten Ablagen die Einstellungen der Ablage (Teilen mit Nicht-Mitgliedern erlauben), in normalen
+     Ordnern die Freigabe-Einstellung „Bearbeiter können Berechtigungen ändern und teilen“.
+  5. Wer über den Ordner Zugriff hat, steht unter *Mitglieder* mit „über den Ordner“. Diese Rechte ändert
+     man im Ordner in Google Drive, nicht in der App. Bei normalen geteilten Ordnern kennzeichnet Google
+     das nicht immer – dann meldet die App beim Ändern, dass der Zugriff vom Ordner kommt.
 
 ## Wenn etwas nicht klappt
 
@@ -132,6 +152,6 @@ eintragen kann (praktisch zum Ausprobieren, z. B. mit einem eigenen Projekt für
 | „Zugriff auf Google Drive wurde nicht erlaubt“ | Bei Google das Häkchen für Drive nicht gesetzt – noch einmal anmelden |
 | `access_denied` in der Testphase | Konto ist nicht als Testnutzer eingetragen (Schritt 2) |
 | „Der API-Entwicklerschlüssel ist ungültig“ (in der Dateiauswahl; schließen mit „✕ Schließen“ oben rechts oder Esc) | Beim API-Schlüssel fehlt unter *API-Einschränkungen* die Drive API oder Picker API, die Picker API ist nicht aktiviert (Schritt 1) oder unter *Websites* fehlt `https://docs.google.com/*` bzw. die Adresse der App (Schritt 4). Tritt es nur auf manchen Geräten auf: erst die Websites prüfen; hilft das nicht, blockiert dort der Tracking-Schutz des Browsers (Safari, Firefox streng, Brave, Samsung Internet) die Cookies der Google-Auswahl – Google meldet das irreführend ebenfalls als ungültigen Schlüssel |
-| „Für ‚Einladung öffnen‘ fehlen API-Schlüssel …“ | API-Schlüssel oder Projektnummer fehlen (Schritte 4–6) |
+| „Für ‚Geteiltes Liederbuch öffnen‘ fehlen API-Schlüssel …“ | API-Schlüssel oder Projektnummer fehlen (Schritte 4–6) |
 | „Die Google-Anmeldung ist abgelaufen oder wurde widerrufen“ | normal nach etwa einer Stunde oder nach Entzug unter <https://myaccount.google.com/permissions> – neu anmelden |
 | „Nur lesen: … keine Schreibrechte“ | Der Besitzer hat dir nur Leserechte gegeben |
