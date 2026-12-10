@@ -30,7 +30,53 @@ export const anyDialogOpen = () =>
   Boolean($('dialog[open]')) || !$('#print-view').hidden || !$('#play-view').hidden;
 
 let toastTimer;
-/** Kurze Meldung unten; optional mit Knopf (z. B. "Rückgängig"). */
+
+// Offene Dialoge (showModal) und der Vollbild-Spielmodus liegen in der obersten Ebene des Browsers –
+// darüber kommt kein normales Element, egal mit welchem z-index. Die Meldung ist darum ein Popover
+// (ebenfalls oberste Ebene, zuletzt geöffnet = vorn). Bei offenem Dialog hängt sie in diesem Dialog,
+// sonst wäre ihr Knopf („Rückgängig“) dort nicht anklickbar; schließt der Dialog, wandert sie zurück.
+const canPopover = (el) => typeof el.showPopover === 'function';
+const popoverOpen = (el) => {
+  try {
+    return el.matches(':popover-open');
+  } catch {
+    return false;
+  }
+};
+
+function hideToast(box) {
+  box.hidden = true;
+  if (canPopover(box) && popoverOpen(box)) box.hidePopover();
+}
+
+function showToast(box) {
+  box.hidden = false;
+  if (!canPopover(box)) return;
+  const modal = [...document.querySelectorAll('dialog[open]')].filter((d) => {
+    try {
+      return d.matches(':modal');
+    } catch {
+      return true;
+    }
+  }).at(-1);
+  const host = modal || document.body;
+  if (popoverOpen(box)) box.hidePopover(); // neu öffnen = wieder ganz nach vorn
+  if (box.parentNode !== host) host.append(box);
+  box.showPopover();
+}
+
+// Dialog geht zu, während die Meldung darin hängt: zurück in die Seite, damit sie lesbar bleibt
+// („close“ steigt nicht auf – daher in der Einfangphase)
+document.addEventListener('close', (e) => {
+  const box = document.getElementById('toast');
+  if (!box || !(e.target instanceof HTMLDialogElement) || !e.target.contains(box)) return;
+  const visible = !box.hidden;
+  if (popoverOpen(box)) box.hidePopover();
+  document.body.append(box);
+  if (visible) showToast(box);
+}, true);
+
+/** Kurze Meldung unten, immer vorn (auch über Dialogen); optional mit Knopf (z. B. "Rückgängig"). */
 export function toast(msg, { action, onAction, ms = 3500 } = {}) {
   const box = $('#toast');
   const btn = $('#toast-action');
@@ -38,12 +84,12 @@ export function toast(msg, { action, onAction, ms = 3500 } = {}) {
   btn.hidden = !action;
   btn.textContent = action || '';
   btn.onclick = async () => {
-    box.hidden = true;
+    hideToast(box);
     await onAction?.();
   };
-  box.hidden = false;
+  showToast(box);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (box.hidden = true), action ? Math.max(ms, 6000) : ms);
+  toastTimer = setTimeout(() => hideToast(box), action ? Math.max(ms, 6000) : ms);
 }
 
 /**

@@ -42,7 +42,7 @@ Liegt etwas über der Hauptansicht (Dialog, Druckvorschau, Spielmodus)?
 
 ### `toast(msg, { action, onAction, ms = 3500 } = {})`
 
-Kurze Meldung unten; optional mit Knopf (z. B. "Rückgängig").
+Kurze Meldung unten, immer vorn (auch über Dialogen); optional mit Knopf (z. B. "Rückgängig").
 
 ### `ask(dialog)`
 
@@ -90,4 +90,6 @@ Datei herunterladen (Text oder Blob).
 
 Nicht exportiert – nur innerhalb des Moduls benutzt.
 
+- `hideToast(box)`
+- `showToast(box)`
 - `askDialog({ title, text = '', ok = 'OK', input = null })` – Gemeinsamer kleiner Dialog für askConfirm/askText vorbereiten und auf die Antwort warten.

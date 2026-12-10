@@ -8,6 +8,13 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.13 – 10.12.2026 · Hinweise vor den Dialogen
+
+- **Hinweise und Fehlermeldungen erscheinen jetzt vorn**, auch wenn ein Dialog offen ist (Einstellungen,
+  Liederbücher, Cloud …) – bisher lagen sie dahinter und waren nicht zu lesen. Knöpfe in der Meldung
+  (z. B. „Rückgängig“) lassen sich auch dort antippen.
+- Schließt man den Dialog, bleibt die Meldung noch stehen, bis sie von selbst verschwindet.
+
 ## 2.14.12 – 10.12.2026 · Selbst in Google Drive suchen
 
 - Unter **Liederbücher → Hinzufügen → Aus meinem Google Drive** gibt es jetzt **„Selbst in Google Drive
