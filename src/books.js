@@ -223,15 +223,15 @@ export function unknownDriveBooks(files, storage = localStorage) {
  * Liederbuch für eine eigene Drive-Datei eintragen, gleich mit Google Drive verbunden.
  * auth: Anmeldung, die das Buch übernimmt ({token, account} – Werte aus dem Speicher; global: nutzt
  * die Anmeldung des persönlichen Liederbuchs).
- * @param {{fileId: string, name: string, shared?: boolean}} file
+ * @param {{fileId: string, name: string, shared?: boolean, readOnly?: boolean}} file  readOnly: geteilt, nur lesen
  * @param {{token?: string|null, account?: string|null, global?: boolean}} auth
  * @returns {object} das neue Buch
  */
-export function adoptDriveBook({ fileId, name, shared = false }, auth = {}, storage = localStorage) {
+export function adoptDriveBook({ fileId, name, shared = false, readOnly = false }, auth = {}, storage = localStorage) {
   const display = bookNameFromFile(name);
   let book;
   if (shared) {
-    book = addSharedBook({ fileId, name: display, ownAuth: !auth.global }, storage);
+    book = addSharedBook({ fileId, name: display, readOnly, ownAuth: !auth.global }, storage);
   } else {
     book = addBook({ name: display }, storage);
     const list = read(storage);

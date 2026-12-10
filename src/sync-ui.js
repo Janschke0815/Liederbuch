@@ -11,7 +11,7 @@
 // Einstellungen und Anmeldungen des geöffneten Buchs liegen unter bookKey(book, …); abgeglichen
 // wird nur das geöffnete Liederbuch.
 
-import { SyncEngine, ReadOnlyError } from './sync/sync-engine.js';
+import { SyncEngine, ReadOnlyError, SYNC_FORMAT } from './sync/sync-engine.js';
 import { GoogleAuth, googleRedirectUri, prefersRedirect } from './sync/google-auth.js';
 import { GoogleDriveProvider, driveLocationUrl } from './sync/google-drive.js';
 import { WebDavProvider, webdavUrlProblem } from './sync/webdav.js';
@@ -196,6 +196,44 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       show(`Suche in Google Drive fehlgeschlagen: ${err.message}`);
     }
   }
+
+  /**
+   * „Selbst in Google Drive suchen“: Google-Dateiauswahl (eigene Ablage, Freigaben, geteilte Ablagen).
+   * Erst die Auswahl gibt der App Zugriff auf die Datei (drive.file). Eigene Datei -> eigenes Liederbuch,
+   * fremde -> gemeinsames; keine Liederbuch-Datei -> Hinweis.
+   */
+  async function pickFromDrive() {
+    if (kind() !== 'gdrive' || !connectedFlag()) return toast('Zuerst das Liederbuch mit Google Drive verbinden');
+    if (!auth.signedIn && !(await connect({ silent: true }))) return;
+    // Modale Dialoge lägen über der Google-Auswahl: vorher schließen, bei Abbruch wieder öffnen
+    const reopen = [dlg, booksDlg].find((d) => d.open);
+    reopen?.close();
+    try {
+      const file = await provider.pickShared({ mine: true });
+      if (!file) {
+        if (reopen) reopenDialog(reopen);
+        return;
+      }
+      const picked = driveFor({ shared: true, fileId: file.id });
+      const [meta, content] = await Promise.all([picked.info(), picked.read(null)]);
+      if (content?.data?.format !== SYNC_FORMAT) {
+        if (reopen) reopenDialog(reopen);
+        return toast(`„${file.name}“ ist keine Liederbuch-Datei der App (z. B. eine Sicherung: die über „Datei öffnen“ einlesen)`, { ms: 9000 });
+      }
+      if (listBooks().some((b) => b.fileId === file.id) || !unknownDriveBooks([{ fileId: file.id, name: file.name }]).length) {
+        if (reopen) reopenDialog(reopen);
+        return toast(`„${driveBookName(file.name)}“ ist schon in der Liederbuch-Auswahl`);
+      }
+      const own = meta?.ownedByMe && !meta?.driveId;
+      adoptAll([{ fileId: file.id, name: file.name, shared: !own, readOnly: !own && !meta?.capabilities?.canEdit }]);
+      if (reopen) reopenDialog(reopen);
+    } catch (err) {
+      if (reopen && !reopen.open) reopenDialog(reopen);
+      if (/API-Schlüssel|Projektnummer/.test(err.message)) $('#sync-setup').open = true;
+      toast(`Aus Google Drive öffnen fehlgeschlagen: ${err.message}`);
+    }
+  }
+  $('#drive-pick').onclick = pickFromDrive;
 
   // ---------- Rechte eines geteilten Liederbuchs ----------
 

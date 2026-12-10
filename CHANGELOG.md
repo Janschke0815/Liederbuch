@@ -8,6 +8,16 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.12 – 10.12.2026 · Selbst in Google Drive suchen
+
+- Unter **Liederbücher → Hinzufügen → Aus meinem Google Drive** gibt es jetzt **„Selbst in Google Drive
+  suchen …“**: Die Google-Dateiauswahl zeigt die **eigene Ablage** zum Durchklicken (Ordner öffnen),
+  dazu „Für mich freigegeben“, „Suchen“ und geteilte Ablagen.
+- So lassen sich auch Liederbuch-Dateien hinzufügen, die die App nicht von selbst findet – etwa weil sie
+  von Hand hochgeladen, kopiert oder in einen Ordner verschoben wurden. Eigene Dateien werden eigene
+  Liederbücher, fremde gemeinsame (ohne Schreibrecht: nur lesen).
+- Wählt man eine andere Datei (z. B. eine Sicherung), sagt die App, dass das keine Liederbuch-Datei ist.
+
 ## 2.14.11 – 10.12.2026 · „In Google Drive zeigen“ ohne Vorschau
 
 - **In Google Drive zeigen** öffnete trotz 2.14.10 oft noch die Vorschau der Datei: Google nennt der App

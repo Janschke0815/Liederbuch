@@ -424,12 +424,13 @@ export class GoogleDriveProvider {
   /**
    * Google-Dateiauswahl für Liederbücher, die mit mir geteilt wurden.
    * Erst durch die Auswahl darf die App (Berechtigung drive.file) die Datei öffnen.
-   * @param {{fileId?: string, onForcedClose?: () => void}} [opts]  fileId: genau diese Datei vorauswählen
-   *   (aus dem Einladungslink); onForcedClose: wird aufgerufen, wenn die Auswahl über den eigenen
+   * @param {{fileId?: string, mine?: boolean, onForcedClose?: () => void}} [opts]  fileId: genau diese Datei
+   *   vorauswählen (aus dem Einladungslink); mine: zuerst die eigene Ablage zum Durchklicken (selbst im Drive
+   *   suchen, auch eigene Liederbücher); onForcedClose: wird aufgerufen, wenn die Auswahl über den eigenen
    *   „✕ Schließen“-Knopf geschlossen wurde – meist, weil Google darin einen Fehler zeigt
    * @returns {Promise<{id, name} | null>}
    */
-  async pickShared({ fileId = '', onForcedClose = null } = {}) {
+  async pickShared({ fileId = '', mine = false, onForcedClose = null } = {}) {
     if (!this.apiKey || !this.appId) {
       throw new Error('Für „Geteiltes Liederbuch öffnen“ fehlen API-Schlüssel und Projektnummer (Einrichtung)');
     }
@@ -469,6 +470,7 @@ export class GoogleDriveProvider {
       const views = fileId
         ? [docs().setFileIds(fileId)]
         : [
+          ...(mine ? [docs(true).setOwnedByMe(true).setLabel('Meine Ablage')] : []),
           docs(true).setOwnedByMe(false).setLabel('Für mich freigegeben'),
           docs().setLabel('Suchen'), // nicht „Alle Liederbücher“ – so heißt schon die Gesamtansicht der App
           docs(true).setEnableDrives(true).setLabel('Geteilte Ablagen'),
@@ -483,7 +485,7 @@ export class GoogleDriveProvider {
         // sonst eine andere Herkunft, und der Schlüssel gilt als „ungültig“.
         .setOrigin(location.origin)
         .setLocale('de')
-        .setTitle(fileId ? 'Liederbuch bestätigen' : 'Geteiltes Liederbuch wählen')
+        .setTitle(fileId ? 'Liederbuch bestätigen' : mine ? 'Liederbuch-Datei wählen' : 'Geteiltes Liederbuch wählen')
         .setCallback((d) => {
           if (d.action === google.picker.Action.PICKED) {
             const f = d.docs[0];

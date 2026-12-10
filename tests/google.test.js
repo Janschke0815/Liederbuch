@@ -535,6 +535,12 @@ describe('Google: weitere eigene Liederbücher finden (2.4.3)', () => {
     expect(unknownDriveBooks(found, phone.storage)).toEqual([]); // nicht noch einmal anbieten
   });
 
+  it('selbst in Drive gewählt: fremdes Buch ohne Schreibrecht wird „nur lesen“', () => {
+    const st = memory();
+    const b = adoptDriveBook({ fileId: 'f7', name: 'Liederbuch – Chor.json', shared: true, readOnly: true }, { global: true }, st);
+    expect([b.shared, Boolean(b.readOnly), b.name]).toEqual([true, true, 'Chor']);
+  });
+
   it('bekannt per Dateiname, solange die Datei-ID noch fehlt', () => {
     const st = memory();
     const b = addBook({ name: 'Band' }, st);

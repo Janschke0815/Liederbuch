@@ -829,7 +829,9 @@ die Lieder des geöffneten Buchs übernommen.
   wie am Cloud-Knopf, dazu **Öffnen** und **⋯** (Umbenennen, Abgleich & Teilen, Entfernen/Verlassen/Abo beenden).
   Offene Einladungen stehen darüber, je mit **Öffnen** und **Ablehnen**. **Hinzufügen …** bündelt *Neues
   Liederbuch*, *Einladung öffnen*, *Abo hinzufügen* und *Aus meinem Google Drive* (gefundene Bücher einzeln
-  hinzufügen). Darunter das geöffnete Buch: **Abgleich** (Verbinden bzw. Jetzt abgleichen direkt im
+  hinzufügen; **„Selbst in Google Drive suchen …“** öffnet die Google-Dateiauswahl mit eigener Ablage,
+  Freigaben und geteilten Ablagen – z. B. für eine Datei, die die App nicht von selbst findet, weil sie
+  hochgeladen oder verschoben wurde. Eigene Dateien werden eigene Liederbücher, fremde gemeinsame). Darunter das geöffnete Buch: **Abgleich** (Verbinden bzw. Jetzt abgleichen direkt im
   Status-Kasten) und **Mit anderen teilen** (Mitglieder, Stand des Abos).
 - **Umbenennen** (auch „Mein Liederbuch“) ändert nur den Namen in der App, die Datei behält ihren
   Namen. **Entfernen** löscht das Buch auf diesem Gerät; was in der Cloud liegt, bleibt.

@@ -131,7 +131,7 @@ Liederbuch-Dateien aus Google Drive, die auf diesem Gerät noch kein Liederbuch 
 
 **Rückgabe:** `{fileId: string, name: string}[]`
 
-### `adoptDriveBook({ fileId, name, shared = false }, auth = {}, storage = localStorage)`
+### `adoptDriveBook({ fileId, name, shared = false, readOnly = false }, auth = {}, storage = localStorage)`
 
 Liederbuch für eine eigene Drive-Datei eintragen, gleich mit Google Drive verbunden.
 auth: Anmeldung, die das Buch übernimmt ({token, account} – Werte aus dem Speicher; global: nutzt
@@ -139,7 +139,7 @@ die Anmeldung des persönlichen Liederbuchs).
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
-| `file` | `{fileId: string, name: string, shared?: boolean}` |  |
+| `file` | `{fileId: string, name: string, shared?: boolean, readOnly?: boolean}` | readOnly: geteilt, nur lesen |
 | `auth` | `{token?: string\|null, account?: string\|null, global?: boolean}` |  |
 
 **Rückgabe:** `object` das neue Buch
