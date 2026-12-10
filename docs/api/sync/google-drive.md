@@ -37,6 +37,16 @@ Fehler: Auf ein gemeinsames Liederbuch gibt es keinen Zugriff mehr (gelöscht od
 
 Drive-Adresse mit supportsAllDrives=true (nötig für Dateien in geteilten Ablagen).
 
+### `driveLocationUrl(info)`
+
+Adresse in Google Drive, an der man die Datei findet: der Ordner, in dem sie liegt – nennt Google ihn
+nicht (mit der Berechtigung drive.file fehlt er oft), die Drive-Suche nach ihrem Namen. Beides zeigt
+die Datei in einer Liste, in der man sie verschieben kann (anders als die Vorschau).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `info` | `{name?: string, parents?: string[]}` | aus GoogleDriveProvider.info() |
+
 ### `class GoogleDriveProvider`
 
 Speicherschicht Google Drive: eine JSON-Datei pro Liederbuch, Teilen über Drive-Freigaben.

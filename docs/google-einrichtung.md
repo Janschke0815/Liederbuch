@@ -123,7 +123,8 @@ eintragen kann (praktisch zum Ausprobieren, z. B. mit einem eigenen Projekt für
 - **Liederbuch für eine Gruppe (geteilte Ablage oder geteilter Ordner, z. B. Pfadfinder-Drive):**
   1. In der App ein eigenes Liederbuch anlegen (z. B. „Stamm“) und mit Google Drive abgleichen – es
      entsteht `Liederbuch – Stamm.json` in deiner Ablage.
-  2. Cloud → *Mit anderen teilen* → **In Google Drive zeigen** öffnet den Ordner in Drive, in dem die Datei liegt. Dort die Datei (Rechtsklick
+  2. Cloud → *Mit anderen teilen* → **In Google Drive zeigen** öffnet den Ordner in Drive, in dem die Datei liegt (bzw.
+     die Drive-Suche nach ihr, wenn Google der App den Ordner nicht nennt). Dort die Datei (Rechtsklick
      bzw. am Handy ⋮ → *Verschieben*)
      in den Ordner bzw. die geteilte Ablage der Gruppe verschieben (in einer
      geteilten Ablage braucht man dafür mindestens die Rolle *Mitbearbeiter* bzw. *Inhaltsmanager*). Die

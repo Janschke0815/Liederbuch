@@ -3,7 +3,7 @@ import { SongRepository } from '../src/storage/repository.js';
 import { createMemoryStore } from '../src/storage/stores.js';
 import { SyncEngine, AuthError, ConflictError, ReadOnlyError } from '../src/sync/sync-engine.js';
 import { GoogleAuth, DRIVE_SCOPE, authMessage, googleRedirectUri } from '../src/sync/google-auth.js';
-import { GoogleDriveProvider, withAllDrives } from '../src/sync/google-drive.js';
+import { GoogleDriveProvider, withAllDrives, driveLocationUrl } from '../src/sync/google-drive.js';
 import { BookNameStore, slimName, driveFileName } from '../src/sync/book-name.js';
 import { addBook, adoptDriveBook, bookKey, personalBookName, renameBook, unknownDriveBooks } from '../src/books.js';
 
@@ -739,6 +739,16 @@ describe('Google: geteilte Ablage (Shared Drive)', () => {
     drive.moveToSharedDrive(fileId, { anna: 'organizer', ben: 'writer', ...many });
     const ben = person(drive, 'tok-b', { book: { shared: true, fileId } });
     expect((await ben.provider.members()).length).toBe(232);
+  });
+});
+
+describe('Google: „In Google Drive zeigen“ (2.14.11)', () => {
+  it('öffnet den Ordner der Datei, sonst die Suche nach ihrem Namen – nie die Vorschau', () => {
+    expect(driveLocationUrl({ name: 'Liederbuch – Stamm.json', parents: ['abc'] }))
+      .toBe('https://drive.google.com/drive/folders/abc');
+    expect(driveLocationUrl({ name: 'Liederbuch – Stamm.json', webViewLink: 'https://drive.google.com/file/d/x/view' }))
+      .toBe('https://drive.google.com/drive/search?q=Liederbuch%20%E2%80%93%20Stamm');
+    expect(driveLocationUrl({})).toBe('https://drive.google.com/drive/my-drive');
   });
 });
 

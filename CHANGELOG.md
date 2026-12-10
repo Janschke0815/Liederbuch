@@ -8,6 +8,13 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.11 – 10.12.2026 · „In Google Drive zeigen“ ohne Vorschau
+
+- **In Google Drive zeigen** öffnete trotz 2.14.10 oft noch die Vorschau der Datei: Google nennt der App
+  den Ordner meist nicht (sie darf nur ihre eigenen Dateien sehen). Jetzt öffnet der Knopf in diesem Fall
+  die **Drive-Suche nach dem Liederbuch** – dort steht die Datei in der Liste und lässt sich mit Rechtsklick
+  (am Handy ⋮) → *Verschieben* in den Ordner der Gruppe legen. Die Vorschau kommt nicht mehr.
+
 ## 2.14.10 – 10.12.2026 · „In Google Drive zeigen“ öffnet den Ordner
 
 - **In Google Drive zeigen** (Cloud → *Mit anderen teilen*) öffnet jetzt den **Ordner**, in dem das

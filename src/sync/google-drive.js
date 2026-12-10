@@ -60,6 +60,19 @@ export function withAllDrives(url) {
   return `${u}${u.includes('?') ? '&' : '?'}supportsAllDrives=true`;
 }
 
+/**
+ * Adresse in Google Drive, an der man die Datei findet: der Ordner, in dem sie liegt – nennt Google ihn
+ * nicht (mit der Berechtigung drive.file fehlt er oft), die Drive-Suche nach ihrem Namen. Beides zeigt
+ * die Datei in einer Liste, in der man sie verschieben kann (anders als die Vorschau).
+ * @param {{name?: string, parents?: string[]}} info  aus GoogleDriveProvider.info()
+ */
+export function driveLocationUrl(info) {
+  const parent = info?.parents?.[0];
+  if (parent) return `https://drive.google.com/drive/folders/${encodeURIComponent(parent)}`;
+  const name = String(info?.name || '').replace(/\.json$/i, '').trim();
+  return name ? `https://drive.google.com/drive/search?q=${encodeURIComponent(name)}` : 'https://drive.google.com/drive/my-drive';
+}
+
 /** Speicherschicht Google Drive: eine JSON-Datei pro Liederbuch, Teilen über Drive-Freigaben. */
 export class GoogleDriveProvider {
   id = 'gdrive';

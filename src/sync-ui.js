@@ -13,7 +13,7 @@
 
 import { SyncEngine, ReadOnlyError } from './sync/sync-engine.js';
 import { GoogleAuth, googleRedirectUri, prefersRedirect } from './sync/google-auth.js';
-import { GoogleDriveProvider } from './sync/google-drive.js';
+import { GoogleDriveProvider, driveLocationUrl } from './sync/google-drive.js';
 import { WebDavProvider, webdavUrlProblem } from './sync/webdav.js';
 import { DropboxProvider, dropboxRedirectUri } from './sync/dropbox.js';
 import { GOOGLE_CLIENT_ID, GOOGLE_API_KEY, GOOGLE_APP_ID, DROPBOX_APP_KEY, GOOGLE_REDIRECT_URIS } from './sync/config.js';
@@ -321,24 +321,18 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       $('#members-folder-list').replaceChildren(...inherited.map((m) => el('li', {},
         textSpan('member-name', m.displayName || m.emailAddress, `${m.emailAddress || ''} · ${reads(m) ? 'liest' : 'bearbeitet'}`))));
       $('#members-folder-text').textContent = `Wer ${via} Zugriff hat, verwaltet man in Google Drive am ${info.driveId ? 'Ablage-Ordner' : 'Ordner'}, nicht hier.`;
-      // Ordner, in dem die Datei liegt (bei „Meine Ablage“ deren oberste Ebene)
-      const parent = info.parents?.[0];
-      const folderUrl = parent ? `https://drive.google.com/drive/folders/${encodeURIComponent(parent)}` : '';
-      $('#members-folder-open').hidden = !parent;
-      $('#members-folder-open').onclick = () => window.open(folderUrl, '_blank', 'noopener');
+      // Ordner, in dem die Datei liegt – oder, wenn Google ihn nicht nennt, die Drive-Suche nach der Datei
+      // (nie die Vorschau der Datei: dort lässt sie sich nicht gut verschieben)
+      const where = driveLocationUrl(info);
+      $('#members-folder-open').onclick = () => window.open(where, '_blank', 'noopener');
       // Tipp für Gruppen: nur für den Besitzer, solange das Buch noch nicht in einem geteilten Ordner liegt
       const movable = canShare && info.ownedByMe && !info.driveId && !inherited.length;
       $('#members-group-tip').hidden = !movable;
-      // „In Google Drive zeigen“: den Ordner mit der Datei öffnen (dort lässt sie sich verschieben) –
-      // nicht die Datei selbst, die Drive nur als Vorschau zeigt
-      $('#members-drive').hidden = !folderUrl && !info.webViewLink;
       $('#members-drive').onclick = () => {
-        window.open(folderUrl || info.webViewLink, '_blank', 'noopener');
-        if (folderUrl) {
-          toast(movable
-            ? `In Google Drive: „${info.name}“ mit Rechtsklick (am Handy ⋮) → Verschieben in den Ordner deiner Gruppe`
-            : `In Google Drive liegt das Liederbuch als „${info.name}“`, { ms: 9000 });
-        }
+        window.open(where, '_blank', 'noopener');
+        toast(movable
+          ? `In Google Drive: „${info.name}“ mit Rechtsklick (am Handy ⋮) → Verschieben in den Ordner deiner Gruppe`
+          : `In Google Drive heißt das Liederbuch „${info.name}“`, { ms: 9000 });
       };
       $('#member-list').hidden = !direct.length;
       $('#member-list').replaceChildren(...direct.map((m) => {
