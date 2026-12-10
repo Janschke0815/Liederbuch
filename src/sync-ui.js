@@ -301,22 +301,39 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       info = await provider.info();
       if (!info) return;
       const canShare = Boolean(info.capabilities?.canShare);
+      const canEdit = Boolean(info.capabilities?.canEdit);
       const members = await provider.members().catch(() => null);
       $('#members-readonly').hidden = canShare;
+      // Darf bearbeiten, aber nicht teilen: Einstellung des Ordners bzw. der Ablage, nicht der App
+      $('#members-readonly').textContent = canEdit
+        ? 'Einladen ist hier nur dem Besitzer bzw. den Verwaltern des Ordners erlaubt (Einstellung in Google Drive).'
+        : 'Einladen und Rechte ändern kann nur, wer bearbeiten darf.';
       $('#invite-box').hidden = !canShare;
-      // Erst die direkt Eingeladenen, dann alle, die über den Ordner bzw. die geteilte Ablage Zugriff haben
-      const sorted = [...(members || [])].sort((x, y) => Number(x.inherited) - Number(y.inherited));
-      $('#member-list').replaceChildren(...sorted.map((m) => {
+      // Oben die direkt Eingeladenen; wer über den Ordner bzw. die geteilte Ablage Zugriff hat, steht
+      // zusammengefasst darunter (in einer Stammes-Ablage können das viele sein)
+      const via = info.driveId ? 'über die geteilte Ablage' : 'über den Ordner';
+      const direct = (members || []).filter((m) => !m.inherited);
+      const inherited = (members || []).filter((m) => m.inherited);
+      const reads = (m) => m.role === 'reader' || m.role === 'commenter';
+      const folder = $('#members-folder');
+      folder.hidden = !inherited.length;
+      $('#members-folder-sum').textContent = `${inherited.length} ${inherited.length === 1 ? 'Person' : 'Personen'} ${via}`;
+      $('#members-folder-list').replaceChildren(...inherited.map((m) => el('li', {},
+        textSpan('member-name', m.displayName || m.emailAddress, `${m.emailAddress || ''} · ${reads(m) ? 'liest' : 'bearbeitet'}`))));
+      $('#members-folder-text').textContent = `Wer ${via} Zugriff hat, verwaltet man in Google Drive am ${info.driveId ? 'Ablage-Ordner' : 'Ordner'}, nicht hier.`;
+      const parent = info.parents?.[0];
+      $('#members-folder-open').hidden = !parent;
+      $('#members-folder-open').onclick = () => window.open(`https://drive.google.com/drive/folders/${encodeURIComponent(parent)}`, '_blank', 'noopener');
+      $('#members-drive').hidden = !info.webViewLink;
+      $('#members-drive').onclick = () => window.open(info.webViewLink, '_blank', 'noopener');
+      // Tipp für Gruppen: nur für den Besitzer, solange das Buch noch nicht in einem geteilten Ordner liegt
+      $('#members-group-tip').hidden = !(canShare && info.ownedByMe && !info.driveId && !inherited.length);
+      $('#member-list').hidden = !direct.length;
+      $('#member-list').replaceChildren(...direct.map((m) => {
         const owner = m.role === 'owner';
-        const viaFolder = Boolean(m.inherited);
-        const reads = m.role === 'reader' || m.role === 'commenter';
-        const label = owner ? 'Besitzer'
-          : viaFolder ? `${m.emailAddress || ''} · über den Ordner (${reads ? 'liest' : 'bearbeitet'})`
-            : m.emailAddress;
-        const row = el('li', {}, textSpan('member-name', m.displayName || m.emailAddress, label));
+        const row = el('li', {}, textSpan('member-name', m.displayName || m.emailAddress, owner ? 'Besitzer' : m.emailAddress));
         row.dataset.email = m.emailAddress || '';
-        // Zugriff über den Ordner: ändern/entfernen geht nur im Ordner selbst (Google Drive)
-        if (!owner && !viaFolder && canShare) {
+        if (!owner && canShare) {
           const role = document.createElement('select');
           role.title = 'Rechte';
           role.append(new Option('liest', 'reader'), new Option('bearbeitet', 'writer'));

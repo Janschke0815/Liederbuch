@@ -112,6 +112,10 @@ function fakeDrive(tokens = { 'tok-a': 'anna', 'tok-b': 'ben', 'tok-c': 'carla',
       if (method !== 'POST' && /^o/.test(m[3])) return json({ error: { code: 403, errors: [{ reason: 'cannotDeletePermission' }], message: 'The permission cannot be removed.' } }, 403);
       if (method === 'POST') {
         const b = JSON.parse(opts.body);
+        // Ablage erlaubt kein Teilen mit Nicht-Mitgliedern
+        if (f.membersOnly && !f.drive.some((p) => `${p.who}@x.de` === b.emailAddress)) {
+          return json({ error: { code: 403, errors: [{ reason: 'teamDriveTeamMembersOnlyRestriction' }], message: 'restricted' } }, 403);
+        }
         const p = { id: `p${f.perms.length + 1}`, who: b.emailAddress.split('@')[0], role: b.role, message: u.searchParams.get('emailMessage') };
         f.perms.push(p);
         return json({ id: p.id });
@@ -717,6 +721,15 @@ describe('Google: geteilte Ablage (Shared Drive)', () => {
     const err = await fails(() => annaBook.provider.setMemberRole(ben.id, 'reader'));
     expect(/vermutlich.*kommt vom Ordner/.test(err.message)).toBe(true);
     expect(err instanceof ReadOnlyError).toBe(false);
+  });
+
+  it('Ablage erlaubt kein Teilen nach außen: verständliche Meldung beim Einladen', async () => {
+    const drive = fakeDrive();
+    const fileId = await stammesBook(drive);
+    drive.files.get(fileId).membersOnly = true;
+    const ben = person(drive, 'tok-b', { book: { shared: true, fileId } });
+    const err = await fails(() => ben.provider.invite('dora@x.de', 'Hallo'));
+    expect(/erlaubt kein Teilen mit Personen außerhalb/.test(err.message)).toBe(true);
   });
 
   it('große Ablage: Mitgliederliste wird seitenweise vollständig geladen', async () => {

@@ -98,6 +98,7 @@ Neue gemeinsame Datei anlegen. @returns {Promise<{id, name}>}
 
 Name, eigene Rechte und Besitzer der aktuellen Datei (null, wenn es noch keine gibt).
 driveId: gesetzt, wenn die Datei in einer geteilten Ablage liegt (dann gibt es keinen Besitzer).
+webViewLink: die Datei in Google Drive; parents: Ordner, in dem sie liegt (für „Ordner öffnen“).
 
 #### `async role()`
 

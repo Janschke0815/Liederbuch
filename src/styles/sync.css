@@ -127,6 +127,14 @@ li[data-state='auth'] > .book-dot, li[data-state='error'] > .book-dot { backgrou
 .members[hidden], .abo-state[hidden], .share-start[hidden], #invite-box[hidden] { display: none; }
 #invite-box { display: flex; flex-direction: column; gap: .6em; margin-top: .6em; }
 #invite-box .hint { margin: 0; }
+/* Zugriff über den Ordner / die geteilte Ablage: eine aufklappbare Zeile statt einer langen Liste */
+.members-folder { margin-top: .5em; }
+.members-folder summary { cursor: pointer; font-size: .9em; color: var(--muted); }
+.members-folder .member-list { margin-top: .4em; max-height: 14em; overflow-y: auto; }
+.members-folder .hint { margin: .4em 0 0; }
+.members-folder .link-btn { min-height: 0; padding: 0; font-size: inherit; vertical-align: baseline; }
+#members-group-tip { margin: .5em 0 0; }
+.member-list[hidden], .members-folder[hidden], #members-folder-open[hidden], #members-drive[hidden] { display: none; }
 .invite-open {
   display: inline-block; margin-left: .5em; padding: .05em .5em; border-radius: 999px; font-size: .72em; font-weight: 600;
   color: #8a5a00; background: #fbecc9; vertical-align: middle;

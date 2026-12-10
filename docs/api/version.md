@@ -23,7 +23,7 @@ Hauptversion.Fahrplan-Punkt.Korrektur
 
 ### `APP_DATE`
 
-`= '2026-12-09'`
+`= '2026-12-10'`
 
 ### `versionLabel(version = APP_VERSION, date = APP_DATE)`
 

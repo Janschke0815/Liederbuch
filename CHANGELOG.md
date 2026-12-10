@@ -8,21 +8,24 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
-## 2.14.9 – 09.12.2026 · Liederbuch im geteilten Ordner (z. B. Pfadfinder-Drive)
+## 2.14.9 – 10.12.2026 · Liederbuch im geteilten Ordner (z. B. Pfadfinder-Drive)
 
 - Ein Liederbuch kann jetzt in einer **geteilten Ablage (Shared Drive)** oder einem **geteilten Ordner**
-  liegen: Wer dort bearbeiten darf, darf auch das Liederbuch bearbeiten – ohne eigene Einladung. Einmal
-  *Geteiltes Liederbuch öffnen …* wählen und die Datei in der Google-Auswahl antippen, fertig.
-- Die Google-Auswahl hat dafür drei Reiter: *Für mich freigegeben* (mit geteilten Ordnern zum
-  Hineinklicken), *Alle Liederbücher* (mit Suche) und *Geteilte Ablagen*.
+  liegen: Wer dort bearbeiten darf, darf auch das Liederbuch bearbeiten – ohne eigene Einladung.
+- **So geht's:** Cloud → *Mit anderen teilen* → **In Google Drive zeigen** und die Datei dort in den Ordner
+  der Gruppe verschieben. Ein Tipp unter *Mitglieder* weist darauf hin. Dann *Link kopieren* und in die
+  Gruppe schicken – der Link öffnet das Buch für alle mit Zugriff, auch über den Ordner.
+- Ohne Link: *Geteiltes Liederbuch öffnen …* – die Google-Auswahl hat drei Reiter: *Für mich freigegeben*
+  (mit geteilten Ordnern zum Hineinklicken), *Suchen* und *Geteilte Ablagen*.
 - Verschiebst du ein eigenes Liederbuch in eine geteilte Ablage, merkt sich die App die Datei fest – auch
   nach Abmelden und neu Anmelden entsteht keine zweite Datei.
 - Leute ohne Zugriff auf den Ordner lassen sich weiter per E-Mail einladen (z. B. nur zum Lesen). Das darf
-  jeder, der im Ordner bearbeiten darf – und er kann diese Einladungen auch wieder entfernen.
-- Unter *Mitglieder* stehen alle, die über den Ordner Zugriff haben, mit dem Zusatz „über den Ordner“.
-  Ihre Rechte ändert man im Ordner selbst (Google Drive), nicht in der App – versucht man es doch, sagt
-  die App das verständlich statt mit Googles englischer Fehlermeldung.
-- Auch große Ablagen mit über 100 Mitgliedern erscheinen vollständig.
+  jeder, der im Ordner bearbeiten und teilen darf – und er kann diese Einladungen auch wieder entfernen.
+  Erlaubt der Ordner Bearbeitern das Teilen nicht, sagt die App das; verbietet die Ablage Leute von außen,
+  ebenfalls (statt Googles englischer Fehlermeldung).
+- Unter *Mitglieder* stehen alle, die über den Ordner Zugriff haben, zusammengefasst in einer
+  aufklappbaren Zeile („12 Personen über die geteilte Ablage“) – auch bei über 100 Mitgliedern vollständig.
+  Ihre Rechte ändert man am Ordner in Google Drive (Knopf *Ordner in Google Drive öffnen*), nicht in der App.
 - Der Menüpunkt *Einladung öffnen …* heißt jetzt *Geteiltes Liederbuch öffnen …*.
 
 ## 2.14.8 – 08.12.2026 · Flüssiges Auto-Scrollen

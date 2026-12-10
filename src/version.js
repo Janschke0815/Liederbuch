@@ -3,7 +3,7 @@
 // Fassung gerade läuft (z. B. auf der NAS oder nach einem Update am Handy).
 //   Hauptversion.Fahrplan-Punkt.Korrektur
 export const APP_VERSION = '2.14.9';
-export const APP_DATE = '2026-12-09';
+export const APP_DATE = '2026-12-10';
 
 /** "1.13.0 vom 16.11.2026" */
 export function versionLabel(version = APP_VERSION, date = APP_DATE) {

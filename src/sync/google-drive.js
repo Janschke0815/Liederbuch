@@ -306,10 +306,11 @@ export class GoogleDriveProvider {
   /**
    * Name, eigene Rechte und Besitzer der aktuellen Datei (null, wenn es noch keine gibt).
    * driveId: gesetzt, wenn die Datei in einer geteilten Ablage liegt (dann gibt es keinen Besitzer).
+   * webViewLink: die Datei in Google Drive; parents: Ordner, in dem sie liegt (für „Ordner öffnen“).
    */
   async info() {
     if (!(await this.#findFile())) return null;
-    return this.#json(`${API}/${this.fileId}?fields=id,name,driveId,ownedByMe,owners(displayName,emailAddress),capabilities(canShare,canEdit)`);
+    return this.#json(`${API}/${this.fileId}?fields=id,name,driveId,parents,webViewLink,ownedByMe,owners(displayName,emailAddress),capabilities(canShare,canEdit)`);
   }
 
   /**
@@ -359,11 +360,22 @@ export class GoogleDriveProvider {
   async invite(email, message, role = 'reader') {
     if (!(await this.#findFile())) throw new Error('Das Liederbuch wurde noch nicht in Drive gespeichert');
     const params = new URLSearchParams({ sendNotificationEmail: 'true', emailMessage: message, fields: 'id' });
-    return this.#json(`${API}/${this.fileId}/permissions?${params}`, {
+    const res = await this.#api(`${API}/${this.fileId}/permissions?${params}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'user', role: role === 'writer' ? 'writer' : 'reader', emailAddress: email }),
     });
+    if (res.ok) return res.json();
+    // Einschränkungen der geteilten Ablage bzw. der Organisation verständlich erklären
+    const { reason } = await driveError(res);
+    if (/DomainUsersOnly|MembersOnly|shareOutNotPermitted|shareInNotPermitted|publishOutNotPermitted/i.test(reason)) {
+      throw new Error('Diese Ablage erlaubt kein Teilen mit Personen außerhalb – das stellt ein Verwalter der '
+        + 'Ablage in Google Drive ein');
+    }
+    if (/NonGoogleAccounts|invalidSharingRequest/i.test(reason)) {
+      throw new Error(`${email} gehört zu keinem Google-Konto, mit dem diese Ablage teilen darf`);
+    }
+    return this.#fail(res);
   }
 
   /** Rechte einer Person ändern ('reader' oder 'writer'). */
@@ -437,15 +449,15 @@ export class GoogleDriveProvider {
         return v;
       };
       // Mit Datei-ID (Einladungslink): genau diese Datei. Sonst drei Reiter: mit mir geteilte Dateien und
-      // Ordner (geteilten Ordner öffnen, Datei darin wählen), alle Liederbücher, auf die ich Zugriff habe
-      // (mit Suche), und die geteilten Ablagen (Shared Drives) zum Durchklicken. setEnableDrives verträgt
+      // Ordner (geteilten Ordner öffnen, Datei darin wählen), „Suchen“ über alle Liederbücher, auf die ich
+      // Zugriff habe, und die geteilten Ablagen (Shared Drives) zum Durchklicken. setEnableDrives verträgt
       // sich laut Google nicht mit setOwnedByMe/setParent/setFileIds – daher ein eigener Reiter.
       // Geteilte Ablagen zeigt die Auswahl inzwischen immer (Feature.SUPPORT_DRIVES ist veraltet).
       const views = fileId
         ? [docs().setFileIds(fileId)]
         : [
           docs(true).setOwnedByMe(false).setLabel('Für mich freigegeben'),
-          docs().setLabel('Alle Liederbücher'),
+          docs().setLabel('Suchen'), // nicht „Alle Liederbücher“ – so heißt schon die Gesamtansicht der App
           docs(true).setEnableDrives(true).setLabel('Geteilte Ablagen'),
         ];
       const builder = new google.picker.PickerBuilder();
@@ -458,7 +470,7 @@ export class GoogleDriveProvider {
         // sonst eine andere Herkunft, und der Schlüssel gilt als „ungültig“.
         .setOrigin(location.origin)
         .setLocale('de')
-        .setTitle(fileId ? 'Liederbuch bestätigen' : 'Gemeinsames Liederbuch wählen')
+        .setTitle(fileId ? 'Liederbuch bestätigen' : 'Geteiltes Liederbuch wählen')
         .setCallback((d) => {
           if (d.action === google.picker.Action.PICKED) {
             const f = d.docs[0];

@@ -847,7 +847,7 @@
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
         <h2>Mit anderen teilen – „<span id="sw-book"></span>“</h2>
-        <p class="hint" id="sw-readonly" hidden>Dieses Liederbuch kannst du nur lesen – teilen kann es, wer es angelegt hat.</p>
+        <p class="hint" id="sw-readonly" hidden>Dieses Liederbuch kannst du nur lesen – teilen kann es, wer es bearbeiten darf.</p>
       </header>
       <div class="dialog-body sw-body">
         <section id="sw-choose">
@@ -1197,7 +1197,17 @@
             <div id="members" class="members" hidden>
               <p class="members-head">Mitglieder</p>
               <ul id="member-list" class="member-list"></ul>
+              <!-- Wer über den Ordner bzw. die geteilte Ablage Zugriff hat: zusammengefasst, aufklappbar -->
+              <details id="members-folder" class="members-folder" hidden>
+                <summary id="members-folder-sum"></summary>
+                <ul id="members-folder-list" class="member-list"></ul>
+                <p class="hint"><span id="members-folder-text"></span>
+                  <button type="button" class="link-btn" id="members-folder-open">Ordner in Google Drive öffnen</button></p>
+              </details>
               <p class="hint" id="members-readonly" hidden>Einladen und Rechte ändern kann nur, wer bearbeiten darf.</p>
+              <p class="hint" id="members-group-tip" hidden>Tipp für Gruppen: Liegt das Buch im Ordner oder in der
+                geteilten Ablage deiner Gruppe (z. B. im Stammes-Drive), haben alle dort automatisch Zugriff – ohne
+                Einladung. Dazu die Datei in Google Drive in den Ordner verschieben.</p>
               <div id="invite-box">
                 <div class="invite-row">
                   <input id="invite-email" type="email" placeholder="E-Mail-Adresse (Google-Konto)" autocomplete="off">
@@ -1210,8 +1220,10 @@
                 <div class="cloud-actions">
                   <button type="button" id="invite-copy" title="Einladungslink kopieren, z. B. für WhatsApp"><svg class="icon"><use href="#i-share"/></svg>Link kopieren</button>
                   <button type="button" id="invite-share" hidden title="Einladungslink über eine andere App schicken"><svg class="icon"><use href="#i-share"/></svg>Link teilen …</button>
+                  <button type="button" id="members-drive" title="Datei in Google Drive öffnen – dort z. B. in den Ordner deiner Gruppe verschieben"><svg class="icon"><use href="#i-cloud"/></svg>In Google Drive zeigen</button>
                 </div>
-                <p class="hint">Eingeladene sehen die Einladung in ihrer App oder öffnen den Link aus der Mail. Der Link öffnet das Buch nur für Eingeladene.</p>
+                <p class="hint">Eingeladene sehen die Einladung in ihrer App oder öffnen den Link aus der Mail. Der Link öffnet
+                  das Buch für alle, die Zugriff haben – eingeladen oder über den Ordner. Am einfachsten: Link in die Gruppe schicken.</p>
               </div>
             </div>
             <div id="abo-state" class="abo-state" hidden>
