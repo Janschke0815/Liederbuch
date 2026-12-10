@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.14.10 – 10.12.2026 · „In Google Drive zeigen“ öffnet den Ordner
+
+- **In Google Drive zeigen** (Cloud → *Mit anderen teilen*) öffnet jetzt den **Ordner**, in dem das
+  Liederbuch liegt, statt nur die Vorschau der Datei. Ein Hinweis sagt, wie die Datei heißt und wie man sie
+  in den Ordner der Gruppe verschiebt (Rechtsklick bzw. am Handy ⋮ → *Verschieben*).
+- Die Meldung beim Kopieren des Einladungslinks sagt jetzt richtig, dass der Link für alle mit Zugriff
+  funktioniert – auch für alle, die über den Ordner Zugriff haben.
+
 ## 2.14.9 – 10.12.2026 · Liederbuch im geteilten Ordner (z. B. Pfadfinder-Drive)
 
 - Ein Liederbuch kann jetzt in einer **geteilten Ablage (Shared Drive)** oder einem **geteilten Ordner**

@@ -321,13 +321,25 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       $('#members-folder-list').replaceChildren(...inherited.map((m) => el('li', {},
         textSpan('member-name', m.displayName || m.emailAddress, `${m.emailAddress || ''} · ${reads(m) ? 'liest' : 'bearbeitet'}`))));
       $('#members-folder-text').textContent = `Wer ${via} Zugriff hat, verwaltet man in Google Drive am ${info.driveId ? 'Ablage-Ordner' : 'Ordner'}, nicht hier.`;
+      // Ordner, in dem die Datei liegt (bei „Meine Ablage“ deren oberste Ebene)
       const parent = info.parents?.[0];
+      const folderUrl = parent ? `https://drive.google.com/drive/folders/${encodeURIComponent(parent)}` : '';
       $('#members-folder-open').hidden = !parent;
-      $('#members-folder-open').onclick = () => window.open(`https://drive.google.com/drive/folders/${encodeURIComponent(parent)}`, '_blank', 'noopener');
-      $('#members-drive').hidden = !info.webViewLink;
-      $('#members-drive').onclick = () => window.open(info.webViewLink, '_blank', 'noopener');
+      $('#members-folder-open').onclick = () => window.open(folderUrl, '_blank', 'noopener');
       // Tipp für Gruppen: nur für den Besitzer, solange das Buch noch nicht in einem geteilten Ordner liegt
-      $('#members-group-tip').hidden = !(canShare && info.ownedByMe && !info.driveId && !inherited.length);
+      const movable = canShare && info.ownedByMe && !info.driveId && !inherited.length;
+      $('#members-group-tip').hidden = !movable;
+      // „In Google Drive zeigen“: den Ordner mit der Datei öffnen (dort lässt sie sich verschieben) –
+      // nicht die Datei selbst, die Drive nur als Vorschau zeigt
+      $('#members-drive').hidden = !folderUrl && !info.webViewLink;
+      $('#members-drive').onclick = () => {
+        window.open(folderUrl || info.webViewLink, '_blank', 'noopener');
+        if (folderUrl) {
+          toast(movable
+            ? `In Google Drive: „${info.name}“ mit Rechtsklick (am Handy ⋮) → Verschieben in den Ordner deiner Gruppe`
+            : `In Google Drive liegt das Liederbuch als „${info.name}“`, { ms: 9000 });
+        }
+      };
       $('#member-list').hidden = !direct.length;
       $('#member-list').replaceChildren(...direct.map((m) => {
         const owner = m.role === 'owner';
@@ -920,7 +932,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     if (!provider?.fileId) return toast('Das Liederbuch liegt noch nicht in Google Drive');
     try {
       await navigator.clipboard.writeText(inviteLink(provider.fileId));
-      toast('Einladungslink kopiert – öffnet nur für eingeladene Google-Konten', { ms: 5000 });
+      toast('Einladungslink kopiert – öffnet für alle mit Zugriff (eingeladen oder über den Ordner)', { ms: 5000 });
     } catch {
       await askText('Einladungslink zum Kopieren', inviteLink(provider.fileId), { ok: 'Fertig' });
     }
