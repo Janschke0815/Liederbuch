@@ -4,6 +4,7 @@ import de from '../src/i18n/de.js';
 import en from '../src/i18n/en.js';
 import { isSampleSong, sampleSong } from '../src/sample.js';
 import { describeNote } from '../src/core/abc-edit.js';
+import { isDefaultPersonalName } from '../src/books.js';
 
 // Mehrsprachigkeit (Fahrplan 36): Sprachwahl, t(), Seite übersetzen – und vor allem: fehlt irgendwo eine
 // Übersetzung oder wird ein Schlüssel benutzt, den es nicht gibt?
@@ -117,5 +118,20 @@ describe('Mehrsprachigkeit', () => {
   it('Notennamen auf Deutsch (H, Fis)', () => {
     expect(describeNote('^F2', 1 / 8)).toBe('Fis – Viertelnote');
     expect(describeNote('B3', 1 / 8)).toBe('H – punktierte Viertelnote');
+  });
+
+  it('Datenschutzerklärung gibt es in jeder Sprache, mit Abschnitt #live', async () => {
+    for (const [code, dict] of Object.entries(LANGUAGES)) {
+      // nicht new URL(`…${x}`, import.meta.url): das schreibt Vite beim Ausliefern um
+      const url = new URL(dict['privacy.href'], new URL('../', import.meta.url));
+      const res = await fetch(url, { cache: 'no-store' });
+      const html = await res.text();
+      expect([code, url.pathname, res.status, html.includes('id="live"')]).toEqual([code, `/${dict['privacy.href']}`, 200, true]);
+      expect((dict['live.alleGeraeteBrauchenInternet'].match(/href="([^"#]+)/) || [])[1]).toBe(dict['privacy.href']);
+    }
+  });
+
+  it('Standardname des persönlichen Liederbuchs gilt in jeder Sprache als Standard', () => {
+    expect([isDefaultPersonalName('Mein Liederbuch'), isDefaultPersonalName('My songbook'), isDefaultPersonalName('Band')]).toEqual([true, true, false]);
   });
 });

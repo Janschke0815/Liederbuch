@@ -7,7 +7,7 @@
 // Version gewählt wurde, zählt mit der ältestmöglichen Zeit: Er gewinnt gegen den Standardnamen,
 // verliert aber gegen jede spätere Umbenennung.
 
-import { bookKey, PERSONAL, personalBookName, renameBook, fileNameForBook } from '../books.js';
+import { bookKey, isDefaultPersonalName, PERSONAL, personalBookName, renameBook, fileNameForBook } from '../books.js';
 import { PERSONAL_FILE } from './google-drive.js';
 
 const KEY = 'book.name';
@@ -27,7 +27,7 @@ export function nameRecord(book, storage = localStorage) {
   } catch {
     /* kaputter Eintrag: wie keiner */
   }
-  const chosen = book.id === PERSONAL.id ? personalBookName(storage) !== PERSONAL.name && personalBookName(storage) : book.name;
+  const chosen = book.id === PERSONAL.id ? !isDefaultPersonalName(personalBookName(storage)) && personalBookName(storage) : book.name;
   return chosen ? slimName({ name: chosen }) : null;
 }
 
@@ -36,7 +36,7 @@ export function nameRecord(book, storage = localStorage) {
  * sonst „Liederbuch – Name.json“.
  */
 export function driveFileName(book, name) {
-  return book.id === PERSONAL.id && name === PERSONAL.name ? PERSONAL_FILE : fileNameForBook(name);
+  return book.id === PERSONAL.id && isDefaultPersonalName(name) ? PERSONAL_FILE : fileNameForBook(name);
 }
 
 /**

@@ -8,6 +8,15 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.4 – 11.12.2026 · Datenschutzerklärung auf Englisch
+
+- **Englische Datenschutzerklärung** (`privacy.html`): vollständige Übersetzung der deutschen Fassung, mit
+  Verweis auf sie („im Zweifel gilt die deutsche Fassung“). Beide Seiten verlinken aufeinander.
+- Auf Englisch führen „Privacy“ in den Einstellungen, im Liederbücher-Dialog und im Live-Modus direkt zur
+  englischen Seite.
+- Der Standardname des ersten Liederbuchs („Mein Liederbuch“ bzw. „My songbook“) gilt in jeder Sprache als
+  nicht gewählt – Geräte mit unterschiedlicher Sprache benennen das Buch in Google Drive nicht versehentlich um.
+
 ## 2.15.3 – 11.12.2026 · Mehrsprachigkeit, Stufe 4: Englisch vollständig
 
 - **Die App ist jetzt vollständig auf Englisch.** Neu übersetzt: der Liedkopf in Vorschau und Druck

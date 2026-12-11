@@ -245,6 +245,7 @@ export default {
   'settings.version.label': '{version} vom {date}',
   'settings.privacy': 'Datenschutz',
   'settings.privacy.hint': 'Kein eigener Server, keine Tracker – was die App speichert und wohin',
+  'privacy.href': 'datenschutz.html',
   'settings.privacy.link': 'Datenschutzerklärung',
 
   // Funktionsumfang (ui/modes-ui.js)
@@ -879,6 +880,7 @@ export default {
   'books-ui.ausMeinemGoogleDrive': 'Aus meinem Google Drive …',
   'books-ui.hinzufuegen': 'Hinzufügen',
   // books
+  'books.personalName': 'Mein Liederbuch',
   'books.gemeinsamesLiederbuch': 'Gemeinsames Liederbuch',
   'books.abonniertesLiederbuch': 'Abonniertes Liederbuch',
   'books.liederbuchVonOwnername': 'Liederbuch von {ownerName}',

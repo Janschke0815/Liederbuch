@@ -1130,4 +1130,5 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
     Stufe 3 (2.15.2): Texte aus dem Code – Meldungen, Rückfragen, Menüs, Statuszeilen, Tastenkürzel-Übersicht;
     Mengen mit Einzahl/Mehrzahl, Datum nach Sprache.
     Stufe 4 (2.15.3): Liedinhalte (Bausteine, Liedkopf, Druck, Beispiellied, Notennamen) und Fehlermeldungen
-    aus Cloud, Speicher und Dateiformaten. Offen: englische Texte gegenlesen lassen; weitere Sprachen
+    aus Cloud, Speicher und Dateiformaten. 2.15.4: englische Datenschutzerklärung (`public/privacy.html`).
+    Offen: englische Texte gegenlesen lassen; weitere Sprachen

@@ -12,11 +12,11 @@
 //   alle zusammen:           ALL – keine eigene Datenbank: zeigt die Lieder aller Bücher gemeinsam, nur zum
 //                            Ansehen und Suchen (ab 2.14, storage/all-books.js). Steht nicht in listBooks().
 
-import { t } from './i18n/index.js';
+import { LANGUAGES, t } from './i18n/index.js';
 
 export const PERSONAL = Object.freeze({
   id: 'personal',
-  name: t('abo.bar.home'),
+  name: t('books.personalName'),
   dbName: 'liederbuch',
   shared: false,
   fileId: null,
@@ -50,6 +50,13 @@ function personal(storage) {
   const name = storage.getItem(PERSONAL_NAME);
   return name ? { ...PERSONAL, name } : { ...PERSONAL }; // Kopie: die Vorlage bleibt unveränderlich
 }
+
+/**
+ * Ist das der Standardname des persönlichen Liederbuchs – in irgendeiner Sprache („Mein Liederbuch“,
+ * „My songbook“)? Dann gilt er als nicht gewählt (Dateiname „Liederbuch.json“, kein Namens-Datensatz).
+ * @param {string} name
+ */
+export const isDefaultPersonalName = (name) => Object.values(LANGUAGES).some((d) => d['books.personalName'] === String(name || '').trim());
 
 /** Name des persönlichen Liederbuchs (Standard „Mein Liederbuch“, umbenennbar). */
 export const personalBookName = (storage = localStorage) => personal(storage).name;
@@ -184,7 +191,7 @@ export function renameBook(id, name, storage = localStorage) {
   const clean = String(name || '').trim();
   if (id === PERSONAL.id) {
     if (!clean) return false;
-    if (clean === PERSONAL.name) storage.removeItem(PERSONAL_NAME);
+    if (isDefaultPersonalName(clean)) storage.removeItem(PERSONAL_NAME);
     else storage.setItem(PERSONAL_NAME, clean);
     return true;
   }

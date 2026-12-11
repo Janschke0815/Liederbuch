@@ -33,6 +33,15 @@ Mehrere Liederbücher auf einem Gerät. Jedes hat eine eigene lokale Datenbank.
 
 Gesamtansicht „Alle Liederbücher“ (nur, wenn es mehr als ein Liederbuch gibt).
 
+### `isDefaultPersonalName(name)`
+
+Ist das der Standardname des persönlichen Liederbuchs – in irgendeiner Sprache („Mein Liederbuch“,
+„My songbook“)? Dann gilt er als nicht gewählt (Dateiname „Liederbuch.json“, kein Namens-Datensatz).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `name` | `string` |  |
+
 ### `personalBookName(storage = localStorage)`
 
 Name des persönlichen Liederbuchs (Standard „Mein Liederbuch“, umbenennbar).

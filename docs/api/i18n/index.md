@@ -7,7 +7,7 @@ Mehrsprachigkeit (Fahrplan 36): alle Texte der Oberfläche stehen in Sprachdatei
 ```text
   data-i18n="schlüssel"              Text des Elements (nur Elemente ohne Kind-Elemente)
   data-i18n-html="schlüssel"         Text mit <b>, <code> … (nur eigene Texte aus den Sprachdateien)
-  data-i18n-title / -aria / -placeholder   title, aria-label, placeholder
+  data-i18n-title / -aria / -placeholder / -href   title, aria-label, placeholder, href
 ```
 
 Der Text in index.html ist nur Ersatz, falls ein Schlüssel fehlt – maßgeblich ist de.js.

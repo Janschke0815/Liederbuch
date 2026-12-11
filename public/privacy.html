@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy – Liederbuch</title>
+  <link rel="icon" href="icons/favicon-32.png">
+  <link rel="alternate" hreflang="de" href="datenschutz.html">
+  <style>
+    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.55; color: #22201c; background: #f3f1ec; margin: 0; }
+    main { max-width: 46em; margin: 0 auto; padding: 1.5em 1.2em 3em; background: #fff; min-height: 100vh; box-sizing: border-box; }
+    h1 { font-size: 1.6em; margin: .2em 0 .1em; }
+    h2 { font-size: 1.15em; margin: 1.6em 0 .4em; }
+    p, li { margin: .4em 0; }
+    a { color: #b3261e; }
+    .meta { color: #77716a; font-size: .9em; }
+    .box { background: #faf8f4; border-left: 4px solid #b3261e; padding: .6em 1em; margin: 1em 0; }
+    code { background: #efebe4; padding: 0 .3em; border-radius: 4px; }
+    .top { display: flex; justify-content: space-between; gap: 1em; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="top"><a href="./">← back to the app</a> <a href="datenschutz.html" hreflang="de" lang="de">Deutsche Fassung</a></p>
+  <h1>Privacy Policy</h1>
+  <p class="meta">Liederbuch – guitar songbook in the browser · Last updated: 23 November 2026<br>
+    This is a translation of the German privacy policy; if in doubt, the
+    <a href="datenschutz.html" hreflang="de">German version</a> applies.</p>
+
+  <div class="box">
+    <strong>In short:</strong> Liederbuch has no server of its own, no ads, no trackers and no analytics.
+    Your songs stay on your device – and, if you switch it on, in your own storage at Google Drive, Dropbox
+    or on your WebDAV server. In live mode, songs travel encrypted via public relay servers. The operator of
+    the app never sees your data.
+  </div>
+
+  <h2>1. Controller</h2>
+  <p>Janosch Wolfer (private, non-commercial project).<br>
+    Contact: via the project page on GitHub –
+    <a href="https://github.com/Janschke0815/Liederbuch/issues">github.com/Janschke0815/Liederbuch/issues</a>.</p>
+
+  <h2>2. What is stored on your device</h2>
+  <p>The app stores songs, setlists, notes and settings in your browser’s storage (IndexedDB and
+    localStorage) on your device. This also holds the credentials for syncing (access tokens from Google or
+    Dropbox, the WebDAV address, user name and password if you enter them) and the email address of your
+    Google account, so that the app can show which account a songbook is connected to. None of this is sent
+    to the operator. You can delete all of it by clearing the app’s site data in your browser.</p>
+
+  <h2>3. Syncing with Google Drive (optional)</h2>
+  <p>When you sign in with Google in the app, the app receives the <code>drive.file</code> permission via
+    Google sign-in (OAuth 2). With it, the app <strong>can only see and edit files it created itself or that
+    you explicitly give it in the Google file picker</strong> – not the rest of your Drive.</p>
+  <ul>
+    <li><strong>Which Google data:</strong> the songbook files (e.g. <code>Liederbuch.json</code>), their name,
+      version and sharing settings, and the email address of your account.</li>
+    <li><strong>What for:</strong> only to sync your songbooks between your devices, to show the permissions on a
+      shared songbook and – only when you trigger it – to invite others to a songbook. When you invite
+      someone, the invited person’s email address is sent to Google; Google sends the invitation.</li>
+    <li><strong>How:</strong> the data goes directly between your browser and Google. There is no server of the
+      operator in between; the operator can access neither your files nor your account.</li>
+    <li><strong>Sharing with others:</strong> none. Google data is not sold, not used for advertising, not passed
+      on to third parties and not used to train AI models.</li>
+    <li><strong>Retention:</strong> the access token is valid for about one hour and is stored only on your
+      device. The files stay in your Drive until you delete them there.</li>
+    <li><strong>Revoking access:</strong> in the app under <em>Cloud → Disconnect</em>, or at any time at
+      <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+  </ul>
+  <p>Liederbuch’s use and transfer of information received from Google APIs adheres to the
+    <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+    including the Limited Use requirements.</p>
+  <p>For sign-in and the file picker, the app loads scripts from Google (<code>accounts.google.com</code>,
+    <code>apis.google.com</code>) – only when you use Google Drive. The
+    <a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies.</p>
+
+  <h2>4. Syncing with Dropbox or WebDAV (optional)</h2>
+  <p><strong>Dropbox:</strong> the app only gets access to its own folder in your Dropbox
+    (<em>Apps → name of the app</em>) and stores your songbooks there. You can revoke this under
+    <em>Cloud → Disconnect</em> or in the Dropbox settings (connected apps). The
+    <a href="https://www.dropbox.com/privacy">Dropbox Privacy Policy</a> applies.</p>
+  <p><strong>WebDAV / Nextcloud:</strong> the app stores the songs on the server you enter yourself. Its
+    operator is responsible for the data there.</p>
+  <p><strong>Subscriptions:</strong> when you subscribe to a songbook, the app loads the subscription file
+    from the address you give.</p>
+
+  <h2 id="live">5. Live mode (optional)</h2>
+  <p>In live mode, one device (the leader) sends the song currently shown – lyrics, chords and key – to the
+    devices of the people singing along. For this, all devices connect to public relay servers (MQTT) run by
+    <strong>HiveMQ</strong> (<code>broker.hivemq.com</code>) and <strong>EMQX</strong> (<code>broker.emqx.io</code>).</p>
+  <ul>
+    <li><strong>Encrypted:</strong> songs are encrypted on the device with a key derived from the room code
+      (AES-GCM). The servers only see encrypted data and a random-looking room identifier – neither the code
+      nor the songs.</li>
+    <li><strong>What the servers see:</strong> the devices’ IP addresses, and the time and size of the messages.
+      They keep the last song of a room (encrypted) so that people joining later see it straight away; it is
+      deleted when live mode ends.</li>
+    <li><strong>Who can read along:</strong> anyone who knows the room’s code, link or QR code.</li>
+    <li>Live mode only runs when you start it or join a room. The privacy notices of
+      <a href="https://www.hivemq.com/legal/privacy-policy/">HiveMQ</a> and
+      <a href="https://www.emqx.com/en/policy/privacy-policy">EMQ</a> apply.</li>
+  </ul>
+
+  <h2>6. Hosting</h2>
+  <p>The app is served via GitHub Pages. When you open it, GitHub processes technically necessary access data
+    (e.g. IP address, time) to deliver the page; see the
+    <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.
+    The operator of the app does not receive this data. If the app is run on a server of your own (e.g. a
+    NAS), its operator is responsible for this.</p>
+
+  <h2>7. Your rights</h2>
+  <p>Because the operator does not store any personal data about you, there is nothing to disclose or delete
+    on the operator’s side. Your data is with you and with the services you choose yourself; you can view,
+    change and delete it there. If you have questions, see the contact under 1.</p>
+</main>
+</body>
+</html>

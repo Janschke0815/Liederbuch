@@ -2,7 +2,7 @@
 // Vorlage, en.js die englische Fassung. Im Code: t('schlüssel', { platzhalter }), in index.html:
 //   data-i18n="schlüssel"              Text des Elements (nur Elemente ohne Kind-Elemente)
 //   data-i18n-html="schlüssel"         Text mit <b>, <code> … (nur eigene Texte aus den Sprachdateien)
-//   data-i18n-title / -aria / -placeholder   title, aria-label, placeholder
+//   data-i18n-title / -aria / -placeholder / -href   title, aria-label, placeholder, href
 // Der Text in index.html ist nur Ersatz, falls ein Schlüssel fehlt – maßgeblich ist de.js.
 //
 // Platzhalter: {name}. Mehrzahl: statt eines Textes { one: '1 Lied', other: '{count} Lieder' } –
@@ -68,6 +68,7 @@ export const PAGE_ATTRS = [
   ['data-i18n-title', (el, s) => (el.title = s)],
   ['data-i18n-aria', (el, s) => el.setAttribute('aria-label', s)],
   ['data-i18n-placeholder', (el, s) => (el.placeholder = s)],
+  ['data-i18n-href', (el, s) => el.setAttribute('href', s)],
 ];
 
 /**
