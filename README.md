@@ -1126,5 +1126,6 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
     zuerst Englisch; Sprache folgt dem Browser und ist unter Einstellungen → App umstellbar. Schrittweise nach
     Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen.
     Stufe 1 (2.15.0): Grundgerüst, Kopfleiste, Menü, Liederliste, „So geht's los“, Einstellungen → App.
-    Weiter: Dialoge (Einfügen, Druck, Einstellungen, Liederbücher & Cloud, Setlisten, Spielmodus …), Meldungen,
-    Tastenkürzel, Hilfetexte; danach Liedinhalte (Abschnittsnamen, Druck, Datumsformat)
+    Stufe 2 (2.15.1): alle festen Texte in `index.html` – Editor, Vorschau, sämtliche Dialoge, Spielmodus, Druckansicht.
+    Weiter: Meldungen und Texte, die erst im Code entstehen (Setlisten, Cloud, Druck …), Tastenkürzel-Übersicht;
+    danach Liedinhalte (Abschnittsnamen, Druck, Datumsformat)

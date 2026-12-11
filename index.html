@@ -262,85 +262,85 @@
     <section class="pane pane-editor" aria-label="Editor" data-edit="text">
       <!-- Handy: Text bearbeiten oder Akkorde per Antippen setzen (ui/chord-tap.js); am PC immer Text -->
       <div class="pane-bar editor-bar">
-        <div class="snippets" role="toolbar" aria-label="Einfügen">
-          <button type="button" data-snippet="chord" title="Akkord einfügen: [ ] – den Akkordnamen in die Klammer schreiben, z. B. [G]"><span class="lbl-long">[A] Akkord</span><span class="lbl-short">[A]</span></button>
-          <button type="button" data-snippet="verse" title="Strophe einfügen">Strophe</button>
-          <button type="button" data-snippet="chorus" title="Refrain einfügen">Refrain</button>
-          <button type="button" data-snippet="bridge" title="Bridge einfügen">Bridge</button>
-          <button type="button" data-snippet="tab" data-expert title="Gitarren-Tab einfügen (markierter Text wird zum Tab; sonst leeres Griffbrett zum Überschreiben)">Tab</button>
-          <button type="button" data-snippet="abc" data-expert title="Noten einfügen: MusicXML-Datei, ABC aus dem Internet oder leeres Gerüst" aria-label="Noten"><span class="lbl-long">Noten</span><span class="lbl-short">♪</span></button>
-          <button type="button" data-snippet="repeat" data-expert title="Den Refrain an dieser Stelle noch einmal einsetzen ({chorus}) – ohne ihn abzuschreiben">↻ Refrain</button>
-          <button type="button" data-snippet="times" data-expert title="Wiederholen: Zeile mit dem Cursor, markierte Zeilen oder – auf der Abschnittszeile – den ganzen Abschnitt. Nochmal klicken = öfter.">2×</button>
-          <button type="button" data-snippet="comment" title="Kommentar / Hinweis">Hinweis</button>
-          <button type="button" id="btn-syntax" class="syntax-btn" title="Hilfe: so schreibst du Lieder (ChordPro – Übersicht aller Angaben)" aria-label="Hilfe zum Schreiben">?</button>
+        <div data-i18n-aria="toolbar.short.import" class="snippets" role="toolbar" aria-label="Einfügen">
+          <button data-i18n-title="editor.akkordEinfuegenDenAkkordnamen" type="button" data-snippet="chord" title="Akkord einfügen: [ ] – den Akkordnamen in die Klammer schreiben, z. B. [G]"><span data-i18n="editor.aAkkord" class="lbl-long">[A] Akkord</span><span class="lbl-short">[A]</span></button>
+          <button data-i18n-title="editor.stropheEinfuegen" data-i18n="editor.strophe" type="button" data-snippet="verse" title="Strophe einfügen">Strophe</button>
+          <button data-i18n-title="editor.refrainEinfuegen" data-i18n="editor.refrain" type="button" data-snippet="chorus" title="Refrain einfügen">Refrain</button>
+          <button data-i18n-title="editor.bridgeEinfuegen" type="button" data-snippet="bridge" title="Bridge einfügen">Bridge</button>
+          <button data-i18n-title="editor.gitarrenTabEinfuegenMarkierter" type="button" data-snippet="tab" data-expert title="Gitarren-Tab einfügen (markierter Text wird zum Tab; sonst leeres Griffbrett zum Überschreiben)">Tab</button>
+          <button data-i18n-title="editor.notenEinfuegenMusicxmlDatei" data-i18n-aria="common.noten" type="button" data-snippet="abc" data-expert title="Noten einfügen: MusicXML-Datei, ABC aus dem Internet oder leeres Gerüst" aria-label="Noten"><span data-i18n="common.noten" class="lbl-long">Noten</span><span class="lbl-short">♪</span></button>
+          <button data-i18n-title="editor.denRefrainAnDieser" data-i18n="editor.refrain2" type="button" data-snippet="repeat" data-expert title="Den Refrain an dieser Stelle noch einmal einsetzen ({chorus}) – ohne ihn abzuschreiben">↻ Refrain</button>
+          <button data-i18n-title="editor.wiederholenZeileMitDem" type="button" data-snippet="times" data-expert title="Wiederholen: Zeile mit dem Cursor, markierte Zeilen oder – auf der Abschnittszeile – den ganzen Abschnitt. Nochmal klicken = öfter.">2×</button>
+          <button data-i18n-title="editor.kommentarHinweis" data-i18n="editor.hinweis" type="button" data-snippet="comment" title="Kommentar / Hinweis">Hinweis</button>
+          <button data-i18n-title="editor.hilfeSoSchreibstDu" data-i18n-aria="editor.hilfeZumSchreiben" type="button" id="btn-syntax" class="syntax-btn" title="Hilfe: so schreibst du Lieder (ChordPro – Übersicht aller Angaben)" aria-label="Hilfe zum Schreiben">?</button>
           <!-- Handy: Text bearbeiten oder Akkorde per Antippen setzen (ui/chord-tap.js); am PC ausgeblendet -->
-          <div class="edit-mode" role="radiogroup" aria-label="Bearbeiten">
-            <button type="button" role="radio" data-edit="text" aria-checked="true">Text</button>
-            <button type="button" role="radio" data-edit="chords" aria-checked="false" aria-label="Akkorde"><span class="lbl-long">Akkorde</span><span class="lbl-short">Akk.</span></button>
+          <div data-i18n-aria="tabs.editor" class="edit-mode" role="radiogroup" aria-label="Bearbeiten">
+            <button data-i18n="editor.text" type="button" role="radio" data-edit="text" aria-checked="true">Text</button>
+            <button data-i18n-aria="common.akkorde" type="button" role="radio" data-edit="chords" aria-checked="false" aria-label="Akkorde"><span data-i18n="common.akkorde" class="lbl-long">Akkorde</span><span data-i18n="common.akk" class="lbl-short">Akk.</span></button>
           </div>
         </div>
         <span class="spacer"></span>
         <!-- Speichern: Diskette mit Punkt für den Speicherstand (Text im Tooltip); Löschen: Liederliste -->
-        <button type="button" id="btn-undo" class="icon-btn" title="Rückgängig (Strg+Z)" aria-label="Rückgängig" disabled><svg class="icon"><use href="#i-undo"/></svg></button>
-        <button type="button" id="btn-redo" class="icon-btn" title="Wiederholen (Strg+Y)" aria-label="Wiederholen" disabled><svg class="icon"><use href="#i-redo"/></svg></button>
-        <button type="button" id="btn-save" class="icon-btn save-btn" title="Speichern (Strg+S)" aria-label="Speichern">
+        <button data-i18n-title="editor.rueckgaengigStrgZ" data-i18n-aria="common.undo" type="button" id="btn-undo" class="icon-btn" title="Rückgängig (Strg+Z)" aria-label="Rückgängig" disabled><svg class="icon"><use href="#i-undo"/></svg></button>
+        <button data-i18n-title="editor.wiederholenStrgY" data-i18n-aria="editor.wiederholen" type="button" id="btn-redo" class="icon-btn" title="Wiederholen (Strg+Y)" aria-label="Wiederholen" disabled><svg class="icon"><use href="#i-redo"/></svg></button>
+        <button data-i18n-title="editor.speichernStrgS" data-i18n-aria="common.speichern" type="button" id="btn-save" class="icon-btn save-btn" title="Speichern (Strg+S)" aria-label="Speichern">
           <svg class="icon"><use href="#i-disk"/></svg><span id="save-status" class="save-status" aria-live="polite"></span>
         </button>
       </div>
       <p class="chord-hint" id="chord-hint-edit">
-        <span class="hint-long">Silbe antippen: Akkord setzen · Akkord oder Tab antippen bzw. ziehen: ändern, verschieben · ✎ Text: Zeile ändern · Note antippen: ändern</span><span class="hint-short">Antippen, ziehen, ✎ Text</span>
+        <span data-i18n="editor.silbeAntippenAkkordSetzen" class="hint-long">Silbe antippen: Akkord setzen · Akkord oder Tab antippen bzw. ziehen: ändern, verschieben · ✎ Text: Zeile ändern · Note antippen: ändern</span><span data-i18n="editor.antippenZiehenText" class="hint-short">Antippen, ziehen, ✎ Text</span>
       </p>
-      <div id="chord-view" class="chord-view" aria-label="Lied – antippen, um Akkorde zu setzen"><div class="songbook sheet" id="chord-view-sheet"></div></div>
+      <div data-i18n-aria="editor.liedAntippenUmAkkorde" id="chord-view" class="chord-view" aria-label="Lied – antippen, um Akkorde zu setzen"><div class="songbook sheet" id="chord-view-sheet"></div></div>
       <details id="song-meta" class="song-meta" open>
-        <summary>Liedinfo <span id="meta-summary" class="meta-summary"></span></summary>
+        <summary data-i18n-html="editor.liedinfo">Liedinfo <span id="meta-summary" class="meta-summary"></span></summary>
         <div class="meta-grid">
-          <label class="meta-wide">Titel <input data-meta="title" autocomplete="off"></label>
-          <label class="meta-wide">Interpret <input data-meta="artist" autocomplete="off"></label>
-          <label>Tonart <input data-meta="key" list="dl-keys" autocomplete="off" placeholder="z. B. G"></label>
+          <label class="meta-wide"><span data-i18n="list.sortBy.title">Titel</span> <input data-meta="title" autocomplete="off"></label>
+          <label class="meta-wide"><span data-i18n="list.sortBy.artist">Interpret</span> <input data-meta="artist" autocomplete="off"></label>
+          <label><span data-i18n="common.tonart">Tonart</span> <input data-meta="key" list="dl-keys" autocomplete="off" placeholder="z. B. G"></label>
           <!-- Capo mit „Hilfe“ in der Überschrift; Harp nur bei Liedern mit Mundharmonika-Tabs (ui/song.js) -->
           <div class="meta-field">
             <span class="meta-cap"><label for="meta-capo">Capo</label>
-              <button type="button" id="btn-capo-help" class="link-btn meta-help" title="Capo-Hilfe: Capo-Lage mit möglichst einfachen Griffen vorschlagen">Hilfe</button></span>
+              <button data-i18n-title="editor.capoHilfeCapoLage" data-i18n="editor.hilfe" type="button" id="btn-capo-help" class="link-btn meta-help" title="Capo-Hilfe: Capo-Lage mit möglichst einfachen Griffen vorschlagen">Hilfe</button></span>
             <select id="meta-capo" data-meta="capo">
-              <option value="">ohne</option>
-              <option value="1">1. Bund</option><option value="2">2. Bund</option><option value="3">3. Bund</option>
-              <option value="4">4. Bund</option><option value="5">5. Bund</option><option value="6">6. Bund</option>
-              <option value="7">7. Bund</option><option value="8">8. Bund</option><option value="9">9. Bund</option>
-              <option value="10">10. Bund</option><option value="11">11. Bund</option>
+              <option data-i18n="editor.ohne" value="">ohne</option>
+              <option data-i18n="editor.1Bund" value="1">1. Bund</option><option data-i18n="editor.2Bund" value="2">2. Bund</option><option data-i18n="editor.3Bund" value="3">3. Bund</option>
+              <option data-i18n="editor.4Bund" value="4">4. Bund</option><option data-i18n="editor.5Bund" value="5">5. Bund</option><option data-i18n="editor.6Bund" value="6">6. Bund</option>
+              <option data-i18n="editor.7Bund" value="7">7. Bund</option><option data-i18n="editor.8Bund" value="8">8. Bund</option><option data-i18n="editor.9Bund" value="9">9. Bund</option>
+              <option data-i18n="editor.10Bund" value="10">10. Bund</option><option data-i18n="editor.11Bund" value="11">11. Bund</option>
             </select>
           </div>
           <div class="meta-field" id="meta-harp-field" data-harp-tool hidden>
             <span class="meta-cap"><span>Harp</span></span>
-            <button type="button" id="btn-harp-help" class="meta-harp-btn" title="Harp-Hilfe: Mundharmonika-Tabs auf einer Harp in anderer Tonart spielen"></button>
+            <button data-i18n-title="editor.harpHilfeMundharmonikaTabs" type="button" id="btn-harp-help" class="meta-harp-btn" title="Harp-Hilfe: Mundharmonika-Tabs auf einer Harp in anderer Tonart spielen"></button>
           </div>
-          <label data-expert>Takt <input data-meta="time" list="dl-times" autocomplete="off" placeholder="z. B. 4/4"></label>
-          <label data-expert>Tempo <input data-meta="tempo" type="number" min="20" max="320" step="1" placeholder="bpm"></label>
-          <label data-expert title="Liedlänge in Minuten:Sekunden – so schnell scrollt der Spielmodus (ohne Angabe: 3 Minuten)">Dauer
+          <label data-expert><span data-i18n="editor.takt">Takt</span> <input data-meta="time" list="dl-times" autocomplete="off" placeholder="z. B. 4/4"></label>
+          <label data-expert><span data-i18n="editor.tempo">Tempo</span> <input data-meta="tempo" type="number" min="20" max="320" step="1" placeholder="bpm"></label>
+          <label data-i18n-title="editor.liedlaengeInMinutenSekunden" data-expert title="Liedlänge in Minuten:Sekunden – so schnell scrollt der Spielmodus (ohne Angabe: 3 Minuten)"><span data-i18n="editor.dauer">Dauer</span>
             <input data-meta="duration" autocomplete="off" placeholder="z. B. 3:20" pattern="\d{1,3}(:[0-5]?\d)?"></label>
-          <label class="meta-full">Tags <input id="meta-tags" list="dl-tags" placeholder="z. B. Lagerfeuer, Weihnachten (mit Komma trennen)" autocomplete="off"></label>
-          <label class="meta-full">Notiz <small>– privat, erscheint in Vorschau und Spielmodus, nicht im Druck</small>
-            <textarea id="meta-note" rows="2" placeholder="z. B. Anschlag, Einsatz, wer singt …"></textarea>
+          <label class="meta-full">Tags <input data-i18n-placeholder="editor.zBLagerfeuerWeihnachten" id="meta-tags" list="dl-tags" placeholder="z. B. Lagerfeuer, Weihnachten (mit Komma trennen)" autocomplete="off"></label>
+          <label class="meta-full"><span data-i18n="editor.notiz">Notiz</span> <small data-i18n="editor.privatErscheintInVorschau">– privat, erscheint in Vorschau und Spielmodus, nicht im Druck</small>
+            <textarea data-i18n-placeholder="editor.zBAnschlagEinsatz" id="meta-note" rows="2" placeholder="z. B. Anschlag, Einsatz, wer singt …"></textarea>
           </label>
           <details id="meta-more" class="meta-more meta-full">
-            <summary>Erweitert <span id="meta-more-summary" class="meta-summary"></span></summary>
+            <summary data-i18n-html="editor.erweitert">Erweitert <span id="meta-more-summary" class="meta-summary"></span></summary>
             <div class="meta-grid">
-              <label data-expert title="Liednummer wie im gedruckten Liederbuch – steht vor dem Titel, in der Liste und im Inhaltsverzeichnis">Nr.
+              <label data-i18n-title="editor.liednummerWieImGedruckten" data-expert title="Liednummer wie im gedruckten Liederbuch – steht vor dem Titel, in der Liste und im Inhaltsverzeichnis"><span data-i18n="editor.nr">Nr.</span>
                 <input data-meta="number" autocomplete="off" inputmode="numeric" placeholder="z. B. 34"></label>
-              <label data-expert title="Spalten dieses Liedes im Druck – geht vor Einstellungen → Druck → Spalten">Spalten
+              <label data-i18n-title="editor.spaltenDiesesLiedesIm" data-expert title="Spalten dieses Liedes im Druck – geht vor Einstellungen → Druck → Spalten"><span data-i18n="common.spalten">Spalten</span>
                 <select data-meta="columns">
-                  <option value="">wie Einstellung</option>
-                  <option value="1">einspaltig</option>
-                  <option value="2">zweispaltig</option>
+                  <option data-i18n="editor.wieEinstellung" value="">wie Einstellung</option>
+                  <option data-i18n="common.einspaltig" value="1">einspaltig</option>
+                  <option data-i18n="common.zweispaltig" value="2">zweispaltig</option>
                 </select>
               </label>
-              <label title="Jahr, in dem das Lied erschienen ist – steht im Liedkopf hinter dem Interpreten; die Liste lässt sich danach sortieren">Jahr
+              <label data-i18n-title="editor.jahrInDemDas" title="Jahr, in dem das Lied erschienen ist – steht im Liedkopf hinter dem Interpreten; die Liste lässt sich danach sortieren"><span data-i18n="list.sortBy.year">Jahr</span>
                 <input data-meta="year" autocomplete="off" inputmode="numeric" placeholder="z. B. 1972"></label>
-              <label class="meta-full" data-expert title="Reihenfolge der Abschnitte: S1, S2 … = Strophen, R = Refrain, B = Bridge oder der Name eines Abschnitts. Vorschau und Spielmodus zeigen das Lied in diesem Ablauf.">Ablauf
-                <input data-meta="order" autocomplete="off" placeholder="z. B. S1 R S2 R B R (leer = wie geschrieben)"></label>
-              <label class="meta-full" title="Zum Anhören, z. B. ein YouTube-Video – „▶ Anhören“ im Lied, im Druck als QR-Code">Link zum Anhören
-                <input data-meta="link" type="url" autocomplete="off" placeholder="z. B. https://www.youtube.com/watch?v=…"></label>
-              <label class="meta-full" title="Rechte am Lied (Text, Musik, Verlag) – steht klein unter dem Lied, auch im Druck">Urheberrecht
-                <input data-meta="copyright" autocomplete="off" placeholder="z. B. © 1965 Text: …, Musik: …"></label>
+              <label data-i18n-title="editor.reihenfolgeDerAbschnitteS1" class="meta-full" data-expert title="Reihenfolge der Abschnitte: S1, S2 … = Strophen, R = Refrain, B = Bridge oder der Name eines Abschnitts. Vorschau und Spielmodus zeigen das Lied in diesem Ablauf."><span data-i18n="editor.ablauf">Ablauf</span>
+                <input data-i18n-placeholder="editor.zBS1R" data-meta="order" autocomplete="off" placeholder="z. B. S1 R S2 R B R (leer = wie geschrieben)"></label>
+              <label data-i18n-title="editor.zumAnhoerenZB" class="meta-full" title="Zum Anhören, z. B. ein YouTube-Video – „▶ Anhören“ im Lied, im Druck als QR-Code"><span data-i18n="editor.linkZumAnhoeren">Link zum Anhören</span>
+                <input data-i18n-placeholder="editor.zBHttpsWww" data-meta="link" type="url" autocomplete="off" placeholder="z. B. https://www.youtube.com/watch?v=…"></label>
+              <label data-i18n-title="editor.rechteAmLiedText" class="meta-full" title="Rechte am Lied (Text, Musik, Verlag) – steht klein unter dem Lied, auch im Druck"><span data-i18n="editor.urheberrecht">Urheberrecht</span>
+                <input data-i18n-placeholder="editor.zB1965Text" data-meta="copyright" autocomplete="off" placeholder="z. B. © 1965 Text: …, Musik: …"></label>
             </div>
           </details>
         </div>
@@ -348,56 +348,56 @@
         <datalist id="dl-times"><option>4/4</option><option>3/4</option><option>6/8</option><option>2/4</option><option>2/2</option><option>12/8</option><option>5/4</option><option>7/8</option></datalist>
         <datalist id="dl-keys"><option>C</option><option>G</option><option>D</option><option>A</option><option>E</option><option>F</option><option>Bb</option><option>Eb</option><option>Am</option><option>Em</option><option>Dm</option><option>Bm</option></datalist>
       </details>
-      <textarea id="editor" spellcheck="false" aria-label="ChordPro-Text"></textarea>
+      <textarea data-i18n-aria="editor.chordproText" id="editor" spellcheck="false" aria-label="ChordPro-Text"></textarea>
     </section>
 
-    <section class="pane pane-preview" aria-label="Vorschau">
+    <section data-i18n-aria="pane.preview" class="pane pane-preview" aria-label="Vorschau">
       <div class="pane-bar view-bar">
-        <button id="btn-play" type="button" class="play-btn" title="Spielmodus: Vollbild, automatisch scrollen, Pedal (F)">
-          <svg class="icon"><use href="#i-stage"/></svg><span class="label">Spielen</span>
+        <button data-i18n-title="preview.spielmodusVollbildAutomatischScr" id="btn-play" type="button" class="play-btn" title="Spielmodus: Vollbild, automatisch scrollen, Pedal (F)">
+          <svg class="icon"><use href="#i-stage"/></svg><span data-i18n="sets.play" class="label">Spielen</span>
         </button>
         <!-- PC: Akkorde (auch Harp-Tabs, Noten) per Antippen in der Vorschau (am Handy unter Bearbeiten → Akkorde) -->
-        <button type="button" id="btn-chordtap" class="chordtap-btn" aria-pressed="false" hidden
+        <button data-i18n-title="preview.akkordeSetzenAufsLied" type="button" id="btn-chordtap" class="chordtap-btn" aria-pressed="false" hidden
                 title="Akkorde setzen: aufs Lied tippen, um an der Stelle einen Akkord zu setzen, zu ändern oder zu entfernen – oder auf eine Note, um sie zu ändern">
-          <span class="chordtap-icon" aria-hidden="true">[A]</span><span class="label">Akkorde</span>
+          <span class="chordtap-icon" aria-hidden="true">[A]</span><span data-i18n="common.akkorde" class="label">Akkorde</span>
         </button>
         <span class="spacer"></span>
         <!-- Jeder Wert mit kleiner Überschrift darüber (.vb-cap), damit man ohne Vorwissen versteht, was er ist -->
-        <div class="vb-field key-box" title="Tonart des Liedes (nach dem Transponieren)">
-          <span class="vb-cap">Tonart</span>
+        <div data-i18n-title="preview.tonartDesLiedesNach" class="vb-field key-box" title="Tonart des Liedes (nach dem Transponieren)">
+          <span data-i18n="common.tonart" class="vb-cap">Tonart</span>
           <strong id="key-value">–</strong>
         </div>
         <span id="capo-chip" class="info-chip" hidden></span>
-        <button type="button" id="harp-chip" data-harp-tool class="info-chip harp-chip" hidden title="Harp-Hilfe: Tabs auf einer anderen Mundharmonika spielen"></button>
+        <button data-i18n-title="preview.harpHilfeTabsAuf" type="button" id="harp-chip" data-harp-tool class="info-chip harp-chip" hidden title="Harp-Hilfe: Tabs auf einer anderen Mundharmonika spielen"></button>
         <div class="vb-field" id="time-field" hidden data-expert>
-          <span class="vb-cap">Takt · Tempo</span>
-          <button type="button" id="time-chip" class="info-chip time-chip" title="Metronom im Liedtempo an/aus (M)"></button>
+          <span data-i18n="preview.taktTempo" class="vb-cap">Takt · Tempo</span>
+          <button data-i18n-title="preview.metronomImLiedtempoAn" type="button" id="time-chip" class="info-chip time-chip" title="Metronom im Liedtempo an/aus (M)"></button>
         </div>
         <div class="vb-field">
-          <span class="vb-cap" id="tr-cap">Transponieren</span>
+          <span data-i18n="preview.transponieren" class="vb-cap" id="tr-cap">Transponieren</span>
           <div class="stepper" role="group" aria-labelledby="tr-cap">
-            <button id="tr-down" type="button" title="Halbton tiefer (−)" aria-label="Halbton tiefer">−</button>
-            <output id="tr-value" title="Transposition in Halbtönen">0</output>
-            <button id="tr-up" type="button" title="Halbton höher (+)" aria-label="Halbton höher">+</button>
+            <button data-i18n-title="preview.halbtonTiefer" data-i18n-aria="common.halbtonTiefer" id="tr-down" type="button" title="Halbton tiefer (−)" aria-label="Halbton tiefer">−</button>
+            <output data-i18n-title="preview.transpositionInHalbtoenen" id="tr-value" title="Transposition in Halbtönen">0</output>
+            <button data-i18n-title="preview.halbtonHoeher" data-i18n-aria="common.halbtonHoeher" id="tr-up" type="button" title="Halbton höher (+)" aria-label="Halbton höher">+</button>
           </div>
         </div>
-        <button id="tr-reset" type="button" class="link-btn" title="Zurück zur Originaltonart" hidden>Original</button>
+        <button data-i18n-title="preview.zurueckZurOriginaltonart" data-i18n="preview.original" id="tr-reset" type="button" class="link-btn" title="Zurück zur Originaltonart" hidden>Original</button>
         <div class="vb-field" id="acc-field" hidden data-expert>
-          <span class="vb-cap" id="acc-cap"><span class="cap-long">Schreibweise</span><span class="cap-short" aria-hidden="true">♯/♭</span></span>
-          <button type="button" id="acc-btn" class="acc-btn" aria-pressed="false" aria-describedby="acc-cap"
+          <span class="vb-cap" id="acc-cap"><span data-i18n="preview.schreibweise" class="cap-long">Schreibweise</span><span class="cap-short" aria-hidden="true">♯/♭</span></span>
+          <button data-i18n-title="preview.akkordeMitOderSchreiben" type="button" id="acc-btn" class="acc-btn" aria-pressed="false" aria-describedby="acc-cap"
                   title="Akkorde mit ♯ oder ♭ schreiben – tippen zum Wechseln (wird mit dem Lied gespeichert)"><span id="acc-value">♯/♭</span></button>
         </div>
       </div>
       <p class="chord-hint" id="chord-hint-preview" hidden>
-        <span title="Silbe anklicken: Akkord setzen · Akkord oder Harp-Tab anklicken: ändern, mit ◀ ▶ bzw. ← → verschieben, Entf löscht · ziehen: woandershin · Doppelklick auf Text: Zeile ändern">Klicke auf eine Silbe, einen Akkord oder Tab (auch ziehen) – Doppelklick ändert den Text</span>
-        <button type="button" id="chordtap-done" class="link-btn">Fertig</button>
+        <span data-i18n-title="preview.silbeAnklickenAkkordSetzen" data-i18n="preview.klickeAufEineSilbe" title="Silbe anklicken: Akkord setzen · Akkord oder Harp-Tab anklicken: ändern, mit ◀ ▶ bzw. ← → verschieben, Entf löscht · ziehen: woandershin · Doppelklick auf Text: Zeile ändern">Klicke auf eine Silbe, einen Akkord oder Tab (auch ziehen) – Doppelklick ändert den Text</span>
+        <button data-i18n="common.done" type="button" id="chordtap-done" class="link-btn">Fertig</button>
       </p>
       <div class="preview-scroll">
         <div id="preview" class="songbook sheet"></div>
-        <div class="zoom-ctl" role="group" aria-label="Vorschau vergrößern">
-          <button type="button" id="zoom-out" title="Vorschau kleiner" aria-label="Kleiner">−</button>
-          <button type="button" id="zoom-reset" title="Originalgröße">100 %</button>
-          <button type="button" id="zoom-in" title="Vorschau größer" aria-label="Größer">+</button>
+        <div data-i18n-aria="preview.vorschauVergroessern" class="zoom-ctl" role="group" aria-label="Vorschau vergrößern">
+          <button data-i18n-title="preview.vorschauKleiner" data-i18n-aria="preview.kleiner" type="button" id="zoom-out" title="Vorschau kleiner" aria-label="Kleiner">−</button>
+          <button data-i18n-title="preview.originalgroesse" type="button" id="zoom-reset" title="Originalgröße">100 %</button>
+          <button data-i18n-title="preview.vorschauGroesser" data-i18n-aria="preview.groesser" type="button" id="zoom-in" title="Vorschau größer" aria-label="Größer">+</button>
         </div>
       </div>
     </section>
@@ -416,164 +416,164 @@
   <dialog id="import-dialog" class="wide-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Text einfügen</h2>
-        <p class="hint">Akkorde über dem Text, z. B. aus Ultimate Guitar, oder ChordPro. Titel und Interpret werden aus der Kopfzeile erkannt („… Chords by …“, „Interpret – Titel“). Mehrere Lieder auf einmal: mit einer Linie <code>---</code> trennen. Tipp: Text einfach mit Strg+V irgendwo in die App einfügen – auch ein Bildschirmfoto.</p>
+        <h2 data-i18n="menu.import">Text einfügen</h2>
+        <p data-i18n-html="import.akkordeUeberDemText" class="hint">Akkorde über dem Text, z. B. aus Ultimate Guitar, oder ChordPro. Titel und Interpret werden aus der Kopfzeile erkannt („… Chords by …“, „Interpret – Titel“). Mehrere Lieder auf einmal: mit einer Linie <code>---</code> trennen. Tipp: Text einfach mit Strg+V irgendwo in die App einfügen – auch ein Bildschirmfoto.</p>
         <div class="import-sources">
-          <button type="button" id="imp-scan" title="Liedblatt als Foto, Scan, Bildschirmfoto oder PDF – der Text wird auf diesem Gerät erkannt"><svg class="icon"><use href="#i-camera"/></svg>Foto oder PDF …</button>
-          <button type="button" id="imp-bookmark" data-expert title="Lesezeichen „Ins Liederbuch“ einrichten: auf einer Liedseite von Ultimate Guitar anklicken, schon steht das Lied hier"><svg class="icon"><use href="#i-bookmark"/></svg>Direkt von Ultimate Guitar …</button>
-          <span class="hint">Foto, Scan oder PDF: Text und Akkorde werden auf dem Gerät erkannt</span>
+          <button data-i18n-title="import.liedblattAlsFotoScan" type="button" id="imp-scan" title="Liedblatt als Foto, Scan, Bildschirmfoto oder PDF – der Text wird auf diesem Gerät erkannt"><svg class="icon"><use href="#i-camera"/></svg><span data-i18n="menu.scan">Foto oder PDF …</span></button>
+          <button data-i18n-title="import.lesezeichenInsLiederbuchEinricht" type="button" id="imp-bookmark" data-expert title="Lesezeichen „Ins Liederbuch“ einrichten: auf einer Liedseite von Ultimate Guitar anklicken, schon steht das Lied hier"><svg class="icon"><use href="#i-bookmark"/></svg><span data-i18n="import.direktVonUltimateGuitar">Direkt von Ultimate Guitar …</span></button>
+          <span data-i18n="import.fotoScanOderPdf" class="hint">Foto, Scan oder PDF: Text und Akkorde werden auf dem Gerät erkannt</span>
         </div>
         <input id="scan-input" type="file" multiple hidden accept=".pdf,application/pdf,image/*">
       </header>
       <div class="dialog-body import-body">
         <div class="import-input">
           <div class="row">
-            <label>Titel <input id="imp-title"></label>
-            <label>Interpret <input id="imp-artist"></label>
+            <label><span data-i18n="list.sortBy.title">Titel</span> <input id="imp-title"></label>
+            <label><span data-i18n="list.sortBy.artist">Interpret</span> <input id="imp-artist"></label>
           </div>
-          <textarea id="imp-text" spellcheck="false" placeholder="Clementine Chords by Traditional&#10;&#10;[Verse 1]&#10;      C              G&#10;Oh my darling, oh my darling …"></textarea>
-          <button type="button" id="imp-merge-add" class="link-btn imp-merge-add" data-harp-tool title="Dasselbe Lied noch einmal mit Harp-Tabs (z. B. von harptabs.com) einfügen – Akkorde und Tabs kommen in ein Lied">＋ Fassung mit Harp-Tabs dazu …</button>
+          <textarea data-i18n-placeholder="import.clementineChordsByTraditional" id="imp-text" spellcheck="false" placeholder="Clementine Chords by Traditional&#10;&#10;[Verse 1]&#10;      C              G&#10;Oh my darling, oh my darling …"></textarea>
+          <button data-i18n-title="import.dasselbeLiedNochEinmal" data-i18n="import.fassungMitHarpTabs" type="button" id="imp-merge-add" class="link-btn imp-merge-add" data-harp-tool title="Dasselbe Lied noch einmal mit Harp-Tabs (z. B. von harptabs.com) einfügen – Akkorde und Tabs kommen in ein Lied">＋ Fassung mit Harp-Tabs dazu …</button>
           <div id="imp-merge" class="imp-merge" hidden>
             <div class="imp-merge-head">
-              <span class="mini-label">Zweite Fassung – wird mit der ersten zusammengeführt</span>
-              <button type="button" id="imp-merge-remove" class="link-btn" title="Zweite Fassung entfernen">✕</button>
+              <span data-i18n="import.zweiteFassungWirdMit" class="mini-label">Zweite Fassung – wird mit der ersten zusammengeführt</span>
+              <button data-i18n-title="import.zweiteFassungEntfernen" type="button" id="imp-merge-remove" class="link-btn" title="Zweite Fassung entfernen">✕</button>
             </div>
-            <p class="hint">Dasselbe Lied, einmal mit Gitarren-Akkorden, einmal mit Harp-Tabs – welche Fassung was hat, erkennt die App. Hat eine Fassung mehr Strophen, kommen Akkorde bzw. Tabs dort nach dem Schema der anderen Strophen dazu.</p>
-            <textarea id="imp-text2" spellcheck="false" placeholder="Clementine&#10;&#10; 4  4    4  3&#10;In a cavern, in a canyon …"></textarea>
+            <p data-i18n="import.dasselbeLiedEinmalMit" class="hint">Dasselbe Lied, einmal mit Gitarren-Akkorden, einmal mit Harp-Tabs – welche Fassung was hat, erkennt die App. Hat eine Fassung mehr Strophen, kommen Akkorde bzw. Tabs dort nach dem Schema der anderen Strophen dazu.</p>
+            <textarea data-i18n-placeholder="import.clementine444" id="imp-text2" spellcheck="false" placeholder="Clementine&#10;&#10; 4  4    4  3&#10;In a cavern, in a canyon …"></textarea>
           </div>
           <p id="imp-info" class="hint imp-info"></p>
         </div>
         <div class="import-preview">
-          <div class="mini-label">So wird es aussehen</div>
+          <div data-i18n="import.soWirdEsAussehen" class="mini-label">So wird es aussehen</div>
           <div id="imp-preview" class="songbook sheet"></div>
         </div>
       </div>
       <footer class="dialog-foot">
-        <button value="cancel" formnovalidate>Abbrechen</button>
-        <button id="imp-ok" value="ok" class="primary" disabled title="Strg+Enter">Als neues Lied anlegen</button>
+        <button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button>
+        <button data-i18n-title="import.strgEnter" data-i18n="import.alsNeuesLiedAnlegen" id="imp-ok" value="ok" class="primary" disabled title="Strg+Enter">Als neues Lied anlegen</button>
       </footer>
     </form>
   </dialog>
 
   <dialog id="omr-dialog" class="omr-dialog">
     <form method="dialog" class="dialog-form">
-      <header class="dialog-head"><h2>Noten prüfen</h2><span id="omr-page" class="hint"></span></header>
+      <header class="dialog-head"><h2 data-i18n="omr.notenPruefen">Noten prüfen</h2><span id="omr-page" class="hint"></span></header>
       <div class="dialog-body omr-body">
-        <p class="hint">Blau umrandet wird übernommen. <strong>Schlüssel antippen</strong> nimmt eine einzelne
+        <p data-i18n-html="omr.blauUmrandetWirdUebernommen" class="hint">Blau umrandet wird übernommen. <strong>Schlüssel antippen</strong> nimmt eine einzelne
           Notenzeile dazu oder heraus, <strong>Note antippen</strong> wählt sie zum Ändern. Bei mehrstimmigen Sätzen
           wählst du unter <strong>Stimmen</strong> eine oder mehrere Stimmen – mehrere kommen als mehrstimmige Noten ins Lied.</p>
         <div id="omr-voices" class="omr-voices" hidden></div>
-        <div class="omr-tools" role="toolbar" aria-label="Note ändern">
+        <div data-i18n-aria="omr.noteAendern" class="omr-tools" role="toolbar" aria-label="Note ändern">
           <span class="omr-group">
-            <button type="button" data-omr="up" title="höher (↑)">▲</button>
-            <button type="button" data-omr="down" title="tiefer (↓)">▼</button>
+            <button data-i18n-title="omr.hoeher" type="button" data-omr="up" title="höher (↑)">▲</button>
+            <button data-i18n-title="omr.tiefer" type="button" data-omr="down" title="tiefer (↓)">▼</button>
           </span>
           <span class="omr-group">
-            <button type="button" data-omr="len8" title="ganze (1)">1</button>
-            <button type="button" data-omr="len4" title="halbe (2)">½</button>
-            <button type="button" data-omr="len2" title="Viertel (4)">¼</button>
-            <button type="button" data-omr="len1" title="Achtel (8)">⅛</button>
-            <button type="button" data-omr="len0.5" title="Sechzehntel (6)">1/16</button>
-            <button type="button" data-omr="dot" title="Punkt (.)">•</button>
+            <button data-i18n-title="omr.ganze1" type="button" data-omr="len8" title="ganze (1)">1</button>
+            <button data-i18n-title="omr.halbe2" type="button" data-omr="len4" title="halbe (2)">½</button>
+            <button data-i18n-title="omr.viertel4" type="button" data-omr="len2" title="Viertel (4)">¼</button>
+            <button data-i18n-title="omr.achtel8" type="button" data-omr="len1" title="Achtel (8)">⅛</button>
+            <button data-i18n-title="omr.sechzehntel6" type="button" data-omr="len0.5" title="Sechzehntel (6)">1/16</button>
+            <button data-i18n-title="omr.punkt" type="button" data-omr="dot" title="Punkt (.)">•</button>
           </span>
           <span class="omr-group">
-            <button type="button" data-omr="sharp" title="Kreuz (#)">♯</button>
+            <button data-i18n-title="omr.kreuz" type="button" data-omr="sharp" title="Kreuz (#)">♯</button>
             <button type="button" data-omr="flat" title="B (B)">♭</button>
-            <button type="button" data-omr="natural" title="Auflöser (N)">♮</button>
+            <button data-i18n-title="omr.aufloeserN" type="button" data-omr="natural" title="Auflöser (N)">♮</button>
           </span>
           <span class="omr-group">
-            <button type="button" data-omr="rest" title="Note ↔ Pause (P)">Pause</button>
-            <button type="button" data-omr="insert" title="Note danach einfügen (+)">+ Note</button>
-            <button type="button" data-omr="bar" title="Taktstrich danach (|)">|</button>
-            <button type="button" data-omr="delete" title="löschen (Entf)">✕</button>
+            <button data-i18n-title="omr.notePauseP" data-i18n="omr.pause" type="button" data-omr="rest" title="Note ↔ Pause (P)">Pause</button>
+            <button data-i18n-title="omr.noteDanachEinfuegen" data-i18n="omr.note" type="button" data-omr="insert" title="Note danach einfügen (+)">+ Note</button>
+            <button data-i18n-title="omr.taktstrichDanach" type="button" data-omr="bar" title="Taktstrich danach (|)">|</button>
+            <button data-i18n-title="omr.loeschenEntf" type="button" data-omr="delete" title="löschen (Entf)">✕</button>
           </span>
           <span class="omr-group">
-            <button type="button" data-omr="zoomOut" title="kleiner">− Zoom</button>
-            <button type="button" data-omr="zoomIn" title="größer">+</button>
+            <button data-i18n-title="omr.kleiner" data-i18n="omr.zoom" type="button" data-omr="zoomOut" title="kleiner">− Zoom</button>
+            <button data-i18n-title="omr.groesser" type="button" data-omr="zoomIn" title="größer">+</button>
           </span>
           <span id="omr-sel" class="hint" aria-live="polite"></span>
         </div>
         <div class="omr-view"><canvas id="omr-canvas"></canvas></div>
         <details class="omr-abc-box" open>
-          <summary>Ergebnis</summary>
+          <summary data-i18n="omr.ergebnis">Ergebnis</summary>
           <div id="omr-preview" class="songbook"></div>
           <pre id="omr-abc"></pre>
         </details>
         <p id="omr-keys" class="hint"></p>
       </div>
       <footer class="dialog-foot">
-        <button value="skip" formnovalidate>Ohne Noten weiter</button>
-        <button value="ok" class="primary">Übernehmen</button>
+        <button data-i18n="omr.ohneNotenWeiter" value="skip" formnovalidate>Ohne Noten weiter</button>
+        <button data-i18n="common.uebernehmen" value="ok" class="primary">Übernehmen</button>
       </footer>
     </form>
   </dialog>
 
   <dialog id="scan-dialog" class="scan-dialog">
     <form method="dialog" class="dialog-form">
-      <header class="dialog-head"><h2>Bild oder PDF lesen</h2></header>
+      <header class="dialog-head"><h2 data-i18n="scan.bildOderPdfLesen">Bild oder PDF lesen</h2></header>
       <div class="dialog-body">
         <p id="scan-status" aria-live="polite"></p>
         <progress id="scan-progress" max="1"></progress>
-        <p class="hint">Alles geschieht auf diesem Gerät – Bild und Text gehen nicht ins Netz. Fotos: Blatt gerade
+        <p data-i18n="scan.allesGeschiehtAufDiesem" class="hint">Alles geschieht auf diesem Gerät – Bild und Text gehen nicht ins Netz. Fotos: Blatt gerade
           und gut beleuchtet aufnehmen. Danach den Text prüfen, vor allem die Lage der Akkorde.</p>
       </div>
-      <footer class="dialog-foot"><button value="cancel" formnovalidate>Abbrechen</button></footer>
+      <footer class="dialog-foot"><button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button></footer>
     </form>
   </dialog>
 
   <dialog id="print-dialog">
     <form method="dialog" class="dialog-form print-form">
-      <header class="dialog-head"><h2>Liederbuch drucken</h2></header>
+      <header class="dialog-head"><h2 data-i18n="print.liederbuchDrucken">Liederbuch drucken</h2></header>
       <div class="dialog-body print-columns">
         <fieldset>
-          <legend>Lieder</legend>
+          <legend data-i18n="pane.list">Lieder</legend>
           <div class="row">
-            <input id="pr-search" type="search" list="pr-tags" placeholder="Filtern: Titel, Interpret, Tag …" title="Nach Titel, Interpret oder Tag filtern – Tags werden beim Tippen vorgeschlagen" autocomplete="off">
+            <input data-i18n-title="print.nachTitelInterpretOder" data-i18n-placeholder="print.filternTitelInterpretTag" id="pr-search" type="search" list="pr-tags" placeholder="Filtern: Titel, Interpret, Tag …" title="Nach Titel, Interpret oder Tag filtern – Tags werden beim Tippen vorgeschlagen" autocomplete="off">
             <datalist id="pr-tags"></datalist>
-            <button type="button" id="pr-only" hidden title="Genau die gefilterten Lieder auswählen, alle anderen abwählen">Nur diese</button>
-            <button type="button" id="pr-all">Alle</button>
-            <button type="button" id="pr-none">Keine</button>
-            <button type="button" id="pr-az" data-expert title="Reihenfolge wieder alphabetisch">A–Z</button>
-            <button type="button" id="pr-numbers" data-expert title="Den ausgewählten Liedern in dieser Reihenfolge die Nummern 1, 2, 3 … geben (steht dann vor dem Titel, in der Liste und im Inhaltsverzeichnis)">Nummerieren</button>
+            <button data-i18n-title="print.genauDieGefiltertenLieder" data-i18n="print.nurDiese" type="button" id="pr-only" hidden title="Genau die gefilterten Lieder auswählen, alle anderen abwählen">Nur diese</button>
+            <button data-i18n="select.all" type="button" id="pr-all">Alle</button>
+            <button data-i18n="print.keine" type="button" id="pr-none">Keine</button>
+            <button data-i18n-title="print.reihenfolgeWiederAlphabetisch" type="button" id="pr-az" data-expert title="Reihenfolge wieder alphabetisch">A–Z</button>
+            <button data-i18n-title="print.denAusgewaehltenLiedernIn" data-i18n="print.nummerieren" type="button" id="pr-numbers" data-expert title="Den ausgewählten Liedern in dieser Reihenfolge die Nummern 1, 2, 3 … geben (steht dann vor dem Titel, in der Liste und im Inhaltsverzeichnis)">Nummerieren</button>
           </div>
           <ul id="pr-list" class="pr-list"></ul>
           <p id="pr-count" class="hint"></p>
-          <p class="hint" data-expert>Reihenfolge mit ↑ ↓ ändern – oder in der Vorschau per Rechtsklick bzw. lang drücken auf ein Lied. Seitenzahlen und Inhaltsverzeichnis passen sich an.</p>
+          <p data-i18n="print.reihenfolgeMitAendernOder" class="hint" data-expert>Reihenfolge mit ↑ ↓ ändern – oder in der Vorschau per Rechtsklick bzw. lang drücken auf ein Lied. Seitenzahlen und Inhaltsverzeichnis passen sich an.</p>
         </fieldset>
         <div class="pr-right">
         <fieldset>
-          <legend>Aufbau</legend>
-          <label>Titel <input id="pr-title"></label>
-          <label>Untertitel <input id="pr-subtitle" placeholder="z. B. Name, Jahr"></label>
-          <div class="opt-row"><label class="check"><input type="checkbox" id="pr-cover"> Deckblatt</label><button type="button" class="pin" data-pin="cover" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row"><label class="check"><input type="checkbox" id="pr-toc"> Inhaltsverzeichnis</label><button type="button" class="pin" data-pin="toc" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row" data-expert><label class="check" title="Seite 1 liegt rechts. In der Vorschau stehen die Seiten aufgeschlagen nebeneinander."><input type="checkbox" id="pr-spreads"> Doppelseiten: Lieder über mehrere Seiten beginnen links</label><button type="button" class="pin" data-pin="spreads" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row opt-sub" data-expert><label class="check"><input type="checkbox" id="pr-blankPages"> dafür Leerseiten einfügen <small>(sonst markiert – Reihenfolge selbst anpassen)</small></label><button type="button" class="pin" data-pin="blankPages" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row" data-expert><label class="check"><input type="checkbox" id="pr-transpose"> gespeicherte Transposition verwenden</label><button type="button" class="pin" data-pin="useSavedTranspose" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <legend class="sub">Seite</legend>
-          <div class="opt-row"><label>Papier <select id="pr-paper"><option>A4</option><option>A5</option><option>Letter</option></select></label><button type="button" class="pin" data-pin="paper" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row"><label>Spalten <select id="pr-columns"><option value="1">1 Spalte</option><option value="2">2 Spalten</option></select></label><button type="button" class="pin" data-pin="columns" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row" data-expert><label>Rand (mm) <input id="pr-margin" type="number" min="5" max="40" step="1"></label><button type="button" class="pin" data-pin="margin" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row"><label class="check"><input type="checkbox" id="pr-pageNumbers"> Seitenzahlen</label><button type="button" class="pin" data-pin="pageNumbers" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row"><label class="check" title="Akkorde, Überschriften und Tabs in Schwarz statt farbig – spart Farbe am Drucker"><input type="checkbox" id="pr-gray"> Schwarz-weiß</label><button type="button" class="pin" data-pin="gray" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <p class="hint">Papier, Spalten, Rand und Seitenzahlen gelten auch für spätere Ausdrucke (siehe Einstellungen). Lieder mit eigener Spaltenzahl (Liedinfo) behalten diese.</p>
+          <legend data-i18n="print.aufbau">Aufbau</legend>
+          <label><span data-i18n="list.sortBy.title">Titel</span> <input id="pr-title"></label>
+          <label><span data-i18n="common.untertitel">Untertitel</span> <input data-i18n-placeholder="print.zBNameJahr" id="pr-subtitle" placeholder="z. B. Name, Jahr"></label>
+          <div class="opt-row"><label class="check"><input type="checkbox" id="pr-cover"> <span data-i18n="print.deckblatt">Deckblatt</span></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="cover" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row"><label class="check"><input type="checkbox" id="pr-toc"> <span data-i18n="print.inhaltsverzeichnis">Inhaltsverzeichnis</span></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="toc" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row" data-expert><label data-i18n-title="print.seite1LiegtRechts" class="check" title="Seite 1 liegt rechts. In der Vorschau stehen die Seiten aufgeschlagen nebeneinander."><input type="checkbox" id="pr-spreads"> <span data-i18n="print.doppelseitenLiederUeberMehrere">Doppelseiten: Lieder über mehrere Seiten beginnen links</span></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="spreads" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row opt-sub" data-expert><label class="check"><input type="checkbox" id="pr-blankPages"> <span data-i18n="print.dafuerLeerseitenEinfuegen">dafür Leerseiten einfügen</span> <small data-i18n="print.sonstMarkiertReihenfolgeSelbst">(sonst markiert – Reihenfolge selbst anpassen)</small></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="blankPages" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row" data-expert><label class="check"><input type="checkbox" id="pr-transpose"> <span data-i18n="print.gespeicherteTranspositionVerwend">gespeicherte Transposition verwenden</span></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="useSavedTranspose" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <legend data-i18n="print.seite" class="sub">Seite</legend>
+          <div class="opt-row"><label><span data-i18n="common.papier">Papier</span> <select id="pr-paper"><option>A4</option><option>A5</option><option>Letter</option></select></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="paper" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row"><label><span data-i18n="common.spalten">Spalten</span> <select id="pr-columns"><option data-i18n="print.1Spalte" value="1">1 Spalte</option><option data-i18n="print.2Spalten" value="2">2 Spalten</option></select></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="columns" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row" data-expert><label><span data-i18n="print.randMm">Rand (mm)</span> <input id="pr-margin" type="number" min="5" max="40" step="1"></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="margin" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row"><label class="check"><input type="checkbox" id="pr-pageNumbers"> <span data-i18n="common.seitenzahlen">Seitenzahlen</span></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="pageNumbers" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row"><label data-i18n-title="print.akkordeUeberschriftenUndTabs" class="check" title="Akkorde, Überschriften und Tabs in Schwarz statt farbig – spart Farbe am Drucker"><input type="checkbox" id="pr-gray"> <span data-i18n="print.schwarzWeiss">Schwarz-weiß</span></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="gray" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <p data-i18n="print.papierSpaltenRandUnd" class="hint">Papier, Spalten, Rand und Seitenzahlen gelten auch für spätere Ausdrucke (siehe Einstellungen). Lieder mit eigener Spaltenzahl (Liedinfo) behalten diese.</p>
         </fieldset>
         <fieldset data-expert>
-          <legend>Schrift <small>(nur für den Druck)</small></legend>
-          <div class="opt-row"><label>Text – Schriftart <select id="pr-lyricFont"></select></label><button type="button" class="pin" data-pin="lyricFont" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row"><label>Text – Größe (pt) <input id="pr-lyricSize" type="number" min="7" max="28" step="0.5"></label><button type="button" class="pin" data-pin="lyricSize" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row"><label>Akkorde – Schriftart <select id="pr-chordFont"></select></label><button type="button" class="pin" data-pin="chordFont" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="opt-row"><label>Akkorde – Größe (pt) <input id="pr-chordSize" type="number" min="6" max="28" step="0.5"></label><button type="button" class="pin" data-pin="chordSize" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
-          <div class="row-end"><button type="button" id="pr-font-reset" class="link-btn">Wie Einstellungen</button></div>
-          <p class="hint">Gilt nur für den Druck – die Anzeige am Bildschirm bleibt, wie sie ist.</p>
+          <legend data-i18n-html="print.schriftNurFuerDen">Schrift <small>(nur für den Druck)</small></legend>
+          <div class="opt-row"><label><span data-i18n="print.textSchriftart">Text – Schriftart</span> <select id="pr-lyricFont"></select></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="lyricFont" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row"><label><span data-i18n="print.textGroessePt">Text – Größe (pt)</span> <input id="pr-lyricSize" type="number" min="7" max="28" step="0.5"></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="lyricSize" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row"><label><span data-i18n="print.akkordeSchriftart">Akkorde – Schriftart</span> <select id="pr-chordFont"></select></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="chordFont" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="opt-row"><label><span data-i18n="print.akkordeGroessePt">Akkorde – Größe (pt)</span> <input id="pr-chordSize" type="number" min="6" max="28" step="0.5"></label><button data-i18n-title="print.alsSchnellwahlInDer" type="button" class="pin" data-pin="chordSize" aria-pressed="false" title="Als Schnellwahl in der Leiste über der Vorschau zeigen">📌</button></div>
+          <div class="row-end"><button data-i18n="print.wieEinstellungen" type="button" id="pr-font-reset" class="link-btn">Wie Einstellungen</button></div>
+          <p data-i18n="print.giltNurFuerDen" class="hint">Gilt nur für den Druck – die Anzeige am Bildschirm bleibt, wie sie ist.</p>
         </fieldset>
-        <p class="hint pin-hint" data-expert>📌 heftet eine Option als Schnellwahl in die Leiste über der Druckvorschau.</p>
+        <p data-i18n="print.heftetEineOptionAls" class="hint pin-hint" data-expert>📌 heftet eine Option als Schnellwahl in die Leiste über der Druckvorschau.</p>
         </div>
       </div>
       <footer class="dialog-foot">
-        <button value="cancel" formnovalidate>Abbrechen</button>
-        <button id="pr-ok" value="ok">Vorschau</button>
-        <button id="pr-print" value="print" class="primary" title="Seiten setzen und gleich drucken bzw. als PDF speichern">Drucken / PDF</button>
+        <button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button>
+        <button data-i18n="pane.preview" id="pr-ok" value="ok">Vorschau</button>
+        <button data-i18n-title="print.seitenSetzenUndGleich" data-i18n="print.druckenPdf" id="pr-print" value="print" class="primary" title="Seiten setzen und gleich drucken bzw. als PDF speichern">Drucken / PDF</button>
       </footer>
     </form>
   </dialog>
@@ -581,225 +581,225 @@
   <dialog id="settings-dialog" class="settings-dialog">
     <form method="dialog" class="settings-form">
       <header class="settings-head">
-        <h2>Einstellungen</h2>
-        <p class="hint">Änderungen siehst du sofort im Muster und in der Vorschau. Sie gelten für Vorschau, Spielmodus und Druck.</p>
+        <h2 data-i18n="menu.settings">Einstellungen</h2>
+        <p data-i18n="settings.aenderungenSiehstDuSofort" class="hint">Änderungen siehst du sofort im Muster und in der Vorschau. Sie gelten für Vorschau, Spielmodus und Druck.</p>
       </header>
       <div class="settings-body">
-        <nav class="st-nav" aria-label="Bereiche">
-          <a href="#st-sec-show" class="active"><span>◉</span>Anzeigen</a>
-          <a href="#st-sec-text"><span>Aa</span>Liedtext</a>
-          <a href="#st-sec-chords"><span>C<sup>7</sup></span><em class="st-harp-word">Akkorde<em data-harp-tool>&nbsp;&amp; Harp</em></em></a>
-          <a href="#st-sec-abc" data-expert><span>♪</span>Noten</a>
-          <a href="#st-sec-head" data-expert><span>T</span>Titel &amp; Interpret</a>
-          <a href="#st-sec-print"><span>⎙</span>Druck</a>
+        <nav data-i18n-aria="settings.bereiche" class="st-nav" aria-label="Bereiche">
+          <a data-i18n-html="settings.anzeigen" href="#st-sec-show" class="active"><span>◉</span>Anzeigen</a>
+          <a data-i18n-html="settings.aaLiedtext" href="#st-sec-text"><span>Aa</span>Liedtext</a>
+          <a href="#st-sec-chords"><span>C<sup>7</sup></span><em data-i18n-html="settings.akkordeNbspAmpHarp" class="st-harp-word">Akkorde<em data-harp-tool>&nbsp;&amp; Harp</em></em></a>
+          <a data-i18n-html="settings.noten" href="#st-sec-abc" data-expert><span>♪</span>Noten</a>
+          <a data-i18n-html="settings.tTitelAmpInterpret" href="#st-sec-head" data-expert><span>T</span>Titel &amp; Interpret</a>
+          <a data-i18n-html="settings.druck" href="#st-sec-print"><span>⎙</span>Druck</a>
           <a href="#st-sec-app"><span>ⓘ</span><span data-i18n="settings.app">App</span></a>
         </nav>
         <div class="settings-fields" id="st-fields">
           <!-- Abhängigkeiten: data-needs="showChords showHarp" graut eine Zeile aus, solange einer der
                Schalter aus ist (settings-ui.js). -->
           <section class="st-card" id="st-sec-show">
-            <h3>Anzeigen</h3>
-              <p class="st-card-hint">Was im Lied zu sehen ist – in Vorschau, Spielmodus und Druck.</p>
+            <h3 data-i18n="settings.anzeigen2">Anzeigen</h3>
+              <p data-i18n="settings.wasImLiedZu" class="st-card-hint">Was im Lied zu sehen ist – in Vorschau, Spielmodus und Druck.</p>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Gitarren-Akkorde</span><span class="st-hint">Akkorde über dem Text, Akkordzeilen und Griffbilder. Aus: nur Text (und Harp-Tabs)</span></div>
+                <div class="st-text"><span data-i18n="settings.gitarrenAkkorde" class="st-title">Gitarren-Akkorde</span><span data-i18n="settings.akkordeUeberDemText" class="st-hint">Akkorde über dem Text, Akkordzeilen und Griffbilder. Aus: nur Text (und Harp-Tabs)</span></div>
                 <div class="st-control"><label class="switch"><input id="st-showChords" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row st-row-sub" data-needs="showChords">
-                <div class="st-text"><span class="st-title">Griffbilder</span><span class="st-hint">Diagramme aller Akkorde im Liedkopf</span></div>
+                <div class="st-text"><span data-i18n="settings.griffbilder" class="st-title">Griffbilder</span><span data-i18n="settings.diagrammeAllerAkkordeIm" class="st-hint">Diagramme aller Akkorde im Liedkopf</span></div>
                 <div class="st-control"><label class="switch"><input id="st-showDiagrams" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row st-row-sub" data-needs="showChords showDiagrams">
-                <div class="st-text"><span class="st-title">Instrument</span><span class="st-hint">Griffbilder für Gitarre oder Ukulele (GCEA)</span></div>
-                <div class="st-control"><select id="st-instrument" data-segmented><option value="guitar">Gitarre</option><option value="ukulele">Ukulele</option></select></div>
+                <div class="st-text"><span data-i18n="settings.instrument" class="st-title">Instrument</span><span data-i18n="settings.griffbilderFuerGitarreOder" class="st-hint">Griffbilder für Gitarre oder Ukulele (GCEA)</span></div>
+                <div class="st-control"><select id="st-instrument" data-segmented><option data-i18n="settings.gitarre" value="guitar">Gitarre</option><option data-i18n="settings.ukulele" value="ukulele">Ukulele</option></select></div>
               </div>
               <div class="st-row st-row-sub" data-needs="showChords showDiagrams">
-                <div class="st-text"><span class="st-title">Für Linkshänder</span><span class="st-hint">Griffbilder gespiegelt – die tiefe Saite steht rechts</span></div>
+                <div class="st-text"><span data-i18n="settings.fuerLinkshaender" class="st-title">Für Linkshänder</span><span data-i18n="settings.griffbilderGespiegeltDieTiefe" class="st-hint">Griffbilder gespiegelt – die tiefe Saite steht rechts</span></div>
                 <div class="st-control"><label class="switch"><input id="st-leftHanded" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row st-row-sub" data-needs="showChords showDiagrams">
-                <div class="st-text"><span class="st-title">Nur neue Griffe zeigen</span><span class="st-hint">Kein Griffbild für Akkorde, die du kannst (stehen unter „Was kann ich spielen?“). Lang drücken bzw. Rechtsklick auf ein Griffbild: „Kann ich“</span></div>
+                <div class="st-text"><span data-i18n="settings.nurNeueGriffeZeigen" class="st-title">Nur neue Griffe zeigen</span><span data-i18n="settings.keinGriffbildFuerAkkorde" class="st-hint">Kein Griffbild für Akkorde, die du kannst (stehen unter „Was kann ich spielen?“). Lang drücken bzw. Rechtsklick auf ein Griffbild: „Kann ich“</span></div>
                 <div class="st-control"><label class="switch"><input id="st-hideKnownDiagrams" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row" data-harp-tool>
-                <div class="st-text"><span class="st-title">Mundharmonika-Tabs</span><span class="st-hint">Kanäle wie [4] [-4] [-3'] über dem Text – in eigener Farbe (unter „Akkorde &amp; Harp-Tabs“)</span></div>
+                <div class="st-text"><span data-i18n="settings.mundharmonikaTabs" class="st-title">Mundharmonika-Tabs</span><span data-i18n="settings.kanaeleWie44" class="st-hint">Kanäle wie [4] [-4] [-3'] über dem Text – in eigener Farbe (unter „Akkorde &amp; Harp-Tabs“)</span></div>
                 <div class="st-control"><label class="switch"><input id="st-showHarp" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row st-row-sub" data-needs="showChords showHarp" data-harp-tool>
-                <div class="st-text"><span class="st-title">Akkorde und Harp-Tabs</span><span class="st-hint">Nebeneinander oder untereinander – Akkorde oben, Tabs direkt über dem Text</span></div>
-                <div class="st-control"><select id="st-harpLayout" data-segmented><option value="inline">eine Zeile</option><option value="split">zwei Zeilen</option></select></div>
+                <div class="st-text"><span data-i18n="settings.akkordeUndHarpTabs" class="st-title">Akkorde und Harp-Tabs</span><span data-i18n="settings.nebeneinanderOderUntereinanderAk" class="st-hint">Nebeneinander oder untereinander – Akkorde oben, Tabs direkt über dem Text</span></div>
+                <div class="st-control"><select id="st-harpLayout" data-segmented><option data-i18n="settings.eineZeile" value="inline">eine Zeile</option><option data-i18n="settings.zweiZeilen" value="split">zwei Zeilen</option></select></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Gitarren-Tabs</span><span class="st-hint">Tab-Abschnitte ({start_of_tab})</span></div>
+                <div class="st-text"><span data-i18n="settings.gitarrenTabs" class="st-title">Gitarren-Tabs</span><span data-i18n="settings.tabAbschnitteStartOf" class="st-hint">Tab-Abschnitte ({start_of_tab})</span></div>
                 <div class="st-control"><label class="switch"><input id="st-showTabs" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Noten</span><span class="st-hint">Melodie auf Notenlinien – mehr unter „Noten“</span></div>
+                <div class="st-text"><span data-i18n="common.noten" class="st-title">Noten</span><span data-i18n="settings.melodieAufNotenlinienMehr" class="st-hint">Melodie auf Notenlinien – mehr unter „Noten“</span></div>
                 <div class="st-control"><label class="switch"><input id="st-showAbc" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Abschnittsnamen</span><span class="st-hint">„Strophe 1“, „Refrain“ … über den Abschnitten</span></div>
+                <div class="st-text"><span data-i18n="settings.abschnittsnamen" class="st-title">Abschnittsnamen</span><span data-i18n="settings.strophe1RefrainUeber" class="st-hint">„Strophe 1“, „Refrain“ … über den Abschnitten</span></div>
                 <div class="st-control"><label class="switch"><input id="st-showLabels" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Interpret</span><span class="st-hint">im Liedkopf; gestalten unter „Titel &amp; Interpret“</span></div>
+                <div class="st-text"><span data-i18n="list.sortBy.artist" class="st-title">Interpret</span><span data-i18n="settings.imLiedkopfGestaltenUnter" class="st-hint">im Liedkopf; gestalten unter „Titel &amp; Interpret“</span></div>
                 <div class="st-control"><label class="switch"><input id="st-showArtist" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
           </section>
 
           <section class="st-card" id="st-sec-text">
-            <h3>Liedtext</h3>
+            <h3 data-i18n="settings.liedtext">Liedtext</h3>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Schrift</span><span class="st-hint">Für Text und Titel</span></div>
+                <div class="st-text"><span data-i18n="common.schrift" class="st-title">Schrift</span><span data-i18n="settings.fuerTextUndTitel" class="st-hint">Für Text und Titel</span></div>
                 <div class="st-control"><select id="st-lyricFont"></select></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Größe</span></div>
+                <div class="st-text"><span data-i18n="common.groesse" class="st-title">Größe</span></div>
                 <div class="st-control"><input id="st-lyricSize" type="range" min="7" max="28" step="0.5"><output class="range-val" data-for="st-lyricSize" data-unit="pt"></output></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Zeilenabstand</span><span class="st-hint">Abstand zwischen Akkord- und Textzeilen</span></div>
-                <div class="st-control"><select id="st-lineSpacing" data-segmented><option value="compact">eng</option><option value="normal">normal</option><option value="wide">weit</option></select></div>
+                <div class="st-text"><span data-i18n="settings.zeilenabstand" class="st-title">Zeilenabstand</span><span data-i18n="settings.abstandZwischenAkkordUnd" class="st-hint">Abstand zwischen Akkord- und Textzeilen</span></div>
+                <div class="st-control"><select id="st-lineSpacing" data-segmented><option data-i18n="settings.eng" value="compact">eng</option><option data-i18n="settings.normal" value="normal">normal</option><option data-i18n="settings.weit" value="wide">weit</option></select></div>
               </div>
               <div class="st-row st-row-stack">
-                <div class="st-text"><span class="st-title">Refrain hervorheben</span><span class="st-hint">Wie sich der Refrain von den Strophen abhebt</span></div>
+                <div class="st-text"><span data-i18n="settings.refrainHervorheben" class="st-title">Refrain hervorheben</span><span data-i18n="settings.wieSichDerRefrain" class="st-hint">Wie sich der Refrain von den Strophen abhebt</span></div>
                 <div class="st-control"><select id="st-chorusStyle" data-segmented></select></div>
               </div>
           </section>
 
           <section class="st-card" id="st-sec-chords">
-            <h3><em class="st-harp-word">Akkorde<em data-harp-tool>&nbsp;&amp; Harp-Tabs</em></em></h3>
+            <h3><em data-i18n-html="settings.akkordeNbspAmpHarp2" class="st-harp-word">Akkorde<em data-harp-tool>&nbsp;&amp; Harp-Tabs</em></em></h3>
               <div class="st-row" data-expert>
-                <div class="st-text"><span class="st-title">Schrift</span><span class="st-hint">für Akkorde und Harp-Tabs</span></div>
+                <div class="st-text"><span data-i18n="common.schrift" class="st-title">Schrift</span><span data-i18n="settings.fuerAkkordeUndHarp" class="st-hint">für Akkorde und Harp-Tabs</span></div>
                 <div class="st-control"><select id="st-chordFont"></select></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Größe</span><span class="st-hint">für Akkorde und Harp-Tabs</span></div>
+                <div class="st-text"><span data-i18n="common.groesse" class="st-title">Größe</span><span data-i18n="settings.fuerAkkordeUndHarp" class="st-hint">für Akkorde und Harp-Tabs</span></div>
                 <div class="st-control"><input id="st-chordSize" type="range" min="6" max="28" step="0.5"><output class="range-val" data-for="st-chordSize" data-unit="pt"></output></div>
               </div>
               <div class="st-row" data-needs="showChords">
-                <div class="st-text"><span class="st-title">Farbe der Akkorde</span></div>
+                <div class="st-text"><span data-i18n="settings.farbeDerAkkorde" class="st-title">Farbe der Akkorde</span></div>
                 <div class="st-control"><span class="color-row" data-for="chordColor">
-                  <button type="button" class="swatch" data-color="#b3261e" style="--c:#b3261e" title="Rot"></button>
-                  <button type="button" class="swatch" data-color="#1f4e9c" style="--c:#1f4e9c" title="Blau"></button>
-                  <button type="button" class="swatch" data-color="#2e7d32" style="--c:#2e7d32" title="Grün"></button>
-                  <button type="button" class="swatch" data-color="#6a1b9a" style="--c:#6a1b9a" title="Lila"></button>
-                  <button type="button" class="swatch" data-color="#000000" style="--c:#000000" title="Schwarz"></button>
-                  <input id="st-chordColor" type="color" title="Eigene Farbe">
+                  <button data-i18n-title="common.rot" type="button" class="swatch" data-color="#b3261e" style="--c:#b3261e" title="Rot"></button>
+                  <button data-i18n-title="common.blau" type="button" class="swatch" data-color="#1f4e9c" style="--c:#1f4e9c" title="Blau"></button>
+                  <button data-i18n-title="common.gruen" type="button" class="swatch" data-color="#2e7d32" style="--c:#2e7d32" title="Grün"></button>
+                  <button data-i18n-title="common.lila" type="button" class="swatch" data-color="#6a1b9a" style="--c:#6a1b9a" title="Lila"></button>
+                  <button data-i18n-title="common.schwarz" type="button" class="swatch" data-color="#000000" style="--c:#000000" title="Schwarz"></button>
+                  <input data-i18n-title="common.eigeneFarbe" id="st-chordColor" type="color" title="Eigene Farbe">
                 </span></div>
               </div>
               <div class="st-row" data-needs="showChords">
-                <div class="st-text"><span class="st-title">Akkorde fett</span><span class="st-hint">kräftiger hervorheben</span></div>
+                <div class="st-text"><span data-i18n="settings.akkordeFett" class="st-title">Akkorde fett</span><span data-i18n="settings.kraeftigerHervorheben" class="st-hint">kräftiger hervorheben</span></div>
                 <div class="st-control"><label class="switch"><input id="st-chordBold" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row" data-needs="showHarp" data-harp-tool>
-                <div class="st-text"><span class="st-title">Farbe der Harp-Tabs</span><span class="st-hint">Blau ist auch bei Rot-Grün-Schwäche gut von roten Akkorden zu unterscheiden</span></div>
+                <div class="st-text"><span data-i18n="settings.farbeDerHarpTabs" class="st-title">Farbe der Harp-Tabs</span><span data-i18n="settings.blauIstAuchBei" class="st-hint">Blau ist auch bei Rot-Grün-Schwäche gut von roten Akkorden zu unterscheiden</span></div>
                 <div class="st-control"><span class="color-row" data-for="harpColor">
-                  <button type="button" class="swatch" data-color="#1565c0" style="--c:#1565c0" title="Blau"></button>
-                  <button type="button" class="swatch" data-color="#6a1b9a" style="--c:#6a1b9a" title="Lila"></button>
-                  <button type="button" class="swatch" data-color="#222222" style="--c:#222222" title="Schwarz"></button>
-                  <button type="button" class="swatch" data-color="#616161" style="--c:#616161" title="Grau"></button>
-                  <button type="button" class="swatch" data-color="#00796b" style="--c:#00796b" title="Türkis (bisherige Farbe)"></button>
-                  <input id="st-harpColor" type="color" title="Eigene Farbe">
+                  <button data-i18n-title="common.blau" type="button" class="swatch" data-color="#1565c0" style="--c:#1565c0" title="Blau"></button>
+                  <button data-i18n-title="common.lila" type="button" class="swatch" data-color="#6a1b9a" style="--c:#6a1b9a" title="Lila"></button>
+                  <button data-i18n-title="common.schwarz" type="button" class="swatch" data-color="#222222" style="--c:#222222" title="Schwarz"></button>
+                  <button data-i18n-title="common.grau" type="button" class="swatch" data-color="#616161" style="--c:#616161" title="Grau"></button>
+                  <button data-i18n-title="settings.tuerkisBisherigeFarbe" type="button" class="swatch" data-color="#00796b" style="--c:#00796b" title="Türkis (bisherige Farbe)"></button>
+                  <input data-i18n-title="common.eigeneFarbe" id="st-harpColor" type="color" title="Eigene Farbe">
                 </span></div>
               </div>
           </section>
 
           <section class="st-card" id="st-sec-abc" data-expert>
-            <h3>Noten</h3>
-              <p class="st-card-hint">Melodie auf Notenlinien ({start_of_abc}) – in Vorschau, Spielmodus und Druck; ▶ spielt sie ab.</p>
+            <h3 data-i18n="common.noten">Noten</h3>
+              <p data-i18n="settings.melodieAufNotenlinienStart" class="st-card-hint">Melodie auf Notenlinien ({start_of_abc}) – in Vorschau, Spielmodus und Druck; ▶ spielt sie ab.</p>
               <div class="st-row" data-needs="showAbc">
-                <div class="st-text"><span class="st-title">Größe</span><span class="st-hint">100 % = Noten etwa so groß wie der Liedtext</span></div>
+                <div class="st-text"><span data-i18n="common.groesse" class="st-title">Größe</span><span data-i18n="settings.100NotenEtwaSo" class="st-hint">100 % = Noten etwa so groß wie der Liedtext</span></div>
                 <div class="st-control"><input id="st-abcSize" type="range" min="60" max="160" step="5"><output class="range-val" data-for="st-abcSize" data-unit="%"></output></div>
               </div>
               <div class="st-row" data-needs="showAbc">
-                <div class="st-text"><span class="st-title">Liedtext unter den Noten</span><span class="st-hint">die w:-Zeilen – aus: nur Noten, weniger Platz</span></div>
+                <div class="st-text"><span data-i18n="settings.liedtextUnterDenNoten" class="st-title">Liedtext unter den Noten</span><span data-i18n="settings.dieWZeilenAus" class="st-hint">die w:-Zeilen – aus: nur Noten, weniger Platz</span></div>
                 <div class="st-control"><label class="switch"><input id="st-abcLyrics" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row" data-needs="showAbc showChords">
-                <div class="st-text"><span class="st-title">Akkorde über den Noten</span><span class="st-hint">„Gitarren-Akkorde“ aus blendet sie ebenfalls aus</span></div>
+                <div class="st-text"><span data-i18n="settings.akkordeUeberDenNoten" class="st-title">Akkorde über den Noten</span><span data-i18n="settings.gitarrenAkkordeAusBlendet" class="st-hint">„Gitarren-Akkorde“ aus blendet sie ebenfalls aus</span></div>
                 <div class="st-control"><label class="switch"><input id="st-abcChords" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row" data-needs="showAbc">
-                <div class="st-text"><span class="st-title">Tempo beim Abspielen</span><span class="st-hint">wenn die Liedinfo kein Tempo nennt (Schläge pro Minute)</span></div>
+                <div class="st-text"><span data-i18n="settings.tempoBeimAbspielen" class="st-title">Tempo beim Abspielen</span><span data-i18n="settings.wennDieLiedinfoKein" class="st-hint">wenn die Liedinfo kein Tempo nennt (Schläge pro Minute)</span></div>
                 <div class="st-control"><input id="st-abcTempo" type="range" min="40" max="220" step="5"><output class="range-val" data-for="st-abcTempo" data-unit=" bpm"></output></div>
               </div>
           </section>
 
           <section class="st-card" id="st-sec-head" data-expert>
-            <h3>Titel &amp; Interpret</h3>
+            <h3 data-i18n="settings.titelInterpret">Titel &amp; Interpret</h3>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Ausrichtung</span><span class="st-hint">Titel, Interpret, Infozeile und Griffbilder</span></div>
-                <div class="st-control"><select id="st-headerAlign" data-segmented><option value="left">links</option><option value="center">mittig</option></select></div>
+                <div class="st-text"><span data-i18n="settings.ausrichtung" class="st-title">Ausrichtung</span><span data-i18n="settings.titelInterpretInfozeileUnd" class="st-hint">Titel, Interpret, Infozeile und Griffbilder</span></div>
+                <div class="st-control"><select id="st-headerAlign" data-segmented><option data-i18n="settings.links" value="left">links</option><option data-i18n="settings.mittig" value="center">mittig</option></select></div>
               </div>
-              <h4 class="st-sub">Titel</h4>
+              <h4 data-i18n="list.sortBy.title" class="st-sub">Titel</h4>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Schrift</span></div>
+                <div class="st-text"><span data-i18n="common.schrift" class="st-title">Schrift</span></div>
                 <div class="st-control"><select id="st-titleFont"></select></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Größe</span></div>
+                <div class="st-text"><span data-i18n="common.groesse" class="st-title">Größe</span></div>
                 <div class="st-control"><input id="st-titleSize" type="range" min="10" max="40" step="1"><output class="range-val" data-for="st-titleSize" data-unit="pt"></output></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Fett</span></div>
+                <div class="st-text"><span data-i18n="settings.fett" class="st-title">Fett</span></div>
                 <div class="st-control"><label class="switch"><input id="st-titleBold" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Großbuchstaben</span></div>
+                <div class="st-text"><span data-i18n="settings.grossbuchstaben" class="st-title">Großbuchstaben</span></div>
                 <div class="st-control"><label class="switch"><input id="st-titleUppercase" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Farbe</span></div>
+                <div class="st-text"><span data-i18n="common.farbe" class="st-title">Farbe</span></div>
                 <div class="st-control"><span class="color-row" data-for="titleColor">
-                  <button type="button" class="swatch" data-color="#111111" style="--c:#111111" title="Schwarz"></button>
-                  <button type="button" class="swatch" data-color="#b3261e" style="--c:#b3261e" title="Rot"></button>
-                  <button type="button" class="swatch" data-color="#1f4e9c" style="--c:#1f4e9c" title="Blau"></button>
-                  <button type="button" class="swatch" data-color="#2e7d32" style="--c:#2e7d32" title="Grün"></button>
-                  <button type="button" class="swatch" data-color="#6a1b9a" style="--c:#6a1b9a" title="Lila"></button>
-                  <input id="st-titleColor" type="color" title="Eigene Farbe">
+                  <button data-i18n-title="common.schwarz" type="button" class="swatch" data-color="#111111" style="--c:#111111" title="Schwarz"></button>
+                  <button data-i18n-title="common.rot" type="button" class="swatch" data-color="#b3261e" style="--c:#b3261e" title="Rot"></button>
+                  <button data-i18n-title="common.blau" type="button" class="swatch" data-color="#1f4e9c" style="--c:#1f4e9c" title="Blau"></button>
+                  <button data-i18n-title="common.gruen" type="button" class="swatch" data-color="#2e7d32" style="--c:#2e7d32" title="Grün"></button>
+                  <button data-i18n-title="common.lila" type="button" class="swatch" data-color="#6a1b9a" style="--c:#6a1b9a" title="Lila"></button>
+                  <input data-i18n-title="common.eigeneFarbe" id="st-titleColor" type="color" title="Eigene Farbe">
                 </span></div>
               </div>
-              <h4 class="st-sub">Interpret</h4>
+              <h4 data-i18n="list.sortBy.artist" class="st-sub">Interpret</h4>
               <div class="st-row" data-needs="showArtist">
-                <div class="st-text"><span class="st-title">Neben dem Titel</span><span class="st-hint">In einer Zeile: „Titel – Interpret“</span></div>
+                <div class="st-text"><span data-i18n="settings.nebenDemTitel" class="st-title">Neben dem Titel</span><span data-i18n="settings.inEinerZeileTitel" class="st-hint">In einer Zeile: „Titel – Interpret“</span></div>
                 <div class="st-control"><label class="switch"><input id="st-artistInline" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row" data-needs="showArtist">
-                <div class="st-text"><span class="st-title">Größe</span><span class="st-hint">gilt auch für den Untertitel</span></div>
+                <div class="st-text"><span data-i18n="common.groesse" class="st-title">Größe</span><span data-i18n="settings.giltAuchFuerDen" class="st-hint">gilt auch für den Untertitel</span></div>
                 <div class="st-control"><input id="st-artistSize" type="range" min="7" max="24" step="0.5"><output class="range-val" data-for="st-artistSize" data-unit="pt"></output></div>
               </div>
               <div class="st-row" data-needs="showArtist">
-                <div class="st-text"><span class="st-title">Kursiv</span></div>
+                <div class="st-text"><span data-i18n="settings.kursiv" class="st-title">Kursiv</span></div>
                 <div class="st-control"><label class="switch"><input id="st-artistItalic" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row" data-needs="showArtist">
-                <div class="st-text"><span class="st-title">Farbe</span></div>
+                <div class="st-text"><span data-i18n="common.farbe" class="st-title">Farbe</span></div>
                 <div class="st-control"><span class="color-row" data-for="artistColor">
-                  <button type="button" class="swatch" data-color="#111111" style="--c:#111111" title="Schwarz"></button>
-                  <button type="button" class="swatch" data-color="#666666" style="--c:#666666" title="Grau"></button>
-                  <button type="button" class="swatch" data-color="#b3261e" style="--c:#b3261e" title="Rot"></button>
-                  <button type="button" class="swatch" data-color="#1f4e9c" style="--c:#1f4e9c" title="Blau"></button>
-                  <input id="st-artistColor" type="color" title="Eigene Farbe">
+                  <button data-i18n-title="common.schwarz" type="button" class="swatch" data-color="#111111" style="--c:#111111" title="Schwarz"></button>
+                  <button data-i18n-title="common.grau" type="button" class="swatch" data-color="#666666" style="--c:#666666" title="Grau"></button>
+                  <button data-i18n-title="common.rot" type="button" class="swatch" data-color="#b3261e" style="--c:#b3261e" title="Rot"></button>
+                  <button data-i18n-title="common.blau" type="button" class="swatch" data-color="#1f4e9c" style="--c:#1f4e9c" title="Blau"></button>
+                  <input data-i18n-title="common.eigeneFarbe" id="st-artistColor" type="color" title="Eigene Farbe">
                 </span></div>
               </div>
           </section>
 
           <section class="st-card" id="st-sec-print">
-            <h3>Druck</h3>
+            <h3 data-i18n="settings.druck2">Druck</h3>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Papier</span></div>
+                <div class="st-text"><span data-i18n="common.papier" class="st-title">Papier</span></div>
                 <div class="st-control"><select id="st-paper" data-segmented><option>A4</option><option>A5</option><option>Letter</option></select></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Spalten</span><span class="st-hint">Zwei Spalten sparen Seiten bei kurzen Zeilen. Einzelne Lieder können das in der Liedinfo ändern.</span></div>
-                <div class="st-control"><select id="st-columns" data-segmented><option value="1">einspaltig</option><option value="2">zweispaltig</option></select></div>
+                <div class="st-text"><span data-i18n="common.spalten" class="st-title">Spalten</span><span data-i18n="settings.zweiSpaltenSparenSeiten" class="st-hint">Zwei Spalten sparen Seiten bei kurzen Zeilen. Einzelne Lieder können das in der Liedinfo ändern.</span></div>
+                <div class="st-control"><select id="st-columns" data-segmented><option data-i18n="common.einspaltig" value="1">einspaltig</option><option data-i18n="common.zweispaltig" value="2">zweispaltig</option></select></div>
               </div>
               <div class="st-row" data-expert>
-                <div class="st-text"><span class="st-title">Seitenrand</span></div>
+                <div class="st-text"><span data-i18n="settings.seitenrand" class="st-title">Seitenrand</span></div>
                 <div class="st-control"><input id="st-margin" type="range" min="5" max="40" step="1"><output class="range-val" data-for="st-margin" data-unit="mm"></output></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Seitenzahlen</span><span class="st-hint">Unten auf jeder Seite – das Inhaltsverzeichnis nennt sie weiterhin</span></div>
+                <div class="st-text"><span data-i18n="common.seitenzahlen" class="st-title">Seitenzahlen</span><span data-i18n="settings.untenAufJederSeite" class="st-hint">Unten auf jeder Seite – das Inhaltsverzeichnis nennt sie weiterhin</span></div>
                 <div class="st-control"><label class="switch"><input id="st-pageNumbers" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
           </section>
@@ -835,15 +835,15 @@
           </section>
         </div>
         <aside class="settings-sample">
-          <button type="button" class="settings-sample-label" id="st-sample-toggle" aria-expanded="true" title="Muster ein-/ausklappen">Muster <span class="st-chevron" aria-hidden="true"></span></button>
+          <button data-i18n-title="settings.musterEinAusklappen" type="button" class="settings-sample-label" id="st-sample-toggle" aria-expanded="true" title="Muster ein-/ausklappen"><span data-i18n="settings.muster">Muster</span> <span class="st-chevron" aria-hidden="true"></span></button>
           <div id="st-sample" class="songbook"></div>
         </aside>
       </div>
       <footer class="dialog-foot">
-        <button type="button" id="st-reset" class="link-btn" title="Alle Einstellungen auf Standard zurücksetzen">Zurücksetzen</button>
+        <button data-i18n-title="settings.alleEinstellungenAufStandard" data-i18n="toolbar.reset" type="button" id="st-reset" class="link-btn" title="Alle Einstellungen auf Standard zurücksetzen">Zurücksetzen</button>
         <span class="spacer"></span>
-        <button value="cancel" formnovalidate>Abbrechen</button>
-        <button value="ok" class="primary">Speichern</button>
+        <button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button>
+        <button data-i18n="common.speichern" value="ok" class="primary">Speichern</button>
       </footer>
     </form>
   </dialog>
@@ -851,25 +851,25 @@
   <dialog id="sharewith-dialog" class="sharewith-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Mit anderen teilen – „<span id="sw-book"></span>“</h2>
-        <p class="hint" id="sw-readonly" hidden>Dieses Liederbuch kannst du nur lesen – teilen kann es, wer es bearbeiten darf.</p>
+        <h2 data-i18n-html="sharewith.mitAnderenTeilen">Mit anderen teilen – „<span id="sw-book"></span>“</h2>
+        <p data-i18n="sharewith.diesesLiederbuchKannstDu" class="hint" id="sw-readonly" hidden>Dieses Liederbuch kannst du nur lesen – teilen kann es, wer es bearbeiten darf.</p>
       </header>
       <div class="dialog-body sw-body">
         <section id="sw-choose">
-          <p class="sw-question">Was sollen die anderen können?</p>
+          <p data-i18n="sharewith.wasSollenDieAnderen" class="sw-question">Was sollen die anderen können?</p>
           <label class="sw-option">
             <input type="radio" name="sw-mode" value="edit" checked>
-            <span><strong>Mitbearbeiten – gemeinsames Liederbuch</strong>
-              <small>Alle können Lieder hinzufügen und ändern; jeder sieht alle Änderungen. Jeder braucht ein Google-Konto.</small></span>
+            <span><strong data-i18n="sharewith.mitbearbeitenGemeinsamesLiederbu">Mitbearbeiten – gemeinsames Liederbuch</strong>
+              <small data-i18n="sharewith.alleKoennenLiederHinzufuegen">Alle können Lieder hinzufügen und ändern; jeder sieht alle Änderungen. Jeder braucht ein Google-Konto.</small></span>
           </label>
           <label class="sw-option">
             <input type="radio" name="sw-mode" value="read">
-            <span><strong>Nur lesen – Abo</strong>
-              <small>Die anderen sehen deine Lieder und bekommen Änderungen automatisch; ändern kannst nur du. Kein Konto nötig.</small></span>
+            <span><strong data-i18n="sharewith.nurLesenAbo">Nur lesen – Abo</strong>
+              <small data-i18n="sharewith.dieAnderenSehenDeine">Die anderen sehen deine Lieder und bekommen Änderungen automatisch; ändern kannst nur du. Kein Konto nötig.</small></span>
           </label>
           <div class="sw-links">
-            <button type="button" class="link-btn" id="sw-song">Nur ein einzelnes Lied schicken (Datei, Text, PDF) →</button>
-            <button type="button" class="link-btn" id="sw-live">Gemeinsam singen am Lagerfeuer (Live-Modus) →</button>
+            <button data-i18n="sharewith.nurEinEinzelnesLied" type="button" class="link-btn" id="sw-song">Nur ein einzelnes Lied schicken (Datei, Text, PDF) →</button>
+            <button data-i18n="sharewith.gemeinsamSingenAmLagerfeuer" type="button" class="link-btn" id="sw-live">Gemeinsam singen am Lagerfeuer (Live-Modus) →</button>
           </div>
         </section>
         <!-- Zweiter Schritt, wenn „Mitbearbeiten“ mit dem heutigen Speicherort nicht direkt geht -->
@@ -879,10 +879,10 @@
         </section>
       </div>
       <footer class="dialog-foot">
-        <button type="button" id="sw-back" class="link-btn" hidden>← Zurück</button>
+        <button data-i18n="sharewith.zurueck" type="button" id="sw-back" class="link-btn" hidden>← Zurück</button>
         <span class="spacer"></span>
-        <button value="cancel" formnovalidate>Abbrechen</button>
-        <button type="button" id="sw-next" class="primary">Weiter</button>
+        <button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button>
+        <button data-i18n="sharewith.weiter" type="button" id="sw-next" class="primary">Weiter</button>
       </footer>
     </form>
   </dialog>
@@ -908,44 +908,44 @@
   <dialog id="live-dialog" class="live-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Live-Modus</h2>
-        <p class="hint">Einer singt vor und wählt die Lieder – alle anderen sehen sie sofort auf ihrem Handy, mit Akkorden in der richtigen Tonart.</p>
+        <h2 data-i18n="menu.live">Live-Modus</h2>
+        <p data-i18n="live.einerSingtVorUnd" class="hint">Einer singt vor und wählt die Lieder – alle anderen sehen sie sofort auf ihrem Handy, mit Akkorden in der richtigen Tonart.</p>
       </header>
       <div class="dialog-body live-body">
         <section id="live-start" class="live-start">
           <div class="live-choice">
-            <h3>Vorsingen</h3>
-            <p class="hint">Du wählst die Lieder. Die anderen scannen deinen QR-Code oder geben den Code ein.</p>
-            <button type="button" id="live-lead" class="primary"><svg class="icon"><use href="#i-live"/></svg>Live starten</button>
+            <h3 data-i18n="live.vorsingen">Vorsingen</h3>
+            <p data-i18n="live.duWaehlstDieLieder" class="hint">Du wählst die Lieder. Die anderen scannen deinen QR-Code oder geben den Code ein.</p>
+            <button type="button" id="live-lead" class="primary"><svg class="icon"><use href="#i-live"/></svg><span data-i18n="live.liveStarten">Live starten</span></button>
           </div>
           <div class="live-choice">
-            <h3>Mitsingen</h3>
-            <p class="hint">QR-Code des Vorsingers mit der Kamera scannen – oder seinen Code hier eingeben.</p>
+            <h3 data-i18n="live.mitsingen">Mitsingen</h3>
+            <p data-i18n="live.qrCodeDesVorsingers" class="hint">QR-Code des Vorsingers mit der Kamera scannen – oder seinen Code hier eingeben.</p>
             <div class="live-join-row">
-              <input id="live-code" placeholder="z. B. K7MQ-2XPA" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code des Vorsingers">
-              <button type="button" id="live-join" class="primary">Beitreten</button>
+              <input data-i18n-placeholder="live.zBK7mq2xpa" data-i18n-aria="live.codeDesVorsingers" id="live-code" placeholder="z. B. K7MQ-2XPA" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code des Vorsingers">
+              <button data-i18n="live.beitreten" type="button" id="live-join" class="primary">Beitreten</button>
             </div>
           </div>
-          <p class="hint live-note">Alle Geräte brauchen Internet – mobile Daten reichen. Die Lieder gehen verschlüsselt über einen öffentlichen Vermittlungs-Server (<a href="datenschutz.html#live" target="_blank" rel="noopener">Datenschutz</a>).</p>
+          <p data-i18n-html="live.alleGeraeteBrauchenInternet" class="hint live-note">Alle Geräte brauchen Internet – mobile Daten reichen. Die Lieder gehen verschlüsselt über einen öffentlichen Vermittlungs-Server (<a href="datenschutz.html#live" target="_blank" rel="noopener">Datenschutz</a>).</p>
         </section>
         <section id="live-leading" class="live-leading" hidden>
-          <div id="live-qr" class="live-qr" aria-label="QR-Code zum Beitreten"></div>
-          <div class="live-code-big"><small>Code</small><strong id="live-code-show"></strong></div>
+          <div data-i18n-aria="live.qrCodeZumBeitreten" id="live-qr" class="live-qr" aria-label="QR-Code zum Beitreten"></div>
+          <div class="live-code-big"><small data-i18n="live.code">Code</small><strong id="live-code-show"></strong></div>
           <p class="live-status" id="live-status" aria-live="polite"></p>
           <div class="live-actions">
-            <button type="button" id="live-copy">Link kopieren</button>
-            <button type="button" id="live-share" hidden>Teilen …</button>
+            <button data-i18n="common.linkKopieren" type="button" id="live-copy">Link kopieren</button>
+            <button data-i18n="common.teilen" type="button" id="live-share" hidden>Teilen …</button>
           </div>
-          <p class="hint">Jedes Lied, das du öffnest oder im Spielmodus zeigst, sehen alle sofort – auch Änderungen und die Tonart. Den Dialog kannst du schließen; oben zeigt „LIVE“, dass es läuft.</p>
+          <p data-i18n="live.jedesLiedDasDu" class="hint">Jedes Lied, das du öffnest oder im Spielmodus zeigst, sehen alle sofort – auch Änderungen und die Tonart. Den Dialog kannst du schließen; oben zeigt „LIVE“, dass es läuft.</p>
         </section>
         <section id="live-waiting" class="live-waiting" hidden>
           <p class="live-status" id="live-wait-status" aria-live="polite"></p>
         </section>
       </div>
       <footer class="dialog-foot">
-        <button type="button" id="live-stop" class="danger" hidden>Live beenden</button>
+        <button data-i18n="live.liveBeenden" type="button" id="live-stop" class="danger" hidden>Live beenden</button>
         <span class="spacer"></span>
-        <button value="close">Schließen</button>
+        <button data-i18n="common.schliessen" value="close">Schließen</button>
       </footer>
     </form>
   </dialog>
@@ -953,93 +953,93 @@
   <dialog id="syntax-dialog" class="syntax-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>ChordPro – so schreibst du Lieder</h2>
-        <p class="hint">Jedes Lied ist reiner Text. Akkorde stehen in eckigen Klammern direkt vor der Silbe, alles andere in geschweiften Klammern auf einer eigenen Zeile. Groß-/Kleinschreibung ist egal, Unbekanntes wird ignoriert. Die Knöpfe über dem Editor fügen das Meiste für dich ein.</p>
+        <h2 data-i18n="syntax.chordproSoSchreibstDu">ChordPro – so schreibst du Lieder</h2>
+        <p data-i18n="syntax.jedesLiedIstReiner" class="hint">Jedes Lied ist reiner Text. Akkorde stehen in eckigen Klammern direkt vor der Silbe, alles andere in geschweiften Klammern auf einer eigenen Zeile. Groß-/Kleinschreibung ist egal, Unbekanntes wird ignoriert. Die Knöpfe über dem Editor fügen das Meiste für dich ein.</p>
       </header>
       <div class="dialog-body syntax-body">
         <section>
-          <h3>Bausteine per Tastatur</h3>
-          <p class="hint">Im Editor (Cursor im Textfeld):</p>
+          <h3 data-i18n="syntax.bausteinePerTastatur">Bausteine per Tastatur</h3>
+          <p data-i18n="syntax.imEditorCursorIm" class="hint">Im Editor (Cursor im Textfeld):</p>
           <div id="syntax-keys"></div>
         </section>
         <section>
-          <h3>Liedkopf</h3>
+          <h3 data-i18n="syntax.liedkopf">Liedkopf</h3>
           <table class="syntax-table">
-            <tr><td><code>{title: Clementine}</code> <small><code>{t: …}</code></small></td><td>Titel</td></tr>
-            <tr><td><code>{subtitle: …}</code> <small><code>{st: …}</code></small></td><td>Untertitel</td></tr>
-            <tr><td><code>{artist: Percy Montrose}</code></td><td>Interpret (mehrfach möglich); ebenso <code>composer</code>, <code>lyricist</code>, <code>arranger</code></td></tr>
-            <tr><td><code>{key: C}</code></td><td>Tonart – wird beim Transponieren mitgeändert</td></tr>
-            <tr><td><code>{capo: 2}</code></td><td>Capo-Bund</td></tr>
-            <tr><td><code>{harp: C}</code></td><td>Harp, für die die Mundharmonika-Tabs geschrieben sind (Harp-Hilfe)</td></tr>
-            <tr><td><code>{time: 3/4}</code></td><td>Takt (für das Metronom)</td></tr>
-            <tr><td><code>{tempo: 96}</code></td><td>Tempo in Schlägen pro Minute</td></tr>
-            <tr><td><code>{duration: 3:20}</code></td><td>Dauer – danach richtet sich das automatische Scrollen im Spielmodus</td></tr>
-            <tr><td><code>{columns: 2}</code></td><td>Spalten dieses Liedes im Druck (1 oder 2) – geht vor der Einstellung</td></tr>
-            <tr><td><code>{tag: Lagerfeuer}</code></td><td>Tag zum Filtern (mehrfach möglich)</td></tr>
-            <tr><td><code>{album: …}</code> <code>{year: …}</code> <code>{copyright: …}</code> <code>{sorttitle: …}</code></td><td>weitere Angaben</td></tr>
+            <tr><td><code>{title: Clementine}</code> <small><code>{t: …}</code></small></td><td data-i18n="list.sortBy.title">Titel</td></tr>
+            <tr><td><code>{subtitle: …}</code> <small><code>{st: …}</code></small></td><td data-i18n="common.untertitel">Untertitel</td></tr>
+            <tr><td><code>{artist: Percy Montrose}</code></td><td data-i18n-html="syntax.interpretMehrfachMoeglichEbenso">Interpret (mehrfach möglich); ebenso <code>composer</code>, <code>lyricist</code>, <code>arranger</code></td></tr>
+            <tr><td><code>{key: C}</code></td><td data-i18n="syntax.tonartWirdBeimTransponieren">Tonart – wird beim Transponieren mitgeändert</td></tr>
+            <tr><td><code>{capo: 2}</code></td><td data-i18n="syntax.capoBund">Capo-Bund</td></tr>
+            <tr><td><code>{harp: C}</code></td><td data-i18n="syntax.harpFuerDieDie">Harp, für die die Mundharmonika-Tabs geschrieben sind (Harp-Hilfe)</td></tr>
+            <tr><td><code>{time: 3/4}</code></td><td data-i18n="syntax.taktFuerDasMetronom">Takt (für das Metronom)</td></tr>
+            <tr><td><code>{tempo: 96}</code></td><td data-i18n="syntax.tempoInSchlaegenPro">Tempo in Schlägen pro Minute</td></tr>
+            <tr><td><code>{duration: 3:20}</code></td><td data-i18n="syntax.dauerDanachRichtetSich">Dauer – danach richtet sich das automatische Scrollen im Spielmodus</td></tr>
+            <tr><td><code>{columns: 2}</code></td><td data-i18n="syntax.spaltenDiesesLiedesIm">Spalten dieses Liedes im Druck (1 oder 2) – geht vor der Einstellung</td></tr>
+            <tr><td><code>{tag: Lagerfeuer}</code></td><td data-i18n="syntax.tagZumFilternMehrfach">Tag zum Filtern (mehrfach möglich)</td></tr>
+            <tr><td><code>{album: …}</code> <code>{year: …}</code> <code>{copyright: …}</code> <code>{sorttitle: …}</code></td><td data-i18n="syntax.weitereAngaben">weitere Angaben</td></tr>
           </table>
         </section>
         <section>
-          <h3>Akkorde und Text</h3>
+          <h3 data-i18n="syntax.akkordeUndText">Akkorde und Text</h3>
           <table class="syntax-table">
-            <tr><td><code>In a [C]cavern, [G]canyon</code></td><td>Akkord über der folgenden Silbe</td></tr>
-            <tr><td><code>[Am7] [D/F#] [Csus4] [Bb]</code></td><td>jeder Akkord, auch mit Bassnote; wird transponiert</td></tr>
-            <tr><td><code>| [C] [G] | [Am] |</code></td><td>Zeile nur mit Akkorden (z. B. Intro), Taktstriche bleiben</td></tr>
-            <tr><td><code>[*Riff]</code></td><td>Anmerkung über dem Text, kursiv, wird nicht transponiert</td></tr>
-            <tr><td><code>[4] [-4] [-3'] [6o] [4 -4 5]</code></td><td>Mundharmonika-Tabs: blasen, ziehen, Bending, Overblow, mehrere</td></tr>
-            <tr><td><code># Notiz</code></td><td>Zeile mit <code>#</code> am Anfang: nur im Editor sichtbar</td></tr>
+            <tr><td><code>In a [C]cavern, [G]canyon</code></td><td data-i18n="syntax.akkordUeberDerFolgenden">Akkord über der folgenden Silbe</td></tr>
+            <tr><td><code>[Am7] [D/F#] [Csus4] [Bb]</code></td><td data-i18n="syntax.jederAkkordAuchMit">jeder Akkord, auch mit Bassnote; wird transponiert</td></tr>
+            <tr><td><code>| [C] [G] | [Am] |</code></td><td data-i18n="syntax.zeileNurMitAkkorden">Zeile nur mit Akkorden (z. B. Intro), Taktstriche bleiben</td></tr>
+            <tr><td><code>[*Riff]</code></td><td data-i18n="syntax.anmerkungUeberDemText">Anmerkung über dem Text, kursiv, wird nicht transponiert</td></tr>
+            <tr><td><code>[4] [-4] [-3'] [6o] [4 -4 5]</code></td><td data-i18n="syntax.mundharmonikaTabsBlasenZiehen">Mundharmonika-Tabs: blasen, ziehen, Bending, Overblow, mehrere</td></tr>
+            <tr><td><code># Notiz</code></td><td data-i18n-html="syntax.zeileMitAmAnfang">Zeile mit <code>#</code> am Anfang: nur im Editor sichtbar</td></tr>
           </table>
         </section>
         <section>
-          <h3>Abschnitte</h3>
+          <h3 data-i18n="syntax.abschnitte">Abschnitte</h3>
           <table class="syntax-table">
-            <tr><td><code>{start_of_verse: Strophe 1}</code><br><code>{end_of_verse}</code></td><td>Strophe – kurz <code>{sov}</code> / <code>{eov}</code></td></tr>
-            <tr><td><code>{start_of_chorus: Refrain}</code><br><code>{end_of_chorus}</code></td><td>Refrain (hervorgehoben) – <code>{soc}</code> / <code>{eoc}</code></td></tr>
-            <tr><td><code>{start_of_bridge}</code> … <code>{end_of_bridge}</code></td><td>Bridge – <code>{sob}</code> / <code>{eob}</code></td></tr>
-            <tr><td><code>{start_of_part: Intro}</code> … <code>{end_of_part}</code></td><td>eigener Abschnitt; jeder Name nach <code>start_of_</code> geht</td></tr>
-            <tr><td><code>{start_of_tab: Riff}</code><br><code>G       C</code><br><code>e|---0---3---|</code><br><code>{end_of_tab}</code></td><td>Gitarren-Tab in fester Schrift, unverändert – <code>{sot}</code> / <code>{eot}</code>; ausblendbar. Eine Zeile nur mit Akkorden darüber (auch <code>[G]</code>) erscheint in Akkordfarbe und wird mit transponiert</td></tr>
-            <tr><td><code>{start_of_grid}</code> … <code>{end_of_grid}</code></td><td>Akkordraster in fester Schrift</td></tr>
-            <tr><td><code>{chorus}</code> <small><code>{chorus: Refrain}</code></small></td><td>Refrain hier noch einmal – in Vorschau und Spielmodus ganz, im Druck als Verweis</td></tr>
+            <tr><td><code>{start_of_verse: Strophe 1}</code><br><code>{end_of_verse}</code></td><td data-i18n-html="syntax.stropheKurzSovEov">Strophe – kurz <code>{sov}</code> / <code>{eov}</code></td></tr>
+            <tr><td><code>{start_of_chorus: Refrain}</code><br><code>{end_of_chorus}</code></td><td data-i18n-html="syntax.refrainHervorgehobenSocEoc">Refrain (hervorgehoben) – <code>{soc}</code> / <code>{eoc}</code></td></tr>
+            <tr><td><code>{start_of_bridge}</code> … <code>{end_of_bridge}</code></td><td data-i18n-html="syntax.bridgeSobEob">Bridge – <code>{sob}</code> / <code>{eob}</code></td></tr>
+            <tr><td><code>{start_of_part: Intro}</code> … <code>{end_of_part}</code></td><td data-i18n-html="syntax.eigenerAbschnittJederName">eigener Abschnitt; jeder Name nach <code>start_of_</code> geht</td></tr>
+            <tr><td><code>{start_of_tab: Riff}</code><br><code>G       C</code><br><code>e|---0---3---|</code><br><code>{end_of_tab}</code></td><td data-i18n-html="syntax.gitarrenTabInFester">Gitarren-Tab in fester Schrift, unverändert – <code>{sot}</code> / <code>{eot}</code>; ausblendbar. Eine Zeile nur mit Akkorden darüber (auch <code>[G]</code>) erscheint in Akkordfarbe und wird mit transponiert</td></tr>
+            <tr><td><code>{start_of_grid}</code> … <code>{end_of_grid}</code></td><td data-i18n="syntax.akkordrasterInFesterSchrift">Akkordraster in fester Schrift</td></tr>
+            <tr><td><code>{chorus}</code> <small><code>{chorus: Refrain}</code></small></td><td data-i18n="syntax.refrainHierNochEinmal">Refrain hier noch einmal – in Vorschau und Spielmodus ganz, im Druck als Verweis</td></tr>
           </table>
         </section>
         <section>
-          <h3>Noten (ABC-Notation)</h3>
+          <h3 data-i18n="syntax.notenAbcNotation">Noten (ABC-Notation)</h3>
           <table class="syntax-table">
-            <tr><td><code>{start_of_abc: label="Melodie"}</code><br>… Noten …<br><code>{end_of_abc}</code></td><td>Melodie auf Notenlinien, mit ▶ zum Anhören – <code>{soa}</code> / <code>{eoa}</code>; ausblendbar. Fehlt <code>X:</code> oder <code>K:</code>, ergänzt die App sie (Tonart aus <code>{key}</code>).</td></tr>
-            <tr><td><code>M:3/4</code> <code>L:1/8</code> <code>K:G</code></td><td>Kopf: Takt, Grundlänge einer Note, Tonart (<code>K:</code> zuletzt, z. B. <code>K:Am</code>, <code>K:Bb</code>)</td></tr>
-            <tr><td><code>C D E F G A B</code> · <code>c d e … b</code> · <code>c'</code> · <code>C,</code></td><td>Tonhöhen: Großbuchstaben = tiefe Oktave ab c′, Kleinbuchstaben eine Oktave höher, <code>'</code> höher, <code>,</code> tiefer</td></tr>
-            <tr><td><code>^F</code> <code>_B</code> <code>=F</code></td><td>Kreuz, b, Auflösungszeichen</td></tr>
-            <tr><td><code>A2</code> <code>A4</code> <code>A/2</code> <code>A3/2</code> <code>A&gt;B</code></td><td>Längen: doppelt, vierfach, halb, punktiert</td></tr>
-            <tr><td><code>z</code> <code>z2</code></td><td>Pause (mit Länge wie bei Noten)</td></tr>
-            <tr><td><code>|</code> <code>||</code> <code>|]</code> <code>|:</code> … <code>:|</code></td><td>Taktstrich, Doppelstrich, Schluss, Wiederholung</td></tr>
-            <tr><td><code>"G"G2 "D7"A B</code></td><td>Akkord über der folgenden Note – wird mit transponiert</td></tr>
-            <tr><td><code>w: Oh my dar-ling, Cle-men-tine</code></td><td>Liedtext unter der Notenzeile davor: <code>-</code> trennt Silben, <code>_</code> hält eine Silbe über mehrere Noten</td></tr>
+            <tr><td data-i18n-html="syntax.startOfAbcLabel"><code>{start_of_abc: label="Melodie"}</code><br>… Noten …<br><code>{end_of_abc}</code></td><td data-i18n-html="syntax.melodieAufNotenlinienMit">Melodie auf Notenlinien, mit ▶ zum Anhören – <code>{soa}</code> / <code>{eoa}</code>; ausblendbar. Fehlt <code>X:</code> oder <code>K:</code>, ergänzt die App sie (Tonart aus <code>{key}</code>).</td></tr>
+            <tr><td><code>M:3/4</code> <code>L:1/8</code> <code>K:G</code></td><td data-i18n-html="syntax.kopfTaktGrundlaengeEiner">Kopf: Takt, Grundlänge einer Note, Tonart (<code>K:</code> zuletzt, z. B. <code>K:Am</code>, <code>K:Bb</code>)</td></tr>
+            <tr><td><code>C D E F G A B</code> · <code>c d e … b</code> · <code>c'</code> · <code>C,</code></td><td data-i18n-html="syntax.tonhoehenGrossbuchstabenTiefeOkt">Tonhöhen: Großbuchstaben = tiefe Oktave ab c′, Kleinbuchstaben eine Oktave höher, <code>'</code> höher, <code>,</code> tiefer</td></tr>
+            <tr><td><code>^F</code> <code>_B</code> <code>=F</code></td><td data-i18n="syntax.kreuzBAufloesungszeichen">Kreuz, b, Auflösungszeichen</td></tr>
+            <tr><td><code>A2</code> <code>A4</code> <code>A/2</code> <code>A3/2</code> <code>A&gt;B</code></td><td data-i18n="syntax.laengenDoppeltVierfachHalb">Längen: doppelt, vierfach, halb, punktiert</td></tr>
+            <tr><td><code>z</code> <code>z2</code></td><td data-i18n="syntax.pauseMitLaengeWie">Pause (mit Länge wie bei Noten)</td></tr>
+            <tr><td><code>|</code> <code>||</code> <code>|]</code> <code>|:</code> … <code>:|</code></td><td data-i18n="syntax.taktstrichDoppelstrichSchlussWie">Taktstrich, Doppelstrich, Schluss, Wiederholung</td></tr>
+            <tr><td><code>"G"G2 "D7"A B</code></td><td data-i18n="syntax.akkordUeberDerFolgenden2">Akkord über der folgenden Note – wird mit transponiert</td></tr>
+            <tr><td><code>w: Oh my dar-ling, Cle-men-tine</code></td><td data-i18n-html="syntax.liedtextUnterDerNotenzeile">Liedtext unter der Notenzeile davor: <code>-</code> trennt Silben, <code>_</code> hält eine Silbe über mehrere Noten</td></tr>
           </table>
         </section>
         <section>
-          <h3>Wiederholungen</h3>
+          <h3 data-i18n="syntax.wiederholungen">Wiederholungen</h3>
           <table class="syntax-table">
-            <tr><td><code>Oh my darling (2×)</code></td><td>diese Zeile wiederholen – auch <code>x2</code>, <code>2x</code>, <code>2 mal</code></td></tr>
-            <tr><td><code>{start_of_chorus: Refrain 2×}</code></td><td>ganzen Abschnitt wiederholen</td></tr>
-            <tr><td><code>{start_of_repeat: 3×}</code><br>… Zeilen …<br><code>{end_of_repeat}</code></td><td>mehrere Zeilen wiederholen (Klammer am Rand)</td></tr>
-            <tr><td><code>{chorus: 2×}</code></td><td>Refrain-Verweis mit Anzahl</td></tr>
+            <tr><td><code>Oh my darling (2×)</code></td><td data-i18n-html="syntax.dieseZeileWiederholenAuch">diese Zeile wiederholen – auch <code>x2</code>, <code>2x</code>, <code>2 mal</code></td></tr>
+            <tr><td><code>{start_of_chorus: Refrain 2×}</code></td><td data-i18n="syntax.ganzenAbschnittWiederholen">ganzen Abschnitt wiederholen</td></tr>
+            <tr><td data-i18n-html="syntax.startOfRepeat3"><code>{start_of_repeat: 3×}</code><br>… Zeilen …<br><code>{end_of_repeat}</code></td><td data-i18n="syntax.mehrereZeilenWiederholenKlammer">mehrere Zeilen wiederholen (Klammer am Rand)</td></tr>
+            <tr><td><code>{chorus: 2×}</code></td><td data-i18n="syntax.refrainVerweisMitAnzahl">Refrain-Verweis mit Anzahl</td></tr>
           </table>
         </section>
         <section>
-          <h3>Hinweise und Druck</h3>
+          <h3 data-i18n="syntax.hinweiseUndDruck">Hinweise und Druck</h3>
           <table class="syntax-table">
-            <tr><td><code>{comment: leise}</code> <small><code>{c: …}</code></small></td><td>Hinweis im Lied</td></tr>
-            <tr><td><code>{comment_italic: …}</code> <small><code>{ci: …}</code></small></td><td>Hinweis kursiv</td></tr>
-            <tr><td><code>{comment_box: …}</code> <small><code>{cb: …}</code></small></td><td>Hinweis im Rahmen</td></tr>
-            <tr><td><code>{new_page}</code> <small><code>{np}</code></small></td><td>neue Seite im Druck</td></tr>
-            <tr><td><code>{column_break}</code> <small><code>{colb}</code></small></td><td>neue Spalte (zweispaltiger Druck)</td></tr>
+            <tr><td><code>{comment: leise}</code> <small><code>{c: …}</code></small></td><td data-i18n="syntax.hinweisImLied">Hinweis im Lied</td></tr>
+            <tr><td><code>{comment_italic: …}</code> <small><code>{ci: …}</code></small></td><td data-i18n="syntax.hinweisKursiv">Hinweis kursiv</td></tr>
+            <tr><td><code>{comment_box: …}</code> <small><code>{cb: …}</code></small></td><td data-i18n="syntax.hinweisImRahmen">Hinweis im Rahmen</td></tr>
+            <tr><td><code>{new_page}</code> <small><code>{np}</code></small></td><td data-i18n="syntax.neueSeiteImDruck">neue Seite im Druck</td></tr>
+            <tr><td><code>{column_break}</code> <small><code>{colb}</code></small></td><td data-i18n="syntax.neueSpalteZweispaltigerDruck">neue Spalte (zweispaltiger Druck)</td></tr>
           </table>
         </section>
-        <p class="hint">Persönliche Notizen zum Lied gehören in die <b>Liedinfo</b> – die erscheinen nicht im Druck.</p>
+        <p data-i18n-html="syntax.persoenlicheNotizenZumLied" class="hint">Persönliche Notizen zum Lied gehören in die <b>Liedinfo</b> – die erscheinen nicht im Druck.</p>
       </div>
       <footer class="dialog-foot">
         <span class="spacer"></span>
-        <button value="close" class="primary">Schließen</button>
+        <button data-i18n="common.schliessen" value="close" class="primary">Schließen</button>
       </footer>
     </form>
   </dialog>
@@ -1047,36 +1047,36 @@
   <dialog id="ug-bookmark-dialog" class="ugm-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Lieder direkt von Ultimate Guitar übernehmen</h2>
-        <p class="hint">Mit dem Lesezeichen „Ins Liederbuch“ übernimmst du das Lied, das du gerade auf Ultimate Guitar ansiehst – mit Titel, Interpret, Capo, Tonart, Tempo und Stimmung. Das Liederbuch öffnet sich mit dem Einfügen-Dialog; angelegt wird erst, wenn du bestätigst.</p>
+        <h2 data-i18n="ug-bookmark.liederDirektVonUltimate">Lieder direkt von Ultimate Guitar übernehmen</h2>
+        <p data-i18n="ug-bookmark.mitDemLesezeichenIns" class="hint">Mit dem Lesezeichen „Ins Liederbuch“ übernimmst du das Lied, das du gerade auf Ultimate Guitar ansiehst – mit Titel, Interpret, Capo, Tonart, Tempo und Stimmung. Das Liederbuch öffnet sich mit dem Einfügen-Dialog; angelegt wird erst, wenn du bestätigst.</p>
       </header>
       <div class="dialog-body ugm-body">
         <section class="ugm-step">
-          <h3>Am PC (Chrome, Edge, Firefox)</h3>
+          <h3 data-i18n="ug-bookmark.amPcChromeEdge">Am PC (Chrome, Edge, Firefox)</h3>
           <ol>
-            <li>Lesezeichenleiste einblenden: <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>B</kbd> (Mac: <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>B</kbd>).</li>
-            <li>Diesen Knopf mit der Maus in die Lesezeichenleiste ziehen:
+            <li data-i18n-html="ug-bookmark.lesezeichenleisteEinblendenStrgU">Lesezeichenleiste einblenden: <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>B</kbd> (Mac: <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>B</kbd>).</li>
+            <li data-i18n-html="ug-bookmark.diesenKnopfMitDer">Diesen Knopf mit der Maus in die Lesezeichenleiste ziehen:
               <a id="ugm-link" class="ugm-link" href="#" draggable="true" title="In die Lesezeichenleiste ziehen">🎸 Ins Liederbuch</a></li>
-            <li>Auf Ultimate Guitar ein Lied öffnen und auf das Lesezeichen klicken.</li>
+            <li data-i18n="ug-bookmark.aufUltimateGuitarEin">Auf Ultimate Guitar ein Lied öffnen und auf das Lesezeichen klicken.</li>
           </ol>
           <label id="ugm-app-opt" class="ugm-app" hidden><input type="checkbox" id="ugm-app">
-            In der installierten App öffnen statt im Browser <span class="hint">(beim ersten Klick fragt der Browser „Liederbuch öffnen?“ – „Immer erlauben“ ankreuzen). Erst ankreuzen, dann den Knopf ziehen.</span></label>
+            <span data-i18n="ug-bookmark.inDerInstalliertenApp">In der installierten App öffnen statt im Browser</span> <span data-i18n="ug-bookmark.beimErstenKlickFragt" class="hint">(beim ersten Klick fragt der Browser „Liederbuch öffnen?“ – „Immer erlauben“ ankreuzen). Erst ankreuzen, dann den Knopf ziehen.</span></label>
         </section>
         <section class="ugm-step">
-          <h3>Am Handy (Chrome, Safari)</h3>
+          <h3 data-i18n="ug-bookmark.amHandyChromeSafari">Am Handy (Chrome, Safari)</h3>
           <ol>
-            <li><button type="button" id="ugm-copy">Code kopieren</button></li>
-            <li>Eine beliebige Seite als Lesezeichen speichern, dann das Lesezeichen <b>bearbeiten</b>: Name „Ins Liederbuch“, als Adresse den kopierten Code einfügen.</li>
-            <li>Lied auf Ultimate Guitar <b>im Browser</b> öffnen (nicht in der UG-App). Chrome: in die Adresszeile „Ins Liederbuch“ tippen und das Lesezeichen aus den Vorschlägen wählen. Safari: über das Lesezeichen-Menü.</li>
+            <li><button data-i18n="ug-bookmark.codeKopieren" type="button" id="ugm-copy">Code kopieren</button></li>
+            <li data-i18n-html="ug-bookmark.eineBeliebigeSeiteAls">Eine beliebige Seite als Lesezeichen speichern, dann das Lesezeichen <b>bearbeiten</b>: Name „Ins Liederbuch“, als Adresse den kopierten Code einfügen.</li>
+            <li data-i18n-html="ug-bookmark.liedAufUltimateGuitar">Lied auf Ultimate Guitar <b>im Browser</b> öffnen (nicht in der UG-App). Chrome: in die Adresszeile „Ins Liederbuch“ tippen und das Lesezeichen aus den Vorschlägen wählen. Safari: über das Lesezeichen-Menü.</li>
           </ol>
         </section>
-        <p class="hint">Klappt auch auf anderen Seiten: Liedtext markieren, dann das Lesezeichen anklicken. Ein Takt wird nur übernommen, wenn er im Liedtext steht – Ultimate Guitar speichert ihn nicht gesondert. Nur für einzelne Lieder zum eigenen Gebrauch.</p>
-        <p class="hint">Das Lesezeichen öffnet: <code id="ugm-target"></code></p>
-        <p id="ugm-local" class="hint ugm-warn" hidden>Du nutzt gerade die Version auf diesem PC (localhost) – das Lesezeichen funktioniert dann nur, solange der Server läuft. Richte es besser in der Online-Version (GitHub Pages) ein.</p>
+        <p data-i18n="ug-bookmark.klapptAuchAufAnderen" class="hint">Klappt auch auf anderen Seiten: Liedtext markieren, dann das Lesezeichen anklicken. Ein Takt wird nur übernommen, wenn er im Liedtext steht – Ultimate Guitar speichert ihn nicht gesondert. Nur für einzelne Lieder zum eigenen Gebrauch.</p>
+        <p data-i18n-html="ug-bookmark.dasLesezeichenOeffnet" class="hint">Das Lesezeichen öffnet: <code id="ugm-target"></code></p>
+        <p data-i18n="ug-bookmark.duNutztGeradeDie" id="ugm-local" class="hint ugm-warn" hidden>Du nutzt gerade die Version auf diesem PC (localhost) – das Lesezeichen funktioniert dann nur, solange der Server läuft. Richte es besser in der Online-Version (GitHub Pages) ein.</p>
       </div>
       <footer class="dialog-foot">
         <span class="spacer"></span>
-        <button value="close" class="primary">Fertig</button>
+        <button data-i18n="common.done" value="close" class="primary">Fertig</button>
       </footer>
     </form>
   </dialog>
@@ -1084,7 +1084,7 @@
   <dialog id="books-dialog" class="sync-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Liederbücher</h2>
+        <h2 data-i18n="books.liederbuecher">Liederbücher</h2>
       </header>
       <div class="dialog-body sync-body">
         <!-- Liste aller Liederbücher dieses Geräts (books-ui.js); darunter das geöffnete Buch mit Abgleich und
@@ -1094,101 +1094,101 @@
             <ul id="drive-invites" class="invite-list" hidden></ul>
             <ul id="book-list" class="book-list"></ul>
             <div class="cloud-actions">
-              <button type="button" id="book-add" class="primary-soft"><svg class="icon"><use href="#i-plus"/></svg>Hinzufügen …</button>
+              <button type="button" id="book-add" class="primary-soft"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="books.hinzufuegen">Hinzufügen …</span></button>
             </div>
             <div id="drive-found" class="drive-found" hidden>
               <p class="hint" id="drive-found-text"></p>
               <ul id="drive-found-list" class="book-list"></ul>
-              <button type="button" id="drive-pick" class="link-btn" title="Google-Dateiauswahl: in der eigenen Ablage, in freigegebenen Dateien und geteilten Ablagen selbst nach einer Liederbuch-Datei suchen">Selbst in Google Drive suchen …</button>
+              <button data-i18n-title="books.googleDateiauswahlInDer" data-i18n="books.selbstInGoogleDrive" type="button" id="drive-pick" class="link-btn" title="Google-Dateiauswahl: in der eigenen Ablage, in freigegebenen Dateien und geteilten Ablagen selbst nach einer Liederbuch-Datei suchen">Selbst in Google Drive suchen …</button>
             </div>
             <details id="book-new" class="sync-setup" hidden>
-              <summary>Neues Liederbuch</summary>
-              <label class="field">Name <input id="book-new-name" placeholder="z. B. Band, Lagerfeuer" autocomplete="off"></label>
-              <label class="field">Speicherort
+              <summary data-i18n="books.neuesLiederbuch">Neues Liederbuch</summary>
+              <label class="field"><span data-i18n="common.name">Name</span> <input data-i18n-placeholder="books.zBBandLagerfeuer" id="book-new-name" placeholder="z. B. Band, Lagerfeuer" autocomplete="off"></label>
+              <label class="field"><span data-i18n="common.speicherort">Speicherort</span>
                 <select id="book-new-kind">
-                  <option value="local">Nur auf diesem Gerät (später wählbar)</option>
+                  <option data-i18n="books.nurAufDiesemGeraet" value="local">Nur auf diesem Gerät (später wählbar)</option>
                   <option value="gdrive">Google Drive</option>
                   <option value="dropbox">Dropbox</option>
-                  <option value="webdav">WebDAV / Nextcloud</option>
+                  <option data-i18n="books.webdavNextcloud" value="webdav">WebDAV / Nextcloud</option>
                 </select>
               </label>
-              <label class="check"><input type="checkbox" id="book-new-copy"> <span>Lieder aus „<span id="book-new-from"></span>“ übernehmen</span></label>
-              <div class="row-end"><button type="button" id="book-new-ok" class="primary">Anlegen</button></div>
+              <label class="check"><input type="checkbox" id="book-new-copy"> <span data-i18n-html="books.liederAusUebernehmen">Lieder aus „<span id="book-new-from"></span>“ übernehmen</span></label>
+              <div class="row-end"><button data-i18n="books.anlegen" type="button" id="book-new-ok" class="primary">Anlegen</button></div>
             </details>
           </div>
         </section>
-        <h3 class="book-detail-head" id="book-detail-head">Geöffnet: „<span id="sync-dlg-book"></span>“</h3>
+        <h3 data-i18n-html="books.geoeffnet" class="book-detail-head" id="book-detail-head">Geöffnet: „<span id="sync-dlg-book"></span>“</h3>
         <!-- 1. Abgleich des geöffneten Liederbuchs zwischen deinen Geräten; die Hauptaktion (Verbinden bzw.
              Neu anmelden, Jetzt abgleichen) steht im Status-Kasten -->
         <section class="cloud-card" id="sync-card">
-          <h3><svg class="icon"><use href="#i-cloud"/></svg>Abgleich zwischen deinen Geräten</h3>
+          <h3><svg class="icon"><use href="#i-cloud"/></svg><span data-i18n="books.abgleichZwischenDeinenGeraeten">Abgleich zwischen deinen Geräten</span></h3>
           <div class="cloud-card-body">
             <div id="sync-status" class="sync-status" data-state="off">
               <svg class="icon"><use href="#i-cloud"/></svg>
               <div class="sync-status-main">
-                <strong id="sync-status-title">Nicht verbunden</strong>
+                <strong data-i18n="sync.state.off" id="sync-status-title">Nicht verbunden</strong>
                 <div id="sync-status-text" class="hint"></div>
               </div>
-              <button type="button" id="sync-now" title="Jetzt abgleichen"><svg class="icon"><use href="#i-sync"/></svg><span class="label">Jetzt abgleichen</span></button>
-              <button type="button" id="sync-connect" class="primary">Verbinden</button>
+              <button data-i18n-title="common.jetztAbgleichen" type="button" id="sync-now" title="Jetzt abgleichen"><svg class="icon"><use href="#i-sync"/></svg><span data-i18n="common.jetztAbgleichen" class="label">Jetzt abgleichen</span></button>
+              <button data-i18n="books.verbinden" type="button" id="sync-connect" class="primary">Verbinden</button>
             </div>
             <div id="sync-config" class="cloud-sub">
               <div class="sync-provider-row" id="sync-provider-row">
-                <span class="hint">Speicherort</span>
-                <div class="segmented" role="radiogroup" aria-label="Speicherort" id="sync-provider">
+                <span data-i18n="common.speicherort" class="hint">Speicherort</span>
+                <div data-i18n-aria="common.speicherort" class="segmented" role="radiogroup" aria-label="Speicherort" id="sync-provider">
                   <button type="button" role="radio" data-value="gdrive">Google Drive</button>
                   <button type="button" role="radio" data-value="dropbox">Dropbox</button>
-                  <button type="button" role="radio" data-value="webdav" data-expert><span>WebDAV<span class="lbl-wide"> / Nextcloud</span></span></button>
+                  <button type="button" role="radio" data-value="webdav" data-expert><span>WebDAV<span data-i18n="books.nextcloud" class="lbl-wide"> / Nextcloud</span></span></button>
                 </div>
               </div>
 
               <div id="webdav-setup" class="cloud-sub" hidden>
-                <label class="field">Ordner-Adresse
-                  <input id="webdav-url" type="url" placeholder="https://cloud.example.de/remote.php/dav/files/NAME/Liederbuch/" autocomplete="off" spellcheck="false">
+                <label class="field"><span data-i18n="books.ordnerAdresse">Ordner-Adresse</span>
+                  <input data-i18n-placeholder="books.httpsCloudExampleDe" id="webdav-url" type="url" placeholder="https://cloud.example.de/remote.php/dav/files/NAME/Liederbuch/" autocomplete="off" spellcheck="false">
                 </label>
                 <div class="field-row">
-                  <label class="field">Benutzername
+                  <label class="field"><span data-i18n="common.benutzername">Benutzername</span>
                     <input id="webdav-user" autocomplete="username" spellcheck="false">
                   </label>
-                  <label class="field">App-Passwort
+                  <label class="field"><span data-i18n="books.appPasswort">App-Passwort</span>
                     <input id="webdav-pass" type="password" autocomplete="current-password">
                   </label>
                 </div>
                 <details class="sync-setup">
-                  <summary>Was passiert dort? Was muss der Server können?</summary>
-                  <p class="hint">Die App legt dort für jedes Lied eine ChordPro-Datei (Ordner <code>Lieder</code>) und für jede Setliste eine Textdatei (Ordner <code>Setlisten</code>) an – lesbar und bearbeitbar auch ohne die App. Nimm ein eigenes <b>App-Passwort</b> (Nextcloud: Einstellungen → Sicherheit), nicht dein Hauptpasswort – es wird auf diesem Gerät gespeichert. Mehrere Personen: den Ordner teilen, alle tragen dieselbe Adresse ein. Der Server muss Zugriffe von <code id="webdav-origin"></code> erlauben (CORS, siehe README).</p>
+                  <summary data-i18n="books.wasPassiertDortWas">Was passiert dort? Was muss der Server können?</summary>
+                  <p data-i18n-html="books.dieAppLegtDort" class="hint">Die App legt dort für jedes Lied eine ChordPro-Datei (Ordner <code>Lieder</code>) und für jede Setliste eine Textdatei (Ordner <code>Setlisten</code>) an – lesbar und bearbeitbar auch ohne die App. Nimm ein eigenes <b>App-Passwort</b> (Nextcloud: Einstellungen → Sicherheit), nicht dein Hauptpasswort – es wird auf diesem Gerät gespeichert. Mehrere Personen: den Ordner teilen, alle tragen dieselbe Adresse ein. Der Server muss Zugriffe von <code id="webdav-origin"></code> erlauben (CORS, siehe README).</p>
                 </details>
               </div>
 
               <details id="dropbox-setup" class="sync-setup" hidden>
-                <summary>Dropbox-Einrichtung (einmalig)</summary>
-                <label class="field">App-Schlüssel <small>(App key der Dropbox-App)</small>
+                <summary data-i18n="books.dropboxEinrichtungEinmalig">Dropbox-Einrichtung (einmalig)</summary>
+                <label class="field"><span data-i18n="books.appSchluessel">App-Schlüssel</span> <small data-i18n="books.appKeyDerDropbox">(App key der Dropbox-App)</small>
                   <input id="dropbox-app-key" placeholder="z. B. a1b2c3d4e5f6g7h" autocomplete="off" spellcheck="false">
                 </label>
-                <p class="hint">Anleitung im README („Dropbox einrichten“). Bei der Dropbox-App als Redirect-URI eintragen: <code id="dropbox-redirect"></code>. „Verbinden“ führt kurz zu Dropbox und wieder zurück.</p>
+                <p data-i18n-html="books.anleitungImReadmeDropbox" class="hint">Anleitung im README („Dropbox einrichten“). Bei der Dropbox-App als Redirect-URI eintragen: <code id="dropbox-redirect"></code>. „Verbinden“ führt kurz zu Dropbox und wieder zurück.</p>
               </details>
 
               <details id="sync-setup" class="sync-setup">
-                <summary>Google-Einrichtung (nur nötig, wenn die App keine eigenen Google-Zugangsdaten hat)</summary>
-                <label class="field">Google-Client-ID
-                  <input id="sync-client-id" placeholder="….apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+                <summary data-i18n="books.googleEinrichtungNurNoetig">Google-Einrichtung (nur nötig, wenn die App keine eigenen Google-Zugangsdaten hat)</summary>
+                <label class="field"><span data-i18n="books.googleClientId">Google-Client-ID</span>
+                  <input data-i18n-placeholder="books.appsGoogleusercontentCom" id="sync-client-id" placeholder="….apps.googleusercontent.com" autocomplete="off" spellcheck="false">
                 </label>
-                <label class="field">API-Schlüssel <small>(nur für „Geteiltes Liederbuch öffnen“)</small>
-                  <input id="sync-api-key" placeholder="AIza…" autocomplete="off" spellcheck="false">
+                <label class="field"><span data-i18n="books.apiSchluessel">API-Schlüssel</span> <small data-i18n="books.nurFuerGeteiltesLiederbuch">(nur für „Geteiltes Liederbuch öffnen“)</small>
+                  <input data-i18n-placeholder="books.aiza" id="sync-api-key" placeholder="AIza…" autocomplete="off" spellcheck="false">
                 </label>
-                <label class="field">Projektnummer <small>(nur für „Geteiltes Liederbuch öffnen“)</small>
+                <label class="field"><span data-i18n="books.projektnummer">Projektnummer</span> <small data-i18n="books.nurFuerGeteiltesLiederbuch">(nur für „Geteiltes Liederbuch öffnen“)</small>
                   <input id="sync-app-id" placeholder="z. B. 123456789012" autocomplete="off" spellcheck="false" inputmode="numeric">
                 </label>
-                <p class="hint">Anleitung: <code>docs/google-einrichtung.md</code>. JavaScript-Quelle für diese Seite: <code id="sync-origin"></code>, Weiterleitungs-URI: <code id="sync-redirect"></code>
-                  <button type="button" id="sync-redirect-test" class="link-btn" title="Anmeldung per Weiterleitung einmal ausprobieren – klappt sie, erneuert die App abgelaufene Anmeldungen hier von selbst">Weiterleitung testen</button></p>
+                <p class="hint"><span data-i18n="books.anleitung">Anleitung:</span> <code>docs/google-einrichtung.md</code><span data-i18n="books.javascriptQuelleFuerDiese">. JavaScript-Quelle für diese Seite:</span> <code id="sync-origin"></code><span data-i18n="books.weiterleitungsUri">, Weiterleitungs-URI:</span> <code id="sync-redirect"></code>
+                  <button data-i18n-title="books.anmeldungPerWeiterleitungEinmal" data-i18n="books.weiterleitungTesten" type="button" id="sync-redirect-test" class="link-btn" title="Anmeldung per Weiterleitung einmal ausprobieren – klappt sie, erneuert die App abgelaufene Anmeldungen hier von selbst">Weiterleitung testen</button></p>
               </details>
 
               <div class="cloud-buttons">
-                <button type="button" id="webdav-forget" class="link-btn danger" hidden>Gespeicherte Adresse und Zugangsdaten löschen</button>
-                <button type="button" id="sync-disconnect" class="link-btn danger">Trennen …</button>
+                <button data-i18n="books.gespeicherteAdresseUndZugangsdat" type="button" id="webdav-forget" class="link-btn danger" hidden>Gespeicherte Adresse und Zugangsdaten löschen</button>
+                <button data-i18n="books.trennen" type="button" id="sync-disconnect" class="link-btn danger">Trennen …</button>
               </div>
               <details class="sync-setup more-info">
-                <summary>Mehr dazu</summary>
+                <summary data-i18n="books.mehrDazu">Mehr dazu</summary>
                 <p class="hint" id="sync-foot-hint"></p>
               </details>
             </div>
@@ -1198,61 +1198,61 @@
         <!-- 2. Mit anderen teilen (sync-ui.js): Mitglieder des gemeinsamen Buchs (Google Drive), Stand des Abos,
              und – nur solange beides fehlt – der Einstieg „Mit anderen teilen …“ (ui/share-with.js) -->
         <section class="cloud-card" id="share-card">
-          <h3><svg class="icon"><use href="#i-share"/></svg>Mit anderen teilen</h3>
+          <h3><svg class="icon"><use href="#i-share"/></svg><span data-i18n="books.mitAnderenTeilen">Mit anderen teilen</span></h3>
           <div class="cloud-card-body">
             <div id="members" class="members" hidden>
-              <p class="members-head">Mitglieder</p>
+              <p data-i18n="books.mitglieder" class="members-head">Mitglieder</p>
               <ul id="member-list" class="member-list"></ul>
               <!-- Wer über den Ordner bzw. die geteilte Ablage Zugriff hat: zusammengefasst, aufklappbar -->
               <details id="members-folder" class="members-folder" hidden>
                 <summary id="members-folder-sum"></summary>
                 <ul id="members-folder-list" class="member-list"></ul>
                 <p class="hint"><span id="members-folder-text"></span>
-                  <button type="button" class="link-btn" id="members-folder-open">Ordner in Google Drive öffnen</button></p>
+                  <button data-i18n="books.ordnerInGoogleDrive" type="button" class="link-btn" id="members-folder-open">Ordner in Google Drive öffnen</button></p>
               </details>
-              <p class="hint" id="members-readonly" hidden>Einladen und Rechte ändern kann nur, wer bearbeiten darf.</p>
-              <p class="hint" id="members-group-tip" hidden>Tipp für Gruppen: Liegt das Buch im Ordner oder in der
+              <p data-i18n="books.einladenUndRechteAendern" class="hint" id="members-readonly" hidden>Einladen und Rechte ändern kann nur, wer bearbeiten darf.</p>
+              <p data-i18n="books.tippFuerGruppenLiegt" class="hint" id="members-group-tip" hidden>Tipp für Gruppen: Liegt das Buch im Ordner oder in der
                 geteilten Ablage deiner Gruppe (z. B. im Stammes-Drive), haben alle dort automatisch Zugriff – ohne
                 Einladung. Dazu die Datei in Google Drive in den Ordner verschieben.</p>
               <div id="invite-box">
                 <div class="invite-row">
-                  <input id="invite-email" type="email" placeholder="E-Mail-Adresse (Google-Konto)" autocomplete="off">
-                  <select id="invite-role" title="Rechte">
-                    <option value="reader" selected>nur lesen</option>
-                    <option value="writer">darf bearbeiten</option>
+                  <input data-i18n-placeholder="books.eMailAdresseGoogle" id="invite-email" type="email" placeholder="E-Mail-Adresse (Google-Konto)" autocomplete="off">
+                  <select data-i18n-title="books.rechte" id="invite-role" title="Rechte">
+                    <option data-i18n="books.nurLesen" value="reader" selected>nur lesen</option>
+                    <option data-i18n="books.darfBearbeiten" value="writer">darf bearbeiten</option>
                   </select>
-                  <button type="button" id="invite-ok" class="primary">Einladen</button>
+                  <button data-i18n="books.einladen" type="button" id="invite-ok" class="primary">Einladen</button>
                 </div>
                 <div class="cloud-actions">
-                  <button type="button" id="invite-copy" title="Einladungslink kopieren, z. B. für WhatsApp"><svg class="icon"><use href="#i-share"/></svg>Link kopieren</button>
-                  <button type="button" id="invite-share" hidden title="Einladungslink über eine andere App schicken"><svg class="icon"><use href="#i-share"/></svg>Link teilen …</button>
-                  <button type="button" id="members-drive" title="Ordner in Google Drive öffnen, in dem das Liederbuch liegt – dort z. B. in den Ordner deiner Gruppe verschieben"><svg class="icon"><use href="#i-cloud"/></svg>In Google Drive zeigen</button>
+                  <button data-i18n-title="books.einladungslinkKopierenZB" type="button" id="invite-copy" title="Einladungslink kopieren, z. B. für WhatsApp"><svg class="icon"><use href="#i-share"/></svg><span data-i18n="common.linkKopieren">Link kopieren</span></button>
+                  <button data-i18n-title="books.einladungslinkUeberEineAndere" type="button" id="invite-share" hidden title="Einladungslink über eine andere App schicken"><svg class="icon"><use href="#i-share"/></svg><span data-i18n="books.linkTeilen">Link teilen …</span></button>
+                  <button data-i18n-title="books.ordnerInGoogleDrive2" type="button" id="members-drive" title="Ordner in Google Drive öffnen, in dem das Liederbuch liegt – dort z. B. in den Ordner deiner Gruppe verschieben"><svg class="icon"><use href="#i-cloud"/></svg><span data-i18n="books.inGoogleDriveZeigen">In Google Drive zeigen</span></button>
                 </div>
-                <p class="hint">Eingeladene sehen die Einladung in ihrer App oder öffnen den Link aus der Mail. Der Link öffnet
+                <p data-i18n="books.eingeladeneSehenDieEinladung" class="hint">Eingeladene sehen die Einladung in ihrer App oder öffnen den Link aus der Mail. Der Link öffnet
                   das Buch für alle, die Zugriff haben – eingeladen oder über den Ordner. Am einfachsten: Link in die Gruppe schicken.</p>
               </div>
             </div>
             <div id="abo-state" class="abo-state" hidden>
-              <p class="members-head">Abo</p>
+              <p data-i18n="books.abo" class="members-head">Abo</p>
               <p class="hint" id="abo-state-text"></p>
               <div class="cloud-actions">
-                <button type="button" id="abo-state-copy"><svg class="icon"><use href="#i-share"/></svg>Link kopieren</button>
-                <button type="button" id="btn-publish">Neu veröffentlichen …</button>
+                <button type="button" id="abo-state-copy"><svg class="icon"><use href="#i-share"/></svg><span data-i18n="common.linkKopieren">Link kopieren</span></button>
+                <button data-i18n="books.neuVeroeffentlichen" type="button" id="btn-publish">Neu veröffentlichen …</button>
               </div>
             </div>
             <div id="publish-card" class="share-start">
-              <p class="hint">Mit anderen gemeinsam bearbeiten (jeder mit Google-Konto) oder nur zum Lesen als Abo anbieten.</p>
+              <p data-i18n="books.mitAnderenGemeinsamBearbeiten" class="hint">Mit anderen gemeinsam bearbeiten (jeder mit Google-Konto) oder nur zum Lesen als Abo anbieten.</p>
               <div class="cloud-actions">
-                <button type="button" id="sync-sharewith"><svg class="icon"><use href="#i-share"/></svg>Mit anderen teilen …</button>
+                <button type="button" id="sync-sharewith"><svg class="icon"><use href="#i-share"/></svg><span data-i18n="menu.shareWith">Mit anderen teilen …</span></button>
               </div>
             </div>
           </div>
         </section>
       </div>
       <footer class="dialog-foot">
-        <a class="foot-link" href="datenschutz.html" target="_blank" rel="noopener" title="Was die App mit deinen Daten bei Google, Dropbox und WebDAV macht">Datenschutz</a>
+        <a data-i18n-title="books.wasDieAppMit" data-i18n="settings.privacy" class="foot-link" href="datenschutz.html" target="_blank" rel="noopener" title="Was die App mit deinen Daten bei Google, Dropbox und WebDAV macht">Datenschutz</a>
         <span class="spacer"></span>
-        <button value="close" formnovalidate>Schließen</button>
+        <button data-i18n="common.schliessen" value="close" formnovalidate>Schließen</button>
       </footer>
     </form>
   </dialog>
@@ -1267,7 +1267,7 @@
       </div>
       <footer class="dialog-foot">
         <span class="spacer"></span>
-        <button value="cancel" formnovalidate>Abbrechen</button>
+        <button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button>
         <button value="ok" id="ask-ok" class="primary">OK</button>
       </footer>
     </form>
@@ -1276,17 +1276,17 @@
   <dialog id="trash-dialog" class="capo-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Papierkorb</h2>
-        <p class="hint">Gelöschte Lieder bleiben hier, bis du sie endgültig löschst – auch nach Wochen noch wiederherstellbar.</p>
+        <h2 data-i18n="menu.trash">Papierkorb</h2>
+        <p data-i18n="trash.geloeschteLiederBleibenHier" class="hint">Gelöschte Lieder bleiben hier, bis du sie endgültig löschst – auch nach Wochen noch wiederherstellbar.</p>
       </header>
       <div class="dialog-body">
         <ul id="trash-list" class="book-list"></ul>
       </div>
       <footer class="dialog-foot">
-        <button type="button" id="trash-empty" class="danger">Papierkorb leeren</button>
+        <button data-i18n="trash.papierkorbLeeren" type="button" id="trash-empty" class="danger">Papierkorb leeren</button>
         <span class="spacer"></span>
-        <button type="button" id="trash-restore-all" title="Alle Lieder aus dem Papierkorb zurückholen – auch auf deinen anderen Geräten">Alle wiederherstellen</button>
-        <button value="cancel" formnovalidate>Schließen</button>
+        <button data-i18n-title="trash.alleLiederAusDem" data-i18n="trash.alleWiederherstellen" type="button" id="trash-restore-all" title="Alle Lieder aus dem Papierkorb zurückholen – auch auf deinen anderen Geräten">Alle wiederherstellen</button>
+        <button data-i18n="common.schliessen" value="cancel" formnovalidate>Schließen</button>
       </footer>
     </form>
   </dialog>
@@ -1294,17 +1294,17 @@
   <dialog id="share-dialog" class="capo-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Lied teilen: <span id="share-title"></span></h2>
-        <p class="hint">In der aktuellen Transposition. ChordPro-Dateien lassen sich in dieser App und vielen anderen Liederbuch-Apps öffnen.</p>
+        <h2 data-i18n-html="share.liedTeilen">Lied teilen: <span id="share-title"></span></h2>
+        <p data-i18n="share.inDerAktuellenTransposition" class="hint">In der aktuellen Transposition. ChordPro-Dateien lassen sich in dieser App und vielen anderen Liederbuch-Apps öffnen.</p>
       </header>
       <div class="dialog-body share-body">
-        <button type="button" id="share-native" class="primary" hidden><svg class="icon"><use href="#i-share"/></svg>Teilen … (WhatsApp, Mail …)</button>
-        <button type="button" id="share-file"><svg class="icon"><use href="#i-save"/></svg>ChordPro-Datei herunterladen</button>
-        <button type="button" id="share-text"><svg class="icon"><use href="#i-paste"/></svg>Als Text kopieren (Akkorde über dem Text)</button>
-        <button type="button" id="share-pdf"><svg class="icon"><use href="#i-print"/></svg>Als PDF / drucken</button>
+        <button type="button" id="share-native" class="primary" hidden><svg class="icon"><use href="#i-share"/></svg><span data-i18n="share.teilenWhatsappMail">Teilen … (WhatsApp, Mail …)</span></button>
+        <button type="button" id="share-file"><svg class="icon"><use href="#i-save"/></svg><span data-i18n="share.chordproDateiHerunterladen">ChordPro-Datei herunterladen</span></button>
+        <button type="button" id="share-text"><svg class="icon"><use href="#i-paste"/></svg><span data-i18n="share.alsTextKopierenAkkorde">Als Text kopieren (Akkorde über dem Text)</span></button>
+        <button type="button" id="share-pdf"><svg class="icon"><use href="#i-print"/></svg><span data-i18n="share.alsPdfDrucken">Als PDF / drucken</span></button>
       </div>
       <footer class="dialog-foot">
-        <button value="cancel" formnovalidate>Schließen</button>
+        <button data-i18n="common.schliessen" value="cancel" formnovalidate>Schließen</button>
       </footer>
     </form>
   </dialog>
@@ -1312,18 +1312,18 @@
   <dialog id="install-dialog" class="capo-dialog install-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2 id="install-title">App installieren</h2>
+        <h2 data-i18n="install.appInstallieren" id="install-title">App installieren</h2>
         <p class="hint" id="install-intro"></p>
       </header>
       <div class="dialog-body">
         <ol id="install-steps" class="install-steps"></ol>
         <p class="hint" id="install-note" hidden></p>
-        <p class="hint">Installiert startet das Liederbuch wie eine App vom Home-Bildschirm, ohne Adressleiste, und funktioniert auch offline.</p>
+        <p data-i18n="install.installiertStartetDasLiederbuch" class="hint">Installiert startet das Liederbuch wie eine App vom Home-Bildschirm, ohne Adressleiste, und funktioniert auch offline.</p>
       </div>
       <footer class="dialog-foot">
-        <button type="button" id="install-copy" hidden>Adresse kopieren</button>
+        <button data-i18n="install.adresseKopieren" type="button" id="install-copy" hidden>Adresse kopieren</button>
         <span class="spacer"></span>
-        <button value="cancel" formnovalidate>Schließen</button>
+        <button data-i18n="common.schliessen" value="cancel" formnovalidate>Schließen</button>
       </footer>
     </form>
   </dialog>
@@ -1331,14 +1331,14 @@
   <dialog id="capo-dialog" class="capo-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Capo-Hilfe</h2>
-        <p class="hint" id="capo-intro">Gleicher Klang, andere Griffe: Mit Kapodaster im passenden Bund lassen sich viele Lieder mit offenen Griffen ohne Barré spielen.</p>
+        <h2 data-i18n="capo.capoHilfe">Capo-Hilfe</h2>
+        <p data-i18n="capo.gleicherKlangAndereGriffe" class="hint" id="capo-intro">Gleicher Klang, andere Griffe: Mit Kapodaster im passenden Bund lassen sich viele Lieder mit offenen Griffen ohne Barré spielen.</p>
       </header>
       <div class="dialog-body">
         <ul id="capo-options" class="capo-options"></ul>
       </div>
       <footer class="dialog-foot">
-        <button value="cancel" formnovalidate>Schließen</button>
+        <button data-i18n="common.schliessen" value="cancel" formnovalidate>Schließen</button>
       </footer>
     </form>
   </dialog>
@@ -1346,19 +1346,19 @@
   <dialog id="harp-help-dialog" class="capo-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Harp-Hilfe</h2>
-        <p class="hint">Keine Mundharmonika in der passenden Tonart? Spiel die Tabs auf einer, die du hast.</p>
+        <h2 data-i18n="harp-help.harpHilfe">Harp-Hilfe</h2>
+        <p data-i18n="harp-help.keineMundharmonikaInDer" class="hint">Keine Mundharmonika in der passenden Tonart? Spiel die Tabs auf einer, die du hast.</p>
       </header>
       <div class="dialog-body">
-        <label class="harp-key-row"><span>Tabs sind für</span><select id="hh-from"></select><small id="hh-guess" class="hh-guess">geschätzt</small></label>
-        <label class="harp-key-row"><span>Ich spiele auf</span><select id="hh-to"></select></label>
+        <label class="harp-key-row"><span data-i18n="harp-help.tabsSindFuer">Tabs sind für</span><select id="hh-from"></select><small data-i18n="harp-help.geschaetzt" id="hh-guess" class="hh-guess">geschätzt</small></label>
+        <label class="harp-key-row"><span data-i18n="harp-help.ichSpieleAuf">Ich spiele auf</span><select id="hh-to"></select></label>
         <ul id="hh-options" class="capo-options hh-options"></ul>
-        <div class="hh-mine"><span class="hh-mine-label">Meine Harps <small>– werden unter „Ich spiele auf“ zuerst angeboten</small></span><div id="hh-mine" class="hh-chips" role="group" aria-label="Meine Harps"></div></div>
+        <div class="hh-mine"><span data-i18n-html="harp-help.meineHarpsWerdenUnter" class="hh-mine-label">Meine Harps <small>– werden unter „Ich spiele auf“ zuerst angeboten</small></span><div data-i18n-aria="harp-help.meineHarps" id="hh-mine" class="hh-chips" role="group" aria-label="Meine Harps"></div></div>
       </div>
       <footer class="dialog-foot">
-        <button type="button" id="hh-write" hidden title="Die umgeschriebenen Tabs fest in den Liedtext schreiben">In den Liedtext übernehmen</button>
+        <button data-i18n-title="harp-help.dieUmgeschriebenenTabsFest" data-i18n="harp-help.inDenLiedtextUebernehmen" type="button" id="hh-write" hidden title="Die umgeschriebenen Tabs fest in den Liedtext schreiben">In den Liedtext übernehmen</button>
         <span class="spacer"></span>
-        <button value="cancel" formnovalidate>Schließen</button>
+        <button data-i18n="common.schliessen" value="cancel" formnovalidate>Schließen</button>
       </footer>
     </form>
   </dialog>
@@ -1366,26 +1366,26 @@
   <dialog id="notes-dialog" class="capo-dialog notes-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Noten einfügen</h2>
-        <p class="hint">Fertige Noten holen statt abschreiben: eine <b>MusicXML</b>-Datei (aus MuseScore, Sibelius, einer Notenscan-App oder von musescore.com) oder <b>ABC</b>-Noten aus dem Internet (z. B. abcnotation.com). Übernommen wird die Melodie mit Akkorden und Liedtext.</p>
+        <h2 data-i18n="notes.notenEinfuegen">Noten einfügen</h2>
+        <p data-i18n-html="notes.fertigeNotenHolenStatt" class="hint">Fertige Noten holen statt abschreiben: eine <b>MusicXML</b>-Datei (aus MuseScore, Sibelius, einer Notenscan-App oder von musescore.com) oder <b>ABC</b>-Noten aus dem Internet (z. B. abcnotation.com). Übernommen wird die Melodie mit Akkorden und Liedtext.</p>
       </header>
       <div class="dialog-body">
         <div class="notes-source">
-          <button type="button" id="notes-file-btn"><svg class="icon"><use href="#i-open"/></svg>Datei wählen …</button>
+          <button type="button" id="notes-file-btn"><svg class="icon"><use href="#i-open"/></svg><span data-i18n="notes.dateiWaehlen">Datei wählen …</span></button>
           <input type="file" id="notes-file" accept=".musicxml,.xml,.mxl,.abc,.txt,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" hidden>
-          <span class="hint">.musicxml, .mxl, .xml, .abc – oder Datei hierher ziehen</span>
+          <span data-i18n="notes.musicxmlMxlXmlAbc" class="hint">.musicxml, .mxl, .xml, .abc – oder Datei hierher ziehen</span>
         </div>
-        <textarea id="notes-paste" rows="5" spellcheck="false" placeholder="… oder ABC-Noten bzw. MusicXML hier einfügen (Strg+V)"></textarea>
-        <label class="field" id="notes-pick-row" hidden><span id="notes-pick-label">Stück</span> <select id="notes-pick"></select></label>
+        <textarea data-i18n-placeholder="notes.oderAbcNotenBzw" id="notes-paste" rows="5" spellcheck="false" placeholder="… oder ABC-Noten bzw. MusicXML hier einfügen (Strg+V)"></textarea>
+        <label class="field" id="notes-pick-row" hidden><span data-i18n="notes.stueck" id="notes-pick-label">Stück</span> <select id="notes-pick"></select></label>
         <p class="hint" id="notes-info"></p>
         <label class="check" id="notes-meta-row" hidden><input type="checkbox" id="notes-meta" checked> <span id="notes-meta-text"></span></label>
         <div id="notes-preview" class="songbook harp-preview" hidden></div>
       </div>
       <footer class="dialog-foot">
-        <button type="button" id="notes-empty" title="Leeres Gerüst mit Takt und Tonart des Liedes zum Selberschreiben">Leeres Gerüst</button>
+        <button data-i18n-title="notes.leeresGeruestMitTakt" data-i18n="notes.leeresGeruest" type="button" id="notes-empty" title="Leeres Gerüst mit Takt und Tonart des Liedes zum Selberschreiben">Leeres Gerüst</button>
         <span class="spacer"></span>
-        <button value="cancel" formnovalidate>Abbrechen</button>
-        <button value="ok" id="notes-ok" class="primary" disabled>Einfügen</button>
+        <button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button>
+        <button data-i18n="toolbar.short.import" value="ok" id="notes-ok" class="primary" disabled>Einfügen</button>
       </footer>
     </form>
   </dialog>
@@ -1393,18 +1393,18 @@
   <dialog id="harp-dialog" class="capo-dialog harp-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Melodie als Harp-Tabs</h2>
-        <p class="hint">Für eine diatonische Mundharmonika mit 10 Kanälen. Die Tabs kommen als eigener Abschnitt hinter die Noten – über die Silben des Liedtexts.</p>
+        <h2 data-i18n="harp.melodieAlsHarpTabs">Melodie als Harp-Tabs</h2>
+        <p data-i18n="harp.fuerEineDiatonischeMundharmonika" class="hint">Für eine diatonische Mundharmonika mit 10 Kanälen. Die Tabs kommen als eigener Abschnitt hinter die Noten – über die Silben des Liedtexts.</p>
       </header>
       <div class="dialog-body">
         <label class="harp-key-row"><span>Harp</span><select id="harp-key"></select></label>
-        <label class="check" id="harp-chords-row"><input type="checkbox" id="harp-chords"> Akkorde mitnehmen (über den Tabs, z. B. für eine Begleitung)</label>
+        <label class="check" id="harp-chords-row"><input type="checkbox" id="harp-chords"> <span data-i18n="harp.akkordeMitnehmenUeberDen">Akkorde mitnehmen (über den Tabs, z. B. für eine Begleitung)</span></label>
         <p class="hint" id="harp-info"></p>
         <div id="harp-preview" class="songbook harp-preview"></div>
       </div>
       <footer class="dialog-foot">
-        <button value="cancel" formnovalidate>Abbrechen</button>
-        <button value="ok" id="harp-ok" class="primary">Einfügen</button>
+        <button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button>
+        <button data-i18n="toolbar.short.import" value="ok" id="harp-ok" class="primary">Einfügen</button>
       </footer>
     </form>
   </dialog>
@@ -1412,19 +1412,19 @@
   <dialog id="dup-dialog" class="capo-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Schon vorhanden</h2>
+        <h2 data-i18n="dup.schonVorhanden">Schon vorhanden</h2>
         <p class="hint" id="dup-text"></p>
       </header>
       <div class="dialog-body">
         <ul id="dup-list" class="report-list"></ul>
-        <p class="hint">Gleicher Titel und Interpret. „Ersetzen“ übernimmt den neuen Text ins vorhandene Lied – es bleibt in seinen Setlisten.</p>
+        <p data-i18n="dup.gleicherTitelUndInterpret" class="hint">Gleicher Titel und Interpret. „Ersetzen“ übernimmt den neuen Text ins vorhandene Lied – es bleibt in seinen Setlisten.</p>
       </div>
       <footer class="dialog-foot dup-foot">
-        <button value="cancel" formnovalidate>Abbrechen</button>
+        <button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button>
         <span class="spacer"></span>
-        <button value="skip" id="dup-skip">Nicht anlegen</button>
-        <button value="replace" id="dup-replace">Vorhandenes ersetzen</button>
-        <button value="copy" class="primary">Als Kopie anlegen</button>
+        <button data-i18n="dup.nichtAnlegen" value="skip" id="dup-skip">Nicht anlegen</button>
+        <button data-i18n="dup.vorhandenesErsetzen" value="replace" id="dup-replace">Vorhandenes ersetzen</button>
+        <button data-i18n="dup.alsKopieAnlegen" value="copy" class="primary">Als Kopie anlegen</button>
       </footer>
     </form>
   </dialog>
@@ -1432,7 +1432,7 @@
   <dialog id="report-dialog" class="capo-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Übernommen</h2>
+        <h2 data-i18n="report.uebernommen">Übernommen</h2>
         <p class="hint" id="report-summary"></p>
       </header>
       <div class="dialog-body" id="report-body"></div>
@@ -1446,18 +1446,18 @@
   <dialog id="keys-dialog" class="capo-dialog keys-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Tastenkürzel</h2>
-        <p class="hint">Mit <kbd>?</kbd> jederzeit wieder aufrufen. Ein Bluetooth-Fußpedal sendet meist Bild↑/Bild↓ oder Pfeiltasten.</p>
+        <h2 data-i18n="menu.keys">Tastenkürzel</h2>
+        <p data-i18n-html="keys.mitJederzeitWiederAufrufen" class="hint">Mit <kbd>?</kbd> jederzeit wieder aufrufen. Ein Bluetooth-Fußpedal sendet meist Bild↑/Bild↓ oder Pfeiltasten.</p>
       </header>
       <div class="dialog-body keys-body">
         <!-- Tabellen entstehen aus src/ui/shortcuts.js -->
-        <section><h3>Überall</h3><div id="keys-app"></div></section>
-        <section><h3>Spielmodus</h3><div id="keys-play"></div></section>
-        <section><h3>Im Editor: Bausteine</h3><div id="keys-editor"></div></section>
+        <section><h3 data-i18n="keys.ueberall">Überall</h3><div id="keys-app"></div></section>
+        <section><h3 data-i18n="common.spielmodus">Spielmodus</h3><div id="keys-play"></div></section>
+        <section><h3 data-i18n="keys.imEditorBausteine">Im Editor: Bausteine</h3><div id="keys-editor"></div></section>
       </div>
       <footer class="dialog-foot">
         <span class="spacer"></span>
-        <button value="close" class="primary">Schließen</button>
+        <button data-i18n="common.schliessen" value="close" class="primary">Schließen</button>
       </footer>
     </form>
   </dialog>
@@ -1465,16 +1465,16 @@
   <dialog id="abo-dialog" class="capo-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Liederbuch abonnieren</h2>
-        <p class="hint">Ein Liederbuch, das jemand für eure Gruppe veröffentlicht hat. Es erscheint als eigenes Liederbuch, nur zum Lesen, und aktualisiert sich von selbst.</p>
+        <h2 data-i18n="abo.liederbuchAbonnieren">Liederbuch abonnieren</h2>
+        <p data-i18n="abo.einLiederbuchDasJemand" class="hint">Ein Liederbuch, das jemand für eure Gruppe veröffentlicht hat. Es erscheint als eigenes Liederbuch, nur zum Lesen, und aktualisiert sich von selbst.</p>
       </header>
       <div class="dialog-body abo-body">
-        <label class="field" id="abo-link-row">Einladungslink
-          <input id="abo-link" placeholder="https://…#abo=…" autocomplete="off" spellcheck="false">
+        <label class="field" id="abo-link-row"><span data-i18n="common.einladungslink">Einladungslink</span>
+          <input data-i18n-placeholder="abo.httpsAbo" id="abo-link" placeholder="https://…#abo=…" autocomplete="off" spellcheck="false">
         </label>
         <div id="abo-login" class="field-row" hidden>
-          <label class="field">Benutzername <input id="abo-user" autocomplete="username" spellcheck="false"></label>
-          <label class="field">Passwort <input id="abo-pass" type="password" autocomplete="current-password"></label>
+          <label class="field"><span data-i18n="common.benutzername">Benutzername</span> <input id="abo-user" autocomplete="username" spellcheck="false"></label>
+          <label class="field"><span data-i18n="abo.passwort">Passwort</span> <input id="abo-pass" type="password" autocomplete="current-password"></label>
         </div>
         <p id="abo-status" class="hint" aria-live="polite"></p>
         <div id="abo-preview" class="abo-preview" hidden>
@@ -1482,13 +1482,13 @@
           <span id="abo-meta" class="hint"></span>
           <span id="abo-desc"></span>
         </div>
-        <p class="hint abo-rights">Nur für den privaten Kreis, für den es veröffentlicht wurde – bitte nicht weitergeben.</p>
+        <p data-i18n="abo.nurFuerDenPrivaten" class="hint abo-rights">Nur für den privaten Kreis, für den es veröffentlicht wurde – bitte nicht weitergeben.</p>
       </div>
       <footer class="dialog-foot">
-        <button value="cancel" formnovalidate>Abbrechen</button>
+        <button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button>
         <span class="spacer"></span>
-        <button type="button" id="abo-check">Prüfen</button>
-        <button type="button" id="abo-ok" class="primary" disabled>Abonnieren</button>
+        <button data-i18n="abo.pruefen" type="button" id="abo-check">Prüfen</button>
+        <button data-i18n="abo.abonnieren" type="button" id="abo-ok" class="primary" disabled>Abonnieren</button>
       </footer>
     </form>
   </dialog>
@@ -1496,95 +1496,95 @@
   <dialog id="publish-dialog" class="capo-dialog publish-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Für eine Gruppe veröffentlichen</h2>
-        <p class="hint">Andere können das Liederbuch dann abonnieren – nur lesen, mit automatischen Aktualisierungen. Die Datei ist nicht verschlüsselt: Leg sie dorthin, wo nur eure Gruppe hinkommt (z. B. in euren Sync-Ordner mit Anmeldung).</p>
+        <h2 data-i18n="publish.fuerEineGruppeVeroeffentlichen">Für eine Gruppe veröffentlichen</h2>
+        <p data-i18n="publish.andereKoennenDasLiederbuch" class="hint">Andere können das Liederbuch dann abonnieren – nur lesen, mit automatischen Aktualisierungen. Die Datei ist nicht verschlüsselt: Leg sie dorthin, wo nur eure Gruppe hinkommt (z. B. in euren Sync-Ordner mit Anmeldung).</p>
       </header>
       <div class="dialog-body publish-body">
         <div class="field-row">
-          <label class="field">Name <input id="pub-name" autocomplete="off"></label>
-          <label class="field">Von <input id="pub-publisher" placeholder="z. B. dein Name, Bandname" autocomplete="off"></label>
+          <label class="field"><span data-i18n="common.name">Name</span> <input id="pub-name" autocomplete="off"></label>
+          <label class="field"><span data-i18n="publish.von">Von</span> <input data-i18n-placeholder="publish.zBDeinName" id="pub-publisher" placeholder="z. B. dein Name, Bandname" autocomplete="off"></label>
         </div>
-        <label class="field">Beschreibung <small>(optional)</small> <input id="pub-desc" placeholder="z. B. Unser Programm 2027" autocomplete="off"></label>
+        <label class="field"><span data-i18n="publish.beschreibung">Beschreibung</span> <small data-i18n="publish.optional">(optional)</small> <input data-i18n-placeholder="publish.zBUnserProgramm" id="pub-desc" placeholder="z. B. Unser Programm 2027" autocomplete="off"></label>
         <fieldset class="pub-choice">
-          <legend>Welche Lieder?</legend>
-          <label class="check"><input type="radio" name="pub-scope" value="all" checked> alle Lieder</label>
-          <label class="check"><input type="radio" name="pub-scope" value="tag"> mit Tag <select id="pub-tag"></select></label>
-          <label class="check"><input type="radio" name="pub-scope" value="setlist"> aus Setliste <select id="pub-setlist"></select></label>
+          <legend data-i18n="publish.welcheLieder">Welche Lieder?</legend>
+          <label class="check"><input type="radio" name="pub-scope" value="all" checked> <span data-i18n="publish.alleLieder">alle Lieder</span></label>
+          <label class="check"><input type="radio" name="pub-scope" value="tag"> <span data-i18n="publish.mitTag">mit Tag</span> <select id="pub-tag"></select></label>
+          <label class="check"><input type="radio" name="pub-scope" value="setlist"> <span data-i18n="publish.ausSetliste">aus Setliste</span> <select id="pub-setlist"></select></label>
           <p id="pub-count" class="hint"></p>
         </fieldset>
         <fieldset class="pub-choice">
-          <legend>Wohin?</legend>
-          <label class="check" id="pub-target-webdav-row"><input type="radio" name="pub-target" value="webdav"> in euren Sync-Ordner (WebDAV, Unterordner „Abo“) – Abonnenten melden sich dort an</label>
-          <label class="check"><input type="radio" name="pub-target" value="file" checked> Datei herunterladen – du legst sie selbst in einen <b>geschützten</b> Ordner (Name mit Zufallsteil)</label>
-          <label class="field" id="pub-url-row">Adresse, unter der die Datei liegen wird
+          <legend data-i18n="publish.wohin">Wohin?</legend>
+          <label class="check" id="pub-target-webdav-row"><input type="radio" name="pub-target" value="webdav"> <span data-i18n="publish.inEurenSyncOrdner">in euren Sync-Ordner (WebDAV, Unterordner „Abo“) – Abonnenten melden sich dort an</span></label>
+          <label class="check"><input type="radio" name="pub-target" value="file" checked> <span data-i18n="publish.dateiHerunterladenDuLegst">Datei herunterladen – du legst sie selbst in einen</span> <b data-i18n="publish.geschuetzten">geschützten</b> <span data-i18n="publish.ordnerNameMitZufallsteil">Ordner (Name mit Zufallsteil)</span></label>
+          <label class="field" id="pub-url-row"><span data-i18n="publish.adresseUnterDerDie">Adresse, unter der die Datei liegen wird</span>
             <input id="pub-url" type="url" autocomplete="off" spellcheck="false">
           </label>
         </fieldset>
-        <label class="check pub-confirm"><input type="checkbox" id="pub-auto"> <b>Automatisch aktualisieren:</b> Änderungen an diesen Liedern kurz danach selbst veröffentlichen (nur Sync-Ordner)</label>
-        <label class="check pub-confirm"><input type="checkbox" id="pub-private"> Ich gebe dieses Liederbuch nur an einen <b>privaten Kreis</b> weiter (Band, Familie, Freunde) – nicht öffentlich. Liedtexte und Melodien sind meist urheberrechtlich geschützt.</label>
+        <label class="check pub-confirm"><input type="checkbox" id="pub-auto"> <b data-i18n="publish.automatischAktualisieren">Automatisch aktualisieren:</b> <span data-i18n="publish.aenderungenAnDiesenLiedern">Änderungen an diesen Liedern kurz danach selbst veröffentlichen (nur Sync-Ordner)</span></label>
+        <label class="check pub-confirm"><input type="checkbox" id="pub-private"> <span data-i18n="publish.ichGebeDiesesLiederbuch">Ich gebe dieses Liederbuch nur an einen</span> <b data-i18n="publish.privatenKreis">privaten Kreis</b> <span data-i18n="publish.weiterBandFamilieFreunde">weiter (Band, Familie, Freunde) – nicht öffentlich. Liedtexte und Melodien sind meist urheberrechtlich geschützt.</span></label>
         <div id="pub-result" class="pub-result" hidden>
-          <strong>Einladungslink</strong>
+          <strong data-i18n="common.einladungslink">Einladungslink</strong>
           <div class="invite-row">
             <input id="pub-link" readonly>
-            <button type="button" id="pub-copy">Kopieren</button>
-            <button type="button" id="pub-share" hidden>Teilen …</button>
+            <button data-i18n="publish.kopieren" type="button" id="pub-copy">Kopieren</button>
+            <button data-i18n="common.teilen" type="button" id="pub-share" hidden>Teilen …</button>
           </div>
           <p id="pub-when" class="hint"></p>
-          <p class="hint">Nur an die Gruppe schicken. Erneut veröffentlichen ersetzt die Datei – der Link bleibt gleich.</p>
+          <p data-i18n="publish.nurAnDieGruppe" class="hint">Nur an die Gruppe schicken. Erneut veröffentlichen ersetzt die Datei – der Link bleibt gleich.</p>
         </div>
       </div>
       <footer class="dialog-foot">
-        <button value="cancel" formnovalidate>Schließen</button>
+        <button data-i18n="common.schliessen" value="cancel" formnovalidate>Schließen</button>
         <span class="spacer"></span>
-        <button type="button" id="pub-ok" class="primary" disabled>Veröffentlichen</button>
+        <button data-i18n="publish.veroeffentlichen" type="button" id="pub-ok" class="primary" disabled>Veröffentlichen</button>
       </footer>
     </form>
   </dialog>
 
-  <section id="play-view" class="play-view" hidden aria-label="Spielmodus">
+  <section data-i18n-aria="common.spielmodus" id="play-view" class="play-view" hidden aria-label="Spielmodus">
     <div class="play-bar" id="pl-bar">
-      <button type="button" id="pl-exit" class="icon-btn" title="Spielmodus beenden (Esc)"><svg class="icon"><use href="#i-x"/></svg></button>
-      <button type="button" id="pl-prev" class="icon-btn" title="Vorheriges Lied (←)"><svg class="icon"><use href="#i-left"/></svg></button>
+      <button data-i18n-title="play.spielmodusBeendenEsc" type="button" id="pl-exit" class="icon-btn" title="Spielmodus beenden (Esc)"><svg class="icon"><use href="#i-x"/></svg></button>
+      <button data-i18n-title="play.vorherigesLied" type="button" id="pl-prev" class="icon-btn" title="Vorheriges Lied (←)"><svg class="icon"><use href="#i-left"/></svg></button>
       <div class="play-title"><strong id="pl-title"></strong><small id="pl-pos"></small></div>
-      <button type="button" id="pl-next" class="icon-btn" title="Nächstes Lied (→)"><svg class="icon"><use href="#i-right"/></svg></button>
+      <button data-i18n-title="play.naechstesLied" type="button" id="pl-next" class="icon-btn" title="Nächstes Lied (→)"><svg class="icon"><use href="#i-right"/></svg></button>
       <!-- Live-Modus als Mitsinger (live-ui.js): eigene Tonart, Lied übernehmen -->
       <div class="play-live" id="pl-live" hidden>
         <span class="live-badge" id="pl-live-badge">LIVE</span>
-        <div class="play-group" title="Für dich transponieren (z. B. mit Capo) – zusätzlich zur Tonart des Vorsingers">
-          <button type="button" id="pl-live-down" aria-label="Halbton tiefer">−</button>
+        <div data-i18n-title="play.fuerDichTransponierenZ" class="play-group" title="Für dich transponieren (z. B. mit Capo) – zusätzlich zur Tonart des Vorsingers">
+          <button data-i18n-aria="common.halbtonTiefer" type="button" id="pl-live-down" aria-label="Halbton tiefer">−</button>
           <output id="pl-live-offset">0</output>
-          <button type="button" id="pl-live-up" aria-label="Halbton höher">+</button>
+          <button data-i18n-aria="common.halbtonHoeher" type="button" id="pl-live-up" aria-label="Halbton höher">+</button>
         </div>
-        <button type="button" id="pl-live-adopt" class="text-btn" title="Dieses Lied in dein Liederbuch übernehmen">Übernehmen</button>
+        <button data-i18n-title="play.diesesLiedInDein" data-i18n="common.uebernehmen" type="button" id="pl-live-adopt" class="text-btn" title="Dieses Lied in dein Liederbuch übernehmen">Übernehmen</button>
       </div>
       <span class="spacer"></span>
       <div class="play-extra" id="pl-extra">
-        <div class="play-group play-key" id="pl-key" title="Transponieren (wird mit dem Lied gespeichert) – Mitte tippen: Originaltonart">
-          <button type="button" id="pl-tr-down" aria-label="Halbton tiefer">−</button>
-          <button type="button" id="pl-tr" class="pl-tr" aria-label="Transposition, tippen: Originaltonart">0</button>
-          <button type="button" id="pl-tr-up" aria-label="Halbton höher">+</button>
+        <div data-i18n-title="play.transponierenWirdMitDem" class="play-group play-key" id="pl-key" title="Transponieren (wird mit dem Lied gespeichert) – Mitte tippen: Originaltonart">
+          <button data-i18n-aria="common.halbtonTiefer" type="button" id="pl-tr-down" aria-label="Halbton tiefer">−</button>
+          <button data-i18n-aria="play.transpositionTippenOriginaltonar" type="button" id="pl-tr" class="pl-tr" aria-label="Transposition, tippen: Originaltonart">0</button>
+          <button data-i18n-aria="common.halbtonHoeher" type="button" id="pl-tr-up" aria-label="Halbton höher">+</button>
           <button type="button" id="pl-acc" data-expert class="pl-acc" aria-pressed="false">♯/♭</button>
         </div>
-        <div class="play-group" title="Schriftgröße (+ / −) – wird pro Lied gemerkt">
-          <button type="button" id="pl-smaller" aria-label="Schrift kleiner">A−</button>
-          <button type="button" id="pl-bigger" aria-label="Schrift größer">A+</button>
+        <div data-i18n-title="play.schriftgroesseWirdProLied" class="play-group" title="Schriftgröße (+ / −) – wird pro Lied gemerkt">
+          <button data-i18n-aria="play.schriftKleiner" type="button" id="pl-smaller" aria-label="Schrift kleiner">A−</button>
+          <button data-i18n-aria="play.schriftGroesser" type="button" id="pl-bigger" aria-label="Schrift größer">A+</button>
         </div>
-        <button type="button" id="pl-metro" data-expert class="icon-btn" title="Metronom im Liedtempo (M)" aria-pressed="false"><svg class="icon"><use href="#i-metro"/></svg></button>
-        <button type="button" id="pl-chords" class="text-btn" title="Gitarren-Akkorde ein/aus (A)" aria-pressed="true">Akk.</button>
-        <button type="button" id="pl-diagrams" class="icon-btn" title="Griffbilder ein/aus (G)" aria-pressed="true"><svg class="icon"><use href="#i-grid"/></svg></button>
-        <button type="button" id="pl-harp" data-harp-tool class="text-btn" title="Mundharmonika-Tabs ein/aus (H)" aria-pressed="true" hidden>Harp</button>
-        <button type="button" id="pl-tabs" class="text-btn" title="Gitarren-Tabs ein/aus (T)" aria-pressed="true" hidden>Tab</button>
-        <button type="button" id="pl-abc" class="text-btn" title="Noten ein/aus" aria-pressed="true" hidden>♪</button>
-        <button type="button" id="pl-cols" data-expert class="icon-btn" title="Zwei Spalten nebeneinander, seitenweise blättern (S)" aria-pressed="false"><svg class="icon"><use href="#i-columns"/></svg></button>
-        <button type="button" id="pl-night" class="icon-btn" title="Nachtmodus (N)" aria-pressed="false"><svg class="icon"><use href="#i-moon"/></svg></button>
-        <div class="play-group" title="Scroll-Geschwindigkeit (&lt; / &gt;) – wird pro Lied gemerkt">
-          <button type="button" id="pl-slower" aria-label="Langsamer">−</button>
+        <button data-i18n-title="play.metronomImLiedtempoM" type="button" id="pl-metro" data-expert class="icon-btn" title="Metronom im Liedtempo (M)" aria-pressed="false"><svg class="icon"><use href="#i-metro"/></svg></button>
+        <button data-i18n-title="play.gitarrenAkkordeEinAus" data-i18n="common.akk" type="button" id="pl-chords" class="text-btn" title="Gitarren-Akkorde ein/aus (A)" aria-pressed="true">Akk.</button>
+        <button data-i18n-title="play.griffbilderEinAusG" type="button" id="pl-diagrams" class="icon-btn" title="Griffbilder ein/aus (G)" aria-pressed="true"><svg class="icon"><use href="#i-grid"/></svg></button>
+        <button data-i18n-title="play.mundharmonikaTabsEinAus" type="button" id="pl-harp" data-harp-tool class="text-btn" title="Mundharmonika-Tabs ein/aus (H)" aria-pressed="true" hidden>Harp</button>
+        <button data-i18n-title="play.gitarrenTabsEinAus" type="button" id="pl-tabs" class="text-btn" title="Gitarren-Tabs ein/aus (T)" aria-pressed="true" hidden>Tab</button>
+        <button data-i18n-title="play.notenEinAus" type="button" id="pl-abc" class="text-btn" title="Noten ein/aus" aria-pressed="true" hidden>♪</button>
+        <button data-i18n-title="play.zweiSpaltenNebeneinanderSeitenwe" type="button" id="pl-cols" data-expert class="icon-btn" title="Zwei Spalten nebeneinander, seitenweise blättern (S)" aria-pressed="false"><svg class="icon"><use href="#i-columns"/></svg></button>
+        <button data-i18n-title="play.nachtmodusN" type="button" id="pl-night" class="icon-btn" title="Nachtmodus (N)" aria-pressed="false"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <div data-i18n-title="play.scrollGeschwindigkeitWirdPro" class="play-group" title="Scroll-Geschwindigkeit (&lt; / &gt;) – wird pro Lied gemerkt">
+          <button data-i18n-aria="play.langsamer" type="button" id="pl-slower" aria-label="Langsamer">−</button>
           <output id="pl-speed">1,0×</output>
-          <button type="button" id="pl-faster" aria-label="Schneller">+</button>
+          <button data-i18n-aria="play.schneller" type="button" id="pl-faster" aria-label="Schneller">+</button>
         </div>
       </div>
-      <button type="button" id="pl-toggle" class="primary icon-btn" title="Automatisch scrollen an/aus (Leertaste)" aria-label="Scrollen starten"><svg class="icon"><use href="#i-play"/></svg></button>
-      <button type="button" id="pl-more" class="icon-btn" title="Weitere Einstellungen" aria-expanded="false" aria-controls="pl-extra"><svg class="icon"><use href="#i-more"/></svg></button>
+      <button data-i18n-title="play.automatischScrollenAnAus" data-i18n-aria="play.scrollenStarten" type="button" id="pl-toggle" class="primary icon-btn" title="Automatisch scrollen an/aus (Leertaste)" aria-label="Scrollen starten"><svg class="icon"><use href="#i-play"/></svg></button>
+      <button data-i18n-title="play.weitereEinstellungen" type="button" id="pl-more" class="icon-btn" title="Weitere Einstellungen" aria-expanded="false" aria-controls="pl-extra"><svg class="icon"><use href="#i-more"/></svg></button>
     </div>
     <div id="pl-scroll" class="play-scroll" tabindex="-1">
       <div id="pl-sheet" class="songbook play-sheet"></div>
@@ -1593,20 +1593,20 @@
       </div>
     </div>
     <!-- Zweispaltig: Umblättern per Tipp (auch Wischen und Tippen an den Rändern, play-mode.js) -->
-    <button type="button" id="pl-page-prev" class="pl-edge pl-edge-prev" title="Zurückblättern (oder links tippen / nach rechts wischen)" aria-label="Zurückblättern"><svg class="icon"><use href="#i-left"/></svg></button>
-    <button type="button" id="pl-page-next" class="pl-edge pl-edge-next" title="Weiterblättern (oder rechts tippen / nach links wischen)" aria-label="Weiterblättern"><svg class="icon"><use href="#i-right"/></svg></button>
+    <button data-i18n-title="play.zurueckblaetternOderLinksTippen" data-i18n-aria="play.zurueckblaettern" type="button" id="pl-page-prev" class="pl-edge pl-edge-prev" title="Zurückblättern (oder links tippen / nach rechts wischen)" aria-label="Zurückblättern"><svg class="icon"><use href="#i-left"/></svg></button>
+    <button data-i18n-title="play.weiterblaetternOderRechtsTippen" data-i18n-aria="play.weiterblaettern" type="button" id="pl-page-next" class="pl-edge pl-edge-next" title="Weiterblättern (oder rechts tippen / nach links wischen)" aria-label="Weiterblättern"><svg class="icon"><use href="#i-right"/></svg></button>
     <div id="pl-progress" class="play-progress"></div>
   </section>
 
   <section id="print-view" class="print-view" hidden>
     <div class="print-bar">
-      <button type="button" id="pv-back">← Zurück zum Liederbuch</button>
-      <button type="button" id="pv-settings">Optionen …</button>
-      <div id="pv-quick" class="pv-quick" role="group" aria-label="Schnellwahl (in den Optionen mit 📌 festlegen)"></div>
+      <button data-i18n="print.zurueckZumLiederbuch" type="button" id="pv-back">← Zurück zum Liederbuch</button>
+      <button data-i18n="print.optionen" type="button" id="pv-settings">Optionen …</button>
+      <div data-i18n-aria="print.schnellwahlInDenOptionen" id="pv-quick" class="pv-quick" role="group" aria-label="Schnellwahl (in den Optionen mit 📌 festlegen)"></div>
       <span id="pv-info" class="print-info"></span>
-      <button type="button" id="pv-fill" hidden title="Möglichst alphabetisch – mehrseitige Lieder beginnen links, mit möglichst kleinen Umstellungen statt Leerseiten">Automatisch anordnen</button>
+      <button data-i18n-title="print.moeglichstAlphabetischMehrseitig" data-i18n="print.automatischAnordnen" type="button" id="pv-fill" hidden title="Möglichst alphabetisch – mehrseitige Lieder beginnen links, mit möglichst kleinen Umstellungen statt Leerseiten">Automatisch anordnen</button>
       <span class="spacer"></span>
-      <button type="button" id="pv-print" class="primary">Drucken / als PDF speichern</button>
+      <button data-i18n="print.druckenAlsPdfSpeichern" type="button" id="pv-print" class="primary">Drucken / als PDF speichern</button>
     </div>
     <div class="print-scroll">
       <div id="print-root" class="print-root"></div>

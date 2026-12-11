@@ -13,6 +13,9 @@ const placeholders = (v) => {
   return [...names].sort().join(',');
 };
 
+/** Tags in einem HTML-Text (Name und id) – müssen in jeder Sprache gleich sein, sonst fehlt z. B. ein Feld, das der Code füllt. */
+const tagsOf = (v) => (typeof v === 'string' ? [...v.matchAll(/<(\/?[a-z]+)(?:[^>]*?\sid="([^"]*)")?[^>]*>/gi)].map((m) => m[1] + (m[2] ? '#' + m[2] : '')).join(' ') : '');
+
 // Alle Quelltexte (Vite liest sie roh ein) – um die benutzten Schlüssel zu finden
 const sources = import.meta.glob(['../src/**/*.js', '!../src/i18n/*.js'], { query: '?raw', import: 'default', eager: true });
 
@@ -24,6 +27,11 @@ describe('Mehrsprachigkeit', () => {
     expect(pickLanguage('', ['fr-FR', 'de'])).toBe('de');
     expect(pickLanguage('', ['fr-FR'])).toBe('en');
     expect(pickLanguage('xx', [])).toBe('de');
+  });
+
+  it('vergleicht Tags in HTML-Texten', () => {
+    expect(tagsOf('Liedinfo <span id="meta-summary" class="x"></span>')).toBe('span#meta-summary /span');
+    expect(tagsOf('a <b>b</b> <code>c</code>')).toBe('b /b code /code');
   });
 
   it('setzt Platzhalter und wählt Einzahl/Mehrzahl', () => {
@@ -49,11 +57,11 @@ describe('Mehrsprachigkeit', () => {
 
   for (const [code, dict] of Object.entries(LANGUAGES)) {
     if (code === 'de') continue;
-    it(`${code}: alle Schlüssel übersetzt, keine überzähligen, gleiche Platzhalter`, () => {
+    it(`${code}: alle Schlüssel übersetzt, keine überzähligen, gleiche Platzhalter und Tags`, () => {
       const missing = Object.keys(de).filter((k) => !(k in dict));
       const extra = Object.keys(dict).filter((k) => !(k in de));
       const wrong = Object.keys(de).filter((k) => k in dict
-        && (typeof de[k] !== typeof dict[k] || placeholders(de[k]) !== placeholders(dict[k])));
+        && (typeof de[k] !== typeof dict[k] || placeholders(de[k]) !== placeholders(dict[k]) || tagsOf(de[k]) !== tagsOf(dict[k])));
       expect({ missing, extra, wrong }).toEqual({ missing: [], extra: [], wrong: [] });
     });
   }

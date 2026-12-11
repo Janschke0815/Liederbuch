@@ -8,6 +8,17 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.1 – 11.12.2026 · Mehrsprachigkeit, Stufe 2: Dialoge auf Englisch
+
+- **Auf Englisch sind jetzt auch alle Dialoge und Bereiche übersetzt:** Editor und Liedinfo, Vorschau,
+  Einfügen, Noten, Foto/PDF, Drucken, Einstellungen, Liederbücher & Cloud, Mit anderen teilen, Live-Modus,
+  Abo und Veröffentlichen, Papierkorb, Lied teilen, Capo- und Harp-Hilfe, die ChordPro-Übersicht, das
+  Lesezeichen „Ins Liederbuch“, der Spielmodus und die Druckansicht – Überschriften, Beschriftungen,
+  Knöpfe, Hinweise und Tooltips.
+- Noch deutsch sind einige Meldungen, die erst beim Bedienen entstehen (z. B. „1 von 1 ausgewählt“),
+  und die Liedinhalte wie „Strophe“ und „Refrain“ – sie kommen als Nächstes.
+- Auf Deutsch ändert sich nichts.
+
 ## 2.15.0 – 11.12.2026 · Mehrsprachigkeit, Stufe 1: Englisch
 
 - **Die App spricht jetzt auch Englisch** – zuerst Kopfleiste, Menü ⋯, Liederliste (Suche, Sortierung,
