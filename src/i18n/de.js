@@ -198,6 +198,12 @@ export default {
   'select.delete.confirm': '{songs} löschen? Sie kommen in den Papierkorb.',
   'select.deleted': '{songs} gelöscht',
   'select.copyTo': 'In anderes Liederbuch kopieren',
+  'select.share': 'Teilen',
+  'select.share.native': 'Teilen … (WhatsApp, Mail …)',
+  'select.share.zip': 'ChordPro-Dateien herunterladen (ZIP)',
+  'select.share.text': 'Als Text kopieren (Akkorde über dem Text)',
+  'select.share.copied': '{songs} als Text kopiert – zum Einfügen eine Schrift mit fester Breite verwenden',
+  'context-menus.otherBook': 'In anderes Liederbuch',
 
   // Abo-Leiste über der Liste
   'abo.bar.title': 'Abo – nur lesen',

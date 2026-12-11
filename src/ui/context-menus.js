@@ -4,8 +4,8 @@
 import { t } from '../i18n/index.js';
 import { attachContextMenu } from '../context-menu.js';
 import { loadSettings, saveSettings } from '../settings/settings.js';
-import { myBook } from '../books.js';
-import { allBooks, readOnly, repo, state } from './app-state.js';
+import { listBooks, myBook } from '../books.js';
+import { allBooks, book, readOnly, repo, state } from './app-state.js';
 import { $, isMobile, toast } from './dom.js';
 import { isKnownChord, setKnownChord } from './chord-filter.js';
 import { listEl } from './list.js';
@@ -24,6 +24,15 @@ import { openInBookItem } from './all-books.js';
 const copyMineItem = (song) => ({
   label: t('context-menus.inNameKopieren', { name: myBook().name }), icon: 'paste', action: () => copySongsTo([song], myBook()),
 });
+/** „In anderes Liederbuch“: Untermenü mit allen Büchern, in die man schreiben darf (kopieren). */
+function otherBookItem(song) {
+  const targets = listBooks().filter((b) => b.id !== (song.bookId || book.id) && !b.abo && !b.readOnly);
+  return {
+    label: t('context-menus.otherBook'), icon: 'paste', disabled: !targets.length,
+    items: targets.map((b) => ({ label: b.name, action: () => copySongsTo([song], b) })),
+  };
+}
+
 /** Lieder für das Setlisten-Menü: frisch aus der Datenbank, falls inzwischen geändert. */
 const songsById = (id) => async () => [await repo.get(id)].filter(Boolean);
 
@@ -50,6 +59,7 @@ attachContextMenu(listEl, '.song-item', async (btn) => {
     '-',
     asExpert(await setlistMenu(songsById(id))),
     { label: t('setlist-ui.duplizieren'), icon: 'paste', action: () => duplicateSong(id) },
+    otherBookItem(song),
     { label: t('common.teilen'), icon: 'share', action: async () => { await openSong(id); shareSong(); } },
     { label: t('print.druckenPdf'), icon: 'print', action: () => printSong(song) },
     '-',

@@ -7,6 +7,7 @@ import { toWindowsText } from '../formats/file-format.js';
 import { loadSettings } from '../settings/settings.js';
 import { state } from './app-state.js';
 import { $, closeOnBackdrop, download, toast } from './dom.js';
+import { createZip } from '../formats/zip.js';
 import { editor, flushSave } from './song.js';
 import { printSong } from './song-actions.js';
 
@@ -24,6 +25,86 @@ function currentExport() {
   };
 }
 const asFile = ({ name, chordpro }) => new File([chordpro], `${name}.cho`, { type: 'text/plain' });
+
+/** Dateiname aus dem Liedtitel (ohne Zeichen, die Dateisysteme nicht mögen). */
+const fileName = (title) => (title || t('books-ui.lied')).replace(/[\/:*?"<>|]+/g, '').trim() || t('books-ui.lied');
+
+/** Ein gespeichertes Lied in seiner gespeicherten Transposition (für das Teilen mehrerer Lieder). */
+function songExport(s) {
+  const tv = s.transpose || 0;
+  const acc = s.accidentals || 'auto';
+  return {
+    name: fileName(s.title),
+    chordpro: transposeChordPro(s.chordpro, tv, acc),
+    text: chordproToText(s.chordpro, tv, acc, { harpLayout: loadSettings().harpLayout }),
+  };
+}
+
+/** Gleiche Dateinamen durchnummerieren („Lied.cho“, „Lied (2).cho“). */
+function uniqueNames(exports) {
+  const seen = new Map();
+  return exports.map((e) => {
+    const n = (seen.get(e.name) || 0) + 1;
+    seen.set(e.name, n);
+    return n > 1 ? { ...e, name: `${e.name} (${n})` } : e;
+  });
+}
+
+/**
+ * Menüpunkte „Teilen“ für mehrere Lieder (Auswahl in der Liste): Teilen-Menü des Geräts (Dateien),
+ * ChordPro-Dateien als ZIP, alle als Text kopieren – jeweils in der gespeicherten Transposition.
+ * @param {() => Promise<object[]>} getSongs  liefert die Lieder erst beim Antippen
+ * @param {() => void} [done]  danach (z. B. Auswahl beenden)
+ */
+export function shareSongsItems(getSongs, done = () => {}) {
+  const exportsOf = async () => uniqueNames((await getSongs()).map(songExport));
+  const canFiles = (() => {
+    try {
+      return Boolean(navigator.canShare?.({ files: [new File(['x'], 'x.cho', { type: 'text/plain' })] }));
+    } catch {
+      return false;
+    }
+  })();
+  return [
+    canFiles && {
+      label: t('select.share.native'),
+      action: async () => {
+        const files = (await exportsOf()).map(asFile);
+        try {
+          await navigator.share({ files, title: t('list.count.songs', { count: files.length }) });
+          done();
+        } catch (err) {
+          if (err.name !== 'AbortError') toast(t('share.teilenNichtMoeglichMessage', { message: err.message }));
+        }
+      },
+    },
+    {
+      label: t('select.share.zip'),
+      action: async () => {
+        const list = await exportsOf();
+        if (list.length === 1) download(`${list[0].name}.cho`, toWindowsText(list[0].chordpro));
+        else {
+          const zip = createZip(list.map((e) => ({ name: `${e.name}.cho`, data: toWindowsText(e.chordpro) })));
+          download(`${t('list.count.songs', { count: list.length })}.zip`, new Blob([zip], { type: 'application/zip' }));
+        }
+        done();
+      },
+    },
+    {
+      label: t('select.share.text'),
+      action: async () => {
+        const list = await exportsOf();
+        try {
+          await navigator.clipboard.writeText(list.map((e) => e.text.trim()).join('\n\n\n'));
+          toast(t('select.share.copied', { songs: t('list.count.songs', { count: list.length }) }));
+          done();
+        } catch {
+          toast(t('share.kopierenNichtErlaubtBitte'));
+        }
+      },
+    },
+  ];
+}
 
 /** Dialog „Lied teilen“ für das geöffnete Lied. */
 export async function shareSong() {

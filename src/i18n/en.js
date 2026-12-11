@@ -192,6 +192,12 @@ export default {
   'select.delete.confirm': 'Delete {songs}? They go to the trash.',
   'select.deleted': '{songs} deleted',
   'select.copyTo': 'Copy to another songbook',
+  'select.share': 'Share',
+  'select.share.native': 'Share … (WhatsApp, mail …)',
+  'select.share.zip': 'Download ChordPro files (ZIP)',
+  'select.share.text': 'Copy as text (chords above the lyrics)',
+  'select.share.copied': '{songs} copied as text – paste with a fixed-width font',
+  'context-menus.otherBook': 'To another songbook',
 
   'abo.bar.title': 'Subscription – read only',
   'abo.bar.home': 'My songbook',

@@ -5,12 +5,13 @@
 import { showMenu } from '../context-menu.js';
 import { listBooks } from '../books.js';
 import { t } from '../i18n/index.js';
-import { book, readOnly, repo, state } from './app-state.js';
+import { book, readOnly, repo, services, state } from './app-state.js';
 import { $, toast } from './dom.js';
 import { listEl, listedSongs } from './list.js';
 import { endSelection, selectAllVisible, selection, startSelection } from './list-select.js';
 import { flushSave, openSong } from './song.js';
 import { copySongsTo, setlistMenu } from './song-actions.js';
+import { shareSongsItems } from './share.js';
 
 const bar = $('#select-bar');
 
@@ -82,6 +83,15 @@ $('#sel-actions').onclick = async () => {
       })),
     },
     !readOnly && await setlistMenu(chosen, endSelection),
+    {
+      label: t('print.druckenPdf'), icon: 'print',
+      action: async () => {
+        const songs = await chosen();
+        endSelection();
+        await services.printer.printSongs(songs, { useSavedTranspose: true, ...(songs.length === 1 ? { cover: false, toc: false } : {}) });
+      },
+    },
+    { label: t('select.share'), icon: 'share', items: shareSongsItems(chosen, endSelection) },
     '-',
     !readOnly && { label: t('common.delete'), icon: 'trash', danger: true, hint: t('key.del'), action: deleteSelected },
   ], { x: r.left, y: r.top - 8, title: t('select.count', { count: selection.ids.size }) }).focusFirst();

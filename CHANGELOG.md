@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.5 – 11.12.2026 · Mehr im Lied-Menü und bei der Auswahl
+
+- **Rechtsklick bzw. langes Drücken auf ein Lied:** neu **„In anderes Liederbuch“** – das Lied mit einem
+  Tipp in ein anderes eigenes oder gemeinsames Liederbuch kopieren.
+- **Mehrere Lieder ausgewählt → Aktionen:** neu **„Drucken / PDF“** (alle ausgewählten in die Druckvorschau)
+  und **„Teilen“**: über das Teilen-Menü des Geräts (WhatsApp, Mail …), als ChordPro-Dateien (ZIP) oder alle
+  zusammen als Text kopieren – jeweils in der gespeicherten Tonart.
+
 ## 2.15.4 – 11.12.2026 · Datenschutzerklärung auf Englisch
 
 - **Englische Datenschutzerklärung** (`privacy.html`): vollständige Übersetzung der deutschen Fassung, mit

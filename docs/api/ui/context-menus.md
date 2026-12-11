@@ -11,4 +11,5 @@ Kontextmenüs (Rechtsklick / langes Drücken) für Lieder in der Liste und für 
 
 Nicht exportiert – nur innerhalb des Moduls benutzt.
 
+- `otherBookItem(song)` – „In anderes Liederbuch“: Untermenü mit allen Büchern, in die man schreiben darf (kopieren).
 - `diagramMenu(fig)` – Menü an einem Griffbild: „Kann ich“ blendet es aus (eigene Griffe, „Was kann ich spielen?“).
