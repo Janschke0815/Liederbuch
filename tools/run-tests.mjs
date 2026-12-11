@@ -44,16 +44,23 @@ function findBrowser() {
   return found;
 }
 
+const BROWSER_LANG = process.env.BROWSER_LANG || 'de-DE';
+
 /** Browser kopflos starten; liefert die WebSocket-Adresse der DevTools. */
 function launch(exe, profile) {
   const args = [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-extensions',
-    '--lang=de-DE', // Tests erwarten deutsche Texte (src/i18n folgt sonst der Sprache des Browsers)
+    // Tests erwarten deutsche Texte (src/i18n folgt sonst der Sprache des Browsers). --lang wirkt nur unter
+    // Windows/macOS; unter Linux (GitHub Action) zählt die Umgebung (LANGUAGE) – daher beides, dazu accept-lang.
+    // BROWSER_LANG=en-US npm test: Gegenprobe mit englischem Browser (tests/index.html stellt trotzdem Deutsch ein)
+    `--lang=${BROWSER_LANG}`, `--accept-lang=${BROWSER_LANG}`,
     ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
     'about:blank',
   ];
-  const proc = spawn(exe, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+  const posix = BROWSER_LANG.replace('-', '_');
+  const env = { ...process.env, LANGUAGE: `${posix}:${BROWSER_LANG.split('-')[0]}`, LANG: `${posix}.UTF-8` };
+  const proc = spawn(exe, args, { stdio: ['ignore', 'ignore', 'pipe'], env });
   const ws = new Promise((resolve, reject) => {
     let buf = '';
     const timer = setTimeout(() => reject(new Error(`Browser startet nicht:\n${buf}`)), 30_000);

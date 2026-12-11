@@ -17,6 +17,9 @@
   <h1>Tests</h1>
   <div id="results">läuft …</div>
   <div id="sandbox"></div>
+  <!-- Tests erwarten deutsche Texte – auch wenn der Browser englisch eingestellt ist (z. B. GitHub Action
+       unter Linux). Muss vor den Modulen laufen: src/i18n liest die Sprache beim Laden. -->
+  <script>localStorage.setItem('lang', 'de');</script>
   <script type="module">
     import { run } from './runner.js';
     import './chordpro.test.js';
