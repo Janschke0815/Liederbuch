@@ -8,6 +8,16 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.6 – 11.12.2026 · Eigene Griffe mit {define:}
+
+- **{define:}** im Liedtext legt einen **eigenen Griff fürs Griffbild** fest – etwa
+  `{define: G base-fret 1 frets 3 x 0 0 3 3}` für das G mit gedämpfter A-Saite. Er ersetzt den Griff,
+  den die App sonst selbst berechnet. Auch die ältere Schreibweise `{define: G 1 3 x 0 0 3 3}` und
+  `{chord: …}` gehen; Fingerangaben werden überlesen.
+- Sechs Werte gelten für die Gitarre, vier für die Ukulele. Wird transponiert, heißt der Akkord anders –
+  dann zeigt das Griffbild wieder den berechneten Griff.
+- Steht auch in der Übersicht „?“ über dem Editor.
+
 ## 2.15.5 – 11.12.2026 · Mehr im Lied-Menü und bei der Auswahl
 
 - **Rechtsklick bzw. langes Drücken auf ein Lied:** neu **„In anderes Liederbuch“** – das Lied mit einem

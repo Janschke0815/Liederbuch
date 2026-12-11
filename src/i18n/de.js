@@ -593,6 +593,7 @@ export default {
   'syntax.interpretMehrfachMoeglichEbenso': 'Interpret (mehrfach möglich); ebenso <code>composer</code>, <code>lyricist</code>, <code>arranger</code>',
   'syntax.tonartWirdBeimTransponieren': 'Tonart – wird beim Transponieren mitgeändert',
   'syntax.capoBund': 'Capo-Bund',
+  'syntax.define': 'Eigener Griff fürs Griffbild (Bünde von der tiefen E-Saite an, x = nicht anschlagen; 4 Werte = Ukulele)',
   'syntax.harpFuerDieDie': 'Harp, für die die Mundharmonika-Tabs geschrieben sind (Harp-Hilfe)',
   'syntax.taktFuerDasMetronom': 'Takt (für das Metronom)',
   'syntax.tempoInSchlaegenPro': 'Tempo in Schlägen pro Minute',

@@ -444,7 +444,7 @@ export function renderSong(song, opts = {}) {
   const dg = opts.diagrams || {};
   const diagrams = [...new Set(names)]
     .filter((n) => !dg.hide?.has(chordKey(n)))
-    .map((n) => chordDiagram(n, dg))
+    .map((n) => chordDiagram(n, { ...dg, defined: song.defines?.[n] })) // {define:} im Lied geht vor
     .filter(Boolean);
   if (diagrams.length) {
     const box = el('div', 'chord-diagrams');

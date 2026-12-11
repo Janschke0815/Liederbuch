@@ -583,6 +583,7 @@ export default {
   'syntax.interpretMehrfachMoeglichEbenso': 'Artist (can repeat); likewise <code>composer</code>, <code>lyricist</code>, <code>arranger</code>',
   'syntax.tonartWirdBeimTransponieren': 'Key – changes when transposing',
   'syntax.capoBund': 'Capo fret',
+  'syntax.define': 'Your own fingering for the chord diagram (frets from the low E string, x = not played; 4 values = ukulele)',
   'syntax.harpFuerDieDie': 'Harp the harmonica tabs are written for (harp help)',
   'syntax.taktFuerDasMetronom': 'Time signature (for the metronome)',
   'syntax.tempoInSchlaegenPro': 'Tempo in beats per minute',

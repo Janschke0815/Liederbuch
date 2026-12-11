@@ -26,14 +26,15 @@ function findBarre(frets) {
 /**
  * Griffbild (SVG) für einen Akkord, oder null, wenn kein Griff bekannt ist.
  * @param {string} name
- * @param {{instrument?: 'guitar'|'ukulele', leftHanded?: boolean}} [opts]
+ * @param {{instrument?: 'guitar'|'ukulele', leftHanded?: boolean, defined?: number[]}} [opts]
+ *   defined: eigener Griff aus dem Lied ({define:}) – gilt, wenn er zum Instrument passt (6 bzw. 4 Saiten)
  * @returns {HTMLElement | null}
  */
-export function chordDiagram(name, { instrument = 'guitar', leftHanded = false } = {}) {
-  const shape = instrumentShape(name, instrument);
+export function chordDiagram(name, { instrument = 'guitar', leftHanded = false, defined = null } = {}) {
+  const strings = instrument === 'ukulele' ? 4 : 6;
+  const shape = defined?.length === strings ? { frets: defined } : instrumentShape(name, instrument);
   if (!shape) return null;
   const frets = leftHanded ? [...shape.frets].reverse() : shape.frets;
-  const strings = frets.length;
   const fretted = frets.filter((f) => f > 0);
   const max = fretted.length ? Math.max(...fretted) : 0;
   const min = fretted.length ? Math.min(...fretted) : 1;

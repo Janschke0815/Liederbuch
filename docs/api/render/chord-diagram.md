@@ -9,14 +9,14 @@ Griffbild als SVG: 6 Saiten (Ukulele 4), 4–5 Bünde, ○ leer, × nicht anschl
 
 ## Exportiert
 
-### `chordDiagram(name, { instrument = 'guitar', leftHanded = false } = {})`
+### `chordDiagram(name, { instrument = 'guitar', leftHanded = false, defined = null } = {})`
 
 Griffbild (SVG) für einen Akkord, oder null, wenn kein Griff bekannt ist.
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
 | `name` | `string` |  |
-| `[opts]` | `{instrument?: 'guitar'\|'ukulele', leftHanded?: boolean}` |  |
+| `[opts]` | `{instrument?: 'guitar'\|'ukulele', leftHanded?: boolean, defined?: number[]}` | defined: eigener Griff aus dem Lied ({define:}) – gilt, wenn er zum Instrument passt (6 bzw. 4 Saiten) |
 
 **Rückgabe:** `HTMLElement | null`
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { chordShape, chordType, isEasyChord } from '../src/core/chord-shapes.js';
+import { chordShape, chordType, isEasyChord, parseDefine } from '../src/core/chord-shapes.js';
 import { capoOptions } from '../src/core/capo.js';
 import { parseChord, noteIndex } from '../src/core/chords.js';
 import { chordDiagram } from '../src/render/chord-diagram.js';
@@ -82,5 +82,32 @@ describe('Capo-Hilfe', () => {
     expect(capoOptions(['G', 'C', 'D'])[0].capo).toBe(0);
     expect(isEasyChord('F')).toBe(false);
     expect(isEasyChord('Am7')).toBe(true);
+  });
+});
+
+describe('Eigene Griffe aus dem Lied ({define:})', () => {
+  it('ChordPro-Form mit base-fret und frets, Fingerangaben werden überlesen', () => {
+    expect(parseDefine('Am base-fret 1 frets x 0 2 2 1 0')).toEqual({ name: 'Am', frets: [-1, 0, 2, 2, 1, 0] });
+    expect(parseDefine('Bb base-fret 6 frets 1 1 3 3 3 1 fingers 1 1 3 4 2 1').frets).toEqual([6, 6, 8, 8, 8, 6]);
+  });
+
+  it('ältere Form, ohne base-fret, Ukulele, Unbrauchbares', () => {
+    expect(parseDefine('Am 1 x 0 2 2 1 0').frets).toEqual([-1, 0, 2, 2, 1, 0]);
+    expect(parseDefine('D frets X X 0 2 3 2').frets).toEqual([-1, -1, 0, 2, 3, 2]);
+    expect(parseDefine('C frets 0 0 0 3').frets).toEqual([0, 0, 0, 3]);
+    expect(parseDefine('Am')).toBe(null);
+    expect(parseDefine('Am frets 1 2 3')).toBe(null);
+  });
+
+  it('das Griffbild nimmt den eigenen Griff, solange der Akkord so heißt', () => {
+    const src = '{define: G base-fret 1 frets 3 x 0 0 3 3}\n[G]La la';
+    const song = parseChordPro(src);
+    expect(song.defines.G).toEqual([3, -1, 0, 0, 3, 3]);
+    const dots = (root) => root.querySelector('.chord-diagram[data-chord="G"] svg').querySelectorAll('text').length;
+    // eigener Griff: eine Saite × (statt keiner beim berechneten G)
+    expect(dots(renderSong(song))).toBe(1);
+    expect(dots(renderSong(parseChordPro('[G]La la')))).toBe(0);
+    // transponiert heißt der Akkord anders – dann der berechnete Griff
+    expect(renderSong(song, { transpose: 2 }).querySelector('.chord-diagram').dataset.chord).toBe('A');
   });
 });

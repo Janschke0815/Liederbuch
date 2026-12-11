@@ -184,3 +184,49 @@ function ukeSearch(tones, maxFret, maxSpan) {
 export function instrumentShape(name, instrument = 'guitar') {
   return instrument === 'ukulele' ? ukuleleShape(name) : chordShape(name);
 }
+
+/**
+ * Eigener Griff aus dem Lied: {define: Am base-fret 1 frets x 0 2 2 1 0} (ChordPro), auch die ältere Form
+ * {define: Am 1 x 0 2 2 1 0} oder ohne base-fret. Bünde zählen ab base-fret (1 = erster Bund); x/X/N/-1 =
+ * nicht anschlagen, 0 = leer. Fingerangaben (fingers …) werden überlesen. 6 Werte = Gitarre, 4 = Ukulele.
+ * @param {string} value  Inhalt hinter „define:“
+ * @returns {{name: string, frets: number[]} | null}  frets absolut wie bei chordShape
+ */
+export function parseDefine(value) {
+  const words = String(value || '').trim().split(/\s+/).filter(Boolean);
+  const name = words.shift();
+  if (!name) return null;
+  let base = 1;
+  const raw = [];
+  let mode = 'frets'; // ältere Form: erst base-fret als Zahl, dann die Bünde
+  let legacyBase = true;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i].toLowerCase();
+    if (w === 'base-fret') {
+      base = Number(words[++i]) || 1;
+      legacyBase = false;
+      continue;
+    }
+    if (w === 'frets') {
+      mode = 'frets';
+      legacyBase = false;
+      continue;
+    }
+    if (w === 'fingers' || w === 'keys' || w === 'copy' || w === 'display') {
+      mode = 'skip';
+      continue;
+    }
+    if (mode === 'skip') continue;
+    raw.push(w);
+  }
+  // ältere Form „Am 1 x 0 2 2 1 0“: eine Zahl mehr als Saiten -> die erste ist base-fret
+  if (legacyBase && (raw.length === 7 || raw.length === 5) && /^\d+$/.test(raw[0])) base = Number(raw.shift()) || 1;
+  if (raw.length !== 6 && raw.length !== 4) return null;
+  const frets = [];
+  for (const r of raw) {
+    if (/^(x|n|-1)$/.test(r)) frets.push(MUTED);
+    else if (/^\d+$/.test(r)) frets.push(Number(r) === 0 ? 0 : Number(r) + base - 1);
+    else return null;
+  }
+  return { name, frets };
+}

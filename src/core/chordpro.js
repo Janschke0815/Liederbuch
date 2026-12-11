@@ -17,6 +17,7 @@
 //   { type: 'repeat-start', label } | { type: 'repeat-end' }  – {start_of_repeat: 2×} … {end_of_repeat}
 //   { type: 'empty' } | { type: 'new-page' } | { type: 'column-break' }
 
+import { parseDefine } from './chord-shapes.js';
 import { isHarpTab } from './harp.js';
 import { isChord } from './chords.js';
 
@@ -206,6 +207,10 @@ export function parseChordPro(src) {
       (song.meta[name] ||= []).push(value);
     } else if (SINGLE_META.has(name)) {
       song.meta[name] = value;
+    } else if (name === 'define' || name === 'chord') {
+      // eigener Griff für die Griffbilder (core/chord-shapes.js); {chord:} wie {define:}
+      const def = parseDefine(value);
+      if (def) (song.defines ||= {})[def.name] = def.frets;
     } else if (name === 'meta') {
       const [k, ...rest] = value.split(/\s+/);
       if (k) song.meta[k.toLowerCase()] = rest.join(' ');

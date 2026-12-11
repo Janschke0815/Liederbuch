@@ -190,6 +190,7 @@ Die vollständige Übersicht öffnet der Knopf **?** über dem Editor. Die Knöp
     {chorus}                     Refrain hier wiederholen (Vorschau/Spielmodus: ganz, Druck: Verweis)
     Zeile (2×)   {start_of_chorus: Refrain 2×}   {start_of_repeat: 3×} … {end_of_repeat}
     {comment: leise}   {new_page}   {column_break}   # Notiz (nur im Editor)
+    {define: G base-fret 1 frets 3 x 0 0 3 3}   eigener Griff fürs Griffbild (auch {define: G 1 3 x 0 0 3 3})
     {start_of_abc: label="Melodie"} … {end_of_abc}   Noten in ABC-Notation (kurz {soa} / {eoa})
 
 Der Knopf **Tab** rahmt markierten Text als Gitarren-Tab ein; ohne Markierung fügt er ein leeres
