@@ -8,6 +8,18 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.7 – 11.12.2026 · Spanisch, Französisch, Italienisch
+
+- **Drei neue Sprachen:** Español, Français und Italiano – die ganze App mit allen Dialogen, Meldungen und
+  Hilfetexten. Auswahl unter Einstellungen → App → Sprache; steht der Browser auf eine dieser Sprachen,
+  erscheint sie automatisch.
+- Was die App neu ins Lied schreibt (z. B. „Estrofa 1“, „Couplet 1“, „Strofa 1“), das Beispiellied und die
+  Notennamen im Noten-Modus (negra, noire, semiminima) passen sich ebenfalls an.
+- **Die App wird dadurch nicht größer:** Nur Deutsch steckt fest im Programm; jede andere Sprache wird beim
+  Start nachgeladen und für den Offline-Betrieb gespeichert. Das Startpaket ist sogar etwas kleiner als vorher.
+- Mengen richten sich nach den Regeln der jeweiligen Sprache (im Französischen „0 chanson“).
+- Die Datenschutzerklärung gibt es weiterhin auf Deutsch und Englisch.
+
 ## 2.15.6 – 11.12.2026 · Eigene Griffe mit {define:}
 
 - **{define:}** im Liedtext legt einen **eigenen Griff fürs Griffbild** fest – etwa

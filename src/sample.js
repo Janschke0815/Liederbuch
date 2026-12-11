@@ -2,7 +2,7 @@
 // Sprache der App (src/i18n). Ob ein Lied noch das unveränderte Beispiel ist, prüft isSampleSong in allen
 // Sprachen (die Sprache kann seit dem Anlegen gewechselt haben).
 
-import { LANGUAGES, createT, t } from './i18n/index.js';
+import { SHARED, createT, t } from './i18n/index.js';
 
 /**
  * Beispiellied mit den Abschnittsnamen aus tr.
@@ -40,7 +40,7 @@ D|---0-4---4-------2-|
 /** Beispiellied in der Sprache der App. */
 export const SAMPLE_SONG = sampleSong(t);
 
-const ALL_SAMPLES = new Set(Object.values(LANGUAGES).map((dict) => sampleSong(createT(dict))));
+const ALL_SAMPLES = new Set(Object.values(SHARED).map((dict) => sampleSong(createT(dict))));
 
 /**
  * Ist der Text das unveränderte Beispiellied (in irgendeiner Sprache)?

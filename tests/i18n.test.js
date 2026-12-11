@@ -1,7 +1,6 @@
 import { describe, it, expect } from './runner.js';
-import { LANGUAGES, createT, format, pickLanguage, translatePage, PAGE_ATTRS } from '../src/i18n/index.js';
+import { LANGUAGE_NAMES, SHARED, createT, format, loadLanguage, pickLanguage, translatePage, PAGE_ATTRS } from '../src/i18n/index.js';
 import de from '../src/i18n/de.js';
-import en from '../src/i18n/en.js';
 import { isSampleSong, sampleSong } from '../src/sample.js';
 import { describeNote } from '../src/core/abc-edit.js';
 import { isDefaultPersonalName } from '../src/books.js';
@@ -27,9 +26,11 @@ describe('Mehrsprachigkeit', () => {
   it('wählt die Sprache: Einstellung, sonst Browser, sonst Englisch', () => {
     expect(pickLanguage('en', ['de-DE'])).toBe('en');
     expect(pickLanguage('', ['de-AT', 'en'])).toBe('de');
-    expect(pickLanguage('', ['fr-FR', 'en-GB'])).toBe('en');
-    expect(pickLanguage('', ['fr-FR', 'de'])).toBe('de');
-    expect(pickLanguage('', ['fr-FR'])).toBe('en');
+    expect(pickLanguage('', ['nl-NL', 'en-GB'])).toBe('en');
+    expect(pickLanguage('', ['fr-FR', 'en-GB'])).toBe('fr');
+    expect(pickLanguage('', ['es-MX'])).toBe('es');
+    expect(pickLanguage('', ['nl-NL', 'de'])).toBe('de');
+    expect(pickLanguage('', ['nl-NL'])).toBe('en');
     expect(pickLanguage('xx', [])).toBe('de');
   });
 
@@ -59,9 +60,10 @@ describe('Mehrsprachigkeit', () => {
     expect(box.querySelector('p b').textContent).toBe('fett');
   });
 
-  for (const [code, dict] of Object.entries(LANGUAGES)) {
+  for (const code of Object.keys(LANGUAGE_NAMES)) {
     if (code === 'de') continue;
-    it(`${code}: alle Schlüssel übersetzt, keine überzähligen, gleiche Platzhalter und Tags`, () => {
+    it(`${code}: alle Schlüssel übersetzt, keine überzähligen, gleiche Platzhalter und Tags`, async () => {
+      const dict = await loadLanguage(code);
       const missing = Object.keys(de).filter((k) => !(k in dict));
       const extra = Object.keys(dict).filter((k) => !(k in de));
       const wrong = Object.keys(de).filter((k) => k in dict
@@ -109,7 +111,7 @@ describe('Mehrsprachigkeit', () => {
     const old = await (await fetch(new URL('./fixtures/sample-de.txt', import.meta.url), { cache: 'no-store' })).text();
     expect(sampleSong(createT(de))).toBe(old);
     expect(isSampleSong(old)).toBe(true);
-    const english = sampleSong(createT(en));
+    const english = sampleSong(createT(await loadLanguage('en')));
     expect(english.includes('{start_of_verse: Verse 1}')).toBe(true);
     expect(isSampleSong(english)).toBe(true);
     expect(isSampleSong(old.replace('Amazing', 'Amazin'))).toBe(false);
@@ -121,7 +123,8 @@ describe('Mehrsprachigkeit', () => {
   });
 
   it('Datenschutzerklärung gibt es in jeder Sprache, mit Abschnitt #live', async () => {
-    for (const [code, dict] of Object.entries(LANGUAGES)) {
+    for (const code of Object.keys(LANGUAGE_NAMES)) {
+      const dict = await loadLanguage(code);
       // nicht new URL(`…${x}`, import.meta.url): das schreibt Vite beim Ausliefern um
       const url = new URL(dict['privacy.href'], new URL('../', import.meta.url));
       const res = await fetch(url, { cache: 'no-store' });
@@ -133,5 +136,18 @@ describe('Mehrsprachigkeit', () => {
 
   it('Standardname des persönlichen Liederbuchs gilt in jeder Sprache als Standard', () => {
     expect([isDefaultPersonalName('Mein Liederbuch'), isDefaultPersonalName('My songbook'), isDefaultPersonalName('Band')]).toEqual([true, true, false]);
+  });
+
+  it('shared.js stimmt mit den Sprachdateien überein, jede Sprache hat einen Eintrag', async () => {
+    expect(Object.keys(SHARED)).toEqual(Object.keys(LANGUAGE_NAMES));
+    for (const code of Object.keys(LANGUAGE_NAMES)) {
+      const dict = await loadLanguage(code);
+      for (const [k, v] of Object.entries(SHARED[code])) expect([code, k, dict[k]]).toEqual([code, k, v]);
+    }
+  });
+
+  it('Mehrzahl nach den Regeln der Sprache', () => {
+    const n = { x: { one: '{count} chanson', other: '{count} chansons' } };
+    expect([createT(n, {}, 'fr')('x', { count: 0 }), createT(n, {}, 'de')('x', { count: 0 })]).toEqual(['0 chanson', '0 chansons']);
   });
 });

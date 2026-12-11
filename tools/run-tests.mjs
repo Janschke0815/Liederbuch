@@ -3,7 +3,7 @@
 // Startet Vite, öffnet tests/index.html in einem kopflosen Chromium-Browser (Chrome, Chromium oder
 // Edge – kein zusätzliches Paket nötig, gesteuert über das DevTools-Protokoll mit Node's WebSocket)
 // und liest das Ergebnis aus window.__testResults. Danach eine Layout-Prüfung: Auf Handy-Breiten
-// (320 und 375 px, deutsch und englisch) darf die Kopfleiste nicht über den Rand ragen (wie in 2.2.1 passiert).
+// (320 und 375 px, in jeder Sprache) darf die Kopfleiste nicht über den Rand ragen (wie in 2.2.1 passiert).
 //
 // Browser selbst wählen: CHROME_PATH=/pfad/zu/chrome npm test
 // Exit-Code 1, wenn etwas fehlschlägt.
@@ -139,10 +139,10 @@ async function unitTests(page, base) {
   return r.failed === 0;
 }
 
-/** Kopfleiste auf Handy-Breiten, deutsch und englisch: nichts darf über den Rand ragen. */
+/** Kopfleiste auf Handy-Breiten, in jeder Sprache: nichts darf über den Rand ragen. */
 async function layoutCheck(page, base) {
   let ok = true;
-  const cases = ['de', 'en'].flatMap((lang) => [[320, '', lang], [375, '', lang], [320, 'Lagerfeuerlieder vom Sommerfest', lang]]);
+  const cases = ['de', 'en', 'es', 'fr', 'it'].flatMap((lang) => [[320, '', lang], [375, '', lang], [320, 'Lagerfeuerlieder vom Sommerfest', lang]]);
   for (const [width, name, lang] of cases) {
     await page.s('Emulation.setDeviceMetricsOverride', { width, height: 740, deviceScaleFactor: 2, mobile: true });
     await page.s('Page.navigate', { url: base });

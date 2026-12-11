@@ -1134,4 +1134,5 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
     Mengen mit Einzahl/Mehrzahl, Datum nach Sprache.
     Stufe 4 (2.15.3): Liedinhalte (Bausteine, Liedkopf, Druck, Beispiellied, Notennamen) und Fehlermeldungen
     aus Cloud, Speicher und Dateiformaten. 2.15.4: englische Datenschutzerklärung (`public/privacy.html`).
-    Offen: englische Texte gegenlesen lassen; weitere Sprachen
+    2.15.7: Spanisch, Französisch, Italienisch; Sprachen außer Deutsch werden nachgeladen (App wird nicht größer).
+    Offen: Übersetzungen gegenlesen lassen

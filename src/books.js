@@ -12,7 +12,7 @@
 //   alle zusammen:           ALL – keine eigene Datenbank: zeigt die Lieder aller Bücher gemeinsam, nur zum
 //                            Ansehen und Suchen (ab 2.14, storage/all-books.js). Steht nicht in listBooks().
 
-import { LANGUAGES, t } from './i18n/index.js';
+import { SHARED, t } from './i18n/index.js';
 
 export const PERSONAL = Object.freeze({
   id: 'personal',
@@ -56,7 +56,7 @@ function personal(storage) {
  * „My songbook“)? Dann gilt er als nicht gewählt (Dateiname „Liederbuch.json“, kein Namens-Datensatz).
  * @param {string} name
  */
-export const isDefaultPersonalName = (name) => Object.values(LANGUAGES).some((d) => d['books.personalName'] === String(name || '').trim());
+export const isDefaultPersonalName = (name) => Object.values(SHARED).some((d) => d['books.personalName'] === String(name || '').trim());
 
 /** Name des persönlichen Liederbuchs (Standard „Mein Liederbuch“, umbenennbar). */
 export const personalBookName = (storage = localStorage) => personal(storage).name;
