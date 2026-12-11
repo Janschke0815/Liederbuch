@@ -18,7 +18,7 @@ Jedes Liederbuch kann ein eigenes Google-Konto haben: tokenKey/accountKey trenne
 
 Kein Bildschirm, keine Drive-Zugriffe; die Speicherschicht (google-drive.js) holt sich hier nur das Token.
 
-**Benutzt:** [`sync/sync-engine.js`](sync-engine.md)  
+**Benutzt:** [`i18n/index.js`](../i18n/index.md), [`sync/sync-engine.js`](sync-engine.md)  
 **Benutzt von:** [`sync-ui.js`](../sync-ui.md), [`sync/google-drive.js`](google-drive.md)
 
 ## Exportiert

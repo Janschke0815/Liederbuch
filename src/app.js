@@ -22,7 +22,7 @@
 import { lang, t } from './i18n/index.js';
 import { bookKey, listBooks, PERSONAL } from './books.js';
 import { prefs } from './prefs.js';
-import { SAMPLE_SONG } from './sample.js';
+import { isSampleSong, SAMPLE_SONG } from './sample.js';
 import { slimSetlist } from './storage/setlists.js';
 import { splitAllBooksId } from './storage/all-books.js';
 import { APP_DATE, APP_VERSION } from './version.js';
@@ -125,7 +125,7 @@ services.sync = setupSync({
   // Neues Gerät: das unveränderte Beispiellied nicht in das gemeinsame Liederbuch tragen
   beforeConnect: async () => {
     const all = await repo.list();
-    if (all.length && all.every((s) => s.chordpro === SAMPLE_SONG && s.createdAt === s.updatedAt)) {
+    if (all.length && all.every((s) => isSampleSong(s.chordpro) && s.createdAt === s.updatedAt)) {
       for (const s of all) await repo.remove(s.id);
     }
   },
@@ -144,7 +144,7 @@ $('#welcome').addEventListener('click', (e) => welcomeActions[e.target.closest('
 async function chooseModes(songs) {
   if (modesChosen()) return;
   const m = initialModes({
-    songs: songs.map((s) => s.chordpro),
+    songs: songs.map((s) => s.chordpro).filter((text) => !isSampleSong(text)),
     sample: SAMPLE_SONG,
     setlists: (await sets.list()).length,
     books: listBooks().length,
@@ -179,7 +179,7 @@ async function start() {
 
 /** Ohne Cloud-Abgleich ab und zu an eine Sicherung erinnern (core/backup-reminder.js). */
 async function remindBackup() {
-  const songs = (await repo.list()).filter((s) => s.chordpro !== SAMPLE_SONG);
+  const songs = (await repo.list()).filter((s) => !isSampleSong(s.chordpro));
   const due = backupDue({
     songs,
     synced: Boolean(localStorage.getItem(bookKey(book, 'sync.provider'))),

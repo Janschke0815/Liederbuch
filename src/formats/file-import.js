@@ -3,6 +3,7 @@
 //   - ChordPro (.cho, .chordpro, .pro, .crd …), auch mehrere Lieder mit {new_song}
 //   - Akkorde-über-Text (.txt aus Ultimate Guitar o. ä.) -> wird umgewandelt
 
+import { t } from '../i18n/index.js';
 import { isChord } from '../core/chords.js';
 import { ugToChordPro } from './ug-import.js';
 
@@ -45,7 +46,7 @@ export function parseImportFile(fileName, text) {
     try {
       data = JSON.parse(text);
     } catch {
-      throw new Error(`${fileName}: keine gültige JSON-Datei`);
+      throw new Error(t('formats.file-import.filenameKeineGueltigeJson', { fileName }));
     }
     return { kind: 'backup', data };
   }

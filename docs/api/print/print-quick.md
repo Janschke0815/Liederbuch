@@ -4,7 +4,7 @@
 
 Druck-Optionen als Schnellwahl: Jede Option im Dialog „Optionen …“ lässt sich mit 📌 in die Leiste über der Druckvorschau heften. Hier steht, welche Optionen es gibt, wie sie in der Leiste aussehen und welche angeheftet sind. Reine Funktionen (Speicher wird übergeben).
 
-**Benutzt:** [`print/print-fonts.js`](print-fonts.md)  
+**Benutzt:** [`i18n/index.js`](../i18n/index.md), [`print/print-fonts.js`](print-fonts.md)  
 **Benutzt von:** [`print-ui.js`](../print-ui.md)
 
 ## Exportiert

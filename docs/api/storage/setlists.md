@@ -18,7 +18,7 @@ Datensatz:
 }
 ```
 
-**Benutzt:** [`core/text.js`](../core/text.md), [`storage/repository.js`](repository.md)  
+**Benutzt:** [`core/text.js`](../core/text.md), [`i18n/index.js`](../i18n/index.md), [`storage/repository.js`](repository.md)  
 **Benutzt von:** [`app.js`](../app.md), [`setlist-ui.js`](../setlist-ui.md), [`sync/webdav.js`](../sync/webdav.md), [`ui/abo.js`](../ui/abo.md), [`ui/app-state.js`](../ui/app-state.md), [`ui/files.js`](../ui/files.md)
 
 ## Exportiert

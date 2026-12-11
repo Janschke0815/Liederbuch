@@ -5,6 +5,8 @@
 //              entpackt mit DecompressionStream des Browsers.
 // Dateinamen in UTF-8 (Kennzeichen gesetzt, damit Umlaute überall stimmen).
 
+import { t } from '../i18n/index.js';
+
 const enc = new TextEncoder();
 
 let crcTable = null;
@@ -111,7 +113,7 @@ function decodeName(bytes, utf8) {
 }
 
 async function inflate(bytes) {
-  if (typeof DecompressionStream === 'undefined') throw new Error('Dieser Browser kann keine gepackten ZIP-Dateien öffnen');
+  if (typeof DecompressionStream === 'undefined') throw new Error(t('formats.zip.dieserBrowserKannKeine'));
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
@@ -130,12 +132,12 @@ export async function readZip(bytes) {
       break;
     }
   }
-  if (end < 0) throw new Error('Keine gültige ZIP-Datei');
+  if (end < 0) throw new Error(t('formats.zip.keineGueltigeZipDatei'));
   const count = view.getUint16(end + 10, true);
   let p = view.getUint32(end + 16, true);
   const files = [];
   for (let i = 0; i < count; i++) {
-    if (view.getUint32(p, true) !== 0x02014b50) throw new Error('ZIP-Datei ist beschädigt');
+    if (view.getUint32(p, true) !== 0x02014b50) throw new Error(t('formats.zip.zipDateiIstBeschaedigt'));
     const flags = view.getUint16(p + 8, true);
     const method = view.getUint16(p + 10, true);
     const compSize = view.getUint32(p + 20, true); // gepackte Größe
@@ -154,8 +156,8 @@ export async function readZip(bytes) {
     let data;
     if (method === 0) data = raw.slice();
     else if (method === 8) data = await inflate(raw);
-    else throw new Error(`„${name}“: Packverfahren ${method} wird nicht unterstützt`);
-    if (data.length !== size) throw new Error(`„${name}“: ZIP-Datei ist beschädigt`);
+    else throw new Error(t('formats.zip.namePackverfahrenMethodWird', { name, method }));
+    if (data.length !== size) throw new Error(t('formats.zip.nameZipDateiIst', { name }));
     files.push({ name, data });
   }
   return files;

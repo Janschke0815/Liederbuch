@@ -1,5 +1,6 @@
 // Druckfertiges Liederbuch: Deckblatt, Inhaltsverzeichnis, ein Lied pro neuer Seite.
 
+import { t } from '../i18n/index.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { renderSong, safeLink } from '../render/song-view.js';
 
@@ -26,7 +27,7 @@ export const PAPER = {
 };
 
 export const DEFAULT_PRINT_OPTIONS = {
-  title: 'Liederbuch',
+  title: t('list.sortBy.book'),
   subtitle: '',
   cover: true,
   toc: true,
@@ -48,20 +49,20 @@ function el(tag, className, text) {
 
 function buildCover(opts, count) {
   const cover = el('div', 'cover');
-  cover.append(el('h1', 'cover-title', opts.title || 'Liederbuch'));
+  cover.append(el('h1', 'cover-title', opts.title || t('list.sortBy.book')));
   if (opts.subtitle) cover.append(el('p', 'cover-subtitle', opts.subtitle));
-  cover.append(el('p', 'cover-info', `${count} ${count === 1 ? 'Lied' : 'Lieder'}`));
+  cover.append(el('p', 'cover-info', t('list.count.songs', { count })));
   return cover;
 }
 
 function buildToc(songs) {
   const toc = el('div', 'toc');
-  toc.append(el('h2', 'toc-heading keep-with-next', 'Inhalt'));
+  toc.append(el('h2', 'toc-heading keep-with-next', t('print.songbook.inhalt')));
   for (const s of songs) {
     const a = el('a', 'toc-entry');
     a.href = `#song-${s.id}`;
     a.dataset.song = s.id;
-    const title = el('span', 'toc-title', s.title || 'Ohne Titel');
+    const title = el('span', 'toc-title', s.title || t('list.untitled'));
     if (s.number) title.prepend(el('span', 'toc-number', s.number));
     if (s.artist) title.append(el('span', 'toc-artist', ` – ${s.artist}`));
     a.append(title, el('span', 'toc-dots'), el('span', 'toc-page', '000'));

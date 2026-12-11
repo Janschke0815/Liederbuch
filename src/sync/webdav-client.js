@@ -1,6 +1,7 @@
 // WebDAV über HTTP: Anmeldung, Ordnerliste (PROPFIND), Dateien lesen, schreiben, löschen.
 // Weiß nichts von Liedern – das macht webdav.js. Fehler werden in verständliche Meldungen übersetzt.
 
+import { t } from '../i18n/index.js';
 import { AuthError, ConflictError } from './sync-engine.js';
 import { normalizeText } from '../core/text.js';
 import { parsePropfind, PROPFIND_BODY } from '../formats/song-files.js';
@@ -39,12 +40,12 @@ export class WebdavClient {
     } catch {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('Offline');
       throw new Error(
-        `Server ${this.host} nicht erreichbar – Adresse prüfen. Erreichbar, aber blockiert? ` +
-          'Dann erlaubt der Server keine Zugriffe von dieser Seite (CORS, siehe README).',
+        t('sync.webdav-client.serverHostNichtErreichbar', { host: this.host }) +
+          t('sync.webdav-client.dannErlaubtDerServer'),
       );
     }
-    if (res.status === 401) throw new AuthError('Benutzername oder Passwort falsch');
-    if (res.status === 403) throw new AuthError('Keine Berechtigung für diesen Ordner');
+    if (res.status === 401) throw new AuthError(t('sync.webdav-client.benutzernameOderPasswortFalsch'));
+    if (res.status === 403) throw new AuthError(t('sync.webdav-client.keineBerechtigungFuerDiesen'));
     return res;
   }
 
@@ -56,7 +57,7 @@ export class WebdavClient {
     });
     if (res.status === 404) return Object.assign(new Map(), { folderMissing: true });
     if (res.status !== 207) {
-      throw new Error(`Der Server liefert keine Ordnerliste (PROPFIND, Antwort ${res.status}) – für den Abgleich nötig`);
+      throw new Error(t('sync.webdav-client.derServerLiefertKeine', { status: res.status }));
     }
     return parsePropfind(await res.text(), dirUrl);
   }
@@ -67,7 +68,7 @@ export class WebdavClient {
     if (cached && etag && cached.etag === etag) return cached.text;
     const res = await this.request('GET', url);
     if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`WebDAV-Fehler ${res.status} beim Lesen von „${fileName(url)}“`);
+    if (!res.ok) throw new Error(t('sync.webdav-client.webdavFehlerStatusBeim', { status: res.status, fileName: fileName(url) }));
     const text = normalizeText(await res.text());
     this.texts.set(url, { etag: etag || res.headers.get('ETag'), text });
     return text;
@@ -82,7 +83,7 @@ export class WebdavClient {
   async ensureFolders(...urls) {
     for (const u of urls) {
       const mk = await this.request('MKCOL', u);
-      if (!mk.ok && ![405, 301].includes(mk.status)) throw new Error(`Ordner konnte nicht angelegt werden (${mk.status})`);
+      if (!mk.ok && ![405, 301].includes(mk.status)) throw new Error(t('sync.webdav-client.ordnerKonnteNichtAngelegt', { status: mk.status }));
     }
   }
 
@@ -104,7 +105,7 @@ export class WebdavClient {
   async put(url, body, headers = {}, folders = []) {
     const res = await this.#putRaw(url, body, headers, folders);
     if (res.status === 412) throw new ConflictError();
-    if (!res.ok) throw new Error(`WebDAV-Fehler ${res.status} beim Speichern von „${fileName(url)}“`);
+    if (!res.ok) throw new Error(t('sync.webdav-client.webdavFehlerStatusBeim2', { status: res.status, fileName: fileName(url) }));
     return res.headers.get('ETag');
   }
 
@@ -120,19 +121,19 @@ export class WebdavClient {
       if (taken.has(name.toLowerCase())) continue;
       const res = await this.#putRaw(urlOf(name), body, { 'If-None-Match': '*' }, folders);
       if (res.ok) return { name, etag: res.headers.get('ETag') };
-      if (res.status !== 412) throw new Error(`WebDAV-Fehler ${res.status} beim Speichern von „${name}“`);
+      if (res.status !== 412) throw new Error(t('sync.webdav-client.webdavFehlerStatusBeim3', { status: res.status, name }));
       const existing = await this.text(urlOf(name), null);
       if (existing != null && existing === normalizeText(body)) return { name, etag: this.texts.get(urlOf(name))?.etag || null };
       taken.add(name.toLowerCase());
     }
-    throw new Error(`Kein freier Dateiname für „${base}“`);
+    throw new Error(t('sync.webdav-client.keinFreierDateinameFuer', { base }));
   }
 
   /** Datei löschen (nur, wenn sie noch das erwartete ETag hat). Fehlt sie schon: auch gut. */
   async delete(url, etag) {
     const d = await this.request('DELETE', url, { headers: etag ? { 'If-Match': etag } : {} });
     if (d.status === 412) throw new ConflictError();
-    if (!d.ok && d.status !== 404) throw new Error(`WebDAV-Fehler ${d.status} beim Löschen`);
+    if (!d.ok && d.status !== 404) throw new Error(t('sync.webdav-client.webdavFehlerStatusBeim4', { status: d.status }));
     this.texts.delete(url);
   }
 }

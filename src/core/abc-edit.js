@@ -3,6 +3,8 @@
 // Reine Textlogik: Eingabe ist ein Ausschnitt aus einer Notenzeile (eine Note, wie abcjs sie meldet –
 // mit Akkord "G" und Verzierungen davor, Bindebogen dahinter), Ausgabe der neue Ausschnitt.
 
+import { t } from '../i18n/index.js';
+
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 // eine Note bzw. Pause: Vorzeichen, Ton, Oktave, Länge
 const NOTE = /(\^\^|\^|__|_|=)?([A-Ga-gzx])([',]*)(\d*(?:\/+\d*)?)/;
@@ -81,13 +83,14 @@ export function describeNote(token, unit) {
   const dotted = !isPow2(dur) && isPow2(dur / 1.5);
   const base = dotted ? dur / 1.5 : dur;
   const rest = /[zx]/.test(n.letter);
-  // „halbe Note“, „Viertelpause“ – ausgeschrieben, damit kein Komma wie eine ABC-Oktave aussieht
-  const kind = rest ? 'pause' : 'note';
-  const name = { 1: `ganze ${rest ? 'Pause' : 'Note'}`, 0.5: `halbe ${rest ? 'Pause' : 'Note'}`, 0.25: `Viertel${kind}`, 0.125: `Achtel${kind}`, 0.0625: `Sechzehntel${kind}` }[base]
-    || `${rest ? 'Pause' : 'Note'} (${dur})`;
-  const lengthText = `${dotted ? 'punktierte ' : ''}${name}`;
+  // „halbe Note“, „Viertelpause“ – ausgeschrieben, damit kein Komma wie eine ABC-Oktave aussieht (Wörter: src/i18n)
+  const kind = rest ? 'rest' : 'note';
+  const len = { 1: 'whole', 0.5: 'half', 0.25: 'quarter', 0.125: 'eighth', 0.0625: 'sixteenth' }[base];
+  const name = len ? t(`note.${len}.${kind}`) : t(`note.other.${kind}`, { dur });
+  const lengthText = dotted ? t('note.dotted', { name }) : name;
   if (rest) return lengthText.charAt(0).toUpperCase() + lengthText.slice(1);
-  const what = (n.letter.toUpperCase() === 'B' ? 'H' : n.letter.toUpperCase()) + ({ '^': 'is', _: 'es', '^^': 'isis', __: 'eses', '=': ' (aufgelöst)' }[n.acc] || '');
+  const accidental = { '^': 'sharp', _: 'flat', '^^': 'doubleSharp', __: 'doubleFlat', '=': 'natural' }[n.acc];
+  const what = (n.letter.toUpperCase() === 'B' ? t('note.B') : n.letter.toUpperCase()) + (accidental ? t(`note.${accidental}`) : '');
   return `${what} – ${lengthText}`;
 }
 

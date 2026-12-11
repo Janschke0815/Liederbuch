@@ -16,6 +16,8 @@ Funktion steht in der [API-Dokumentation](api/README.md), die aus den Kommentare
 ## Schichten
 
 Abhängigkeiten zeigen nur nach unten. Ein Modul darf alles darunter benutzen, nie etwas darüber.
+Ausnahme wie `prefs.js`: `src/i18n/` (Texte, `t()`) darf jede Schicht benutzen – auch `core` für Fehlermeldungen
+und Notennamen; es hängt selbst nur von `prefs.js` ab.
 
 ```mermaid
 flowchart TD
@@ -158,8 +160,14 @@ markieren `data-i18n` (Text), `data-i18n-html`, `data-i18n-title`, `data-i18n-ar
 `data-i18n-placeholder` die Stellen; `i18n/page.js` übersetzt sie als erstes Modul, bevor andere Module
 Texte lesen. Der deutsche Text in `index.html` ist nur Ersatz. Die Sprache folgt dem Browser bzw.
 Einstellungen → App (prefs `lang`); Umschalten lädt neu. `tests/i18n.test.js` meldet fehlende Übersetzungen,
-abweichende Platzhalter und Schlüssel, die es nicht gibt. Der Umbau läuft nach Bereichen (Fahrplan 36);
-noch nicht umgestellte Stellen sind deutsch.
+abweichende Platzhalter, HTML-Tags und Schlüssel, die es nicht gibt.
+
+Liedinhalte: Was die App neu ins Lied schreibt (Bausteine „Strophe“/„Refrain“, Beispiellied, Vorlage „Neues
+Lied“, Noten-Gerüst), entsteht in der eingestellten Sprache; gespeicherte Lieder bleiben, wie sie sind.
+`isSampleSong` (sample.js) erkennt das Beispiellied in jeder Sprache. Bewusst deutsch bleiben Dateiformate,
+die die App wieder einliest oder mit anderen Geräten teilt: Dateinamen „Ohne Titel“, Setlisten-Dateien und
+die Liesmich-Dateien auf WebDAV und in der ZIP-Sicherung. `sync-ui.js` erkennt WebDAV-Fehler an deutschen
+und englischen Stichwörtern.
 
 ## Gestaltung (CSS)
 

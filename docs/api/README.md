@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-124 Module, 563 exportierte Funktionen, Konstanten und Klassen.
+124 Module, 565 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -21,7 +21,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`prefs.js`](prefs.md) | Alles, was sich die App pro Gerät im Browser merkt (localStorage) – an einer Stelle. |
 | [`print-ui.js`](print-ui.md) | Druckdialog (Auswahl + Optionen) und Druckvorschau. |
 | [`pwa.js`](pwa.md) | PWA: Service Worker anmelden, Offline-Hinweis, "App installieren". |
-| [`sample.js`](sample.md) | Beispiellied für ein leeres Liederbuch (gemeinfrei). |
+| [`sample.js`](sample.md) | Beispiellied für ein leeres Liederbuch (gemeinfrei) und Vorlage für „Neues Lied“ – Abschnittsnamen in der Sprache der App (src/i18n). |
 | [`setlist-ui.js`](setlist-ui.md) | Setlisten in der linken Spalte: Übersicht, Bearbeiten (Reihenfolge, Notiz, eigene Transposition), Spielen und Drucken in Setlisten-Reihenfolge. |
 | [`settings-ui.js`](settings-ui.md) | Einstellungsdialog mit Live-Muster. |
 | [`sync-ui.js`](sync-ui.md) | Cloud: Knopf in der Kopfleiste, Dialog (verbinden, Mitglieder, einladen), Abgleich des geöffneten Liederbuchs und die Leiste „nur lesen“. |

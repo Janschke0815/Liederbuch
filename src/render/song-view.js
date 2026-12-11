@@ -4,6 +4,7 @@
 // inline-block aus Akkord (oben) und dem ersten Wort darunter. Der restliche Text des
 // Segments läuft als normaler Text weiter, damit lange Zeilen umbrechen können.
 
+import { t } from '../i18n/index.js';
 import { transposeChord, transposeNote, shouldUseFlats, parseChord } from '../core/chords.js';
 import { splitRepeat, formatRepeat } from '../core/repeat.js';
 import { chordDiagram } from './chord-diagram.js';
@@ -13,7 +14,7 @@ import { harpLabel, harpNotes } from '../core/harp.js';
 import { abcChords, abcTempo, abcBodyLines, completeAbc } from '../core/abc.js';
 import { layoutTabChords } from '../core/chordpro.js';
 
-const DEFAULT_LABELS = { chorus: 'Refrain', bridge: 'Bridge', abc: 'Melodie' };
+const DEFAULT_LABELS = { chorus: t('editor.refrain'), bridge: t('shortcuts.bridge'), abc: t('core.abc-import.melodie') };
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -36,7 +37,7 @@ function splitFirstWord(text) {
 
 const repeatBadge = (n) => {
   const b = el('span', 'repeat', formatRepeat(n));
-  b.title = `${n}-mal spielen`;
+  b.title = t('content.playTimes', { n });
   return b;
 };
 
@@ -77,7 +78,7 @@ function harpSpan(raw, map) {
   if (!notes) return el('span', 'chord harp', harpLabel(raw));
   const out = notes.map((n) => (map.has(n) ? map.get(n) || '?' : n));
   const span = el('span', 'chord harp harp-rewritten', out.length > 1 ? `(${out.join(' ')})` : out[0]);
-  span.title = `geschrieben: ${harpLabel(raw)}`;
+  span.title = t('content.harpWritten', { harp: harpLabel(raw) });
   if (out.includes('?')) span.classList.add('harp-missing');
   return span;
 }
@@ -186,10 +187,10 @@ function renderLyricsLineBody(line, chordName) {
 function renderTabChords(tokens, chordName) {
   const row = el('span', 'tab-chords');
   let col = 0;
-  for (const t of layoutTabChords(tokens, chordName)) {
-    if (t.pos > col) row.append(' '.repeat(t.pos - col));
-    row.append(t.before, t.chord ? el('span', 'chord', t.text) : t.text, t.after);
-    col = t.pos + t.before.length + t.text.length + t.after.length;
+  for (const tv of layoutTabChords(tokens, chordName)) {
+    if (tv.pos > col) row.append(' '.repeat(tv.pos - col));
+    row.append(tv.before, tv.chord ? el('span', 'chord', tv.text) : tv.text, tv.after);
+    col = tv.pos + tv.before.length + tv.text.length + tv.after.length;
   }
   row.append('\n');
   return row;
@@ -313,7 +314,7 @@ export function usedChords(song) {
     for (const l of b.lines) {
       if (l.type === 'lyrics')
         for (const s of l.segments) if (s.chord && !s.annotation && parseChord(s.chord)) seen.add(s.chord);
-      if (l.type === 'tab' && l.chords) for (const t of l.chords) if (t.chord) seen.add(t.text);
+      if (l.type === 'tab' && l.chords) for (const tv of l.chords) if (tv.chord) seen.add(tv.text);
     }
   return [...seen];
 }
@@ -372,10 +373,10 @@ export function chordWriter(song, opts = {}) {
 
 /** Nur http(s)-Links (kein javascript: o. Ä.); ohne Schema wird https angenommen. */
 export function safeLink(text) {
-  const t = String(text || '').trim();
-  if (!t) return '';
+  const tv = String(text || '').trim();
+  if (!tv) return '';
   try {
-    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`);
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(tv) ? tv : `https://${tv}`);
     return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '';
   } catch {
     return '';
@@ -403,7 +404,7 @@ export function renderSong(song, opts = {}) {
 
   const article = el('article', 'song');
   const header = el('header', 'song-header');
-  const h1 = el('h1', 'song-title', song.meta.title || 'Ohne Titel');
+  const h1 = el('h1', 'song-title', song.meta.title || t('list.untitled'));
   if (song.meta.number) h1.prepend(el('span', 'song-number', song.meta.number)); // {meta: number 34}
   header.append(h1);
   for (const st of song.meta.subtitle || []) header.append(el('p', 'song-subtitle', st));
@@ -417,19 +418,19 @@ export function renderSong(song, opts = {}) {
 
   const info = [];
   if (year && !song.meta.artist?.length) info.push(year);
-  if (key) info.push(`Tonart: ${untouched ? key : transposeKey(key, steps, useFlats)}`);
-  if (song.meta.capo && Number(song.meta.capo) > 0) info.push(`Capo ${song.meta.capo}. Bund`);
-  else if (song.meta.capo && !/^0*$/.test(song.meta.capo)) info.push(`Capo ${song.meta.capo}`);
-  if (opts.harp && (song.meta.harp || opts.harp.map)) info.push(`Harp: ${opts.harp.harp}${opts.harp.map ? ' (Tabs umgeschrieben)' : ''}`);
-  if (steps) info.push(`transponiert ${steps > 0 ? '+' : ''}${steps}`);
-  if (song.meta.order && !opts.arrange) info.push(`Ablauf: ${orderTokens(song.meta.order).join(' ')}`);
-  if (song.meta.time) info.push(`${song.meta.time}-Takt`);
+  if (key) info.push(t('content.keyInfo', { key: untouched ? key : transposeKey(key, steps, useFlats) }));
+  if (song.meta.capo && Number(song.meta.capo) > 0) info.push(t('render.song-view.capoCapoBund', { capo: song.meta.capo }));
+  else if (song.meta.capo && !/^0*$/.test(song.meta.capo)) info.push(t('capo-help.capoCapo', { capo: song.meta.capo }));
+  if (opts.harp && (song.meta.harp || opts.harp.map)) info.push(t(opts.harp.map ? 'content.harpInfoRewritten' : 'content.harpInfo', { harp: opts.harp.harp }));
+  if (steps) info.push(t('content.transposed', { steps: `${steps > 0 ? '+' : ''}${steps}` }));
+  if (song.meta.order && !opts.arrange) info.push(t('content.orderInfo', { order: orderTokens(song.meta.order).join(' ') }));
+  if (song.meta.time) info.push(t('song.timeChip', { time: song.meta.time }));
   if (song.meta.tempo) info.push(/^\d+$/.test(song.meta.tempo) ? `♩ = ${song.meta.tempo}` : song.meta.tempo);
   if (info.length) header.append(el('p', 'song-info', info.join(' · ')));
   // Link zum Anhören ({meta: link …}); im Druck steht stattdessen ein QR-Code (print/songbook.js)
   const link = safeLink(song.meta.link);
   if (link) {
-    const a = el('a', 'song-link', '▶ Anhören');
+    const a = el('a', 'song-link', t('render.song-view.anhoeren'));
     a.href = link;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';

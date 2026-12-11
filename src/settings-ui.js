@@ -15,21 +15,21 @@ const SAMPLE = `{title: Clementine}
 {artist: Traditional}
 {key: C}
 
-{start_of_verse: Strophe 1}
+{start_of_verse: ${t('content.verseN', { n: 1 })}}
 In a [C]cavern, in a canyon,
 Exca[G]vating for a [C]mine,
 Dwelt a [C]miner, forty-[G]niner,
 And his [G]daughter, Clemen[C]tine
 {end_of_verse}
 
-{start_of_chorus: Refrain}
+{start_of_chorus: ${t('content.chorus')}}
 Oh my [C][6]darling, [6]oh my [-6]darling,
 Oh my [C]darling, Clemen[G]tine,
 You are [G]lost and gone for[C]ever,
 Dreadful [G]sorry, Clemen[C]tine
 {end_of_chorus}
 
-{start_of_part: Zwischenspiel}
+{start_of_part: ${t('content.interlude')}}
 | [C] | [G] | [C] |
 [4] [4] [4] [3] [-4] [5] [5] [5] [4]
 {end_of_part}
@@ -39,7 +39,7 @@ e|-----0---3---0-----|
 B|---1-------------1-|
 {end_of_tab}
 
-{start_of_abc: label="Melodie"}
+{start_of_abc: label="${t('core.abc-import.melodie')}"}
 M:3/4
 L:1/4
 "C"C/C/ C G, | E/E/ E C | C/E/ G G | "G"F/E/ D2 |
@@ -76,7 +76,7 @@ export function setupSettings({ targets }) {
     fillSelect($(id), entries);
     [...$(id).options].forEach((o) => o.value && (o.style.fontFamily = FONTS[o.value]));
   }
-  fillSelect($('#st-chorusStyle'), Object.entries(CHORUS_STYLES));
+  fillSelect($('#st-chorusStyle'), Object.keys(CHORUS_STYLES).map((k) => [k, t(`chorusStyle.${k}`)]));
   let sampleDrawn = false; // Noten im Muster erst zeichnen, wenn der Dialog offen ist (abcjs nur bei Bedarf)
 
   // Auswahllisten mit wenigen Werten als Knopfgruppe (die Liste bleibt versteckt die Quelle)

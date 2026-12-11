@@ -1,12 +1,13 @@
 // Lied exportieren: transponierter ChordPro-Text und "Akkorde über dem Text" (z. B. für
 // Nachrichten oder Foren). Reine Funktionen, kein DOM.
 
+import { t } from '../i18n/index.js';
 import { parseChordPro, tabChordText, tabChordTokens } from '../core/chordpro.js';
 import { transposeChord, shouldUseFlats, parseChord } from '../core/chords.js';
 import { harpLabel } from '../core/harp.js';
 import { completeAbc } from '../core/abc.js';
 
-const DEFAULT_LABELS = { verse: 'Strophe', chorus: 'Refrain', bridge: 'Bridge', tab: 'Tab', grid: 'Grid' };
+const DEFAULT_LABELS = { verse: t('editor.strophe'), chorus: t('editor.refrain'), bridge: t('shortcuts.bridge'), tab: 'Tab', grid: t('formats.export-text.grid') };
 
 function firstChordName(song) {
   for (const b of song.blocks)
@@ -40,8 +41,8 @@ export function transposeChordPro(text, steps = 0, accidentals = 'auto') {
   let verbatim = null; // { abc, lines } innerhalb eines unveränderten Abschnitts
   const changes = steps || accidentals !== 'auto';
   const tabLine = (l) => {
-    const t = changes && tabChordTokens(l);
-    return t ? tabChordText(t, map, true) : l;
+    const tv = changes && tabChordTokens(l);
+    return tv ? tabChordText(tv, map, true) : l;
   };
   for (const line of String(text).split('\n')) {
     if (verbatim) {
@@ -156,9 +157,9 @@ export function chordproToText(text, steps = 0, accidentals = 'auto', { harpLayo
   if (m.title) out.push(m.title);
   if (m.artist?.length) out.push(m.artist.join(', '));
   const info = [];
-  if (m.key) info.push(`Tonart: ${map(m.key)}`);
-  if (m.capo && Number(m.capo) > 0) info.push(`Capo ${m.capo}`);
-  if (m.time) info.push(`${m.time}-Takt`);
+  if (m.key) info.push(t('content.keyInfo', { key: map(m.key) }));
+  if (m.capo && Number(m.capo) > 0) info.push(t('capo-help.capoCapo', { capo: m.capo }));
+  if (m.time) info.push(t('song.timeChip', { time: m.time }));
   if (m.tempo) info.push(`${m.tempo} bpm`);
   if (info.length) out.push(info.join(' · '));
   for (const block of song.blocks) {
@@ -169,7 +170,7 @@ export function chordproToText(text, steps = 0, accidentals = 'auto', { harpLayo
     for (const l of block.lines) {
       if (l.type === 'lyrics') out.push(...lyricsToText(l, map, harpLayout));
       else if (l.type === 'comment') out.push(`(${l.text})`);
-      else if (l.type === 'chorus-ref') out.push(`→ ${l.label || 'Refrain'}`);
+      else if (l.type === 'chorus-ref') out.push(`→ ${l.label || t('editor.refrain')}`);
       else if (l.type === 'tab') out.push(l.chords ? tabChordText(l.chords, map) : l.text);
       else if (l.type === 'empty') out.push('');
     }

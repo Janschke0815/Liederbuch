@@ -72,7 +72,7 @@ function insertSnippet(kind) {
     return insertText(`[${name}]`, 1, 1 + name.length);
   }
   if (kind === 'comment') {
-    const tv = sel.trim() || 'Hinweis';
+    const tv = sel.trim() || t('editor.hinweis');
     return insertText(`{comment: ${tv}}`, 10, 10 + tv.length);
   }
   if (kind === 'times') return insertRepeat();
@@ -92,9 +92,9 @@ function insertSnippet(kind) {
   // Abschnitte: markierter Text kommt hinein
   const verses = (editor.value.match(/\{(start_of_verse|sov)\b/g) || []).length;
   const [env, label] = {
-    verse: ['verse', `Strophe ${verses + 1}`],
-    chorus: ['chorus', 'Refrain'],
-    bridge: ['bridge', 'Bridge'],
+    verse: ['verse', t('content.verseN', { n: verses + 1 })],
+    chorus: ['chorus', t('content.chorus')],
+    bridge: ['bridge', t('content.bridge')],
   }[kind];
   const body = sel.replace(/\n$/, '');
   const head = `${nl}{start_of_${env}: ${label}}\n`;

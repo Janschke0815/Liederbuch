@@ -20,7 +20,7 @@ Datei (JSON, lesbar):
 
 Reine Funktionen, kein DOM.
 
-**Benutzt:** [`formats/file-format.js`](file-format.md)  
+**Benutzt:** [`formats/file-format.js`](file-format.md), [`i18n/index.js`](../i18n/index.md)  
 **Benutzt von:** [`sync-ui.js`](../sync-ui.md), [`sync/abo-client.js`](../sync/abo-client.md), [`ui/abo.js`](../ui/abo.md), [`ui/publish.js`](../ui/publish.md)
 
 ## Exportiert

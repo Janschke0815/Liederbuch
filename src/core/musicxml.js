@@ -4,6 +4,8 @@
 // Mehrstimmiges (weitere Stimmen, Akkorde aus Noten) fällt weg – es bleibt die Melodie.
 // Komprimiertes MusicXML (.mxl) ist eine ZIP-Datei: readMxl packt es im Browser aus.
 
+import { t } from '../i18n/index.js';
+
 const STEPS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const SHARP_ORDER = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
 const MAJOR = ['Cb', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#'];
@@ -114,13 +116,13 @@ function partsOf(doc) {
  */
 export function musicXmlToAbc(xml, { part } = {}) {
   const doc = new DOMParser().parseFromString(String(xml).replace(/^﻿/, ''), 'application/xml');
-  if (doc.getElementsByTagName('parsererror').length) throw new Error('Die Datei ist kein lesbares MusicXML');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error(t('core.musicxml.dieDateiIstKein'));
   if (doc.documentElement.localName === 'score-timewise') {
-    throw new Error('MusicXML „timewise“ wird nicht unterstützt – bitte als normales MusicXML speichern');
+    throw new Error(t('core.musicxml.musicxmlTimewiseWirdNicht'));
   }
-  if (doc.documentElement.localName !== 'score-partwise') throw new Error('Die Datei ist kein MusicXML');
+  if (doc.documentElement.localName !== 'score-partwise') throw new Error(t('core.musicxml.dieDateiIstKein2'));
   const parts = partsOf(doc);
-  if (!parts.length) throw new Error('Keine Noten in der Datei');
+  if (!parts.length) throw new Error(t('core.musicxml.keineNotenInDer'));
   const withLyrics = parts.findIndex((p) => p.lyrics && p.notes);
   const withNotes = parts.findIndex((p) => p.notes);
   const pi = part !== undefined && parts[part] ? part : withLyrics >= 0 ? withLyrics : Math.max(0, withNotes);
@@ -170,9 +172,9 @@ export function musicXmlToAbc(xml, { part } = {}) {
           if (header.key === null) header.key = keyName;
           else music += `[K:${keyName}] `;
         }
-        const t = child(el, 'time');
-        if (t && child(t, 'beats')) {
-          const ts = `${text(t, 'beats')}/${text(t, 'beat-type')}`;
+        const tv = child(el, 'time');
+        if (tv && child(tv, 'beats')) {
+          const ts = `${text(tv, 'beats')}/${text(tv, 'beat-type')}`;
           if (header.time === null) header.time = ts;
           else if (ts !== time) music += `[M:${ts}] `;
           time = ts;
@@ -217,7 +219,7 @@ export function musicXmlToAbc(xml, { part } = {}) {
         const chord = pendingChord ? `"${pendingChord}"` : '';
         pendingChord = '';
         const rest = child(el, 'rest');
-        const ties = [...el.getElementsByTagName('tie')].map((t) => t.getAttribute('type'));
+        const ties = [...el.getElementsByTagName('tie')].map((tv) => tv.getAttribute('type'));
         const tiedOn = ties.includes('stop');
         if (rest) {
           music += `${chord}z${len} `;
@@ -243,10 +245,10 @@ export function musicXmlToAbc(xml, { part } = {}) {
         if (tiedOn) continue;
         const lyric = [...el.getElementsByTagName('lyric')].find((l) => (l.getAttribute('number') || '1') === '1')
           || el.getElementsByTagName('lyric')[0];
-        const t = lyric ? [...lyric.getElementsByTagName('text')].map((x) => x.textContent).join('') : '';
-        if (lyric && t.trim()) {
+        const tv = lyric ? [...lyric.getElementsByTagName('text')].map((x) => x.textContent).join('') : '';
+        if (lyric && tv.trim()) {
           const syl = text(lyric, 'syllabic');
-          words.push(syllable(t.trim()) + (syl === 'begin' || syl === 'middle' ? '-' : ''));
+          words.push(syllable(tv.trim()) + (syl === 'begin' || syl === 'middle' ? '-' : ''));
           hasWords = true;
         } else if (lyric && child(lyric, 'extend')) {
           words.push('_');
@@ -304,7 +306,7 @@ export async function readMxl(buffer) {
   const root = container ? /full-path="([^"]+)"/.exec(container)?.[1] : null;
   const name = root || entries.find((e) => !e.name.startsWith('META-INF/') && /\.(xml|musicxml)$/i.test(e.name))?.name;
   const xml = name ? await read(name) : null;
-  if (!xml) throw new Error('In der .mxl-Datei steckt keine Partitur');
+  if (!xml) throw new Error(t('core.musicxml.inDerMxlDatei'));
   return xml;
 }
 
@@ -318,7 +320,7 @@ function zipEntries(buffer) {
       break;
     }
   }
-  if (eocd < 0) throw new Error('Die .mxl-Datei ist beschädigt (kein ZIP)');
+  if (eocd < 0) throw new Error(t('core.musicxml.dieMxlDateiIst'));
   const count = v.getUint16(eocd + 10, true);
   let p = v.getUint32(eocd + 16, true);
   const out = [];
@@ -343,7 +345,7 @@ async function unzipEntry(buffer, { method, size, offset }) {
   const start = offset + 30 + v.getUint16(offset + 26, true) + v.getUint16(offset + 28, true);
   const data = new Uint8Array(buffer, start, size);
   if (method === 0) return data;
-  if (method !== 8) throw new Error('Die .mxl-Datei ist auf unbekannte Art gepackt');
+  if (method !== 8) throw new Error(t('core.musicxml.dieMxlDateiIst2'));
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }

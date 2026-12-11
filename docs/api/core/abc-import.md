@@ -4,7 +4,7 @@
 
 Fertige Noten ins Lied holen: ABC aus dem Internet (abcnotation.com, Volkslied-Sammlungen …) oder eine MusicXML-Datei. Reine Textlogik: Stücke trennen, Kopf aufräumen, Liedinfo (Titel, Tonart, Takt, Tempo) herauslesen, Notenabschnitt bauen. Der Dialog dazu steht in ui/notes-import.js.
 
-**Benutzt:** [`core/musicxml.js`](musicxml.md)  
+**Benutzt:** [`core/musicxml.js`](musicxml.md), [`i18n/index.js`](../i18n/index.md)  
 **Benutzt von:** [`ui/notes-import.js`](../ui/notes-import.md), [`ui/omr-review.js`](../ui/omr-review.md)
 
 ## Exportiert
@@ -48,7 +48,7 @@ oder ABC (ein oder mehrere Stücke).
 
 Sieht eingefügter Text nach einem ganzen Notenstück aus (ABC mit Kopf oder MusicXML)?
 
-### `abcSection(abc, label = 'Melodie')`
+### `abcSection(abc, label = t('core.abc-import.melodie')`
 
 Notenabschnitt für den Liedtext.
 

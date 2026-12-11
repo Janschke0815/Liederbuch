@@ -8,7 +8,7 @@ Anmeldung ohne eigenen Server: OAuth mit PKCE. Die Seite leitet zu Dropbox weite
 
 Versionen: Dropbox vergibt jeder Dateifassung eine „rev“. Geschrieben wird nur, wenn die Datei noch die erwartete rev hat (mode update + strict_conflict) – sonst ConflictError, die Sync-Engine liest neu und führt zusammen.
 
-**Benutzt:** [`formats/file-format.js`](../formats/file-format.md), [`sync/sync-engine.js`](sync-engine.md)  
+**Benutzt:** [`formats/file-format.js`](../formats/file-format.md), [`i18n/index.js`](../i18n/index.md), [`sync/sync-engine.js`](sync-engine.md)  
 **Benutzt von:** [`sync-ui.js`](../sync-ui.md)
 
 ## Exportiert

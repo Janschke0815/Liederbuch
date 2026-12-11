@@ -11,6 +11,7 @@
 //   write(data, expectedVersion) -> neue version; wirft ConflictError, wenn sich die Datei
 //                                   inzwischen geändert hat
 
+import { t } from '../i18n/index.js';
 import { isNewer, slimRecord } from '../storage/repository.js';
 
 export const SYNC_FORMAT = 'liederbuch-sync';
@@ -20,14 +21,14 @@ export const SYNC_VERSION = 2;
 /** Fehler: Die Datei in der Cloud wurde inzwischen geändert – neu lesen und zusammenführen. */
 export class ConflictError extends Error {
   constructor() {
-    super('Die Datei in der Cloud wurde gerade von einem anderen Gerät geändert');
+    super(t('sync.sync-engine.dieDateiInDer'));
     this.name = 'ConflictError';
   }
 }
 
 /** Fehler: Nur Leserechte – dieses Liederbuch darf hier nicht geändert werden. */
 export class ReadOnlyError extends Error {
-  constructor(msg = 'Nur lesen: Für dieses Liederbuch hast du keine Schreibrechte') {
+  constructor(msg = t('sync.sync-engine.nurLesenFuerDieses')) {
     super(msg);
     this.name = 'ReadOnlyError';
   }
@@ -35,7 +36,7 @@ export class ReadOnlyError extends Error {
 
 /** Fehler: Anmeldung nötig oder abgelaufen (die Oberfläche zeigt dann „Neu anmelden“). */
 export class AuthError extends Error {
-  constructor(msg = 'Anmeldung nötig') {
+  constructor(msg = t('sync.state.auth')) {
     super(msg);
     this.name = 'AuthError';
   }
@@ -205,10 +206,10 @@ export class SyncEngine extends EventTarget {
     const remote = await this.provider.read(hadLocalChanges ? null : this.knownVersion);
     if (remote?.unchanged) return; // nichts Neues, nichts Eigenes
     if (remote?.data && remote.data.format !== SYNC_FORMAT) {
-      throw new Error('Die Cloud-Datei hat ein unbekanntes Format');
+      throw new Error(t('sync.sync-engine.dieCloudDateiHat'));
     }
     if (remote?.data?.version > SYNC_VERSION) {
-      throw new Error('Die Cloud-Datei stammt aus einer neueren Version der App – bitte App neu laden');
+      throw new Error(t('sync.sync-engine.dieCloudDateiStammt'));
     }
     const data = { format: SYNC_FORMAT, version: SYNC_VERSION, updatedAt: new Date().toISOString() };
     let remoteChanged = false;

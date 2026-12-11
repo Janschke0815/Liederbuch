@@ -23,6 +23,7 @@
 //
 // Die HTTP-Seite (Anmeldung, PROPFIND, PUT, DELETE, Fehlermeldungen) steht in webdav-client.js.
 
+import { t } from '../i18n/index.js';
 import { SYNC_FORMAT } from './sync-engine.js';
 import { WebdavClient } from './webdav-client.js';
 import { toFileJson } from '../formats/file-format.js';
@@ -54,18 +55,18 @@ export function webdavUrlProblem(url) {
   try {
     u = new URL(url);
   } catch {
-    return 'Bitte eine vollständige Adresse eingeben, z. B. https://cloud.example.de/remote.php/dav/files/NAME/Liederbuch/';
+    return t('sync.webdav.bitteEineVollstaendigeAdresse');
   }
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
   if (u.protocol === 'https:' || (u.protocol === 'http:' && local)) return null;
-  return 'Die Adresse muss mit https:// beginnen, sonst würde das Passwort unverschlüsselt übertragen.';
+  return t('sync.webdav.dieAdresseMussMit');
 }
 
 const lower = (s) => String(s).toLowerCase();
 const iso = (ms) => new Date(ms).toISOString();
 /** Zeitpunkt, der sicher nach `t` liegt (für „auf dem Server geändert/gelöscht“). */
-const after = (t, candidate) => {
-  const min = t ? Date.parse(t) + 1 : 0;
+const after = (tv, candidate) => {
+  const min = tv ? Date.parse(tv) + 1 : 0;
   const c = candidate ? Date.parse(candidate) : 0;
   return iso(Math.max(min, c || 0, 0) || Date.now());
 };
@@ -153,7 +154,7 @@ export class WebDavProvider {
 
   /** Prüft die Verbindung (Ordner erreichbar, Anmeldung gültig). */
   async signIn() {
-    if (!this.fileUrl) throw new Error('Bitte die WebDAV-Adresse eintragen');
+    if (!this.fileUrl) throw new Error(t('sync-ui.bitteDieWebdavAdresse'));
     const problem = webdavUrlProblem(this.fileUrl);
     if (problem) throw new Error(problem);
     await this.#list(this.songDirUrl);
@@ -189,7 +190,7 @@ export class WebDavProvider {
     const version = listingSignature(songs) + '||' + listingSignature(sets) + '||' + JSON.stringify(bookRecords);
     if (knownVersion && knownVersion === version && this.lists) return { unchanged: true };
     if (guard?.format === SYNC_FORMAT && guard.version > GUARD_VERSION) {
-      throw new Error('Das Liederbuch auf dem Server stammt aus einer neueren Version der App – bitte App neu laden');
+      throw new Error(t('sync.webdav.dasLiederbuchAufDem'));
     }
     this.guard = guard;
     this.lists = { songs, sets };
@@ -291,12 +292,12 @@ export class WebDavProvider {
     // gelöscht: Datei fehlt und wurde nicht umbenannt -> Löschung (der eigene Text bleibt im Papierkorb).
     // Fehlt der ganze Ordner, ist eher etwas schiefgegangen: dann lieber abbrechen.
     if (songs.folderMissing && missing.length) {
-      throw new Error(`Der Ordner „${SONG_DIR.replace('/', '')}“ fehlt auf dem Server – Liederbuch wird nicht verändert`);
+      throw new Error(t('sync.webdav.derOrdnerXFehlt', { x: SONG_DIR.replace('/', '') }));
     }
     for (const [name, st] of missing) {
       if (!state.songs[name]) continue; // als umbenannt erkannt
-      const t = after(st.updatedAt);
-      records.push(slimRecord({ id: st.id, chordpro: undefined, createdAt: st.createdAt, updatedAt: t, deletedAt: t }));
+      const tv = after(st.updatedAt);
+      records.push(slimRecord({ id: st.id, chordpro: undefined, createdAt: st.createdAt, updatedAt: tv, deletedAt: tv }));
       delete state.songs[name];
     }
 
@@ -320,8 +321,8 @@ export class WebDavProvider {
     }
     for (const [name, st] of Object.entries(state.setlists)) {
       if (sets.has(name)) continue;
-      const t = after(st.updatedAt);
-      setRecords.push(slimSetlist({ id: st.id, name: name.replace(/\.txt$/i, ''), items: [], createdAt: st.createdAt, updatedAt: t, deletedAt: t }));
+      const tv = after(st.updatedAt);
+      setRecords.push(slimSetlist({ id: st.id, name: name.replace(/\.txt$/i, ''), items: [], createdAt: st.createdAt, updatedAt: tv, deletedAt: tv }));
       delete state.setlists[name];
     }
     return { songs: records, setlists: setRecords };
@@ -436,7 +437,7 @@ export class WebDavProvider {
         ...(book.length ? { book } : {}),
       };
       const res = await this.http.request('PUT', this.fileUrl, { headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: toFileJson(guard) });
-      if (!res.ok) throw new Error(`WebDAV-Fehler ${res.status} beim Speichern von „${WEBDAV_FILE}“`);
+      if (!res.ok) throw new Error(t('sync.webdav.webdavFehlerStatusBeim', { status: res.status, WEBDAV_FILE }));
       this.guard = guard;
     }
 

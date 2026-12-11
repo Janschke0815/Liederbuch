@@ -4,6 +4,7 @@
 
 Einzelne Noten im ABC-Text ändern (für „Noten antippen“ im Akkord-Modus, ui/abc-tap.js): höher, tiefer, Länge, Punkt, Vorzeichen, Note ↔ Pause, löschen, Note oder Taktstrich danach einfügen. Reine Textlogik: Eingabe ist ein Ausschnitt aus einer Notenzeile (eine Note, wie abcjs sie meldet – mit Akkord "G" und Verzierungen davor, Bindebogen dahinter), Ausgabe der neue Ausschnitt.
 
+**Benutzt:** [`i18n/index.js`](../i18n/index.md)  
 **Benutzt von:** [`ui/abc-tap.js`](../ui/abc-tap.md)
 
 ## Exportiert

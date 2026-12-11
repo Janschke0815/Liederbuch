@@ -2,6 +2,7 @@
 // MusicXML-Datei. Reine Textlogik: Stücke trennen, Kopf aufräumen, Liedinfo (Titel, Tonart, Takt, Tempo)
 // herauslesen, Notenabschnitt bauen. Der Dialog dazu steht in ui/notes-import.js.
 
+import { t } from '../i18n/index.js';
 import { musicXmlToAbc } from './musicxml.js';
 
 /** Kopfzeilen, die im Lied stören (Titel, Komponist, Herkunft … stehen schon in der Liedinfo). */
@@ -20,9 +21,9 @@ export function splitAbcTunes(text) {
   const starts = [...src.matchAll(/^X:.*$/gm)].map((m) => m.index);
   const chunks = starts.length ? starts.map((s, i) => src.slice(s, starts[i + 1] ?? src.length)) : [src];
   return chunks
-    .map((t) => t.trim())
-    .filter((t) => /^[^%\n]*[A-Ga-gz]/m.test(t.replace(/^[A-Za-z]:.*$/gm, '')))
-    .map((t, i) => ({ title: /^T:\s*(.*)$/m.exec(t)?.[1].trim() || `Stück ${i + 1}`, text: t }));
+    .map((tv) => tv.trim())
+    .filter((tv) => /^[^%\n]*[A-Ga-gz]/m.test(tv.replace(/^[A-Za-z]:.*$/gm, '')))
+    .map((tv, i) => ({ title: /^T:\s*(.*)$/m.exec(tv)?.[1].trim() || t('notes-import.stueckX', { x: i + 1 }), text: tv }));
 }
 
 /**
@@ -69,8 +70,8 @@ export function readNotes(text, opts = {}) {
     const r = musicXmlToAbc(src, opts);
     return { kind: 'musicxml', tunes: [r], parts: r.parts, part: r.part };
   }
-  const tunes = splitAbcTunes(src).map((t) => abcForSong(t.text)).filter((t) => t.abc.trim());
-  if (!tunes.length) throw new Error('Keine Noten gefunden – erwartet wird ABC-Notation oder MusicXML');
+  const tunes = splitAbcTunes(src).map((tv) => abcForSong(tv.text)).filter((tv) => tv.abc.trim());
+  if (!tunes.length) throw new Error(t('core.abc-import.keineNotenGefundenErwartet'));
   return { kind: 'abc', tunes };
 }
 
@@ -86,7 +87,7 @@ export function looksLikeNotes(text) {
  * @param {string} [label]
  * @returns {string}
  */
-export function abcSection(abc, label = 'Melodie') {
+export function abcSection(abc, label = t('core.abc-import.melodie')) {
   return `{start_of_abc: label="${String(label).replace(/"/g, "'")}"}\n${abc}\n{end_of_abc}`;
 }
 

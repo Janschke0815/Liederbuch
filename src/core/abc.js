@@ -3,6 +3,7 @@
 // abgespielt wird in render/abc-view.js (abcjs, nur bei Bedarf geladen).
 
 /** Kopfzeile wie „K:G“ oder „M:3/4“ (ein Buchstabe, Doppelpunkt). „w:“/„W:“ sind Liedtext, keine Kopfzeilen. */
+import { t } from '../i18n/index.js';
 const HEADER = /^([A-Za-z]):/;
 const isHeader = (line) => HEADER.test(line) && !/^[wW]:/.test(line);
 
@@ -88,13 +89,13 @@ export function abcTempo(meta = {}) {
 export function abcSkeleton(meta = {}) {
   const time = /^\d+\/\d+$/.test(String(meta.time || '').trim()) ? meta.time.trim() : '4/4';
   return [
-    '{start_of_abc: label="Melodie"}',
+    `{start_of_abc: label="${t('core.abc-import.melodie')}"}`,
     'X:1',
     `M:${time}`,
     'L:1/8',
     `K:${abcKey(meta.key)}`,
     '"G"G2 AB c2 BA | "D"d4 z4 |',
-    'w: Hier steht der Lied-text',
+    t('core.abc.wHierStehtDer'),
     '{end_of_abc}',
   ].join('\n');
 }

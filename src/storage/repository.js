@@ -9,6 +9,7 @@
 //   createdAt, updatedAt, deletedAt    – ISO-Zeitstempel; deletedAt = gelöscht (für späteren Sync)
 // }
 
+import { t } from '../i18n/index.js';
 import { DeepMatcher, fuzzyScore, fuzzyWords, withPairs } from '../core/fuzzy.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { collator, foldText } from '../core/text.js';
@@ -21,7 +22,7 @@ export const EXPORT_VERSION = 2; // 2: zusätzlich Papierkorb (trash); Setlisten
 /** Für die Suche vereinfachen (siehe core/text.js) – alter Name, bleibt für bestehende Aufrufer. */
 export const normalize = foldText;
 
-const fuzzyOf = (t) => (t.words ??= fuzzyWords(`${t.head} ${t.first}`));
+const fuzzyOf = (tv) => (tv.words ??= fuzzyWords(`${tv.head} ${tv.first}`));
 
 /**
  * Titel, Interpret, Sortiertitel, Tags, Liednummer, Jahr und Tonart aus dem ChordPro-Text ableiten (für Liste und Suche).
@@ -37,7 +38,7 @@ export function deriveSummary(chordpro) {
     title,
     artist: (meta.artist || []).join(', '),
     sortTitle: (meta.sorttitle || title).trim(),
-    tags: [...new Set((meta.tag || []).map((t) => t.trim()).filter(Boolean))],
+    tags: [...new Set((meta.tag || []).map((tv) => tv.trim()).filter(Boolean))],
     number: String(meta.number || '').trim(), // {meta: number 34}
     year: String(meta.year || '').trim(), // {year: 1972}
     key: writtenKey(song),
@@ -61,8 +62,8 @@ export function initials(text) {
 function firstLine(chordpro) {
   for (const line of String(chordpro || '').split('\n')) {
     if (/^\s*(\{|#)/.test(line)) continue;
-    const t = line.replace(/\[[^\]]*\]/g, '').trim();
-    if (t) return t;
+    const tv = line.replace(/\[[^\]]*\]/g, '').trim();
+    if (tv) return tv;
   }
   return '';
 }
@@ -171,12 +172,12 @@ export class SongRepository extends EventTarget {
     const hits = [];
     for (const s of songs) {
       if (found.has(s)) continue;
-      const t = this.#searchText(s);
-      t.deep ??= {
-        head: withPairs(fuzzyWords(`${t.head} ${t.first}`)),
-        body: fuzzyWords((t.body ??= normalize(lyricsText(s.chordpro)))),
+      const tv = this.#searchText(s);
+      tv.deep ??= {
+        head: withPairs(fuzzyWords(`${tv.head} ${tv.first}`)),
+        body: fuzzyWords((tv.body ??= normalize(lyricsText(s.chordpro)))),
       };
-      const score = matcher.score(t.deep);
+      const score = matcher.score(tv.deep);
       if (score !== null) hits.push({ s, score });
     }
     const order = new Map(SongRepository.sort(hits.map((h) => h.s)).map((s, i) => [s, i]));
@@ -188,26 +189,26 @@ export class SongRepository extends EventTarget {
 
   /** Suchtext eines Liedes (vereinfacht), einmal berechnet und gemerkt. */
   #searchText(s) {
-    let t = this.#search.get(s);
-    if (!t) {
+    let tv = this.#search.get(s);
+    if (!tv) {
       const title = normalize(s.title);
       const first = normalize(firstLine(s.chordpro));
-      t = {
+      tv = {
         head: normalize(`${s.title} ${s.artist} ${s.tags.join(' ')}`),
         first,
         abbrev: [initials(title), initials(first)],
         words: null, // Wörter für die fehlertolerante Suche, erst bei Bedarf
         body: null, // Liedtext erst bei Bedarf (nur wenn Titel usw. nicht passen)
       };
-      this.#search.set(s, t);
+      this.#search.set(s, tv);
     }
-    return t;
+    return tv;
   }
 
   /** Alle verwendeten Tags mit Anzahl, alphabetisch. */
   async tags() {
     const count = new Map();
-    for (const s of await this.#live()) for (const t of s.tags) count.set(t, (count.get(t) || 0) + 1);
+    for (const s of await this.#live()) for (const tv of s.tags) count.set(tv, (count.get(tv) || 0) + 1);
     return [...count].map(([tag, n]) => ({ tag, count: n })).sort((a, b) => collator.compare(a.tag, b.tag));
   }
 
@@ -281,10 +282,10 @@ export class SongRepository extends EventTarget {
     const exact = songs.filter((s) => s.number && normalize(s.number) === q);
     for (const s of songs) {
       if (exact.includes(s)) continue;
-      const t = this.#searchText(s);
-      if (matches(t.head)) head.push(s);
-      else if (abbrev && t.abbrev.some((a) => a.startsWith(q))) short.push(s);
-      else if (matches((t.body ??= normalize(lyricsText(s.chordpro))))) body.push(s);
+      const tv = this.#searchText(s);
+      if (matches(tv.head)) head.push(s);
+      else if (abbrev && tv.abbrev.some((a) => a.startsWith(q))) short.push(s);
+      else if (matches((tv.body ??= normalize(lyricsText(s.chordpro))))) body.push(s);
     }
     const result = [...exact, ...SongRepository.sort(head), ...SongRepository.sort(short), ...SongRepository.sort(body)];
     if (exact.length || head.length || short.length) return result;
@@ -320,7 +321,7 @@ export class SongRepository extends EventTarget {
    */
   create(chordpro = '', extra = {}) {
     return this.#serial(async () => {
-      const t = this.now();
+      const tv = this.now();
       const rec = {
         id: this.newId(),
         chordpro,
@@ -328,8 +329,8 @@ export class SongRepository extends EventTarget {
         transpose: 0,
         accidentals: 'auto',
         ...extra,
-        createdAt: t,
-        updatedAt: t,
+        createdAt: tv,
+        updatedAt: tv,
         deletedAt: null,
       };
       await this.store.put(rec);
@@ -353,8 +354,8 @@ export class SongRepository extends EventTarget {
 
   /** Zeitstempel, der sicher nach dem bisherigen liegt (auch bei falsch gehender Uhr). */
   #stamp(old) {
-    const t = this.now();
-    if (!old?.updatedAt || t > old.updatedAt) return t;
+    const tv = this.now();
+    if (!old?.updatedAt || tv > old.updatedAt) return tv;
     return new Date(Date.parse(old.updatedAt) + 1).toISOString();
   }
 
@@ -362,7 +363,7 @@ export class SongRepository extends EventTarget {
   update(id, changes) {
     return this.#serial(async () => {
       const old = await this.get(id);
-      if (!old) throw new Error(`Lied ${id} nicht gefunden`);
+      if (!old) throw new Error(t('storage.repository.liedIdNichtGefunden', { id }));
       const rec = { ...old, updatedAt: this.#stamp(old) };
       if ('chordpro' in changes) Object.assign(rec, { chordpro: changes.chordpro }, deriveSummary(changes.chordpro));
       if ('transpose' in changes) rec.transpose = ((Math.trunc(changes.transpose) % 12) + 12 + 6) % 12 - 6; // -6 … +5
@@ -379,8 +380,8 @@ export class SongRepository extends EventTarget {
     return this.#serial(async () => {
       const old = await this.store.get(id);
       if (!old || old.deletedAt) return;
-      const t = this.#stamp(old);
-      await this.store.put({ ...old, deletedAt: t, updatedAt: t });
+      const tv = this.#stamp(old);
+      await this.store.put({ ...old, deletedAt: tv, updatedAt: tv });
       this.#changed();
     });
   }
@@ -501,14 +502,14 @@ export class SongRepository extends EventTarget {
   importData(data) {
     return this.#serial(async () => {
       if (!data || data.format !== EXPORT_FORMAT || !Array.isArray(data.songs)) {
-        throw new Error('Keine gültige Liederbuch-Sicherung');
+        throw new Error(t('storage.repository.keineGueltigeLiederbuchSicherung'));
       }
       if (data.version > EXPORT_VERSION) {
-        throw new Error('Die Sicherung stammt aus einer neueren Version der App');
+        throw new Error(t('storage.repository.dieSicherungStammtAus'));
       }
       const result = { added: 0, updated: 0, skipped: 0 };
       const toPut = [];
-      const t = this.now();
+      const tv = this.now();
       for (const s of data.songs) {
         if (typeof s?.chordpro !== 'string') {
           result.skipped++;
@@ -521,8 +522,8 @@ export class SongRepository extends EventTarget {
           transpose: Number.isInteger(s.transpose) ? s.transpose : 0,
           accidentals: ['auto', 'sharp', 'flat'].includes(s.accidentals) ? s.accidentals : 'auto',
           note: typeof s.note === 'string' ? s.note.slice(0, 2000) : '',
-          createdAt: s.createdAt || t,
-          updatedAt: s.updatedAt || t,
+          createdAt: s.createdAt || tv,
+          updatedAt: s.updatedAt || tv,
           deletedAt: null,
         };
         const existing = await this.store.get(incoming.id);
@@ -546,7 +547,7 @@ export class SongRepository extends EventTarget {
       for (const s of Array.isArray(data.trash) ? data.trash : []) {
         if (typeof s?.chordpro !== 'string' || !s.chordpro || typeof s.id !== 'string' || !s.id) continue;
         if (await this.store.get(s.id)) continue;
-        toPut.push(fullRecord({ ...s, createdAt: s.createdAt || t, updatedAt: s.updatedAt || t, deletedAt: s.deletedAt || t }));
+        toPut.push(fullRecord({ ...s, createdAt: s.createdAt || tv, updatedAt: s.updatedAt || tv, deletedAt: s.deletedAt || tv }));
         result.trash++;
       }
       await this.store.putMany(toPut);

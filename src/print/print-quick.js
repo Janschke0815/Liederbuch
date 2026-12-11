@@ -2,6 +2,7 @@
 // Leiste über der Druckvorschau heften. Hier steht, welche Optionen es gibt, wie sie in der
 // Leiste aussehen und welche angeheftet sind. Reine Funktionen (Speicher wird übergeben).
 
+import { t } from '../i18n/index.js';
 import { stepSize } from './print-fonts.js';
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -13,20 +14,20 @@ const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
  *   'fonts'    Schrift nur für den Druck
  */
 export const QUICK_OPTIONS = [
-  { key: 'paper', label: 'Papier', kind: 'select', store: 'settings', choices: [['A4', 'A4'], ['A5', 'A5'], ['Letter', 'Letter']] },
-  { key: 'columns', label: 'Spalten', kind: 'select', store: 'settings', number: true, choices: [['1', '1 Spalte'], ['2', '2 Spalten']] },
-  { key: 'margin', label: 'Rand', kind: 'stepper', store: 'settings', unit: 'mm', step: (v, d) => clamp(Math.round(v) + d, 5, 40) },
-  { key: 'pageNumbers', label: 'Seitenzahlen', kind: 'toggle', store: 'settings' },
-  { key: 'cover', label: 'Deckblatt', kind: 'toggle', store: 'print' },
-  { key: 'toc', label: 'Inhaltsverzeichnis', kind: 'toggle', store: 'print' },
-  { key: 'spreads', label: 'Doppelseiten', title: 'Doppelseiten: Lieder über mehrere Seiten beginnen links', kind: 'toggle', store: 'print' },
-  { key: 'blankPages', label: 'Leerseiten', title: 'Bei Doppelseiten Leerseiten einfügen, damit mehrseitige Lieder links beginnen', kind: 'toggle', store: 'print' },
-  { key: 'gray', label: 'Schwarz-weiß', title: 'Ohne Farbe drucken (spart Farbe)', kind: 'toggle', store: 'print' },
-  { key: 'useSavedTranspose', label: 'Transposition', title: 'Gespeicherte Transposition der Lieder verwenden', kind: 'toggle', store: 'print' },
-  { key: 'lyricFont', label: 'Textschrift', kind: 'font', store: 'fonts' },
-  { key: 'lyricSize', label: 'Text', title: 'Schriftgröße Text', kind: 'stepper', store: 'fonts', unit: 'pt', step: (v, d) => stepSize('lyricSize', v, d) },
-  { key: 'chordFont', label: 'Akkordschrift', kind: 'font', store: 'fonts' },
-  { key: 'chordSize', label: 'Akkorde', title: 'Schriftgröße Akkorde', kind: 'stepper', store: 'fonts', unit: 'pt', step: (v, d) => stepSize('chordSize', v, d) },
+  { key: 'paper', label: t('common.papier'), kind: 'select', store: 'settings', choices: [['A4', 'A4'], ['A5', 'A5'], ['Letter', 'Letter']] },
+  { key: 'columns', label: t('common.spalten'), kind: 'select', store: 'settings', number: true, choices: [['1', t('print.1Spalte')], ['2', t('print.2Spalten')]] },
+  { key: 'margin', label: t('print.print-quick.rand'), kind: 'stepper', store: 'settings', unit: 'mm', step: (v, d) => clamp(Math.round(v) + d, 5, 40) },
+  { key: 'pageNumbers', label: t('common.seitenzahlen'), kind: 'toggle', store: 'settings' },
+  { key: 'cover', label: t('print.deckblatt'), kind: 'toggle', store: 'print' },
+  { key: 'toc', label: t('print.inhaltsverzeichnis'), kind: 'toggle', store: 'print' },
+  { key: 'spreads', label: t('print.print-quick.doppelseiten'), title: t('print.doppelseitenLiederUeberMehrere'), kind: 'toggle', store: 'print' },
+  { key: 'blankPages', label: t('print-ui.leerseiten'), title: t('print.print-quick.beiDoppelseitenLeerseitenEinfueg'), kind: 'toggle', store: 'print' },
+  { key: 'gray', label: t('print.schwarzWeiss'), title: t('print.print-quick.ohneFarbeDruckenSpart'), kind: 'toggle', store: 'print' },
+  { key: 'useSavedTranspose', label: t('setlist-ui.transposition'), title: t('print.print-quick.gespeicherteTranspositionDerLied'), kind: 'toggle', store: 'print' },
+  { key: 'lyricFont', label: t('print.print-quick.textschrift'), kind: 'font', store: 'fonts' },
+  { key: 'lyricSize', label: t('editor.text'), title: t('print.print-quick.schriftgroesseText'), kind: 'stepper', store: 'fonts', unit: 'pt', step: (v, d) => stepSize('lyricSize', v, d) },
+  { key: 'chordFont', label: t('print.print-quick.akkordschrift'), kind: 'font', store: 'fonts' },
+  { key: 'chordSize', label: t('common.akkorde'), title: t('print.print-quick.schriftgroesseAkkorde'), kind: 'stepper', store: 'fonts', unit: 'pt', step: (v, d) => stepSize('chordSize', v, d) },
 ];
 
 export const DEFAULT_PINS = ['pageNumbers', 'lyricSize', 'chordSize'];

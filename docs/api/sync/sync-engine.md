@@ -14,7 +14,7 @@ Ein Anbieter (Provider) braucht nur:
                                   inzwischen geändert hat
 ```
 
-**Benutzt:** [`storage/repository.js`](../storage/repository.md)  
+**Benutzt:** [`i18n/index.js`](../i18n/index.md), [`storage/repository.js`](../storage/repository.md)  
 **Benutzt von:** [`sync-ui.js`](../sync-ui.md), [`sync/abo-client.js`](abo-client.md), [`sync/dropbox.js`](dropbox.md), [`sync/google-auth.js`](google-auth.md), [`sync/google-drive.js`](google-drive.md), [`sync/webdav-client.js`](webdav-client.md), [`sync/webdav.js`](webdav.md)
 
 ## Exportiert
@@ -39,13 +39,13 @@ Fehler: Die Datei in der Cloud wurde inzwischen geändert – neu lesen und zusa
 
 Fehler: Nur Leserechte – dieses Liederbuch darf hier nicht geändert werden.
 
-#### `new ReadOnlyError(msg = 'Nur lesen: Für dieses Liederbuch hast du keine Schreibrechte')`
+#### `new ReadOnlyError(msg = t('sync.sync-engine.nurLesenFuerDieses')`
 
 ### `class AuthError extends Error`
 
 Fehler: Anmeldung nötig oder abgelaufen (die Oberfläche zeigt dann „Neu anmelden“).
 
-#### `new AuthError(msg = 'Anmeldung nötig')`
+#### `new AuthError(msg = t('sync.state.auth')`
 
 ### `mergeRecords(local, remote, slim = slimRecord)`
 

@@ -8,6 +8,21 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.3 – 11.12.2026 · Mehrsprachigkeit, Stufe 4: Englisch vollständig
+
+- **Die App ist jetzt vollständig auf Englisch.** Neu übersetzt: der Liedkopf in Vorschau und Druck
+  („Key: G · 3/4 time“, „Capo on fret 2“, „▶ Listen“), das Inhaltsverzeichnis, das Deckblatt, die
+  Schnellwahl über der Druckvorschau, die Refrain-Stile in den Einstellungen und die Notennamen im Noten-Modus
+  (F♯, B statt Fis, H).
+- **Was die App neu ins Lied schreibt, steht in deiner Sprache:** die Knöpfe „Verse“, „Chorus“ und „Note“
+  über dem Editor, die Vorlage „Neues Lied“, das Beispiellied und das Noten-Gerüst. Bestehende Lieder
+  bleiben unverändert – „Strophe 1“ in einem gespeicherten Lied ist Liedtext.
+- **Fehlermeldungen** von Google Drive, Dropbox, WebDAV, Abo, ZIP-Sicherung und MusicXML gibt es jetzt
+  ebenfalls auf Englisch.
+- Der Hinweis „Englisch ist noch im Aufbau“ unter Einstellungen → Sprache ist weg.
+- Auf Deutsch ändert sich nichts; das unveränderte Beispiellied wird weiterhin erkannt, auch nach einem
+  Sprachwechsel.
+
 ## 2.15.2 – 11.12.2026 · Mehrsprachigkeit, Stufe 3: Meldungen auf Englisch
 
 - **Auf Englisch sind jetzt auch alle Texte übersetzt, die erst beim Bedienen entstehen:** Hinweise und

@@ -773,13 +773,13 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     const m = String(message || '').replace(/[.\s]+$/, '');
     let field = null;
     let tip = '';
-    if (/Passwort falsch|401/.test(m)) {
+    if (/Passwort falsch|password|401/i.test(m)) {
       field = '#webdav-pass';
       tip = t('sync-ui.benutzernameUndPasswortPruefen');
-    } else if (/Berechtigung|403/.test(m)) {
+    } else if (/Berechtigung|permission|403/i.test(m)) {
       field = '#webdav-user';
       tip = t('sync-ui.derBenutzerDarfIn');
-    } else if (/nicht erreichbar|Adresse|PROPFIND|404|405/.test(m)) {
+    } else if (/nicht erreichbar|not reachable|Adresse|address|PROPFIND|404|405/i.test(m)) {
       field = '#webdav-url';
       tip = /PROPFIND|405/.test(m)
         ? t('sync-ui.dieAdresseZeigtAuf')

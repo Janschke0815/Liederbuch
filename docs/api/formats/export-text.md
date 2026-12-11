@@ -4,7 +4,7 @@
 
 Lied exportieren: transponierter ChordPro-Text und "Akkorde über dem Text" (z. B. für Nachrichten oder Foren). Reine Funktionen, kein DOM.
 
-**Benutzt:** [`core/abc.js`](../core/abc.md), [`core/chordpro.js`](../core/chordpro.md), [`core/chords.js`](../core/chords.md), [`core/harp.js`](../core/harp.md)  
+**Benutzt:** [`core/abc.js`](../core/abc.md), [`core/chordpro.js`](../core/chordpro.md), [`core/chords.js`](../core/chords.md), [`core/harp.js`](../core/harp.md), [`i18n/index.js`](../i18n/index.md)  
 **Benutzt von:** [`ui/share.js`](../ui/share.md)
 
 ## Exportiert

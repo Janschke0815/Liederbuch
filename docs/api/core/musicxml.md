@@ -4,6 +4,7 @@
 
 MusicXML → ABC: Noten aus MuseScore, Sibelius, Finale, Notenscan-Apps oder Downloads (musescore.com, IMSLP …) als Notenabschnitt ins Lied holen. Gedacht für Liederbuch-Melodien: eine Stimme (die erste Stimme der gewählten Spur), Akkordsymbole, Liedtext der ersten Strophe, Wiederholungen und Klammern. Mehrstimmiges (weitere Stimmen, Akkorde aus Noten) fällt weg – es bleibt die Melodie. Komprimiertes MusicXML (.mxl) ist eine ZIP-Datei: readMxl packt es im Browser aus.
 
+**Benutzt:** [`i18n/index.js`](../i18n/index.md)  
 **Benutzt von:** [`core/abc-import.js`](abc-import.md), [`ui/notes-import.js`](../ui/notes-import.md)
 
 ## Exportiert

@@ -117,7 +117,7 @@ async function pagesToText(pages, name = '') {
   const abc = toAbc(melody, { minor });
   return `${text}
 
-{start_of_abc: label="Melodie"}
+{start_of_abc: label="${t('core.abc-import.melodie')}"}
 ${abc}
 {end_of_abc}`;
 }

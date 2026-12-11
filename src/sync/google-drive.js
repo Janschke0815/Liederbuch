@@ -19,6 +19,7 @@
 // tragen supportsAllDrives=true, sonst meldet Google Dateien in geteilten Ablagen als „nicht gefunden“.
 // Rechte, die vom Ordner kommen (inherited), lassen sich nur im Ordner ändern, nicht an der Datei.
 
+import { t } from '../i18n/index.js';
 import { lang } from '../i18n/index.js';
 import { AuthError, ConflictError, ReadOnlyError } from './sync-engine.js';
 import { loadScript } from './google-auth.js';
@@ -38,7 +39,7 @@ const BOOK_PERSONAL = 'personal';
 /** Fehler: Auf ein gemeinsames Liederbuch gibt es keinen Zugriff mehr (gelöscht oder Freigabe entfernt). */
 export class NoAccessError extends Error {
   constructor() {
-    super('Kein Zugriff mehr auf dieses gemeinsame Liederbuch (gelöscht oder Freigabe entfernt)');
+    super(t('sync.google-drive.keinZugriffMehrAuf'));
     this.name = 'NoAccessError';
   }
 }
@@ -137,16 +138,16 @@ export class GoogleDriveProvider {
 
   async #api(url, opts = {}) {
     const token = this.auth.token();
-    if (!token) throw new AuthError('Die Google-Anmeldung ist abgelaufen – bitte neu anmelden');
+    if (!token) throw new AuthError(t('sync.google-drive.dieGoogleAnmeldungIst'));
     let res;
     try {
       res = await this.fetch(withAllDrives(url), { ...opts, headers: { Authorization: `Bearer ${token}`, ...opts.headers } });
     } catch {
-      throw new Error('Google Drive nicht erreichbar (offline?)');
+      throw new Error(t('sync.google-drive.googleDriveNichtErreichbar'));
     }
     if (res.status === 401) {
       this.auth.expire();
-      throw new AuthError('Die Google-Anmeldung ist abgelaufen oder wurde widerrufen – bitte neu anmelden');
+      throw new AuthError(t('sync.google-drive.dieGoogleAnmeldungIst2'));
     }
     return res;
   }
@@ -154,11 +155,11 @@ export class GoogleDriveProvider {
   async #fail(res) {
     const { reason, message } = await driveError(res);
     if (res.status === 403 && /insufficientFilePermissions|forbidden/i.test(reason)) throw new ReadOnlyError();
-    if (/storageQuotaExceeded/.test(reason)) throw new Error('Dein Google-Speicher ist voll');
+    if (/storageQuotaExceeded/.test(reason)) throw new Error(t('sync.google-drive.deinGoogleSpeicherIst'));
     if (res.status === 429 || /rateLimitExceeded|userRateLimitExceeded/.test(reason)) {
-      throw new Error('Google Drive: zu viele Anfragen, gleich noch einmal');
+      throw new Error(t('sync.google-drive.googleDriveZuViele'));
     }
-    throw new Error(`Google Drive meldet Fehler ${res.status}${message ? `: ${message}` : ''}`);
+    throw new Error(t('sync.google-drive.googleDriveMeldetFehler', { status: res.status, x: message ? `: ${message}` : '' }));
   }
 
   async #json(url, opts) {
@@ -372,7 +373,7 @@ export class GoogleDriveProvider {
    * @param {'reader'|'writer'} [role='reader']  reader: nur lesen (Abonnent), writer: darf bearbeiten
    */
   async invite(email, message, role = 'reader') {
-    if (!(await this.#findFile())) throw new Error('Das Liederbuch wurde noch nicht in Drive gespeichert');
+    if (!(await this.#findFile())) throw new Error(t('sync.google-drive.dasLiederbuchWurdeNoch'));
     const params = new URLSearchParams({ sendNotificationEmail: 'true', emailMessage: message, fields: 'id' });
     const res = await this.#api(`${API}/${this.fileId}/permissions?${params}`, {
       method: 'POST',
@@ -383,11 +384,11 @@ export class GoogleDriveProvider {
     // Einschränkungen der geteilten Ablage bzw. der Organisation verständlich erklären
     const { reason } = await driveError(res);
     if (/DomainUsersOnly|MembersOnly|shareOutNotPermitted|shareInNotPermitted|publishOutNotPermitted/i.test(reason)) {
-      throw new Error('Diese Ablage erlaubt kein Teilen mit Personen außerhalb – das stellt ein Verwalter der '
-        + 'Ablage in Google Drive ein');
+      throw new Error(t('sync.google-drive.dieseAblageErlaubtKein')
+        + t('sync.google-drive.ablageInGoogleDrive'));
     }
     if (/NonGoogleAccounts|invalidSharingRequest/i.test(reason)) {
-      throw new Error(`${email} gehört zu keinem Google-Konto, mit dem diese Ablage teilen darf`);
+      throw new Error(t('sync.google-drive.emailGehoertZuKeinem', { email }));
     }
     return this.#fail(res);
   }
@@ -416,8 +417,8 @@ export class GoogleDriveProvider {
     if (res.ok) return;
     const { reason, message } = await driveError(res);
     if (res.status === 403 && !/insufficientFilePermissions|rateLimit/i.test(reason)) {
-      throw new Error(`Das geht hier nicht${/inherit/i.test(`${reason} ${message}`) ? '' : ' – vermutlich'}: `
-        + 'Dieser Zugriff kommt vom Ordner bzw. der geteilten Ablage. Ändern lässt er sich nur dort, in Google Drive.');
+      throw new Error(t('sync.google-drive.dasGehtHierNicht', { x: /inherit/i.test(`${reason} ${message}`) ? '' : t('sync.google-drive.vermutlich') })
+        + t('sync.google-drive.dieserZugriffKommtVom'));
     }
     await this.#fail(res);
   }
@@ -433,10 +434,10 @@ export class GoogleDriveProvider {
    */
   async pickShared({ fileId = '', mine = false, onForcedClose = null } = {}) {
     if (!this.apiKey || !this.appId) {
-      throw new Error('Für „Geteiltes Liederbuch öffnen“ fehlen API-Schlüssel und Projektnummer (Einrichtung)');
+      throw new Error(t('sync.google-drive.fuerGeteiltesLiederbuchOeffnen'));
     }
     const token = this.auth.token();
-    if (!token) throw new AuthError('Bitte zuerst bei Google anmelden');
+    if (!token) throw new AuthError(t('sync.google-drive.bitteZuerstBeiGoogle'));
     await loadScript(GAPI_URL);
     await new Promise((resolve, reject) => gapi.load('picker', { callback: resolve, onerror: reject }));
     return new Promise((resolve) => {
@@ -471,10 +472,10 @@ export class GoogleDriveProvider {
       const views = fileId
         ? [docs().setFileIds(fileId)]
         : [
-          ...(mine ? [docs(true).setOwnedByMe(true).setLabel('Meine Ablage')] : []),
-          docs(true).setOwnedByMe(false).setLabel('Für mich freigegeben'),
-          docs().setLabel('Suchen'), // nicht „Alle Liederbücher“ – so heißt schon die Gesamtansicht der App
-          docs(true).setEnableDrives(true).setLabel('Geteilte Ablagen'),
+          ...(mine ? [docs(true).setOwnedByMe(true).setLabel(t('sync.google-drive.meineAblage'))] : []),
+          docs(true).setOwnedByMe(false).setLabel(t('sync.google-drive.fuerMichFreigegeben')),
+          docs().setLabel(t('shortcuts.suchen')), // nicht „Alle Liederbücher“ – so heißt schon die Gesamtansicht der App
+          docs(true).setEnableDrives(true).setLabel(t('sync.google-drive.geteilteAblagen')),
         ];
       const builder = new google.picker.PickerBuilder();
       for (const v of views) builder.addView(v);
@@ -486,7 +487,7 @@ export class GoogleDriveProvider {
         // sonst eine andere Herkunft, und der Schlüssel gilt als „ungültig“.
         .setOrigin(location.origin)
         .setLocale(lang)
-        .setTitle(fileId ? 'Liederbuch bestätigen' : mine ? 'Liederbuch-Datei wählen' : 'Geteiltes Liederbuch wählen')
+        .setTitle(fileId ? t('sync.google-drive.liederbuchBestaetigen') : mine ? t('sync.google-drive.liederbuchDateiWaehlen') : t('sync.google-drive.geteiltesLiederbuchWaehlen'))
         .setCallback((d) => {
           if (d.action === google.picker.Action.PICKED) {
             const f = d.docs[0];
@@ -501,7 +502,7 @@ export class GoogleDriveProvider {
       // Zeigt die Google-Auswahl einen Fehler (z. B. „API-Entwicklerschlüssel ist ungültig“), hat sie
       // keinen eigenen Knopf zum Schließen – daher ein eigener, der immer darüber liegt (auch Esc).
       closeBtn = Object.assign(document.createElement('button'), {
-        type: 'button', className: 'picker-close', textContent: '✕ Schließen', title: 'Google-Dateiauswahl schließen (Esc)',
+        type: 'button', className: 'picker-close', textContent: t('sync.google-drive.schliessen'), title: t('sync.google-drive.googleDateiauswahlSchliessenEsc'),
       });
       closeBtn.onclick = () => {
         finish(null);

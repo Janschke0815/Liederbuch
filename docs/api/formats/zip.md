@@ -13,6 +13,7 @@ Kleines ZIP-Modul ohne fremde Bibliothek.
 
 Dateinamen in UTF-8 (Kennzeichen gesetzt, damit Umlaute überall stimmen).
 
+**Benutzt:** [`i18n/index.js`](../i18n/index.md)  
 **Benutzt von:** [`ui/files.js`](../ui/files.md)
 
 ## Exportiert

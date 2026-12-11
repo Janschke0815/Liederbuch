@@ -20,8 +20,8 @@ let sel = null; // {staff, index}
 let zoom = 1;
 let opts = {};
 
-const LEN_NAMES = { 8: 'ganze', 4: 'halbe', 2: t('omr-review.viertel'), 1: t('omr-review.achtel'), 0.5: t('omr-review.sechzehntel') };
-const NOTE_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'H'];
+const LEN_NAMES = { 8: t('omr-review.ganze'), 4: t('omr-review.halbe'), 2: t('omr-review.viertel'), 1: t('omr-review.achtel'), 0.5: t('omr-review.sechzehntel') };
+const NOTE_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', t('note.B')];
 const CLEFS = [['treble', t('omr-review.violinschluessel')], ['alto', t('omr-review.altschluessel')], ['bass', t('omr-review.bassschluessel')]];
 
 /** Mehrstimmiger Satz: je Stimme ein Knopf (an/aus in allen Systemen) und ihr Schlüssel. */
@@ -132,7 +132,7 @@ function update() {
   else if (sym.kind === 'bar') $('#omr-sel').textContent = t('omr-review.taktstrich');
   else {
     const base = LEN_NAMES[sym.len] || t('omr-review.xPunktiert', { x: LEN_NAMES[sym.len / 1.5] || sym.len });
-    const name = sym.kind === 'rest' ? t('omr.pause') : `${NOTE_NAMES[(((2 + sym.step + clefShift(sel.staff.clef)) % 7) + 7) % 7]}${{ '^': 'is', _: 'es', '=': t('omr-review.aufgeloest') }[sym.acc] || ''}`;
+    const name = sym.kind === 'rest' ? t('omr.pause') : `${NOTE_NAMES[(((2 + sym.step + clefShift(sel.staff.clef)) % 7) + 7) % 7]}${{ '^': t('note.sharp'), _: t('note.flat'), '=': t('omr-review.aufgeloest') }[sym.acc] || ''}`;
     $('#omr-sel').textContent = `${name}, ${base}`;
   }
   clearTimeout(previewTimer);

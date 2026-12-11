@@ -6,7 +6,7 @@ Gesamtansicht „Alle Liederbücher“: ein Speicher, der die Lieder aller Liede
 
 Lied-IDs bekommen das Buch davor („band~<id>“), denn dasselbe Lied kann in zwei Büchern mit derselben ID liegen (z. B. nach „Lieder übernehmen“). Jedes Lied trägt bookId und bookName. Schreiben (Transposition, Notiz) geht in die Datenbank seines Buchs – wie eine Änderung offline; der Abgleich nimmt sie mit, sobald das Buch wieder geöffnet ist. Anlegen und Löschen gibt es hier nicht (die Ansicht ist nur zum Lesen).
 
-**Benutzt:** [`storage/stores.js`](stores.md)  
+**Benutzt:** [`i18n/index.js`](../i18n/index.md), [`storage/stores.js`](stores.md)  
 **Benutzt von:** [`app.js`](../app.md), [`ui/all-books.js`](../ui/all-books.md), [`ui/app-state.js`](../ui/app-state.md)
 
 ## Exportiert

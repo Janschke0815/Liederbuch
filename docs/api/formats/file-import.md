@@ -10,7 +10,7 @@ Erkennt, was in einer geöffneten Datei steckt. Reine Funktionen, kein DOM.
   - Akkorde-über-Text (.txt aus Ultimate Guitar o. ä.) -> wird umgewandelt
 ```
 
-**Benutzt:** [`core/chords.js`](../core/chords.md), [`formats/ug-import.js`](ug-import.md)  
+**Benutzt:** [`core/chords.js`](../core/chords.md), [`formats/ug-import.js`](ug-import.md), [`i18n/index.js`](../i18n/index.md)  
 **Benutzt von:** [`formats/paste-import.js`](paste-import.md), [`ui/files.js`](../ui/files.md)
 
 ## Exportiert

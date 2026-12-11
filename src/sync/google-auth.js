@@ -18,6 +18,7 @@
 // Kein Bildschirm, keine Drive-Zugriffe; die Speicherschicht (google-drive.js) holt sich hier nur
 // das Token.
 
+import { t } from '../i18n/index.js';
 import { AuthError } from './sync-engine.js';
 
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
@@ -40,7 +41,7 @@ export function loadScript(src) {
       s.onload = () => resolve();
       s.onerror = () => {
         scripts.delete(src);
-        reject(new Error('Google-Dienst konnte nicht geladen werden (offline?)'));
+        reject(new Error(t('sync.google-auth.googleDienstKonnteNicht')));
       };
       document.head.append(s);
     }));
@@ -59,18 +60,18 @@ export function authMessage(code, description = '') {
   switch (code) {
     case 'popup_closed':
     case 'access_denied':
-      return code === 'access_denied' ? 'Zugriff auf Google Drive wurde nicht erlaubt' : 'Anmeldung abgebrochen';
+      return code === 'access_denied' ? t('sync.google-auth.zugriffAufGoogleDrive') : t('sync.google-auth.anmeldungAbgebrochen');
     case 'popup_failed_to_open':
-      return 'Das Google-Anmeldefenster wurde blockiert – Pop-ups für diese Seite erlauben';
+      return t('sync.google-auth.dasGoogleAnmeldefensterWurde');
     case 'interaction_required':
     case 'login_required':
     case 'consent_required':
-      return 'Bitte bei Google anmelden';
+      return t('sync.google-auth.bitteBeiGoogleAnmelden');
     case 'invalid_client':
     case 'unauthorized_client':
-      return 'Die App ist bei Google nicht (richtig) eingerichtet – Client-ID prüfen';
+      return t('sync.google-auth.dieAppIstBei');
     case 'redirect_uri_mismatch':
-      return 'Diese Adresse ist bei Google nicht als Weiterleitung eingetragen (Einrichtung)';
+      return t('sync.google-auth.dieseAdresseIstBei');
     default:
       return description || code || 'Google-Anmeldung fehlgeschlagen';
   }
@@ -107,8 +108,8 @@ export class GoogleAuth {
   /** Gespeichertes Zugangstoken, solange es noch mindestens eine Minute gilt, sonst null. */
   token() {
     try {
-      const t = JSON.parse(this.storage.getItem(this.tokenKey) || 'null');
-      if (t?.accessToken && t.expiresAt - 60_000 > Date.now()) return t.accessToken;
+      const tv = JSON.parse(this.storage.getItem(this.tokenKey) || 'null');
+      if (tv?.accessToken && tv.expiresAt - 60_000 > Date.now()) return tv.accessToken;
     } catch {
       /* ungültig */
     }
@@ -162,15 +163,15 @@ export class GoogleAuth {
   /** Token ist abgelaufen oder widerrufen (Google antwortet 401): vergessen, neu anmelden. */
   expire() {
     try {
-      const t = JSON.parse(this.storage.getItem(this.tokenKey) || 'null');
-      if (t) this.storage.setItem(this.tokenKey, JSON.stringify({ ...t, expiresAt: 0 }));
+      const tv = JSON.parse(this.storage.getItem(this.tokenKey) || 'null');
+      if (tv) this.storage.setItem(this.tokenKey, JSON.stringify({ ...tv, expiresAt: 0 }));
     } catch {
       this.storage.removeItem(this.tokenKey);
     }
   }
 
   #checkClient() {
-    if (!this.clientId) throw new AuthError('Die App hat keine Google-Client-ID (Einrichtung, siehe docs/google-einrichtung.md)');
+    if (!this.clientId) throw new AuthError(t('sync.google-auth.dieAppHatKeine'));
   }
 
   /**

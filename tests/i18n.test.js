@@ -1,6 +1,9 @@
 import { describe, it, expect } from './runner.js';
 import { LANGUAGES, createT, format, pickLanguage, translatePage, PAGE_ATTRS } from '../src/i18n/index.js';
 import de from '../src/i18n/de.js';
+import en from '../src/i18n/en.js';
+import { isSampleSong, sampleSong } from '../src/sample.js';
+import { describeNote } from '../src/core/abc-edit.js';
 
 // Mehrsprachigkeit (Fahrplan 36): Sprachwahl, t(), Seite übersetzen – und vor allem: fehlt irgendwo eine
 // Übersetzung oder wird ein Schlüssel benutzt, den es nicht gibt?
@@ -94,6 +97,25 @@ describe('Mehrsprachigkeit', () => {
     }
     for (const s of ['off', 'idle', 'syncing', 'offline', 'auth', 'error']) keys.push(`sync.state.${s}`);
     for (const s of ['import', 'open', 'scan', 'share', 'print', 'live', 'export', 'trash', 'install', 'settings', 'keys']) keys.push(`toolbar.short.${s}`);
+    const { CHORUS_STYLES } = await import('../src/settings/settings.js');
+    for (const s of Object.keys(CHORUS_STYLES)) keys.push(`chorusStyle.${s}`);
+    for (const len of ['whole', 'half', 'quarter', 'eighth', 'sixteenth', 'other']) keys.push(`note.${len}.note`, `note.${len}.rest`);
+    for (const acc of ['sharp', 'flat', 'doubleSharp', 'doubleFlat', 'natural']) keys.push(`note.${acc}`);
     expect(keys.filter((k) => !(k in de))).toEqual([]);
+  });
+
+  it('Beispiellied: deutsche Fassung wie bisher, beide Sprachen werden erkannt', async () => {
+    const old = await (await fetch(new URL('./fixtures/sample-de.txt', import.meta.url), { cache: 'no-store' })).text();
+    expect(sampleSong(createT(de))).toBe(old);
+    expect(isSampleSong(old)).toBe(true);
+    const english = sampleSong(createT(en));
+    expect(english.includes('{start_of_verse: Verse 1}')).toBe(true);
+    expect(isSampleSong(english)).toBe(true);
+    expect(isSampleSong(old.replace('Amazing', 'Amazin'))).toBe(false);
+  });
+
+  it('Notennamen auf Deutsch (H, Fis)', () => {
+    expect(describeNote('^F2', 1 / 8)).toBe('Fis – Viertelnote');
+    expect(describeNote('B3', 1 / 8)).toBe('H – punktierte Viertelnote');
   });
 });

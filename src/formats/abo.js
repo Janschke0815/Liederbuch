@@ -17,6 +17,7 @@
 //
 // Reine Funktionen, kein DOM.
 
+import { t } from '../i18n/index.js';
 import { toFileJson } from './file-format.js';
 
 export const ABO_FORMAT = 'liederbuch-abo';
@@ -74,14 +75,14 @@ export function parseAbo(text) {
   try {
     file = JSON.parse(String(text).replace(/^﻿/, ''));
   } catch {
-    throw new Error('Unter dieser Adresse liegt keine Abo-Datei des Liederbuchs');
+    throw new Error(t('formats.abo.unterDieserAdresseLiegt'));
   }
-  if (file?.format !== ABO_FORMAT) throw new Error('Unter dieser Adresse liegt keine Abo-Datei des Liederbuchs');
-  if (file.version > ABO_VERSION) throw new Error('Das Abo stammt aus einer neueren Version der App – bitte App neu laden');
-  if (!Array.isArray(file.songs)) throw new Error('Die Abo-Datei ist beschädigt');
+  if (file?.format !== ABO_FORMAT) throw new Error(t('formats.abo.unterDieserAdresseLiegt'));
+  if (file.version > ABO_VERSION) throw new Error(t('formats.abo.dasAboStammtAus'));
+  if (!Array.isArray(file.songs)) throw new Error(t('formats.abo.dieAboDateiIst'));
   file.songs = file.songs.filter((s) => s && typeof s.id === 'string' && typeof s.chordpro === 'string');
   file.setlists = Array.isArray(file.setlists) ? file.setlists.filter((s) => s && typeof s.id === 'string') : [];
-  file.name = String(file.name || 'Abonniertes Liederbuch');
+  file.name = String(file.name || t('books.abonniertesLiederbuch'));
   return file;
 }
 

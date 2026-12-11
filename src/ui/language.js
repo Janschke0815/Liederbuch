@@ -13,8 +13,6 @@ select.replaceChildren(
   ...Object.entries(LANGUAGE_NAMES).map(([code, name]) => new Option(name, code)),
 );
 select.value = languageChoice();
-// Solange Englisch unvollständig ist, sagen wir es dazu
-select.closest('.st-row').querySelector('.st-hint').append(' ', t('settings.lang.partial'));
 
 select.addEventListener('change', async (e) => {
   e.stopPropagation(); // kein Teil der Darstellungs-Einstellungen („Speichern“)

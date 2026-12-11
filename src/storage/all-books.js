@@ -7,6 +7,7 @@
 // Notiz) geht in die Datenbank seines Buchs – wie eine Änderung offline; der Abgleich nimmt sie mit, sobald
 // das Buch wieder geöffnet ist. Anlegen und Löschen gibt es hier nicht (die Ansicht ist nur zum Lesen).
 
+import { t } from '../i18n/index.js';
 import { openIdbStore } from './stores.js';
 
 const SEP = '~';
@@ -41,7 +42,7 @@ export async function openAllBooksStore(books, open = (dbName) => openIdbStore(d
   const partOf = (id) => {
     const s = splitAllBooksId(id);
     const p = s && byId.get(s.bookId);
-    if (!p) throw new Error('Dieses Lied gehört zu keinem Liederbuch – in der Gesamtansicht lässt sich nichts anlegen.');
+    if (!p) throw new Error(t('storage.all-books.diesesLiedGehoertZu'));
     return { p, songId: s.songId };
   };
   // eigene Felder der Gesamtansicht nicht ins Buch schreiben
@@ -68,10 +69,10 @@ export async function openAllBooksStore(books, open = (dbName) => openIdbStore(d
       for (const r of recs) await put(r);
     },
     async delete() {
-      throw new Error('In der Gesamtansicht lässt sich nichts löschen.');
+      throw new Error(t('storage.all-books.inDerGesamtansichtLaesst'));
     },
     async clear() {
-      throw new Error('In der Gesamtansicht lässt sich nichts löschen.');
+      throw new Error(t('storage.all-books.inDerGesamtansichtLaesst'));
     },
     close() {
       for (const p of parts) p.store.close?.();

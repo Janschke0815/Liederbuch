@@ -11,6 +11,7 @@
 //   createdAt, updatedAt, deletedAt          – wie bei Liedern (weiches Löschen für den Sync)
 // }
 
+import { t } from '../i18n/index.js';
 import { collator } from '../core/text.js';
 import { isNewer } from './repository.js';
 
@@ -20,7 +21,7 @@ function defaultId() {
   return 'set-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
-const normTranspose = (t) => (Number.isInteger(t) ? ((t % 12) + 12 + 6) % 12 - 6 : null);
+const normTranspose = (tv) => (Number.isInteger(tv) ? ((tv % 12) + 12 + 6) % 12 - 6 : null);
 
 /** Eintrag ohne Lied (Pause, Ansage …)? */
 export const isTextItem = (i) => Boolean(i) && !i.songId && typeof i.text === 'string';
@@ -96,8 +97,8 @@ export class SetlistRepository extends EventTarget {
   }
 
   #stamp(old) {
-    const t = this.now();
-    if (!old?.updatedAt || t > old.updatedAt) return t;
+    const tv = this.now();
+    if (!old?.updatedAt || tv > old.updatedAt) return tv;
     return new Date(Date.parse(old.updatedAt) + 1).toISOString();
   }
 
@@ -121,8 +122,8 @@ export class SetlistRepository extends EventTarget {
    */
   create(name, items = []) {
     return this.#serial(async () => {
-      const t = this.now();
-      const rec = slimSetlist({ id: this.newId(), name: name || 'Neue Setliste', items, createdAt: t, updatedAt: t });
+      const tv = this.now();
+      const rec = slimSetlist({ id: this.newId(), name: name || t('sets.new'), items, createdAt: tv, updatedAt: tv });
       await this.store.put(rec);
       this.#changed();
       return rec;
@@ -133,7 +134,7 @@ export class SetlistRepository extends EventTarget {
   update(id, changes) {
     return this.#serial(async () => {
       const old = await this.get(id);
-      if (!old) throw new Error(`Setliste ${id} nicht gefunden`);
+      if (!old) throw new Error(t('storage.setlists.setlisteIdNichtGefunden', { id }));
       const rec = slimSetlist({ ...old, ...changes, id, updatedAt: this.#stamp(old) });
       await this.store.put(rec);
       this.#changed();
@@ -146,8 +147,8 @@ export class SetlistRepository extends EventTarget {
     return this.#serial(async () => {
       const old = await this.store.get(id);
       if (!old || old.deletedAt) return;
-      const t = this.#stamp(old);
-      await this.store.put({ ...old, deletedAt: t, updatedAt: t });
+      const tv = this.#stamp(old);
+      await this.store.put({ ...old, deletedAt: tv, updatedAt: tv });
       this.#changed();
     });
   }

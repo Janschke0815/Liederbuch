@@ -10,6 +10,7 @@
 // noch die erwartete rev hat (mode update + strict_conflict) – sonst ConflictError, die Sync-Engine
 // liest neu und führt zusammen.
 
+import { t } from '../i18n/index.js';
 import { AuthError, ConflictError } from './sync-engine.js';
 import { toFileJson } from '../formats/file-format.js';
 
@@ -84,8 +85,8 @@ export class DropboxProvider {
 
   /** Ist die App mit Dropbox verbunden (Langzeit-Token vorhanden)? */
   get signedIn() {
-    const t = this.#tokens();
-    return Boolean(t?.refreshToken || (t?.accessToken && t.expiresAt > Date.now()));
+    const tv = this.#tokens();
+    return Boolean(tv?.refreshToken || (tv?.accessToken && tv.expiresAt > Date.now()));
   }
 
   /**
@@ -95,7 +96,7 @@ export class DropboxProvider {
    * @returns {Promise<string>} Adresse der Dropbox-Anmeldeseite
    */
   async loginUrl(extra = {}, { choose = false } = {}) {
-    if (!this.appKey) throw new Error('Kein Dropbox-App-Schlüssel eingetragen');
+    if (!this.appKey) throw new Error(t('sync.dropbox.keinDropboxAppSchluessel'));
     const verifier = randomVerifier();
     const state = randomVerifier().slice(0, 16);
     sessionStorage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, redirectUri: this.redirectUri, ...extra }));
@@ -123,7 +124,7 @@ export class DropboxProvider {
     if (!saved || query.get('state') !== saved.state) return null;
     sessionStorage.removeItem(PKCE_KEY);
     if (query.get('error')) {
-      throw new AuthError(query.get('error') === 'access_denied' ? 'Anmeldung bei Dropbox abgebrochen' : query.get('error_description') || query.get('error'));
+      throw new AuthError(query.get('error') === 'access_denied' ? t('sync.dropbox.anmeldungBeiDropboxAbgebrochen') : query.get('error_description') || query.get('error'));
     }
     const resp = await this.#token({
       grant_type: 'authorization_code',
@@ -144,25 +145,25 @@ export class DropboxProvider {
         body: new URLSearchParams({ client_id: this.appKey, ...fields }),
       });
     } catch {
-      throw new Error('Dropbox nicht erreichbar (offline?)');
+      throw new Error(t('sync.dropbox.dropboxNichtErreichbarOffline'));
     }
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      if (res.status === 400 || res.status === 401) throw new AuthError(`Dropbox-Anmeldung ungültig${body.error_description ? `: ${body.error_description}` : ''}`);
-      throw new Error(`Dropbox meldet Fehler ${res.status}`);
+      if (res.status === 400 || res.status === 401) throw new AuthError(t('sync.dropbox.dropboxAnmeldungUngueltigX', { x: body.error_description ? `: ${body.error_description}` : '' }));
+      throw new Error(t('sync.dropbox.dropboxMeldetFehlerStatus', { status: res.status }));
     }
     return body;
   }
 
   /** Gültiges Zugangstoken; erneuert es bei Bedarf mit dem Langzeit-Token. */
   async #accessToken(force = false) {
-    const t = this.#tokens();
-    if (!t) throw new AuthError('Bitte mit Dropbox verbinden');
-    if (!force && t.accessToken && t.expiresAt - 60_000 > Date.now()) return t.accessToken;
-    if (!t.refreshToken) throw new AuthError('Dropbox-Anmeldung abgelaufen');
+    const tv = this.#tokens();
+    if (!tv) throw new AuthError(t('sync.dropbox.bitteMitDropboxVerbinden'));
+    if (!force && tv.accessToken && tv.expiresAt - 60_000 > Date.now()) return tv.accessToken;
+    if (!tv.refreshToken) throw new AuthError(t('content.dropboxExpired'));
     try {
-      const resp = await this.#token({ grant_type: 'refresh_token', refresh_token: t.refreshToken });
-      this.#saveTokens(resp, t);
+      const resp = await this.#token({ grant_type: 'refresh_token', refresh_token: tv.refreshToken });
+      this.#saveTokens(resp, tv);
       return resp.access_token;
     } catch (err) {
       if (err instanceof AuthError) this.storage.removeItem(this.tokenKey);
@@ -172,10 +173,10 @@ export class DropboxProvider {
 
   /** Abmelden (Zugang bei Dropbox widerrufen); die Datei in Dropbox bleibt erhalten. */
   signOut() {
-    const t = this.#tokens();
+    const tv = this.#tokens();
     this.storage.removeItem(this.tokenKey);
-    if (t?.accessToken) {
-      this.fetch(`${API}/auth/token/revoke`, { method: 'POST', headers: { Authorization: `Bearer ${t.accessToken}` } }).catch(() => {});
+    if (tv?.accessToken) {
+      this.fetch(`${API}/auth/token/revoke`, { method: 'POST', headers: { Authorization: `Bearer ${tv.accessToken}` } }).catch(() => {});
     }
   }
 
@@ -188,7 +189,7 @@ export class DropboxProvider {
     try {
       res = await this.fetch(url, { method: 'POST', ...opts, headers: { Authorization: `Bearer ${token}`, ...opts.headers } });
     } catch {
-      throw new Error('Dropbox nicht erreichbar (offline?)');
+      throw new Error(t('sync.dropbox.dropboxNichtErreichbarOffline'));
     }
     if (res.status === 401) {
       if (retry) {
@@ -196,7 +197,7 @@ export class DropboxProvider {
         return this.#call(url, opts, false);
       }
       this.storage.removeItem(this.tokenKey);
-      throw new AuthError('Dropbox-Anmeldung abgelaufen');
+      throw new AuthError(t('content.dropboxExpired'));
     }
     return res;
   }
@@ -212,9 +213,9 @@ export class DropboxProvider {
 
   async #fail(res) {
     const summary = await DropboxProvider.#summary(res);
-    if (res.status === 429) throw new Error('Dropbox: zu viele Anfragen, gleich noch einmal');
-    if (res.status === 507 || /insufficient_space/.test(summary)) throw new Error('Dropbox ist voll');
-    throw new Error(`Dropbox meldet Fehler ${res.status}${summary ? `: ${summary}` : ''}`);
+    if (res.status === 429) throw new Error(t('sync.dropbox.dropboxZuVieleAnfragen'));
+    if (res.status === 507 || /insufficient_space/.test(summary)) throw new Error(t('sync.dropbox.dropboxIstVoll'));
+    throw new Error(t('sync.dropbox.dropboxMeldetFehlerStatus2', { status: res.status, x: summary ? `: ${summary}` : '' }));
   }
 
   /** rev der Datei oder null, wenn es sie (noch) nicht gibt. */
@@ -250,7 +251,7 @@ export class DropboxProvider {
     try {
       data = JSON.parse(await res.text());
     } catch {
-      throw new Error(`${this.path.slice(1)} in Dropbox ist beschädigt`);
+      throw new Error(t('sync.dropbox.xInDropboxIst', { x: this.path.slice(1) }));
     }
     return { data, version };
   }

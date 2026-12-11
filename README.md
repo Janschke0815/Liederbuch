@@ -987,7 +987,7 @@ Caddyfile dort passt mit anderen Adressen auch für andere NAS oder Server.
 
 Reines JavaScript (ES-Module) ohne Framework. [Vite](https://vite.dev) dient als Entwicklungsserver
 und fasst beim Bauen alles zu wenigen Dateien in `dist/` zusammen. Abhängigkeiten zeigen nur nach unten –
-`core` kennt nichts, `formats` kennt `core`, `storage`/`sync` kennen beide, die Oberfläche kennt alles.
+`core` kennt nichts (außer den Texten in `i18n`), `formats` kennt `core`, `storage`/`sync` kennen beide, die Oberfläche kennt alles.
 
     src/core/       reine Musik- und Textlogik ohne Bildschirm: ChordPro-Parser, Akkorde, Capo,
                     Harp-Tabs, Wiederholungen, Liedinfo bearbeiten, Sortierung, Spielmodus-Rechnungen,
@@ -1122,12 +1122,12 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
     bleiben an ihren Buchstaben; neue Zeile darunter, Zeile löschen
 35. ✅ Alle Liederbücher (2.14): Gesamtansicht aller Liederbücher in der Auswahl oben, nach Buch gegliedert,
     Suche über alle Bücher, Lied mit einem Klick im eigenen Buch öffnen; nur zum Ansehen, Spielen, Drucken, Kopieren
-36. 🔶 Mehrsprachigkeit (2.15): alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
+36. ✅ Mehrsprachigkeit (2.15): alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
     zuerst Englisch; Sprache folgt dem Browser und ist unter Einstellungen → App umstellbar. Schrittweise nach
     Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen.
     Stufe 1 (2.15.0): Grundgerüst, Kopfleiste, Menü, Liederliste, „So geht's los“, Einstellungen → App.
     Stufe 2 (2.15.1): alle festen Texte in `index.html` – Editor, Vorschau, sämtliche Dialoge, Spielmodus, Druckansicht.
     Stufe 3 (2.15.2): Texte aus dem Code – Meldungen, Rückfragen, Menüs, Statuszeilen, Tastenkürzel-Übersicht;
     Mengen mit Einzahl/Mehrzahl, Datum nach Sprache.
-    Weiter: Liedinhalte (Abschnittsnamen, Inhaltsverzeichnis und Seitenzahlen im Druck, Beispiellied),
-    Fehlermeldungen in `src/sync/`
+    Stufe 4 (2.15.3): Liedinhalte (Bausteine, Liedkopf, Druck, Beispiellied, Notennamen) und Fehlermeldungen
+    aus Cloud, Speicher und Dateiformaten. Offen: englische Texte gegenlesen lassen; weitere Sprachen

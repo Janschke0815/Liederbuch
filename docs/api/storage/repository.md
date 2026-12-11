@@ -15,7 +15,7 @@ Datensatz:
 }
 ```
 
-**Benutzt:** [`core/chordpro.js`](../core/chordpro.md), [`core/fuzzy.js`](../core/fuzzy.md), [`core/song-key.js`](../core/song-key.md), [`core/text.js`](../core/text.md)  
+**Benutzt:** [`core/chordpro.js`](../core/chordpro.md), [`core/fuzzy.js`](../core/fuzzy.md), [`core/song-key.js`](../core/song-key.md), [`core/text.js`](../core/text.md), [`i18n/index.js`](../i18n/index.md)  
 **Benutzt von:** [`books-ui.js`](../books-ui.md), [`print-ui.js`](../print-ui.md), [`storage/setlists.js`](setlists.md), [`sync/sync-engine.js`](../sync/sync-engine.md), [`sync/webdav.js`](../sync/webdav.md), [`ui/abo.js`](../ui/abo.md), [`ui/add-songs.js`](../ui/add-songs.md), [`ui/app-state.js`](../ui/app-state.md), [`ui/files.js`](../ui/files.md), [`ui/song-actions.js`](../ui/song-actions.md)
 
 ## Exportiert
