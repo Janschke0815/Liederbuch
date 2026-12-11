@@ -4,7 +4,7 @@
 
 PWA: Service Worker anmelden, Offline-Hinweis, "App installieren". Eigenständig, damit ein Fehler hier die eigentliche App nicht blockiert.
 
-**Benutzt:** [`ui/dom.js`](ui/dom.md), [`ui/install-help.js`](ui/install-help.md)  
+**Benutzt:** [`i18n/index.js`](i18n/index.md), [`ui/dom.js`](ui/dom.md), [`ui/install-help.js`](ui/install-help.md)  
 
 ## Intern
 

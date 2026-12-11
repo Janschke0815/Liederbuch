@@ -25,9 +25,22 @@ Lieder sortieren (neues Array).
 | `reverse` |  | umgekehrt (Z–A bzw. älteste zuerst); Lieder ohne Titel/Interpret bzw. nie gespielte bleiben am Ende |
 | `counts` |  | Lied-ID -> wie oft gespielt (für „Oft gespielt“) |
 
+### `sortDirectionKey(mode, reverse = false)`
+
+Sortierrichtung als Schlüssel für die Sprachdateien (list.dir.…): az/za (Titel, Interpret),
+newest/oldest (Datum, Jahr), up/down (Nummer), often/rare (Oft gespielt).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `mode` | `string` | Schlüssel aus SORT_MODES |
+| `[reverse]` | `boolean` |  |
+
+**Rückgabe:** `string`
+
 ### `sortDirectionLabel(mode, reverse = false)`
 
-Beschriftung der Sortierrichtung: „A–Z“/„Z–A“ (Titel, Interpret) bzw. „neueste zuerst“/„älteste zuerst“.
+Beschriftung der Sortierrichtung auf Deutsch: „A–Z“/„Z–A“ (Titel, Interpret) bzw. „neueste zuerst“/„älteste zuerst“.
+Die Oberfläche nimmt sortDirectionKey und die Sprachdateien.
 
 **Rückgabe:** `string`
 

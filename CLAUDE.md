@@ -21,6 +21,7 @@ Aufbau und Bedienung: siehe README.md („Aufbau“, „Fahrplan“).
 - Der Ordner `privat/` wird nie committet oder gepusht.
 - Gepusht wird erst nach Freigabe.
 - Neue gespeicherte Werte gehören in `src/prefs.js`, neue Tastenkürzel in `src/ui/shortcuts.js`.
+- Neue Texte der Oberfläche in `src/i18n/de.js` und `en.js` (Code: `t('schlüssel')`, HTML: `data-i18n`), nicht fest im Code.
 - Jede exportierte Funktion, Klasse und öffentliche Methode bekommt einen JSDoc-Kommentar (siehe docs/architektur.md).
 - CSS-Umbauten mit `tools/css-snapshot.js` vorher/nachher vergleichen (vor jeder Aufnahme neu laden, gleiche Fenstergröße).
 - Dateien mit LF-Zeilenenden schreiben (`.gitattributes`, `.editorconfig`).

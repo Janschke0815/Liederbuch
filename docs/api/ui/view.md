@@ -4,7 +4,7 @@
 
 Aufteilung des Bildschirms: Handy-Reiter (Lieder / Bearbeiten / Ansehen), Editor ausblenden, Menü „⋯“ am Handy.
 
-**Benutzt:** [`prefs.js`](../prefs.md), [`ui/dom.js`](dom.md), [`ui/song.js`](song.md)  
+**Benutzt:** [`i18n/index.js`](../i18n/index.md), [`prefs.js`](../prefs.md), [`ui/dom.js`](dom.md), [`ui/song.js`](song.md)  
 **Benutzt von:** [`app.js`](../app.md), [`ui/app-keys.js`](app-keys.md), [`ui/context-menus.js`](context-menus.md), [`ui/list.js`](list.md), [`ui/paste.js`](paste.md), [`ui/song-actions.js`](song-actions.md)
 
 ## Exportiert

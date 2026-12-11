@@ -1,0 +1,104 @@
+# `src/i18n/index.js`
+
+[← Übersicht](../README.md)
+
+Mehrsprachigkeit (Fahrplan 36): alle Texte der Oberfläche stehen in Sprachdateien – de.js ist die Vorlage, en.js die englische Fassung. Im Code: t('schlüssel', { platzhalter }), in index.html:
+
+```text
+  data-i18n="schlüssel"              Text des Elements (nur Elemente ohne Kind-Elemente)
+  data-i18n-html="schlüssel"         Text mit <b>, <code> … (nur eigene Texte aus den Sprachdateien)
+  data-i18n-title / -aria / -placeholder   title, aria-label, placeholder
+```
+
+Der Text in index.html ist nur Ersatz, falls ein Schlüssel fehlt – maßgeblich ist de.js.
+
+Platzhalter: {name}. Mehrzahl: statt eines Textes { one: '1 Lied', other: '{count} Lieder' } – gewählt wird nach params.count.
+
+Welche Sprache: unter Einstellungen → App gewählt (prefs „lang“), sonst die erste passende Sprache des Browsers, sonst Englisch. Umschalten lädt die App neu (die meisten Texte entstehen beim Start). Der Test tests/i18n.test.js meldet fehlende Übersetzungen und unbekannte Schlüssel.
+
+**Benutzt:** [`i18n/de.js`](de.md), [`i18n/en.js`](en.md), [`prefs.js`](../prefs.md)  
+**Benutzt von:** [`app.js`](../app.md), [`i18n/page.js`](page.md), [`pwa.js`](../pwa.md), [`sync-ui.js`](../sync-ui.md), [`ui/language.js`](../ui/language.md), [`ui/list.js`](../ui/list.md), [`ui/modes-ui.js`](../ui/modes-ui.md), [`ui/selection.js`](../ui/selection.md), [`ui/toolbar.js`](../ui/toolbar.md), [`ui/view.js`](../ui/view.md)
+
+## Exportiert
+
+### `LANGUAGES`
+
+`= { de, en }`
+
+Alle Sprachen: Kürzel -> Wörterbuch.
+
+### `LANGUAGE_NAMES`
+
+`= { de: 'Deutsch', en: 'English' }`
+
+Namen der Sprachen in der eigenen Sprache (für die Auswahl).
+
+### `pickLanguage(choice, browser = [])`
+
+Sprache wählen: die eingestellte, sonst die erste bekannte des Browsers, sonst Englisch.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `choice` | `string` | gespeicherte Wahl ('' = automatisch) |
+| `[browser]` | `readonly string[]` | z. B. navigator.languages |
+
+**Rückgabe:** `string` Kürzel aus LANGUAGES
+
+### `format(text, params = {})`
+
+Platzhalter {name} ersetzen; unbekannte bleiben stehen.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` |  |
+| `[params]` | `Record<string, any>` |  |
+
+### `createT(dict, fallback = {})`
+
+Übersetzungsfunktion für ein Wörterbuch; fehlt ein Schlüssel, gilt fallback, sonst der Schlüssel selbst.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `dict` | `Record<string, string\|{one: string, other: string}>` |  |
+| `[fallback]` | `Record<string, string\|{one: string, other: string}>` |  |
+
+**Rückgabe:** `(key: string, params?: Record<string, any>) => string`
+
+### `PAGE_ATTRS`
+
+`= [`
+
+Attribute in index.html und was sie setzen.
+
+### `translatePage(root = document, tr = t)`
+
+Alle markierten Texte unter root übersetzen.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `[root]` | `ParentNode` |  |
+| `[tr]` | `(key: string) => string` |  |
+
+### `lang`
+
+`= pickLanguage(prefs.get('lang'), browserLanguages)`
+
+Sprache, in der die App gerade läuft ('de' | 'en').
+
+### `t`
+
+`= createT(LANGUAGES[lang], de)`
+
+Text zum Schlüssel in der aktuellen Sprache (fehlt er, der deutsche).
+
+### `languageChoice()`
+
+Gespeicherte Sprachwahl ('' = wie der Browser).
+
+### `setLanguage(choice)`
+
+Sprache wählen und die App neu laden.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `choice` | `string` | Kürzel oder '' für automatisch |

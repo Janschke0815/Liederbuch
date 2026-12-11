@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-119 Module, 551 exportierte Funktionen, Konstanten und Klassen.
+124 Module, 563 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -47,6 +47,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`ui/harp-from-notes.js`](ui/harp-from-notes.md) | „Harp“ am Notenabschnitt der Vorschau: Melodie in Mundharmonika-Tabs umwandeln (core/harp-melody.js). |
 | [`ui/harp-help.js`](ui/harp-help.md) | Harp-Hilfe: Mundharmonika-Tabs auf einer Harp in anderer Tonart spielen (core/harp-transpose.js). |
 | [`ui/install-help.js`](ui/install-help.md) | Installieren-Hilfe: Welche Schritte passen zu diesem Gerät und Browser? |
+| [`ui/language.js`](ui/language.md) | Sprache der Oberfläche (Fahrplan 36): Auswahl unter Einstellungen → App. |
 | [`ui/list-select.js`](ui/list-select.md) | Mehrfachauswahl in der Liederliste: welche Lieder markiert sind und wie sich das ändert (Klick im Auswahlmodus, Strg/⌘+Klick, Umschalt+Klick für einen Bereich, „Alle“). |
 | [`ui/list.js`](ui/list.md) | Liederliste links: Suche, Tag-Filter, Sortierung, Einträge, Kopf weggleiten lassen. |
 | [`ui/modes-ui.js`](ui/modes-ui.md) | Bedienung des Funktionsumfangs (src/modes.js): Schalter unter Einstellungen → App, Hinweise in „So geht's los“, ⋯ → „Mehr Funktionen …“. |

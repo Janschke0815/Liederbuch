@@ -11,6 +11,7 @@
 // Einstellungen und Anmeldungen des geöffneten Buchs liegen unter bookKey(book, …); abgeglichen
 // wird nur das geöffnete Liederbuch.
 
+import { t } from './i18n/index.js';
 import { SyncEngine, ReadOnlyError, SYNC_FORMAT } from './sync/sync-engine.js';
 import { GoogleAuth, googleRedirectUri, prefersRedirect } from './sync/google-auth.js';
 import { GoogleDriveProvider, driveLocationUrl } from './sync/google-drive.js';
@@ -28,14 +29,7 @@ import { connectedVia, syncKindOf, webdavOf } from './sync/book-settings.js';
 import { clearInvite, fetchInvites, normalizeEmail, postInvite } from './sync/invite-box.js';
 import { prefs } from './prefs.js';
 
-const TITLES = {
-  off: 'Nicht verbunden',
-  idle: 'Abgeglichen',
-  syncing: 'Gleiche ab …',
-  offline: 'Offline',
-  auth: 'Anmeldung nötig',
-  error: 'Fehler beim Abgleich',
-};
+const TITLES = Object.fromEntries(['off', 'idle', 'syncing', 'offline', 'auth', 'error'].map((s) => [s, t(`sync.state.${s}`)]));
 
 const fmtTime = (d) => d?.toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 /**
@@ -287,8 +281,8 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     if (state === 'idle' && book.readOnly) text += ' · nur lesen';
 
     btn.dataset.state = state;
-    btn.title = `Cloud-Sync: ${TITLES[state]}${text ? ' – ' + text : ''}`;
-    $('#cloud-label').textContent = state === 'off' ? 'Cloud' : state === 'auth' ? 'Anmelden' : TITLES[state];
+    btn.title = t('header.cloud.state', { state: TITLES[state] }) + (text ? ' – ' + text : '');
+    $('#cloud-label').textContent = state === 'off' ? t('header.cloud') : state === 'auth' ? t('header.cloud.login') : TITLES[state];
     $('#sync-status').dataset.state = state;
     $('#sync-status-title').textContent = book.abo ? 'Abo – wird nicht abgeglichen' : TITLES[state]; // Buchname steht im Titel
     $('#sync-dlg-book').textContent = book.name;

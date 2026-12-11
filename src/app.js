@@ -19,12 +19,13 @@
 //   ui/modes-ui.js      Expertenmodus und Mundharmonika an/aus (Logik: modes.js, core/modes.js)
 //   play-mode.js, print-ui.js, setlist-ui.js, settings-ui.js, sync-ui.js (+ books-ui.js)   größere Bereiche
 
+import { lang, t } from './i18n/index.js';
 import { bookKey, listBooks, PERSONAL } from './books.js';
 import { prefs } from './prefs.js';
 import { SAMPLE_SONG } from './sample.js';
 import { slimSetlist } from './storage/setlists.js';
 import { splitAllBooksId } from './storage/all-books.js';
-import { versionLabel } from './version.js';
+import { APP_DATE, APP_VERSION } from './version.js';
 import { setupPlayMode } from './play-mode.js';
 import { setupPrint } from './print-ui.js';
 import { setupSetlists } from './setlist-ui.js';
@@ -61,6 +62,7 @@ import './ui/share-with.js';
 import './ui/selection.js';
 import './ui/harp-from-notes.js';
 import './ui/modes-ui.js';
+import './ui/language.js';
 import { initialModes } from './core/modes.js';
 import { modesChosen, setModes } from './modes.js';
 
@@ -68,8 +70,12 @@ if (book.shared) document.title = `${book.name} – Liederbuch`;
 navigator.storage?.persist?.(); // Browser bitten, die Daten nicht automatisch zu löschen
 
 // Version der App: in den Einstellungen und als Hinweis am App-Namen
-$('#app-version').textContent = versionLabel();
-$('#app-name').title = `Liederbuch ${versionLabel()}`;
+const versionText = t('settings.version.label', {
+  version: APP_VERSION,
+  date: new Date(`${APP_DATE}T12:00`).toLocaleDateString(lang, lang === 'de' ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { dateStyle: 'medium' }),
+});
+$('#app-version').textContent = versionText;
+$('#app-name').title = `Liederbuch ${versionText}`;
 
 // Einstellungen wirken live auf Vorschau und Import-Vorschau
 setupSettings({ targets: () => [preview, $('#imp-preview'), $('#chord-view-sheet')] });
@@ -183,8 +189,8 @@ async function remindBackup() {
   });
   if (!due) return;
   prefs.setIn('backupReminderAt', book.id, new Date().toISOString());
-  toast(`Deine ${songs.length} Lieder sind nur in diesem Browser gespeichert – eine Sicherung schützt vor Verlust (z. B. neues Handy).`, {
-    action: 'Jetzt sichern',
+  toast(t('backup.reminder', { count: songs.length }), {
+    action: t('backup.now'),
     ms: 15000,
     onAction: saveBackup,
   });

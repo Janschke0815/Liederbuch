@@ -77,76 +77,76 @@
       <img src="icons/icon.svg" alt="" width="28" height="28">
       <strong class="app-name" id="app-name">Liederbuch</strong>
       <button type="button" id="book-select" class="book-select" aria-haspopup="menu" hidden
-              title="Liederbuch wechseln oder neu anlegen – Rechtsklick bzw. lang drücken: Umbenennen, Entfernen …"><span class="book-select-name"></span><span class="book-caret" aria-hidden="true"></span></button>
-      <span id="offline-badge" class="offline-badge" hidden title="Keine Verbindung – alles funktioniert weiter, Lieder werden lokal gespeichert">offline</span>
+              data-i18n-title="header.bookSelect.title" title="Liederbuch wechseln oder neu anlegen – Rechtsklick bzw. lang drücken: Umbenennen, Entfernen …"><span class="book-select-name"></span><span class="book-caret" aria-hidden="true"></span></button>
+      <span id="offline-badge" class="offline-badge" hidden data-i18n="header.offline" data-i18n-title="header.offline.title" title="Keine Verbindung – alles funktioniert weiter, Lieder werden lokal gespeichert">offline</span>
     </div>
-    <button id="btn-new" type="button" class="primary" title="Neues Lied anlegen">
-      <svg class="icon"><use href="#i-plus"/></svg><span class="label">Neues Lied</span>
+    <button data-i18n-title="header.new.title" id="btn-new" type="button" class="primary" title="Neues Lied anlegen">
+      <svg class="icon"><use href="#i-plus"/></svg><span data-i18n="header.new" class="label">Neues Lied</span>
     </button>
     <span class="spacer"></span>
     <!-- Angeheftete Aktionen beschriftet in der Leiste (breiter Bildschirm). Welche und in welcher
          Reihenfolge, stellt man unter ⋯ → Leiste anpassen ein; sie lösen den gleichnamigen Eintrag im
          Menü „⋯“ aus – eine Menüliste für PC und Handy (ui/toolbar.js) -->
-    <div class="quick-actions" id="quick-actions" role="group" aria-label="Angeheftete Aktionen"></div>
-    <button id="live-pill" type="button" class="live-pill" hidden title="Live-Modus läuft – Code, QR-Code, beenden">
+    <div class="quick-actions" id="quick-actions" role="group" data-i18n-aria="header.quick.aria" aria-label="Angeheftete Aktionen"></div>
+    <button id="live-pill" type="button" class="live-pill" hidden data-i18n-title="header.live.title" title="Live-Modus läuft – Code, QR-Code, beenden">
       <svg class="icon"><use href="#i-live"/></svg><span id="live-pill-text">LIVE</span>
     </button>
-    <button id="btn-cloud" type="button" class="cloud-btn" data-state="off" title="Cloud-Sync">
-      <svg class="icon"><use href="#i-cloud"/></svg><span class="label" id="cloud-label">Cloud</span>
+    <button id="btn-cloud" type="button" class="cloud-btn" data-state="off" data-i18n-title="header.cloud.title" title="Cloud-Sync">
+      <svg class="icon"><use href="#i-cloud"/></svg><span class="label" id="cloud-label" data-i18n="header.cloud">Cloud</span>
     </button>
-    <button id="btn-menu" type="button" class="icon-btn menu-toggle" aria-haspopup="true" aria-expanded="false" title="Weitere Aktionen">
+    <button id="btn-menu" type="button" class="icon-btn menu-toggle" aria-haspopup="true" aria-expanded="false" data-i18n-title="header.menu.title" title="Weitere Aktionen">
       <svg class="icon"><use href="#i-more"/></svg>
     </button>
     <!-- Menü „⋯“ – dieselbe Liste auf PC und Handy. data-quick (setzt ui/toolbar.js): steht auf breiten Bildschirmen schon
          beschriftet in der Leiste (.quick-actions) und fehlt dann hier. -->
-    <nav id="actions" class="actions" aria-label="Aktionen">
-      <button id="btn-import" type="button" title="Akkorde-über-Text einfügen (z. B. aus Ultimate Guitar)">
-        <svg class="icon"><use href="#i-paste"/></svg><span class="label">Text einfügen</span>
+    <nav id="actions" class="actions" data-i18n-aria="menu.aria" aria-label="Aktionen">
+      <button data-i18n-title="menu.import.title" id="btn-import" type="button" title="Akkorde-über-Text einfügen (z. B. aus Ultimate Guitar)">
+        <svg class="icon"><use href="#i-paste"/></svg><span data-i18n="menu.import" class="label">Text einfügen</span>
       </button>
-      <button id="btn-open" type="button" title="ChordPro-, Text- oder Sicherungsdatei (.zip, .json) öffnen">
-        <svg class="icon"><use href="#i-open"/></svg><span class="label">Datei öffnen</span>
+      <button data-i18n-title="menu.open.title" id="btn-open" type="button" title="ChordPro-, Text- oder Sicherungsdatei (.zip, .json) öffnen">
+        <svg class="icon"><use href="#i-open"/></svg><span data-i18n="menu.open" class="label">Datei öffnen</span>
       </button>
-      <button id="btn-scan" type="button" title="Liedblatt als Foto, Scan, Bildschirmfoto oder PDF – Text und Akkorde werden auf diesem Gerät erkannt">
-        <svg class="icon"><use href="#i-camera"/></svg><span class="label">Foto oder PDF …</span>
-      </button>
-      <hr class="menu-sep">
-      <button id="btn-sharewith" type="button" title="Liederbuch mit anderen teilen: gemeinsam bearbeiten oder nur zum Lesen (Abo)">
-        <svg class="icon"><use href="#i-share"/></svg><span class="label">Mit anderen teilen …</span>
-      </button>
-      <button id="btn-share" type="button" title="Aktuelles Lied teilen: Datei, Text oder PDF">
-        <svg class="icon"><use href="#i-share"/></svg><span class="label">Lied teilen</span>
-      </button>
-      <button id="btn-print" type="button" title="Liederbuch drucken oder als PDF speichern (Strg+P)">
-        <svg class="icon"><use href="#i-print"/></svg><span class="label">Drucken</span>
-      </button>
-      <button id="btn-live" type="button" title="Live-Modus: einer wählt das Lied, alle anderen sehen es sofort">
-        <svg class="icon"><use href="#i-live"/></svg><span class="label">Live-Modus</span>
+      <button data-i18n-title="menu.scan.title" id="btn-scan" type="button" title="Liedblatt als Foto, Scan, Bildschirmfoto oder PDF – Text und Akkorde werden auf diesem Gerät erkannt">
+        <svg class="icon"><use href="#i-camera"/></svg><span data-i18n="menu.scan" class="label">Foto oder PDF …</span>
       </button>
       <hr class="menu-sep">
-      <button id="btn-export" type="button" title="Lieder und Setlisten als ZIP-Datei sichern: lesbare .cho-Dateien und vollständige Sicherung">
-        <svg class="icon"><use href="#i-save"/></svg><span class="label">Sichern</span>
+      <button data-i18n-title="menu.shareWith.title" id="btn-sharewith" type="button" title="Liederbuch mit anderen teilen: gemeinsam bearbeiten oder nur zum Lesen (Abo)">
+        <svg class="icon"><use href="#i-share"/></svg><span data-i18n="menu.shareWith" class="label">Mit anderen teilen …</span>
       </button>
-      <button id="btn-trash" type="button" title="Gelöschte Lieder wiederherstellen">
-        <svg class="icon"><use href="#i-trash"/></svg><span class="label">Papierkorb</span>
+      <button data-i18n-title="menu.share.title" id="btn-share" type="button" title="Aktuelles Lied teilen: Datei, Text oder PDF">
+        <svg class="icon"><use href="#i-share"/></svg><span data-i18n="menu.share" class="label">Lied teilen</span>
+      </button>
+      <button data-i18n-title="menu.print.title" id="btn-print" type="button" title="Liederbuch drucken oder als PDF speichern (Strg+P)">
+        <svg class="icon"><use href="#i-print"/></svg><span data-i18n="menu.print" class="label">Drucken</span>
+      </button>
+      <button data-i18n-title="menu.live.title" id="btn-live" type="button" title="Live-Modus: einer wählt das Lied, alle anderen sehen es sofort">
+        <svg class="icon"><use href="#i-live"/></svg><span data-i18n="menu.live" class="label">Live-Modus</span>
       </button>
       <hr class="menu-sep">
-      <button id="btn-install" type="button" hidden title="Als App auf diesem Gerät installieren (Home-Bildschirm)">
-        <svg class="icon"><use href="#i-install"/></svg><span class="label">Installieren</span>
+      <button data-i18n-title="menu.export.title" id="btn-export" type="button" title="Lieder und Setlisten als ZIP-Datei sichern: lesbare .cho-Dateien und vollständige Sicherung">
+        <svg class="icon"><use href="#i-save"/></svg><span data-i18n="menu.export" class="label">Sichern</span>
       </button>
-      <button id="btn-settings" type="button" title="Schrift, Farben, Druck">
-        <svg class="icon"><use href="#i-gear"/></svg><span class="label">Einstellungen</span>
+      <button data-i18n-title="menu.trash.title" id="btn-trash" type="button" title="Gelöschte Lieder wiederherstellen">
+        <svg class="icon"><use href="#i-trash"/></svg><span data-i18n="menu.trash" class="label">Papierkorb</span>
       </button>
-      <button id="btn-keys" type="button" data-expert class="keys-btn" title="Tastenkürzel (?)">
-        <span class="icon kbd-icon" aria-hidden="true">?</span><span class="label">Tastenkürzel</span>
+      <hr class="menu-sep">
+      <button data-i18n-title="menu.install.title" id="btn-install" type="button" hidden title="Als App auf diesem Gerät installieren (Home-Bildschirm)">
+        <svg class="icon"><use href="#i-install"/></svg><span data-i18n="menu.install" class="label">Installieren</span>
+      </button>
+      <button data-i18n-title="menu.settings.title" id="btn-settings" type="button" title="Schrift, Farben, Druck">
+        <svg class="icon"><use href="#i-gear"/></svg><span data-i18n="menu.settings" class="label">Einstellungen</span>
+      </button>
+      <button data-i18n-title="menu.keys.title" id="btn-keys" type="button" data-expert class="keys-btn" title="Tastenkürzel (?)">
+        <span class="icon kbd-icon" aria-hidden="true">?</span><span data-i18n="menu.keys" class="label">Tastenkürzel</span>
       </button>
       <!-- Nur in der einfachen Ansicht: führt zum Schalter Expertenmodus (ui/modes-ui.js) -->
       <hr class="menu-sep" data-simple-only>
-      <button id="btn-more-features" type="button" class="more-features" data-fixed data-simple-only title="Expertenmodus: Setlisten, Noten, Metronom und weitere Funktionen einschalten">
-        <span class="icon more-features-icon" aria-hidden="true">✦</span><span class="label">Mehr Funktionen …</span>
+      <button data-i18n-title="menu.moreFeatures.title" id="btn-more-features" type="button" class="more-features" data-fixed data-simple-only title="Expertenmodus: Setlisten, Noten, Metronom und weitere Funktionen einschalten">
+        <span class="icon more-features-icon" aria-hidden="true">✦</span><span data-i18n="menu.moreFeatures" class="label">Mehr Funktionen …</span>
       </button>
       <hr class="menu-sep toolbar-only" data-expert>
-      <button id="btn-toolbar" type="button" data-expert class="toolbar-only" data-fixed title="Festlegen, welche Aktionen beschriftet oben in der Leiste stehen, und ihre Reihenfolge">
-        <svg class="icon"><use href="#i-panel"/></svg><span class="label">Leiste anpassen …</span>
+      <button data-i18n-title="menu.toolbar.title" id="btn-toolbar" type="button" data-expert class="toolbar-only" data-fixed title="Festlegen, welche Aktionen beschriftet oben in der Leiste stehen, und ihre Reihenfolge">
+        <svg class="icon"><use href="#i-panel"/></svg><span data-i18n="menu.toolbar" class="label">Leiste anpassen …</span>
       </button>
     </nav>
     <input id="file-input" type="file" multiple hidden
@@ -154,16 +154,16 @@
   </header>
 
   <main class="workspace" data-view="preview">
-    <aside class="pane pane-list" aria-label="Lieder">
+    <aside class="pane pane-list" data-i18n-aria="list.aria" aria-label="Lieder">
       <div id="abo-bar" class="abo-bar" hidden>
-        <div class="abo-bar-text"><strong id="abo-bar-title">Abo – nur lesen</strong><span id="abo-bar-status" class="hint"></span></div>
-        <button type="button" id="abo-home" class="link-btn" title="Zurück zu deinen eigenen Liedern">Mein Liederbuch</button>
-        <button type="button" id="abo-refresh" class="icon-btn" title="Jetzt aktualisieren"><svg class="icon"><use href="#i-sync"/></svg></button>
-        <button type="button" id="abo-leave" class="link-btn danger" title="Abo auf diesem Gerät beenden">Beenden</button>
+        <div class="abo-bar-text"><strong id="abo-bar-title" data-i18n="abo.bar.title">Abo – nur lesen</strong><span id="abo-bar-status" class="hint"></span></div>
+        <button type="button" id="abo-home" class="link-btn" data-i18n="abo.bar.home" data-i18n-title="abo.bar.home.title" title="Zurück zu deinen eigenen Liedern">Mein Liederbuch</button>
+        <button type="button" id="abo-refresh" class="icon-btn" data-i18n-title="abo.bar.refresh.title" title="Jetzt aktualisieren"><svg class="icon"><use href="#i-sync"/></svg></button>
+        <button type="button" id="abo-leave" class="link-btn danger" data-i18n="abo.bar.leave" data-i18n-title="abo.bar.leave.title" title="Abo auf diesem Gerät beenden">Beenden</button>
       </div>
       <div class="list-tabs" role="tablist" data-expert>
-        <button type="button" role="tab" data-tab="songs" aria-selected="true">Lieder</button>
-        <button type="button" role="tab" data-tab="sets" aria-selected="false">Setlisten</button>
+        <button type="button" role="tab" data-tab="songs" aria-selected="true" data-i18n="list.tab.songs">Lieder</button>
+        <button type="button" role="tab" data-tab="sets" aria-selected="false" data-i18n="list.tab.sets">Setlisten</button>
       </div>
       <div id="tab-songs" class="list-tab">
         <!-- Suche, Filter und Tags: Kopf der Liste, der beim Scrollen weg- und wieder hereingleitet -->
@@ -172,85 +172,85 @@
         <div class="list-head" id="list-head">
         <div class="search-box">
           <svg class="icon"><use href="#i-search"/></svg>
-          <input id="search" type="search" placeholder="Suchen …" autocomplete="off" title="Titel, Interpret, Text oder Nummer – „Tonart G“ zeigt alle Lieder in G (Strg+K)"><datalist id="dl-search-keys"></datalist>
+          <input id="search" type="search" placeholder="Suchen …" autocomplete="off" data-i18n-placeholder="list.search" data-i18n-title="list.search.title" title="Titel, Interpret, Text oder Nummer – „Tonart G“ zeigt alle Lieder in G (Strg+K)"><datalist id="dl-search-keys"></datalist>
         </div>
         <div class="chord-filter">
           <div class="list-tools">
-            <button type="button" id="cf-toggle" class="link-btn" aria-expanded="false" aria-controls="cf-panel" title="Nur Lieder zeigen, die aus Griffen bestehen, die du kannst – ein-/ausklappen">
-              <span class="cf-label">🎸 Was kann ich spielen?</span><span class="cf-chevron" aria-hidden="true"></span>
+            <button type="button" id="cf-toggle" class="link-btn" aria-expanded="false" aria-controls="cf-panel" data-i18n-title="list.cf.title" title="Nur Lieder zeigen, die aus Griffen bestehen, die du kannst – ein-/ausklappen">
+              <span class="cf-label" data-i18n="list.cf">🎸 Was kann ich spielen?</span><span class="cf-chevron" aria-hidden="true"></span>
             </button>
-            <button type="button" id="sel-start" data-expert class="icon-btn sel-start" title="Mehrere Lieder auswählen (auch Strg+Klick)" aria-label="Mehrere Lieder auswählen"><svg class="icon"><use href="#i-select"/></svg></button>
-            <button type="button" id="btn-random" class="icon-btn random-btn" title="Zufälliges Lied – aus der Liste, wie sie gerade gefiltert ist" aria-label="Zufälliges Lied">🎲</button>
-            <div class="sort-box" title="Reihenfolge der Liste">
-              <select id="sort-select" aria-label="Sortieren nach"></select>
+            <button type="button" id="sel-start" data-expert class="icon-btn sel-start" data-i18n-title="list.select.title" data-i18n-aria="list.select.aria" title="Mehrere Lieder auswählen (auch Strg+Klick)" aria-label="Mehrere Lieder auswählen"><svg class="icon"><use href="#i-select"/></svg></button>
+            <button type="button" id="btn-random" class="icon-btn random-btn" data-i18n-title="list.random.title" data-i18n-aria="list.random.aria" title="Zufälliges Lied – aus der Liste, wie sie gerade gefiltert ist" aria-label="Zufälliges Lied">🎲</button>
+            <div class="sort-box" data-i18n-title="list.sort.title" title="Reihenfolge der Liste">
+              <select id="sort-select" data-i18n-aria="list.sort.aria" aria-label="Sortieren nach"></select>
               <button type="button" id="sort-dir" class="link-btn sort-dir" title="Reihenfolge umkehren">A–Z</button>
             </div>
           </div>
           <div id="cf-panel" class="cf-panel" hidden>
-            <input id="cf-chords" placeholder="Deine Griffe, z. B. G C D Em Am" autocomplete="off" spellcheck="false">
-            <label class="check" title="Auch Lieder zeigen, die mit Kapodaster aus deinen Griffen bestehen"><input type="checkbox" id="cf-capo"> mit Capo</label>
+            <input id="cf-chords" data-i18n-placeholder="list.cf.chords" placeholder="Deine Griffe, z. B. G C D Em Am" autocomplete="off" spellcheck="false">
+            <label class="check" data-i18n-title="list.cf.capo.title" title="Auch Lieder zeigen, die mit Kapodaster aus deinen Griffen bestehen"><input type="checkbox" id="cf-capo"> <span data-i18n="list.cf.capo">mit Capo</span></label>
           </div>
         </div>
         <div id="tag-filter" class="tag-filter" hidden></div>
         <p id="filter-note" class="filter-note" hidden aria-live="polite">
           <span id="filter-note-text"></span>
-          <button type="button" id="filter-clear" class="link-btn">aufheben</button>
+          <button type="button" id="filter-clear" class="link-btn" data-i18n="list.filter.clear">aufheben</button>
         </p>
         </div>
         <ul id="song-list" class="song-list"></ul>
         <!-- Erste Schritte: solange das Buch höchstens ein Lied hat (list.js) -->
         <div id="welcome" class="welcome" hidden>
-          <h3>So geht's los</h3>
+          <h3 data-i18n="welcome.title">So geht's los</h3>
           <!-- Funktionsumfang (ui/modes-ui.js): gleich oben deutlich zeigen, wo die weiteren Funktionen sind -->
           <div class="welcome-modes" data-simple-only>
-            <p class="welcome-modes-head"><span class="welcome-modes-icon" aria-hidden="true">✦</span>Einfache Ansicht</p>
-            <p class="welcome-modes-text">Du siehst erst das Wichtigste. <b>Setlisten, Noten, Metronom</b> und mehr gibt es im <b>Expertenmodus</b> – auch später unter <b>⋯ → Einstellungen → App</b>.</p>
-            <button type="button" class="welcome-modes-btn" data-welcome="expert">Expertenmodus an</button>
+            <p class="welcome-modes-head"><span class="welcome-modes-icon" aria-hidden="true">✦</span><span data-i18n="welcome.simple">Einfache Ansicht</span></p>
+            <p class="welcome-modes-text" data-i18n-html="welcome.simple.text">Du siehst erst das Wichtigste. <b>Setlisten, Noten, Metronom</b> und mehr gibt es im <b>Expertenmodus</b> – auch später unter <b>⋯ → Einstellungen → App</b>.</p>
+            <button type="button" class="welcome-modes-btn" data-welcome="expert" data-i18n="welcome.expertOn">Expertenmodus an</button>
           </div>
-          <button type="button" data-welcome="new"><svg class="icon"><use href="#i-plus"/></svg><span><strong>Lied schreiben</strong><small>Text tippen, Akkorde in [eckige Klammern]</small></span></button>
-          <button type="button" data-welcome="import"><svg class="icon"><use href="#i-paste"/></svg><span><strong>Lied aus dem Netz einfügen</strong><small>Akkorde über dem Text, z. B. von Ultimate Guitar</small></span></button>
-          <button type="button" data-welcome="scan"><svg class="icon"><use href="#i-camera"/></svg><span><strong>Liedblatt fotografieren oder PDF</strong><small>Text und Akkorde werden erkannt, du prüfst vor dem Anlegen</small></span></button>
-          <button type="button" data-welcome="open"><svg class="icon"><use href="#i-open"/></svg><span><strong>Datei oder Sicherung öffnen</strong><small>ChordPro, Text oder eine Liederbuch-Sicherung</small></span></button>
+          <button type="button" data-welcome="new"><svg class="icon"><use href="#i-plus"/></svg><span><strong data-i18n="welcome.write">Lied schreiben</strong><small data-i18n="welcome.write.hint">Text tippen, Akkorde in [eckige Klammern]</small></span></button>
+          <button type="button" data-welcome="import"><svg class="icon"><use href="#i-paste"/></svg><span><strong data-i18n="welcome.import">Lied aus dem Netz einfügen</strong><small data-i18n="welcome.import.hint">Akkorde über dem Text, z. B. von Ultimate Guitar</small></span></button>
+          <button type="button" data-welcome="scan"><svg class="icon"><use href="#i-camera"/></svg><span><strong data-i18n="welcome.scan">Liedblatt fotografieren oder PDF</strong><small data-i18n="welcome.scan.hint">Text und Akkorde werden erkannt, du prüfst vor dem Anlegen</small></span></button>
+          <button type="button" data-welcome="open"><svg class="icon"><use href="#i-open"/></svg><span><strong data-i18n="welcome.open">Datei oder Sicherung öffnen</strong><small data-i18n="welcome.open.hint">ChordPro, Text oder eine Liederbuch-Sicherung</small></span></button>
           <!-- Nur solange „Mundharmonika“ aus ist (ui/modes-ui.js) -->
-          <button type="button" data-welcome="harp" data-harp-off-only><span class="icon welcome-harp-icon" aria-hidden="true">♪</span><span><strong>Mit Mundharmonika starten</strong><small>Harp-Tabs wie [4] [-4] anzeigen, Harp-Hilfe und Harp-Einstellungen einschalten</small></span></button>
-          <button type="button" data-welcome="cloud"><svg class="icon"><use href="#i-cloud"/></svg><span><strong>Mit anderen Geräten abgleichen</strong><small>Google Drive, Dropbox oder WebDAV</small></span></button>
-          <button type="button" class="link-btn welcome-hide" data-welcome="hide">Ausblenden</button>
+          <button type="button" data-welcome="harp" data-harp-off-only><span class="icon welcome-harp-icon" aria-hidden="true">♪</span><span><strong data-i18n="welcome.harp">Mit Mundharmonika starten</strong><small data-i18n="welcome.harp.hint">Harp-Tabs wie [4] [-4] anzeigen, Harp-Hilfe und Harp-Einstellungen einschalten</small></span></button>
+          <button type="button" data-welcome="cloud"><svg class="icon"><use href="#i-cloud"/></svg><span><strong data-i18n="welcome.cloud">Mit anderen Geräten abgleichen</strong><small data-i18n="welcome.cloud.hint">Google Drive, Dropbox oder WebDAV</small></span></button>
+          <button type="button" class="link-btn welcome-hide" data-welcome="hide" data-i18n="welcome.hide">Ausblenden</button>
         </div>
         </div>
         <!-- Mehrfachauswahl (ui/selection.js): Anzahl, alle, Aktionen, löschen -->
-        <div id="select-bar" class="select-bar" hidden role="toolbar" aria-label="Ausgewählte Lieder">
-          <button type="button" id="sel-cancel" class="icon-btn" title="Auswahl beenden (Esc)" aria-label="Auswahl beenden"><svg class="icon"><use href="#i-x"/></svg></button>
-          <span class="sel-count" aria-live="polite"><strong id="sel-count">0</strong><span class="sel-word"> ausgewählt</span></span>
-          <button type="button" id="sel-all" class="link-btn" title="Alle sichtbaren Lieder auswählen bzw. keines">Alle</button>
+        <div id="select-bar" class="select-bar" hidden role="toolbar" data-i18n-aria="select.aria" aria-label="Ausgewählte Lieder">
+          <button type="button" id="sel-cancel" class="icon-btn" data-i18n-title="select.cancel.title" data-i18n-aria="select.cancel.aria" title="Auswahl beenden (Esc)" aria-label="Auswahl beenden"><svg class="icon"><use href="#i-x"/></svg></button>
+          <span class="sel-count" aria-live="polite"><strong id="sel-count">0</strong><span class="sel-word" data-i18n="select.word"> ausgewählt</span></span>
+          <button type="button" id="sel-all" class="link-btn" data-i18n="select.all" data-i18n-title="select.all.title" title="Alle sichtbaren Lieder auswählen bzw. keines">Alle</button>
           <span class="spacer"></span>
-          <button type="button" id="sel-actions" aria-haspopup="menu">Aktionen <span class="book-caret" aria-hidden="true"></span></button>
-          <button type="button" id="sel-delete" class="icon-btn danger" title="Ausgewählte löschen (Entf)" aria-label="Ausgewählte löschen"><svg class="icon"><use href="#i-trash"/></svg></button>
+          <button type="button" id="sel-actions" aria-haspopup="menu"><span data-i18n="select.actions">Aktionen</span> <span class="book-caret" aria-hidden="true"></span></button>
+          <button type="button" id="sel-delete" class="icon-btn danger" data-i18n-title="select.delete.title" data-i18n-aria="select.delete.aria" title="Ausgewählte löschen (Entf)" aria-label="Ausgewählte löschen"><svg class="icon"><use href="#i-trash"/></svg></button>
         </div>
         <p id="song-count" class="song-count"></p>
       </div>
       <div id="tab-sets" class="list-tab" hidden>
         <div id="sets-overview" class="list-tab">
           <ul id="set-list" class="song-list"></ul>
-          <div class="list-foot"><button type="button" id="set-new"><svg class="icon"><use href="#i-plus"/></svg>Neue Setliste</button></div>
+          <div class="list-foot"><button type="button" id="set-new"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="sets.new">Neue Setliste</span></button></div>
         </div>
         <div id="set-detail" class="list-tab" hidden>
           <div class="set-head">
-            <button type="button" id="set-back" class="icon-btn" title="Alle Setlisten"><svg class="icon"><use href="#i-left"/></svg></button>
-            <input id="set-name" class="set-name" aria-label="Name der Setliste" autocomplete="off">
-            <input id="set-date" type="date" class="set-date" title="Datum, z. B. des Auftritts – die Übersicht sortiert danach (neueste zuerst)" aria-label="Datum der Setliste">
-            <button type="button" id="set-pin" class="icon-btn set-pin" aria-pressed="false" title="Oben in der Übersicht anheften">📌</button>
-            <button type="button" id="set-delete" class="icon-btn danger" title="Setliste löschen"><svg class="icon"><use href="#i-trash"/></svg></button>
+            <button type="button" id="set-back" class="icon-btn" data-i18n-title="sets.back.title" title="Alle Setlisten"><svg class="icon"><use href="#i-left"/></svg></button>
+            <input id="set-name" class="set-name" data-i18n-aria="sets.name.aria" aria-label="Name der Setliste" autocomplete="off">
+            <input id="set-date" type="date" class="set-date" data-i18n-title="sets.date.title" data-i18n-aria="sets.date.aria" title="Datum, z. B. des Auftritts – die Übersicht sortiert danach (neueste zuerst)" aria-label="Datum der Setliste">
+            <button type="button" id="set-pin" class="icon-btn set-pin" aria-pressed="false" data-i18n-title="sets.pin.title" title="Oben in der Übersicht anheften">📌</button>
+            <button type="button" id="set-delete" class="icon-btn danger" data-i18n-title="sets.delete.title" title="Setliste löschen"><svg class="icon"><use href="#i-trash"/></svg></button>
           </div>
           <div class="set-actions">
-            <button type="button" id="set-play" class="primary" title="Setliste im Spielmodus der Reihe nach spielen"><svg class="icon"><use href="#i-stage"/></svg>Spielen</button>
-            <button type="button" id="set-shuffle" title="Reihenfolge zufällig mischen (mit Rückgängig)">🎲 Mischen</button>
-            <button type="button" id="set-print" title="Setliste in dieser Reihenfolge drucken"><svg class="icon"><use href="#i-print"/></svg>Drucken</button>
+            <button type="button" id="set-play" class="primary" data-i18n-title="sets.play.title" title="Setliste im Spielmodus der Reihe nach spielen"><svg class="icon"><use href="#i-stage"/></svg><span data-i18n="sets.play">Spielen</span></button>
+            <button type="button" id="set-shuffle" data-i18n="sets.shuffle" data-i18n-title="sets.shuffle.title" title="Reihenfolge zufällig mischen (mit Rückgängig)">🎲 Mischen</button>
+            <button type="button" id="set-print" data-i18n-title="sets.print.title" title="Setliste in dieser Reihenfolge drucken"><svg class="icon"><use href="#i-print"/></svg><span data-i18n="sets.print">Drucken</span></button>
           </div>
           <ol id="set-items" class="set-items"></ol>
           <div class="set-add">
             <div class="search-box">
               <svg class="icon"><use href="#i-plus"/></svg>
-              <input id="set-add-search" type="search" placeholder="Lied hinzufügen …" autocomplete="off">
+              <input id="set-add-search" type="search" data-i18n-placeholder="sets.add" placeholder="Lied hinzufügen …" autocomplete="off">
             </div>
             <ul id="set-add-results" class="set-add-results"></ul>
           </div>
@@ -403,13 +403,13 @@
     </section>
   </main>
 
-  <nav class="mobile-tabs" aria-label="Ansicht">
-    <button type="button" data-view="list"><svg class="icon"><use href="#i-list"/></svg>Lieder</button>
-    <button type="button" data-view="editor"><svg class="icon"><use href="#i-edit"/></svg>Bearbeiten</button>
-    <button type="button" data-view="preview" class="active"><svg class="icon"><use href="#i-eye"/></svg>Ansehen</button>
+  <nav class="mobile-tabs" data-i18n-aria="tabs.aria" aria-label="Ansicht">
+    <button type="button" data-view="list"><svg class="icon"><use href="#i-list"/></svg><span data-i18n="tabs.list">Lieder</span></button>
+    <button type="button" data-view="editor"><svg class="icon"><use href="#i-edit"/></svg><span data-i18n="tabs.editor">Bearbeiten</span></button>
+    <button type="button" data-view="preview" class="active"><svg class="icon"><use href="#i-eye"/></svg><span data-i18n="tabs.preview">Ansehen</span></button>
   </nav>
 
-  <div id="drop-zone" class="drop-zone" hidden><div>Dateien hier ablegen zum Importieren</div></div>
+  <div id="drop-zone" class="drop-zone" hidden><div data-i18n="drop.hint">Dateien hier ablegen zum Importieren</div></div>
 
   <div id="toast" class="toast" role="status" popover="manual" hidden><span id="toast-text"></span><button type="button" id="toast-action" hidden></button></div>
 
@@ -592,7 +592,7 @@
           <a href="#st-sec-abc" data-expert><span>♪</span>Noten</a>
           <a href="#st-sec-head" data-expert><span>T</span>Titel &amp; Interpret</a>
           <a href="#st-sec-print"><span>⎙</span>Druck</a>
-          <a href="#st-sec-app"><span>ⓘ</span>App</a>
+          <a href="#st-sec-app"><span>ⓘ</span><span data-i18n="settings.app">App</span></a>
         </nav>
         <div class="settings-fields" id="st-fields">
           <!-- Abhängigkeiten: data-needs="showChords showHarp" graut eine Zeile aus, solange einer der
@@ -805,27 +805,32 @@
           </section>
 
           <section class="st-card" id="st-sec-app">
-            <h3>App</h3>
+            <h3 data-i18n="settings.app">App</h3>
+              <!-- Sprache (src/i18n, ui/language.js): wirkt sofort, lädt die App neu -->
+              <div class="st-row st-row-mode">
+                <div class="st-text"><label class="st-title" for="st-lang" data-i18n="settings.lang">Sprache</label><span class="st-hint" data-i18n="settings.lang.hint">Sprache der Oberfläche. Automatisch: wie im Browser eingestellt. Lädt die App neu.</span></div>
+                <div class="st-control"><select id="st-lang"></select></div>
+              </div>
               <!-- Funktionsumfang (src/modes.js, ui/modes-ui.js): wirkt sofort, nicht erst mit „Speichern“ -->
               <div class="st-row st-row-mode">
-                <div class="st-text"><span class="st-title">Expertenmodus</span><span class="st-hint">Zusätzlich: Setlisten, Noten, Metronom und Tempo, ♯/♭-Schreibweise, Gitarren-Tabs und Wiederholungen im Editor, Mehrfachauswahl, WebDAV/Nextcloud, Druck-Feinheiten und Gestaltung von Titel &amp; Interpret. Aus: alles Übrige bleibt – ideal zum Anfangen. Wirkt sofort.</span></div>
+                <div class="st-text"><span class="st-title" data-i18n="settings.expert">Expertenmodus</span><span class="st-hint" data-i18n-html="settings.expert.hint">Zusätzlich: Setlisten, Noten, Metronom und Tempo, ♯/♭-Schreibweise, Gitarren-Tabs und Wiederholungen im Editor, Mehrfachauswahl, WebDAV/Nextcloud, Druck-Feinheiten und Gestaltung von Titel &amp; Interpret. Aus: alles Übrige bleibt – ideal zum Anfangen. Wirkt sofort.</span></div>
                 <div class="st-control"><label class="switch"><input id="st-mode-expert" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row st-row-mode">
-                <div class="st-text"><span class="st-title">Mundharmonika</span><span class="st-hint">Harp-Tabs wie [4] [-4] in den Liedern anzeigen, dazu Harp-Hilfe, Melodie als Harp-Tabs und die Harp-Einstellungen. Aus: Harp-Tabs und Werkzeuge ausgeblendet. Wirkt sofort.</span></div>
+                <div class="st-text"><span class="st-title" data-i18n="settings.harp">Mundharmonika</span><span class="st-hint" data-i18n-html="settings.harp.hint">Harp-Tabs wie [4] [-4] in den Liedern anzeigen, dazu Harp-Hilfe, Melodie als Harp-Tabs und die Harp-Einstellungen. Aus: Harp-Tabs und Werkzeuge ausgeblendet. Wirkt sofort.</span></div>
                 <div class="st-control"><label class="switch"><input id="st-mode-harp" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Dauerhaft speichern</span><span class="st-hint" id="st-storage-status">Wird geprüft …</span></div>
-                <div class="st-control"><button type="button" id="st-storage-btn" hidden>Anfragen</button></div>
+                <div class="st-text"><span class="st-title" data-i18n="settings.storage">Dauerhaft speichern</span><span class="st-hint" id="st-storage-status" data-i18n="settings.storage.checking">Wird geprüft …</span></div>
+                <div class="st-control"><button type="button" id="st-storage-btn" hidden data-i18n="settings.storage.ask">Anfragen</button></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Version</span><span class="st-hint">Welche Fassung der App gerade läuft – z. B. um zu prüfen, ob die NAS oder das Handy schon die neueste hat</span></div>
+                <div class="st-text"><span class="st-title" data-i18n="settings.version">Version</span><span class="st-hint" data-i18n="settings.version.hint">Welche Fassung der App gerade läuft – z. B. um zu prüfen, ob die NAS oder das Handy schon die neueste hat</span></div>
                 <div class="st-control"><span class="app-version" id="app-version"></span></div>
               </div>
               <div class="st-row">
-                <div class="st-text"><span class="st-title">Datenschutz</span><span class="st-hint">Kein eigener Server, keine Tracker – was die App speichert und wohin</span></div>
-                <div class="st-control"><a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a></div>
+                <div class="st-text"><span class="st-title" data-i18n="settings.privacy">Datenschutz</span><span class="st-hint" data-i18n="settings.privacy.hint">Kein eigener Server, keine Tracker – was die App speichert und wohin</span></div>
+                <div class="st-control"><a href="datenschutz.html" target="_blank" rel="noopener" data-i18n="settings.privacy.link">Datenschutzerklärung</a></div>
               </div>
           </section>
         </div>
@@ -885,17 +890,17 @@
   <dialog id="toolbar-dialog" class="toolbar-dialog">
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
-        <h2>Leiste anpassen</h2>
-        <p class="hint">Angehakte Aktionen stehen beschriftet oben in der Leiste, in dieser Reihenfolge. Alle anderen
+        <h2 data-i18n="toolbar.dialog.title">Leiste anpassen</h2>
+        <p class="hint" data-i18n="toolbar.dialog.hint">Angehakte Aktionen stehen beschriftet oben in der Leiste, in dieser Reihenfolge. Alle anderen
           findest du im Menü ⋯. Tipp: Rechtsklick auf einen Eintrag geht auch.</p>
       </header>
       <div class="dialog-body">
         <ul id="toolbar-list" class="toolbar-list"></ul>
       </div>
       <footer class="dialog-foot">
-        <button type="button" id="toolbar-reset" class="link-btn" title="Einfügen, Drucken und Live anheften">Zurücksetzen</button>
+        <button type="button" id="toolbar-reset" class="link-btn" data-i18n="toolbar.reset" data-i18n-title="toolbar.reset.title" title="Einfügen, Drucken und Live anheften">Zurücksetzen</button>
         <span class="spacer"></span>
-        <button value="close" class="primary">Fertig</button>
+        <button value="close" class="primary" data-i18n="common.done">Fertig</button>
       </footer>
     </form>
   </dialog>
@@ -1608,6 +1613,7 @@
     </div>
   </section>
 
+  <script type="module" src="src/i18n/page.js"></script>
   <script type="module" src="src/pwa.js"></script>
   <script type="module" src="src/app.js"></script>
 </body>

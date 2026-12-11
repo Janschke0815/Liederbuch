@@ -35,15 +35,29 @@ export function sortSongs(songs, mode = 'title', played = {}, reverse = false, c
 }
 
 /**
- * Beschriftung der Sortierrichtung: „A–Z“/„Z–A“ (Titel, Interpret) bzw. „neueste zuerst“/„älteste zuerst“.
+ * Sortierrichtung als Schlüssel für die Sprachdateien (list.dir.…): az/za (Titel, Interpret),
+ * newest/oldest (Datum, Jahr), up/down (Nummer), often/rare (Oft gespielt).
+ * @param {string} mode  Schlüssel aus SORT_MODES
+ * @param {boolean} [reverse]
+ * @returns {string}
+ */
+export function sortDirectionKey(mode, reverse = false) {
+  if (mode === 'updated' || mode === 'played') return reverse ? 'oldest' : 'newest';
+  if (mode === 'number') return reverse ? 'down' : 'up';
+  if (mode === 'year') return reverse ? 'newest' : 'oldest';
+  if (mode === 'often') return reverse ? 'rare' : 'often';
+  return reverse ? 'za' : 'az';
+}
+
+const DIRECTION_DE = { az: 'A–Z', za: 'Z–A', newest: 'neueste zuerst', oldest: 'älteste zuerst', up: '1–9', down: '9–1', often: 'oft zuerst', rare: 'selten zuerst' };
+
+/**
+ * Beschriftung der Sortierrichtung auf Deutsch: „A–Z“/„Z–A“ (Titel, Interpret) bzw. „neueste zuerst“/„älteste zuerst“.
+ * Die Oberfläche nimmt sortDirectionKey und die Sprachdateien.
  * @returns {string}
  */
 export function sortDirectionLabel(mode, reverse = false) {
-  if (mode === 'updated' || mode === 'played') return reverse ? 'älteste zuerst' : 'neueste zuerst';
-  if (mode === 'number') return reverse ? '9–1' : '1–9';
-  if (mode === 'year') return reverse ? 'neueste zuerst' : 'älteste zuerst';
-  if (mode === 'often') return reverse ? 'selten zuerst' : 'oft zuerst';
-  return reverse ? 'Z–A' : 'A–Z';
+  return DIRECTION_DE[sortDirectionKey(mode, reverse)];
 }
 
 /**

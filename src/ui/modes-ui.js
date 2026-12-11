@@ -1,6 +1,7 @@
 // Bedienung des Funktionsumfangs (src/modes.js): Schalter unter Einstellungen → App, Hinweise in
 // „So geht's los“, ⋯ → „Mehr Funktionen …“. Die Schalter wirken sofort (nicht erst mit „Speichern“).
 
+import { t } from '../i18n/index.js';
 import { harpToolsOn, isExpert, setModes } from '../modes.js';
 import { $, toast } from './dom.js';
 
@@ -16,17 +17,13 @@ function syncSwitches() {
 /** Expertenmodus ein- oder ausschalten, mit kurzer Bestätigung. */
 export function setExpert(on) {
   setModes({ expert: on });
-  toast(on
-    ? 'Expertenmodus an – alle Funktionen sind sichtbar. Ausschalten: Einstellungen → App.'
-    : 'Einfache Ansicht – nur das Wichtigste. Mehr Funktionen: Einstellungen → App → Expertenmodus.', { ms: 6000 });
+  toast(t(on ? 'modes.expertOn' : 'modes.expertOff'), { ms: 6000 });
 }
 
 /** Mundharmonika-Werkzeuge ein- oder ausschalten, mit kurzer Bestätigung. */
 export function setHarpTools(on) {
   setModes({ harp: on });
-  toast(on
-    ? 'Mundharmonika an – Harp-Tabs werden angezeigt, Harp-Hilfe und Harp-Einstellungen sind da.'
-    : 'Mundharmonika aus – Harp-Tabs und Harp-Werkzeuge sind ausgeblendet.', { ms: 5000 });
+  toast(t(on ? 'modes.harpOn' : 'modes.harpOff'), { ms: 5000 });
 }
 
 /** Einstellungen öffnen und zum Bereich „App“ springen (dort stehen die Schalter). */

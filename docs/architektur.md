@@ -149,6 +149,18 @@ Module verständigen sich über **Ereignisse** statt sich gegenseitig zu importi
 Gespeicherte Werte pro Gerät (localStorage) laufen über [`prefs.js`](api/prefs.md), Tastenkürzel über
 [`ui/shortcuts.js`](api/ui/shortcuts.md) – beides jeweils an einer Stelle mit Standardwerten bzw. Tabelle.
 
+## Texte und Sprachen
+
+Texte der Oberfläche stehen in `src/i18n/de.js` (Vorlage) und `src/i18n/en.js`, flach nach Bereich benannt
+(`menu.print`, `list.count.songs` …). Im Code: `t('schlüssel', { platzhalter })` aus
+[`i18n/index.js`](api/i18n/index.md); Mehrzahl als `{ one, other }`, gewählt nach `count`. In `index.html`
+markieren `data-i18n` (Text), `data-i18n-html`, `data-i18n-title`, `data-i18n-aria` und
+`data-i18n-placeholder` die Stellen; `i18n/page.js` übersetzt sie als erstes Modul, bevor andere Module
+Texte lesen. Der deutsche Text in `index.html` ist nur Ersatz. Die Sprache folgt dem Browser bzw.
+Einstellungen → App (prefs `lang`); Umschalten lädt neu. `tests/i18n.test.js` meldet fehlende Übersetzungen,
+abweichende Platzhalter und Schlüssel, die es nicht gibt. Der Umbau läuft nach Bereichen (Fahrplan 36);
+noch nicht umgestellte Stellen sind deutsch.
+
 ## Gestaltung (CSS)
 
 - `src/render/song-view.css` – das Lied selbst; alle Werte als CSS-Variablen (Schrift, Farben, Abstände),

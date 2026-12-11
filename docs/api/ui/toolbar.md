@@ -6,7 +6,7 @@ Kopfleiste: angeheftete Aktionen beschriftet neben dem Menü „⋯“ (breiter 
 
 Es gibt nur eine Liste – die Einträge im Menü „⋯“. Angeheftete stehen zusätzlich als Knopf in der Leiste (der den Menüeintrag auslöst) und fehlen dann im Menü (data-quick). Welche und in welcher Reihenfolge: ⋯ → Leiste anpassen, oder Rechtsklick auf einen Eintrag bzw. Knopf. Reicht der Platz nicht, zeigt die Leiste nur Symbole, dann rutschen die letzten Knöpfe ins Menü.
 
-**Benutzt:** [`context-menu.js`](../context-menu.md), [`core/toolbar-pins.js`](../core/toolbar-pins.md), [`prefs.js`](../prefs.md), [`ui/dom.js`](dom.md)  
+**Benutzt:** [`context-menu.js`](../context-menu.md), [`core/toolbar-pins.js`](../core/toolbar-pins.md), [`i18n/index.js`](../i18n/index.md), [`prefs.js`](../prefs.md), [`ui/dom.js`](dom.md)  
 **Benutzt von:** [`app.js`](../app.md)
 
 ## Intern

@@ -64,6 +64,8 @@ export const PREFS = {
   harpTools: { key: 'harpTools', def: '' }, // 'on' | 'off' – Mundharmonika-Werkzeuge
   // Installierte App
   appInstalled: { key: 'appInstalled', def: false }, // am PC schon einmal als installierte App gelaufen (Lesezeichen „Ins Liederbuch“)
+  // Sprache der Oberfläche (src/i18n) – '' = wie der Browser
+  lang: { key: 'lang', def: '' }, // 'de' | 'en'
   // Einstellungsdialog
   settingsCollapsed: { key: 'settingsCollapsed', def: [] }, // eingeklappte Bereiche
   settingsSampleHidden: { key: 'settingsSampleHidden', def: false },

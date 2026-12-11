@@ -466,7 +466,7 @@ lässt sich einklappen:
 | **Akkorde & Harp-Tabs** | Schrift und Größe, Farbe der Akkorde, fett, Farbe der Harp-Tabs |
 | **Titel & Interpret** | Ausrichtung, Titel und Interpret gestalten |
 | **Druck** | Papier, Spalten, Seitenrand, Seitenzahlen |
-| **App** | dauerhaft speichern, Version |
+| **App** | Sprache (Automatisch, Deutsch, English), Expertenmodus, Mundharmonika, dauerhaft speichern, Version |
 
 Optionen, die gerade nicht wirken, sind ausgegraut – z. B. „Griffbilder“, wenn die Gitarren-Akkorde
 aus sind. **Gitarren-Akkorde aus** zeigt nur Text (und ggf. Mundharmonika-Tabs): Akkorde,
@@ -997,6 +997,8 @@ und fasst beim Bauen alles zu wenigen Dateien in `dist/` zusammen. Abhängigkeit
     src/render/     Lied -> HTML (Vorschau, Spielmodus, Druck), Griffbilder, Noten (abc-view.js, abcjs)
     src/print/      Seitenumbruch, Deckblatt, Inhaltsverzeichnis, Druck-CSS, Druckschriften
     src/settings/   Darstellungs-Einstellungen (prüfen, speichern, als CSS-Variablen anwenden)
+    src/i18n/       Sprachen: de.js (Vorlage), en.js, index.js (t(), Sprachwahl), page.js (übersetzt index.html
+                    über data-i18n-Attribute, läuft als erstes Modul)
     src/storage/    IndexedDB hinter einer Schnittstelle: Lieder, Setlisten; all-books.js: alle Bücher zusammen
     src/sync/       Abgleich (sync-engine.js), Google Drive, Dropbox, WebDAV (webdav.js: Lieder <-> Dateien,
                     webdav-client.js: HTTP)
@@ -1007,6 +1009,7 @@ und fasst beim Bauen alles zu wenigen Dateien in `dist/` zusammen. Abhängigkeit
                       list.js        Liederliste (Suche, Tags, Sortierung); chord-filter.js „Was kann
                                      ich spielen?“; list-select.js + selection.js Mehrfachauswahl
                       view.js        Handy-Reiter, Bereiche ausblenden, Menü
+                      language.js    Sprachauswahl unter Einstellungen → App
                       song-actions.js, snippets.js, preview-tools.js, paste.js, add-songs.js,
                       files.js, trash.js, share.js, capo-help.js, context-menus.js,
                       abo.js (abonnieren, nur lesen), publish.js (für eine Gruppe veröffentlichen)
@@ -1029,7 +1032,8 @@ und fasst beim Bauen alles zu wenigen Dateien in `dist/` zusammen. Abhängigkeit
                     css-snapshot.js (CSS-Umbauten vorher/nachher vergleichen)
     docs/           architektur.md, api/ (erzeugt), Anleitung QNAP
 
-Neue gespeicherte Werte gehören in `src/prefs.js`, neue Tastenkürzel in `src/ui/shortcuts.js`.
+Neue gespeicherte Werte gehören in `src/prefs.js`, neue Tastenkürzel in `src/ui/shortcuts.js`, neue Texte der
+Oberfläche in `src/i18n/de.js` und `en.js` (im Code `t('schlüssel')`, in `index.html` `data-i18n="schlüssel"`).
 Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx prettier --write src`).
 
 ## Fahrplan
@@ -1118,6 +1122,9 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
     bleiben an ihren Buchstaben; neue Zeile darunter, Zeile löschen
 35. ✅ Alle Liederbücher (2.14): Gesamtansicht aller Liederbücher in der Auswahl oben, nach Buch gegliedert,
     Suche über alle Bücher, Lied mit einem Klick im eigenen Buch öffnen; nur zum Ansehen, Spielen, Drucken, Kopieren
-36. Mehrsprachigkeit: alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
+36. 🔶 Mehrsprachigkeit (2.15): alle Texte der Oberfläche in Sprachdateien (`src/i18n/de.js`, Zugriff über `t('schlüssel')`),
     zuerst Englisch; Sprache folgt dem Browser und ist unter Einstellungen → App umstellbar. Schrittweise nach
-    Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen
+    Bereichen umbauen (Kopfleiste, Liste, Menü → Dialoge → Hilfetexte); ein Test meldet fehlende Übersetzungen.
+    Stufe 1 (2.15.0): Grundgerüst, Kopfleiste, Menü, Liederliste, „So geht's los“, Einstellungen → App.
+    Weiter: Dialoge (Einfügen, Druck, Einstellungen, Liederbücher & Cloud, Setlisten, Spielmodus …), Meldungen,
+    Tastenkürzel, Hilfetexte; danach Liedinhalte (Abschnittsnamen, Druck, Datumsformat)

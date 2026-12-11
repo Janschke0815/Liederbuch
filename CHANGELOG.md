@@ -8,6 +8,16 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.0 – 11.12.2026 · Mehrsprachigkeit, Stufe 1: Englisch
+
+- **Die App spricht jetzt auch Englisch** – zuerst Kopfleiste, Menü ⋯, Liederliste (Suche, Sortierung,
+  „Was kann ich spielen?“, Mehrfachauswahl), „So geht's los“, die Handy-Reiter und Einstellungen → App.
+  Die übrigen Dialoge folgen Schritt für Schritt und sind bis dahin noch deutsch.
+- **Sprache folgt dem Browser:** Ist er deutsch eingestellt, bleibt alles wie gewohnt; bei anderen Sprachen
+  erscheint Englisch.
+- **Umstellen unter Einstellungen → App → Sprache** (Automatisch, Deutsch, English). Die App lädt dabei kurz neu,
+  das offene Lied wird vorher gespeichert.
+
 ## 2.14.13 – 10.12.2026 · Hinweise vor den Dialogen
 
 - **Hinweise und Fehlermeldungen erscheinen jetzt vorn**, auch wenn ein Dialog offen ist (Einstellungen,

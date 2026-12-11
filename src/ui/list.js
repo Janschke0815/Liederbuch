@@ -3,7 +3,8 @@
 // „Was kann ich spielen?“ steht in chord-filter.js, die Mehrfachauswahl in list-select.js (Zustand)
 // und selection.js (Leiste, Aktionen).
 
-import { SORT_MODES, sortSongs, sortDirectionLabel, letterOf, listTags, playCount, decadeOf } from '../core/song-list.js';
+import { SORT_MODES, sortSongs, sortDirectionKey, letterOf, listTags, playCount, decadeOf } from '../core/song-list.js';
+import { t } from '../i18n/index.js';
 import { prefs } from '../prefs.js';
 import { allBooks, book, repo, state } from './app-state.js';
 import { applyChordFilter, capoFor, chordFilterActive, onChordFilterChange } from './chord-filter.js';
@@ -63,15 +64,16 @@ const sortSelect = $('#sort-select');
 const sortDir = $('#sort-dir');
 // Gesamtansicht „Alle Liederbücher“: eigene Sortierung (Standard: nach Liederbuch), „Liederbuch“ nur dort
 const sortPref = allBooks ? 'listSortAll' : 'listSort';
-sortSelect.replaceChildren(...Object.entries(SORT_MODES).filter(([v]) => allBooks || v !== 'book').map(([v, l]) => new Option(l, v)));
+sortSelect.replaceChildren(...Object.entries(SORT_MODES).filter(([v]) => allBooks || v !== 'book').map(([v]) => new Option(t(`list.sortBy.${v}`), v)));
 sortSelect.value = SORT_MODES[prefs.get(sortPref)] && (allBooks || prefs.get(sortPref) !== 'book') ? prefs.get(sortPref) : 'title';
 /** Knopf für die Richtung: zeigt die aktuelle („A–Z“, „neueste zuerst“), Klick kehrt sie um. */
 function syncSortDir() {
   const reverse = prefs.get('listSortReverse');
-  const now = sortDirectionLabel(sortSelect.value, reverse);
+  const now = t(`list.dir.${sortDirectionKey(sortSelect.value, reverse)}`);
+  const other = t(`list.dir.${sortDirectionKey(sortSelect.value, !reverse)}`);
   sortDir.textContent = now;
-  sortDir.setAttribute('aria-label', `Reihenfolge: ${now} – umkehren zu ${sortDirectionLabel(sortSelect.value, !reverse)}`);
-  sortDir.title = `Umkehren: ${sortDirectionLabel(sortSelect.value, !reverse)}`;
+  sortDir.setAttribute('aria-label', t('list.dir.aria', { now, other }));
+  sortDir.title = t('list.dir.title', { other });
 }
 sortSelect.onchange = () => {
   prefs.set(sortPref, sortSelect.value);
@@ -125,38 +127,38 @@ function songButton(s) {
   btn.dataset.id = s.id;
   if (selection.active) btn.setAttribute('aria-pressed', String(selection.ids.has(s.id)));
   let artist = s.artist;
-  if (capoFor(s.id)) artist += `${s.artist ? ' · ' : ''}mit Capo ${capoFor(s.id)}`;
+  if (capoFor(s.id)) artist += `${s.artist ? ' · ' : ''}${t('list.withCapo', { capo: capoFor(s.id) })}`;
   // Sortierung „Oft gespielt“: Anzahl dazuschreiben (Statistik)
   // Sortierung nach Jahr: Jahr dazuschreiben
   if (sortSelect.value === 'year' && s.year) artist += `${artist ? ' · ' : ''}${s.year}`;
   if (sortSelect.value === 'often' && !search.value) {
     const n = playCount(s.id, prefs.get('playCount'), prefs.get('playedAt'));
-    artist += `${artist ? ' · ' : ''}${n ? `${n}× gespielt` : 'noch nie gespielt'}`;
+    artist += `${artist ? ' · ' : ''}${n ? t('list.played', { count: n }) : t('list.neverPlayed')}`;
   }
   // Gesamtansicht: aus welchem Liederbuch (außer die Liste ist schon nach Büchern gegliedert)
   if (s.bookName && (search.value || sortSelect.value !== 'book')) artist += `${artist ? ' · ' : ''}${s.bookName}`;
-  if (s.number) btn.append(el('span', { className: 'song-item-num', textContent: s.number, title: `Nr. ${s.number}` }));
+  if (s.number) btn.append(el('span', { className: 'song-item-num', textContent: s.number, title: t('list.number.title', { number: s.number }) }));
   btn.append(el('span', { className: 'song-item-text' },
-    el('span', { className: 'song-item-title', textContent: s.title || 'Ohne Titel' }),
+    el('span', { className: 'song-item-title', textContent: s.title || t('list.untitled') }),
     el('span', { className: 'song-item-artist', textContent: artist }),
   ));
   // Tags rechts am Eintrag (der gewählte Filter-Tag zuerst, Rest als „+2“)
   const { shown, more } = listTags(s.tags, { active: activeTag, max: tagRoom() });
   if (shown.length) {
-    const box = el('span', { className: 'song-item-tags' }, ...shown.map((t) =>
-      el('span', { className: 'song-tag' + (t === activeTag ? ' active' : ''), textContent: t })));
+    const box = el('span', { className: 'song-item-tags' }, ...shown.map((tag) =>
+      el('span', { className: 'song-tag' + (tag === activeTag ? ' active' : ''), textContent: tag })));
     if (more) box.append(el('span', { className: 'song-tag more', textContent: `+${more}` }));
-    box.title = `Tags: ${s.tags.join(', ')}`;
+    box.title = t('list.tags.title', { tags: s.tags.join(', ') });
     btn.append(box);
   }
   return el('li', {}, btn);
 }
 
 function emptyText() {
-  if (chordFilterActive()) return 'Kein Lied nur mit diesen Griffen – „auch mit Capo“ probieren oder Griffe ergänzen.';
-  if (search.value && deepActive()) return 'Auch gründlich gesucht – nichts gefunden.';
-  if (search.value) return allBooks ? 'In keinem Liederbuch gefunden.' : 'Nichts gefunden.';
-  return book.shared ? 'Noch keine Lieder – sie erscheinen nach dem Abgleich oder mit „Neues Lied“.' : 'Noch keine Lieder.';
+  if (chordFilterActive()) return t('list.empty.chords');
+  if (search.value && deepActive()) return t('list.empty.deep');
+  if (search.value) return t(allBooks ? 'list.empty.allBooks' : 'list.empty.search');
+  return t(book.shared ? 'list.empty.shared' : 'list.empty');
 }
 
 async function render() {
@@ -171,7 +173,7 @@ async function render() {
   let letter = null;
   for (const [i, s] of songs.entries()) {
     if (i === songs.fuzzyFrom) {
-      const label = songs.deep ? 'Gründlich gesucht – meintest du …?' : i ? 'Ähnlich geschrieben' : 'Ähnlich geschrieben – meintest du …?';
+      const label = t(songs.deep ? 'list.fuzzy.deep' : i ? 'list.fuzzy.similar' : 'list.fuzzy.didYouMean');
       items.push(el('li', { className: 'song-letter song-letter-fuzzy', textContent: label }));
     }
     // Zwischenüberschriften A, B, C … nur bei Sortierung nach Titel oder Interpret; nach Liederbuch: Buchname;
@@ -188,19 +190,19 @@ async function render() {
   if (!songs.length) items.push(el('li', { className: 'list-empty', textContent: emptyText() }));
   // Nichts Genaues gefunden: gründlicher suchen (auch per Enter)
   if (search.value.trim() && !songs.deep && (!songs.length || songs.fuzzyFrom === 0)) {
-    const btn = el('button', { type: 'button', className: 'link-btn deep-search', textContent: '🔍 Gründlicher suchen (Enter) – mehr Tippfehler, nach Klang, im ganzen Liedtext' });
+    const btn = el('button', { type: 'button', className: 'link-btn deep-search', textContent: t('list.deepSearch') });
     btn.onclick = deepSearch;
     items.push(el('li', { className: 'list-deep' }, btn));
   }
   lastShown = { count: songs.length, fuzzyFrom: songs.fuzzyFrom, deep: songs.deep };
   listEl.replaceChildren(...items);
   const filtered = search.value || activeTag || chordFilterActive();
-  $('#song-count').textContent = filtered ? `${songs.length} Treffer` : `${songs.length} ${songs.length === 1 ? 'Lied' : 'Lieder'}`;
+  $('#song-count').textContent = t(filtered ? 'list.count.hits' : 'list.count.songs', { count: songs.length });
   // „Was kann ich spielen?“ aktiv: deutlich sagen, dass die Liste gefiltert ist
   const note = $('#filter-note');
   note.hidden = !chordFilterActive();
   if (!note.hidden) {
-    $('#filter-note-text').textContent = `Gefiltert: ${songs.length} von ${beforeChordFilter} ${beforeChordFilter === 1 ? 'Lied' : 'Liedern'}`;
+    $('#filter-note-text').textContent = t('list.filtered', { shown: songs.length, count: beforeChordFilter });
   }
   // Erste Schritte, solange das Buch fast leer ist (nur das Beispiellied) – nicht in Abos
   $('#welcome').hidden = Boolean(filtered || songs.length > 1 || document.body.dataset.readonly || prefs.get('welcomeHidden'));
@@ -322,7 +324,7 @@ listEl.addEventListener('keydown', (e) => {
 async function deepSearch() {
   clearTimeout(searchTimer);
   deepFor = search.value;
-  $('#song-count').textContent = 'Suche gründlich …';
+  $('#song-count').textContent = t('list.searchingDeep');
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r))); // Hinweis erst zeichnen
   await refreshList();
 }
@@ -345,8 +347,8 @@ async function suggestKeys() {
   }
   const keys = await repo.keys();
   const options = keys.map(({ key, count }) => {
-    const o = new Option(`Tonart ${key}`);
-    o.label = `${count} ${count === 1 ? 'Lied' : 'Lieder'}`;
+    const o = new Option(t('list.keyOption', { key }));
+    o.label = t('list.count.songs', { count });
     return o;
   });
   const sig = options.map((o) => o.value + o.label).join();

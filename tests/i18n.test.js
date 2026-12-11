@@ -1,0 +1,91 @@
+import { describe, it, expect } from './runner.js';
+import { LANGUAGES, createT, format, pickLanguage, translatePage, PAGE_ATTRS } from '../src/i18n/index.js';
+import de from '../src/i18n/de.js';
+
+// Mehrsprachigkeit (Fahrplan 36): Sprachwahl, t(), Seite übersetzen – und vor allem: fehlt irgendwo eine
+// Übersetzung oder wird ein Schlüssel benutzt, den es nicht gibt?
+
+/** Platzhalter eines Eintrags (bei Mehrzahl aus allen Formen, ohne {count}). */
+const placeholders = (v) => {
+  const texts = typeof v === 'object' ? Object.values(v) : [v];
+  const names = new Set(texts.flatMap((x) => [...x.matchAll(/\{(\w+)\}/g)].map((m) => m[1])));
+  if (typeof v === 'object') names.delete('count');
+  return [...names].sort().join(',');
+};
+
+// Alle Quelltexte (Vite liest sie roh ein) – um die benutzten Schlüssel zu finden
+const sources = import.meta.glob(['../src/**/*.js', '!../src/i18n/*.js'], { query: '?raw', import: 'default', eager: true });
+
+describe('Mehrsprachigkeit', () => {
+  it('wählt die Sprache: Einstellung, sonst Browser, sonst Englisch', () => {
+    expect(pickLanguage('en', ['de-DE'])).toBe('en');
+    expect(pickLanguage('', ['de-AT', 'en'])).toBe('de');
+    expect(pickLanguage('', ['fr-FR', 'en-GB'])).toBe('en');
+    expect(pickLanguage('', ['fr-FR', 'de'])).toBe('de');
+    expect(pickLanguage('', ['fr-FR'])).toBe('en');
+    expect(pickLanguage('xx', [])).toBe('de');
+  });
+
+  it('setzt Platzhalter und wählt Einzahl/Mehrzahl', () => {
+    const tr = createT({ a: 'Hallo {name}', n: { one: '1 Lied', other: '{count} Lieder' } }, { b: 'Ersatz' });
+    expect(tr('a', { name: 'Anna' })).toBe('Hallo Anna');
+    expect(tr('n', { count: 1 })).toBe('1 Lied');
+    expect(tr('n', { count: 3 })).toBe('3 Lieder');
+    expect(tr('b')).toBe('Ersatz');
+    expect(tr('fehlt')).toBe('fehlt');
+    expect(format('{a} {b}', { a: 1 })).toBe('1 {b}');
+  });
+
+  it('übersetzt markierte Texte einer Seite', () => {
+    const box = document.createElement('div');
+    box.innerHTML = '<button data-i18n="x" data-i18n-title="y">alt</button><input data-i18n-placeholder="z" data-i18n-aria="y"><p data-i18n-html="h"></p>';
+    translatePage(box, createT({ x: 'Neu', y: 'Titel', z: 'Suchen', h: 'ganz <b>fett</b>' }));
+    expect(box.querySelector('button').textContent).toBe('Neu');
+    expect(box.querySelector('button').title).toBe('Titel');
+    expect(box.querySelector('input').placeholder).toBe('Suchen');
+    expect(box.querySelector('input').getAttribute('aria-label')).toBe('Titel');
+    expect(box.querySelector('p b').textContent).toBe('fett');
+  });
+
+  for (const [code, dict] of Object.entries(LANGUAGES)) {
+    if (code === 'de') continue;
+    it(`${code}: alle Schlüssel übersetzt, keine überzähligen, gleiche Platzhalter`, () => {
+      const missing = Object.keys(de).filter((k) => !(k in dict));
+      const extra = Object.keys(dict).filter((k) => !(k in de));
+      const wrong = Object.keys(de).filter((k) => k in dict
+        && (typeof de[k] !== typeof dict[k] || placeholders(de[k]) !== placeholders(dict[k])));
+      expect({ missing, extra, wrong }).toEqual({ missing: [], extra: [], wrong: [] });
+    });
+  }
+
+  it('index.html benutzt nur bekannte Schlüssel, Textschlüssel nur an Elementen ohne Kind-Elemente', async () => {
+    const html = await (await fetch(new URL('../index.html', import.meta.url), { cache: 'no-store' })).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const unknown = [];
+    for (const [attr] of PAGE_ATTRS) {
+      for (const el of doc.querySelectorAll(`[${attr}]`)) if (!(el.getAttribute(attr) in de)) unknown.push(el.getAttribute(attr));
+    }
+    const withChildren = [...doc.querySelectorAll('[data-i18n]')].filter((el) => el.children.length).map((el) => el.dataset.i18n);
+    expect({ unknown, withChildren }).toEqual({ unknown: [], withChildren: [] });
+  });
+
+  it('der Code benutzt nur bekannte Schlüssel', () => {
+    const unknown = [];
+    for (const [file, text] of Object.entries(sources)) {
+      // t('schlüssel' …) – zusammengesetzte Schlüssel (`list.sortBy.${v}`) prüft der Test darunter
+      for (const m of text.matchAll(/\bt\(\s*'([\w.-]+)'/g)) if (!(m[1] in de)) unknown.push(`${file}: ${m[1]}`);
+    }
+    expect(unknown).toEqual([]);
+  });
+
+  it('zusammengesetzte Schlüssel gibt es für alle Fälle', async () => {
+    const { SORT_MODES, sortDirectionKey } = await import('../src/core/song-list.js');
+    const keys = [];
+    for (const mode of Object.keys(SORT_MODES)) {
+      keys.push(`list.sortBy.${mode}`, `list.dir.${sortDirectionKey(mode)}`, `list.dir.${sortDirectionKey(mode, true)}`);
+    }
+    for (const s of ['off', 'idle', 'syncing', 'offline', 'auth', 'error']) keys.push(`sync.state.${s}`);
+    for (const s of ['import', 'open', 'scan', 'share', 'print', 'live', 'export', 'trash', 'install', 'settings', 'keys']) keys.push(`toolbar.short.${s}`);
+    expect(keys.filter((k) => !(k in de))).toEqual([]);
+  });
+});

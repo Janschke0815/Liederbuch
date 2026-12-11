@@ -7,15 +7,16 @@
 
 import { attachContextMenu } from '../context-menu.js';
 import { cleanPins, movePin, togglePin } from '../core/toolbar-pins.js';
+import { t } from '../i18n/index.js';
 import { prefs } from '../prefs.js';
 import { $, closeOnBackdrop } from './dom.js';
 
 /** Kurze Beschriftung in der Leiste (im Menü steht die lange). */
 const SHORT = {
-  'btn-import': 'Einfügen', 'btn-open': 'Öffnen', 'btn-scan': 'Foto/PDF', 'btn-share': 'Teilen', 'btn-print': 'Drucken', 'btn-live': 'Live',
-  'btn-export': 'Sichern', 'btn-trash': 'Papierkorb', 'btn-install': 'Installieren', 'btn-settings': 'Einstellungen',
-  'btn-keys': 'Tastenkürzel',
+  'btn-import': 'import', 'btn-open': 'open', 'btn-scan': 'scan', 'btn-share': 'share', 'btn-print': 'print', 'btn-live': 'live',
+  'btn-export': 'export', 'btn-trash': 'trash', 'btn-install': 'install', 'btn-settings': 'settings', 'btn-keys': 'keys',
 };
+const shortLabel = (id) => (SHORT[id] ? t(`toolbar.short.${SHORT[id]}`) : '');
 
 const toolbar = $('.toolbar');
 const bar = $('#quick-actions');
@@ -48,7 +49,7 @@ function render() {
     b.title = target.title;
     b.hidden = target.hidden;
     b.append(target.querySelector('.icon').cloneNode(true),
-      Object.assign(document.createElement('span'), { className: 'label', textContent: SHORT[id] || labelOf(target) }));
+      Object.assign(document.createElement('span'), { className: 'label', textContent: shortLabel(id) || labelOf(target) }));
     b.onclick = () => target.click();
     return b;
   }));
@@ -104,7 +105,7 @@ function renderDialog() {
         b.onclick = () => save(movePin(pins(), id, dir));
         return b;
       };
-      li.append(move(-1, '↑', 'weiter nach vorn'), move(1, '↓', 'weiter nach hinten'));
+      li.append(move(-1, '↑', t('toolbar.forward')), move(1, '↓', t('toolbar.backward')));
     }
     return li;
   }));
@@ -128,11 +129,11 @@ function pinItems(id, { inBar = false } = {}) {
   const p = pins();
   const pinned = p.includes(id);
   return [
-    { label: pinned ? 'Von der Leiste lösen' : 'An die Leiste anheften', icon: 'panel', action: () => save(togglePin(pins(), id)) },
-    inBar && { label: 'Nach links', icon: 'left', disabled: p.indexOf(id) === 0, action: () => save(movePin(pins(), id, -1)) },
-    inBar && { label: 'Nach rechts', icon: 'right', disabled: p.indexOf(id) === p.length - 1, action: () => save(movePin(pins(), id, 1)) },
+    { label: t(pinned ? 'toolbar.unpin' : 'toolbar.pin'), icon: 'panel', action: () => save(togglePin(pins(), id)) },
+    inBar && { label: t('toolbar.left'), icon: 'left', disabled: p.indexOf(id) === 0, action: () => save(movePin(pins(), id, -1)) },
+    inBar && { label: t('toolbar.right'), icon: 'right', disabled: p.indexOf(id) === p.length - 1, action: () => save(movePin(pins(), id, 1)) },
     '-',
-    { label: 'Leiste anpassen …', action: () => $('#btn-toolbar').click() },
+    { label: t('toolbar.customize'), action: () => $('#btn-toolbar').click() },
   ];
 }
 attachContextMenu(menu, 'button[id]:not([data-fixed])', (b) => pinItems(b.id));

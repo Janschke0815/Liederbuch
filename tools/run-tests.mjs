@@ -3,7 +3,7 @@
 // Startet Vite, öffnet tests/index.html in einem kopflosen Chromium-Browser (Chrome, Chromium oder
 // Edge – kein zusätzliches Paket nötig, gesteuert über das DevTools-Protokoll mit Node's WebSocket)
 // und liest das Ergebnis aus window.__testResults. Danach eine Layout-Prüfung: Auf Handy-Breiten
-// (320 und 375 px) darf die Kopfleiste nicht über den Rand ragen (wie in 2.2.1 passiert).
+// (320 und 375 px, deutsch und englisch) darf die Kopfleiste nicht über den Rand ragen (wie in 2.2.1 passiert).
 //
 // Browser selbst wählen: CHROME_PATH=/pfad/zu/chrome npm test
 // Exit-Code 1, wenn etwas fehlschlägt.
@@ -49,6 +49,7 @@ function launch(exe, profile) {
   const args = [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-extensions',
+    '--lang=de-DE', // Tests erwarten deutsche Texte (src/i18n folgt sonst der Sprache des Browsers)
     ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
     'about:blank',
   ];
@@ -131,15 +132,17 @@ async function unitTests(page, base) {
   return r.failed === 0;
 }
 
-/** Kopfleiste auf Handy-Breiten: nichts darf über den Rand ragen. */
+/** Kopfleiste auf Handy-Breiten, deutsch und englisch: nichts darf über den Rand ragen. */
 async function layoutCheck(page, base) {
   let ok = true;
-  for (const [width, name] of [[320, ''], [375, ''], [320, 'Lagerfeuerlieder vom Sommerfest']]) {
+  const cases = ['de', 'en'].flatMap((lang) => [[320, '', lang], [375, '', lang], [320, 'Lagerfeuerlieder vom Sommerfest', lang]]);
+  for (const [width, name, lang] of cases) {
     await page.s('Emulation.setDeviceMetricsOverride', { width, height: 740, deviceScaleFactor: 2, mobile: true });
     await page.s('Page.navigate', { url: base });
     await page.waitFor("document.querySelector('#book-select') && !document.querySelector('#book-select').hidden");
     await page.evaluate(`(() => {
       ${name ? `localStorage.setItem('personalName', ${JSON.stringify(name)});` : "localStorage.removeItem('personalName');"}
+      localStorage.setItem('lang', ${JSON.stringify(lang)});
       location.reload();
     })()`);
     await sleep(500);
@@ -150,13 +153,13 @@ async function layoutCheck(page, base) {
       return { vw: innerWidth, doc: document.documentElement.scrollWidth, menu: r('#btn-menu')?.right, cloud: r('#btn-cloud')?.right };
     })()`);
     const fits = m.doc <= m.vw && m.menu <= m.vw && m.cloud <= m.vw;
-    console.log(`  ${fits ? '✔' : '✘'} Kopfleiste ${width} px${name ? ' (langer Name)' : ''}: Seite ${m.doc} px, Menü-Knopf endet bei ${Math.round(m.menu)} px`);
+    console.log(`  ${fits ? '✔' : '✘'} Kopfleiste ${width} px, ${lang}${name ? ' (langer Name)' : ''}: Seite ${m.doc} px, Menü-Knopf endet bei ${Math.round(m.menu)} px`);
     if (!fits) {
       ok = false;
-      annotate(`Kopfleiste ${width} px`, `Seite ${m.doc} px breit, Menü-Knopf endet bei ${Math.round(m.menu)} px (Fenster ${m.vw} px)`);
+      annotate(`Kopfleiste ${width} px ${lang}`, `Seite ${m.doc} px breit, Menü-Knopf endet bei ${Math.round(m.menu)} px (Fenster ${m.vw} px)`);
     }
   }
-  await page.evaluate("localStorage.removeItem('personalName')");
+  await page.evaluate("localStorage.removeItem('personalName'); localStorage.removeItem('lang')");
   console.log(`Layout: ${ok ? 'passt' : 'ragt über den Rand'}`);
   return ok;
 }

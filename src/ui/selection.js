@@ -4,7 +4,7 @@
 
 import { showMenu } from '../context-menu.js';
 import { listBooks } from '../books.js';
-import { songCount } from '../core/song-copy.js';
+import { t } from '../i18n/index.js';
 import { book, readOnly, repo, state } from './app-state.js';
 import { $, toast } from './dom.js';
 import { listEl, listedSongs } from './list.js';
@@ -52,12 +52,13 @@ async function deleteSelected() {
   await flushSave();
   const songs = await chosen();
   if (!songs.length) return;
-  if (songs.length > 1 && !confirm(`${songCount(songs.length)} löschen? Sie kommen in den Papierkorb.`)) return;
+  const n = t('list.count.songs', { count: songs.length });
+  if (songs.length > 1 && !confirm(t('select.delete.confirm', { songs: n }))) return;
   for (const s of songs) await repo.remove(s.id);
   endSelection();
   if (songs.some((s) => s.id === state.current?.id)) await openSong((await repo.list())[0]?.id);
-  toast(`${songCount(songs.length)} gelöscht`, {
-    action: 'Rückgängig',
+  toast(t('select.deleted', { songs: n }), {
+    action: t('common.undo'),
     onAction: async () => {
       for (const s of songs) await repo.restore(s.id);
     },
@@ -70,7 +71,7 @@ $('#sel-actions').onclick = async () => {
   const r = $('#sel-actions').getBoundingClientRect();
   showMenu([
     {
-      label: 'In anderes Liederbuch kopieren', icon: 'paste', disabled: !targets.length,
+      label: t('select.copyTo'), icon: 'paste', disabled: !targets.length,
       items: targets.map((b) => ({
         label: b.name,
         action: async () => {
@@ -82,8 +83,8 @@ $('#sel-actions').onclick = async () => {
     },
     !readOnly && await setlistMenu(chosen, endSelection),
     '-',
-    !readOnly && { label: 'Löschen', icon: 'trash', danger: true, hint: 'Entf', action: deleteSelected },
-  ], { x: r.left, y: r.top - 8, title: `${selection.ids.size} ausgewählt` }).focusFirst();
+    !readOnly && { label: t('common.delete'), icon: 'trash', danger: true, hint: t('key.del'), action: deleteSelected },
+  ], { x: r.left, y: r.top - 8, title: t('select.count', { count: selection.ids.size }) }).focusFirst();
 };
 
 render();

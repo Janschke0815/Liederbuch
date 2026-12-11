@@ -4,7 +4,7 @@
 
 Bedienung des Funktionsumfangs (src/modes.js): Schalter unter Einstellungen → App, Hinweise in „So geht's los“, ⋯ → „Mehr Funktionen …“. Die Schalter wirken sofort (nicht erst mit „Speichern“).
 
-**Benutzt:** [`modes.js`](../modes.md), [`ui/dom.js`](dom.md)  
+**Benutzt:** [`i18n/index.js`](../i18n/index.md), [`modes.js`](../modes.md), [`ui/dom.js`](dom.md)  
 **Benutzt von:** [`app.js`](../app.md)
 
 ## Exportiert

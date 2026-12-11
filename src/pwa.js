@@ -1,6 +1,7 @@
 // PWA: Service Worker anmelden, Offline-Hinweis, "App installieren".
 // Eigenständig, damit ein Fehler hier die eigentliche App nicht blockiert.
 
+import { lang, t } from './i18n/index.js';
 import { $, closeOnBackdrop } from './ui/dom.js';
 import { detectPlatform, installSteps } from './ui/install-help.js';
 
@@ -112,7 +113,7 @@ async function storageStatus() {
   const btn = $('#st-storage-btn');
   if (!status) return;
   if (!storage?.persisted) {
-    status.textContent = 'Dieser Browser unterstützt das nicht – lege regelmäßig eine Sicherung an.';
+    status.textContent = t('settings.storage.unsupported');
     if (btn) btn.hidden = true;
     return;
   }
@@ -120,11 +121,9 @@ async function storageStatus() {
   let used = '';
   try {
     const { usage } = await storage.estimate();
-    if (usage != null) used = ` Belegt: ${(usage / 1024 / 1024).toFixed(1).replace('.', ',')} MB.`;
+    if (usage != null) used = ' ' + t('settings.storage.used', { mb: (usage / 1024 / 1024).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
   } catch {}
-  status.textContent = persisted
-    ? `Ja – der Browser löscht deine Lieder nicht von selbst.${used}`
-    : `Nein – bei knappem Speicher könnte der Browser die Lieder löschen. Installieren der App oder ein Lesezeichen hilft.${used}`;
+  status.textContent = t(persisted ? 'settings.storage.yes' : 'settings.storage.no') + used;
   if (btn) btn.hidden = persisted;
 }
 
@@ -148,9 +147,7 @@ function setupPersistentStorage() {
     const ok = await requestPersistence();
     await storageStatus();
     if (!ok) {
-      $('#st-storage-status').textContent =
-        'Der Browser hat abgelehnt. Er erlaubt es meist erst, wenn die App installiert ist ' +
-        '(„Zum Startbildschirm hinzufügen“) oder ein Lesezeichen hat. Bis dahin: regelmäßig sichern.';
+      $('#st-storage-status').textContent = t('settings.storage.denied');
     }
   });
   $('#btn-settings')?.addEventListener('click', storageStatus);

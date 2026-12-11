@@ -1,6 +1,7 @@
 // Aufteilung des Bildschirms: Handy-Reiter (Lieder / Bearbeiten / Ansehen), Editor ausblenden,
 // Menü „⋯“ am Handy.
 
+import { t } from '../i18n/index.js';
 import { prefs } from '../prefs.js';
 import { $, $$ } from './dom.js';
 import { flushSave } from './song.js';
@@ -26,9 +27,9 @@ for (const b of $$('.mobile-tabs button')) {
 // Klassen am Arbeitsbereich: no-list, focus (kein Editor), no-preview.
 
 const PANES = {
-  list: { cls: 'no-list', pane: '.pane-list', pref: 'listHidden', name: 'Lieder', label: 'Liederliste', key: 'Strg+B' },
-  editor: { cls: 'focus', pane: '.pane-editor', pref: 'focusMode', name: 'Editor', label: 'Editor', key: 'Strg+E' },
-  preview: { cls: 'no-preview', pane: '.pane-preview', pref: 'previewHidden', name: 'Vorschau', label: 'Vorschau', key: '' },
+  list: { cls: 'no-list', pane: '.pane-list', pref: 'listHidden', name: t('pane.list'), label: t('pane.list.label'), key: `${t('key.ctrl')}+B` },
+  editor: { cls: 'focus', pane: '.pane-editor', pref: 'focusMode', name: t('pane.editor'), label: t('pane.editor.label'), key: `${t('key.ctrl')}+E` },
+  preview: { cls: 'no-preview', pane: '.pane-preview', pref: 'previewHidden', name: t('pane.preview'), label: t('pane.preview.label'), key: '' },
 };
 const keyHint = (p) => (p.key ? ` (${p.key})` : '');
 
@@ -65,8 +66,8 @@ for (const [pane, p] of Object.entries(PANES)) {
   const rail = document.createElement('button');
   rail.type = 'button';
   rail.className = 'pane-rail';
-  rail.title = `${p.label} aufklappen${keyHint(p)}`;
-  rail.setAttribute('aria-label', `${p.label} aufklappen`);
+  rail.title = t('pane.expand', { label: p.label }) + keyHint(p);
+  rail.setAttribute('aria-label', t('pane.expand', { label: p.label }));
   rail.append(Object.assign(document.createElement('span'), { textContent: p.name }));
   rail.onclick = () => setPaneHidden(pane, false);
   $(p.pane).prepend(rail);
@@ -79,8 +80,8 @@ function collapseButton(pane, arrow) {
   b.type = 'button';
   b.className = 'collapse-btn';
   b.textContent = arrow;
-  b.title = `${p.label} einklappen${keyHint(p)}`;
-  b.setAttribute('aria-label', `${p.label} einklappen`);
+  b.title = t('pane.collapse', { label: p.label }) + keyHint(p);
+  b.setAttribute('aria-label', t('pane.collapse', { label: p.label }));
   b.addEventListener('pointerdown', (e) => e.stopPropagation()); // nicht ziehen
   b.addEventListener('dblclick', (e) => e.stopPropagation());
   b.onclick = () => setPaneHidden(pane, true);
@@ -141,8 +142,8 @@ function addSplitter(pane, which, buttons = []) {
   s.tabIndex = 0;
   s.setAttribute('role', 'separator');
   s.setAttribute('aria-orientation', 'vertical');
-  s.setAttribute('aria-label', which === 'list' ? 'Breite der Liederliste' : 'Breite von Editor und Vorschau');
-  s.title = 'Ziehen: Breite ändern · Doppelklick: Standard';
+  s.setAttribute('aria-label', t(which === 'list' ? 'pane.splitter.list' : 'pane.splitter.editor'));
+  s.title = t('pane.splitter.title');
   s.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
