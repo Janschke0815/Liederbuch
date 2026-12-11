@@ -4,6 +4,7 @@
 // die Leiste über der Vorschau heften (siehe print/print-quick.js); Änderungen dort setzen die
 // Vorschau sofort neu.
 
+import { t } from './i18n/index.js';
 import { buildSongbook, DEFAULT_PRINT_OPTIONS, PAPER } from './print/songbook.js';
 import { normalize } from './storage/repository.js';
 import { loadSettings, saveSettings, applySettings, diagramOptions, FONTS } from './settings/settings.js';
@@ -137,9 +138,9 @@ export function setupPrint({ repo, beforeOpen }) {
     return el('span', { className: 'q', title },
       el('span', { textContent: opt.label }),
       el('span', { className: 'stepper' },
-        el('button', { type: 'button', textContent: '−', title: `${title} kleiner`, onclick: step(-1) }),
+        el('button', { type: 'button', textContent: '−', title: t('print-ui.titleKleiner', { title }), onclick: step(-1) }),
         el('output', { textContent: formatValue(opt, value) }),
-        el('button', { type: 'button', textContent: '+', title: `${title} größer`, onclick: step(1) })));
+        el('button', { type: 'button', textContent: '+', title: t('print-ui.titleGroesser', { title }), onclick: step(1) })));
   }
 
   function renderQuick() {
@@ -160,17 +161,17 @@ export function setupPrint({ repo, beforeOpen }) {
   function filtered() {
     const q = normalize($('#pr-search').value.trim());
     if (!q) return songs;
-    const isTag = songs.some((s) => (s.tags || []).some((t) => normalize(t) === q));
-    if (isTag) return songs.filter((s) => (s.tags || []).some((t) => normalize(t) === q));
+    const isTag = songs.some((s) => (s.tags || []).some((tv) => normalize(tv) === q));
+    if (isTag) return songs.filter((s) => (s.tags || []).some((tv) => normalize(tv) === q));
     return songs.filter((s) => normalize(`${s.title} ${s.artist} ${(s.tags || []).join(' ')}`).includes(q));
   }
 
   /** Tags der Lieder als Vorschläge im Suchfeld (mit Anzahl). */
   function fillTags() {
     const count = new Map();
-    for (const s of songs) for (const t of s.tags || []) count.set(t, (count.get(t) || 0) + 1);
+    for (const s of songs) for (const tv of s.tags || []) count.set(tv, (count.get(tv) || 0) + 1);
     const tags = [...count].sort((a, b) => a[0].localeCompare(b[0], 'de', { sensitivity: 'base' }));
-    $('#pr-tags').replaceChildren(...tags.map(([t, n]) => Object.assign(new Option(t), { label: `Tag · ${n} ${n === 1 ? 'Lied' : 'Lieder'}` })));
+    $('#pr-tags').replaceChildren(...tags.map(([tv, n]) => Object.assign(new Option(tv), { label: `Tag · ${t('list.count.songs', { count: n })}` })));
   }
 
   function renderList() {
@@ -190,7 +191,7 @@ export function setupPrint({ repo, beforeOpen }) {
         };
         const small = document.createElement('small');
         small.textContent = s.artist;
-        label.append(cb, s.title || 'Ohne Titel', small);
+        label.append(cb, s.title || t('list.untitled'), small);
         li.append(label);
         // Reihenfolge (nicht beim Filtern – dann wären die Nachbarn unsichtbar)
         if (!q) {
@@ -204,7 +205,7 @@ export function setupPrint({ repo, beforeOpen }) {
               $('#pr-list').querySelectorAll('li')[songs.indexOf(s)]?.querySelector(`.pr-move:nth-of-type(${dir < 0 ? 1 : 2})`)?.focus();
             },
           });
-          li.append(move('↑', -1, 'Nach vorn'), move('↓', 1, 'Nach hinten'));
+          li.append(move('↑', -1, t('print-ui.nachVorn')), move('↓', 1, t('print-ui.nachHinten')));
         }
         return li;
       }),
@@ -213,7 +214,7 @@ export function setupPrint({ repo, beforeOpen }) {
   }
 
   function updateCount() {
-    $('#pr-count').textContent = `${selected.size} von ${songs.length} ausgewählt`;
+    $('#pr-count').textContent = t('print-ui.sizeVonLengthAusgewaehlt', { size: selected.size, length: songs.length });
     $('#pr-ok').disabled = $('#pr-print').disabled = selected.size === 0;
   }
 
@@ -309,9 +310,9 @@ export function setupPrint({ repo, beforeOpen }) {
   $('#pr-numbers').onclick = async () => {
     const chosen = songs.filter((s) => selected.has(s.id));
     if (!chosen.length || readOnly) return;
-    const ok = await askConfirm(`${chosen.length} ${chosen.length === 1 ? 'Lied' : 'Lieder'} nummerieren?`, {
-      text: `Die ausgewählten Lieder bekommen in dieser Reihenfolge die Nummern 1 bis ${chosen.length}. Vorhandene Nummern werden ersetzt, nicht ausgewählte Lieder behalten ihre.`,
-      ok: 'Nummerieren',
+    const ok = await askConfirm(t('print-ui.tNummerieren', { t: t('list.count.songs', { count: chosen.length }) }), {
+      text: t('print-ui.dieAusgewaehltenLiederBekommen', { length: chosen.length }),
+      ok: t('print.nummerieren'),
     });
     if (!ok) return;
     for (const [i, s] of chosen.entries()) {
@@ -321,7 +322,7 @@ export function setupPrint({ repo, beforeOpen }) {
       Object.assign(s, { chordpro, number: rec?.number ?? String(i + 1) });
     }
     renderList();
-    toast(`${chosen.length} ${chosen.length === 1 ? 'Lied' : 'Lieder'} nummeriert`);
+    toast(t('print-ui.tNummeriert', { t: t('list.count.songs', { count: chosen.length }) }));
   };
   $('#pr-az').onclick = () => {
     const az = [...songs].sort(byTitle);
@@ -398,15 +399,15 @@ export function setupPrint({ repo, beforeOpen }) {
     root.style.setProperty('--preview-zoom', '1'); // Messen nur in Originalgröße
     applySettings(root, printSettings());
     renderQuick();
-    $('#pv-info').textContent = 'Seiten werden gesetzt …';
+    $('#pv-info').textContent = t('print-ui.seitenWerdenGesetzt');
     const chosen = songs.filter((s) => selected.has(s.id)); // in gewählter Reihenfolge
     const result = await buildSongbook(root, chosen, { ...options, diagrams: diagramOptions(loadSettings()) });
     last = { chosen, result };
     fitZoom();
-    const warn = result.overflows ? ` · ${result.overflows}× zu groß für eine Seite (abgeschnitten)` : '';
-    const blanks = result.blanks ? ` · ${result.blanks} ${result.blanks === 1 ? 'Leerseite' : 'Leerseiten'}` : '';
-    const right = result.startsRight.length ? ` · ${result.startsRight.length}× beginnt rechts` : '';
-    $('#pv-info').textContent = `${chosen.length} ${chosen.length === 1 ? 'Lied' : 'Lieder'}, ${result.pages} Seiten (${options.paper})${blanks}${right}${warn}`;
+    const warn = result.overflows ? t('print-ui.overflowsZuGrossFuer', { overflows: result.overflows }) : '';
+    const blanks = result.blanks ? ` · ${result.blanks} ${result.blanks === 1 ? t('print-ui.leerseite') : t('print-ui.leerseiten')}` : '';
+    const right = result.startsRight.length ? t('print-ui.lengthBeginntRechts', { length: result.startsRight.length }) : '';
+    $('#pv-info').textContent = t('print-ui.tPagesSeitenPaper', { t: t('list.count.songs', { count: chosen.length }), pages: result.pages, paper: options.paper, blanks, right, warn });
     // „Automatisch anordnen“ nur, wenn es eine andere Reihenfolge ergäbe
     const auto = options.spreads && arranged(chosen, result).order;
     $('#pv-fill').hidden = !auto || auto.join() === chosen.map((s) => s.id).join();
@@ -448,20 +449,20 @@ export function setupPrint({ repo, beforeOpen }) {
     const chosen = songs.filter((x) => selected.has(x.id));
     const i = chosen.indexOf(s);
     const items = [
-      { label: 'Lied nach vorn', disabled: i <= 0, action: () => reorder(s.id, -1) },
-      { label: 'Lied nach hinten', disabled: i < 0 || i >= chosen.length - 1, action: () => reorder(s.id, 1) },
+      { label: t('print-ui.liedNachVorn'), disabled: i <= 0, action: () => reorder(s.id, -1) },
+      { label: t('print-ui.liedNachHinten'), disabled: i < 0 || i >= chosen.length - 1, action: () => reorder(s.id, 1) },
     ];
     if (readOnly) return items;
     const own = getMeta(s.chordpro, 'columns');
     const general = Number(options.columns) === 2 ? 'zweispaltig' : 'einspaltig';
     return [...items, '-', {
-      label: 'Spalten',
+      label: t('common.spalten'),
       items: [
-        ['', `wie eingestellt (${general})`], ['1', 'einspaltig'], ['2', 'zweispaltig'],
+        ['', t('print-ui.wieEingestelltGeneral', { general })], ['1', 'einspaltig'], ['2', 'zweispaltig'],
       ].map(([v, label]) => ({ label, checked: (own === '1' || own === '2' ? own : '') === v, action: () => setSongColumns(s, v) })),
     }];
-  }, { title: (page) => `„${songs.find((x) => x.id === page.dataset.song)?.title || 'Lied'}“` });
-  root.title = 'Rechtsklick bzw. lang drücken auf ein Lied: Reihenfolge ändern' + (readOnly ? '' : ', ein- oder zweispaltig nur für dieses Lied');
+  }, { title: (page) => `„${songs.find((x) => x.id === page.dataset.song)?.title || t('books-ui.lied')}“` });
+  root.title = t('print-ui.rechtsklickBzwLangDruecken') + (readOnly ? '' : t('print-ui.einOderZweispaltigNur'));
 
   // Automatisch anordnen: A–Z, mehrseitige Lieder links – mit möglichst kleinen Umstellungen statt Leerseiten
   $('#pv-fill').onclick = async () => {
@@ -471,9 +472,9 @@ export function setupPrint({ repo, beforeOpen }) {
     const r = arranged(last.chosen, last.result);
     setOrder(reorderSubset(before, r.order));
     await showPreview({ keepPlace: true });
-    const blanks = r.blanks ? ` – ${r.blanks} ${r.blanks === 1 ? 'Leerseite bleibt' : 'Leerseiten bleiben'}` : ' – keine Leerseite nötig';
-    toast(`Alphabetisch angeordnet, ${r.moved} ${r.moved === 1 ? 'Umstellung' : 'Umstellungen'}${blanks}`, {
-      action: 'Rückgängig',
+    const blanks = r.blanks ? ` – ${r.blanks} ${r.blanks === 1 ? t('print-ui.leerseiteBleibt') : t('print-ui.leerseitenBleiben')}` : t('print-ui.keineLeerseiteNoetig');
+    toast(t('print-ui.alphabetischAngeordnetMovedX', { moved: r.moved, x: r.moved === 1 ? t('print-ui.umstellung') : t('print-ui.umstellungen'), blanks }), {
+      action: t('common.undo'),
       onAction: async () => {
         setOrder(before);
         if (!fixedList) prefs.set('printOrder', savedBefore);

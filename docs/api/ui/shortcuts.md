@@ -12,6 +12,7 @@ keys:  was gedrückt wird – 'Mod+k' (Strg bzw. ⌘), 'Alt+s', 'f', '+', 'PageD
 
 show:  so steht es in der Übersicht (Tasten durch Leerzeichen getrennt, '/' für „oder“) id:    Name der Aktion; null = wird woanders erledigt und steht nur in der Übersicht song:  nur wenn ein Lied geöffnet ist
 
+**Benutzt:** [`i18n/index.js`](../i18n/index.md)  
 **Benutzt von:** [`play-mode.js`](../play-mode.md), [`ui/abc-tap.js`](abc-tap.md), [`ui/app-keys.js`](app-keys.md), [`ui/omr-review.js`](omr-review.md), [`ui/snippets.js`](snippets.md)
 
 ## Exportiert

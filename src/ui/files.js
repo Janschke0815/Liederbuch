@@ -1,6 +1,7 @@
 // Dateien öffnen (Sicherung als ZIP oder JSON, ChordPro- und Textdateien) und Sichern als ZIP.
 // Dateien kommen aus dem Dateidialog, per Ziehen & Ablegen oder per „Öffnen mit Liederbuch“.
 
+import { t } from '../i18n/index.js';
 import { backupFiles, backupJson, applyZipEdits } from '../formats/backup.js';
 import { fileToSong } from '../formats/chordpro-files.js';
 import { parseImportFile } from '../formats/file-import.js';
@@ -26,9 +27,9 @@ async function importBackup(name, data) {
   await services.sync?.engine?.sync().catch(() => {});
   const r = await repo.importData(data);
   const nSets = await sets.importRecords(data.setlists);
-  const parts = [`${r.added} neu`, `${r.updated} aktualisiert`, `${r.skipped} übersprungen`];
-  if (r.trash) parts.push(`${r.trash} im Papierkorb`);
-  if (nSets) parts.push(plural(nSets, 'Setliste', 'Setlisten'));
+  const parts = [t('abo.addedNeu', { added: r.added }), t('files.updatedAktualisiert', { updated: r.updated }), t('files.skippedUebersprungen', { skipped: r.skipped })];
+  if (r.trash) parts.push(t('files.trashImPapierkorb', { trash: r.trash }));
+  if (nSets) parts.push(t('list.count.sets', { count: nSets }));
   return `${name}: ${parts.join(', ')}`;
 }
 
@@ -55,21 +56,21 @@ async function importZip(name, entries) {
   const known = new Set(now.songs.map((x) => x.id));
   const label = (cp) => {
     const sum = deriveSummary(cp);
-    return `${sum.title || 'Ohne Titel'}${sum.artist ? ' – ' + sum.artist : ''}`;
+    return `${sum.title || t('list.untitled')}${sum.artist ? ' – ' + sum.artist : ''}`;
   };
   const report = {
     edited: edits.songs.filter((x) => known.has(x.id)).map((x) => label(x.chordpro)),
     added: edits.songs.filter((x) => !known.has(x.id)).map((x) => label(x.chordpro)),
-    setlists: edits.setlists.map((x) => x.name || 'Setliste'),
+    setlists: edits.setlists.map((x) => x.name || t('setlist-ui.setliste')),
   };
   if (edits.songs.length) await repo.importData({ format: EXPORT_FORMAT, version: EXPORT_VERSION, songs: edits.songs });
   if (edits.setlists.length) await sets.importRecords(edits.setlists);
   const what = [];
-  if (edits.edited) what.push(`${plural(edits.edited, 'Lied', 'Lieder')} aus geänderten .cho-Dateien`);
-  if (edits.added) what.push(`${edits.added} neue${edits.added === 1 ? 's Lied' : ' Lieder'} aus .cho-Dateien`);
-  if (edits.setlistsChanged) what.push(`${plural(edits.setlistsChanged, 'Setliste', 'Setlisten')} aus .txt-Dateien`);
-  if (what.length) parts.push(json ? `außerdem ${what.join(', ')}` : `${name}: ${what.join(', ')}`);
-  else if (!json) parts.push(`${name}: keine Änderungen`);
+  if (edits.edited) what.push(t('files.pluralAusGeaendertenCho', { plural: t('list.count.songs', { count: edits.edited }) }));
+  if (edits.added) what.push(t('files.addedNeueXAus', { added: edits.added, x: edits.added === 1 ? t('files.sLied') : t('files.lieder') }));
+  if (edits.setlistsChanged) what.push(t('files.tAusTxtDateien', { t: t('list.count.sets', { count: edits.setlistsChanged }) }));
+  if (what.length) parts.push(json ? t('files.ausserdemX', { x: what.join(', ') }) : `${name}: ${what.join(', ')}`);
+  else if (!json) parts.push(t('files.nameKeineAenderungen', { name }));
   return { message: parts.join(' · '), report };
 }
 
@@ -81,12 +82,12 @@ function showImportReport(summary, report) {
   $('#report-summary').textContent = summary;
   const body = $('#report-body');
   body.replaceChildren();
-  const groups = [['Geändert (von Hand bearbeitete .cho-Dateien)', report.edited], ['Neu angelegt', report.added], ['Setlisten', report.setlists]];
+  const groups = [[t('files.geaendertVonHandBearbeitete'), report.edited], [t('files.neuAngelegt'), report.added], [t('list.tab.sets'), report.setlists]];
   for (const [title, items] of groups) {
     if (!items.length) continue;
     body.append(
       el('h3', { textContent: `${title}: ${items.length}` }),
-      el('ul', { className: 'report-list' }, ...items.map((t) => el('li', { textContent: t }))),
+      el('ul', { className: 'report-list' }, ...items.map((tv) => el('li', { textContent: tv }))),
     );
   }
   $('#report-dialog').showModal();
@@ -95,8 +96,8 @@ function showImportReport(summary, report) {
 /** Importiert Dateien (Sicherung, ZIP, ChordPro, Text; Bilder und PDFs über den Einfügen-Dialog). */
 export async function importFiles(files) {
   if (readOnly) {
-    toast(book.all ? `„Alle Liederbücher“ ist nur zum Ansehen – zum Öffnen von Dateien oben zu „${myBook().name}“ wechseln`
-      : `Ein abonniertes Liederbuch ist nur zum Lesen – zum Öffnen von Dateien oben zu „${myBook().name}“ wechseln`);
+    toast(book.all ? t('files.alleLiederbuecherIstNur', { name: myBook().name })
+      : t('files.einAbonniertesLiederbuchIst', { name: myBook().name }));
     return;
   }
   await flushSave();
@@ -132,7 +133,7 @@ export async function importFiles(files) {
     await openSong(id);
   }
   if (reportSize(report)) showImportReport(messages.join(' · '), report);
-  else toast(messages.join(' · ') || 'Nichts importiert');
+  else toast(messages.join(' · ') || t('files.nichtsImportiert'));
   if (scans.length) await importScans(scans);
 }
 
@@ -185,14 +186,14 @@ if ('launchQueue' in window) {
 /** Sichern: eine ZIP-Datei mit lesbaren ChordPro-Dateien, Setlisten und vollständiger JSON. */
 export async function saveBackup() {
   if (book.all) {
-    toast('Gesichert wird jedes Liederbuch für sich – oben ein Liederbuch wählen, dann „Sichern“');
+    toast(t('files.gesichertWirdJedesLiederbuch'));
     return;
   }
   await flushSave();
   const data = await bookData();
-  download(`Liederbuch-${new Date().toISOString().slice(0, 10)}.zip`, new Blob([createZip(backupFiles(data))], { type: 'application/zip' }));
+  download(t('files.liederbuchXZip', { x: new Date().toISOString().slice(0, 10) }), new Blob([createZip(backupFiles(data))], { type: 'application/zip' }));
   prefs.setIn('backupAt', book.id, new Date().toISOString()); // für die Erinnerung (core/backup-reminder.js)
   const n = data.setlists.length;
-  toast(`${plural(data.songs.length, 'Lied', 'Lieder')}${n ? ` und ${plural(n, 'Setliste', 'Setlisten')}` : ''} gesichert`);
+  toast(t('files.tXGesichert', { t: t('list.count.songs', { count: data.songs.length }), x: n ? t('files.undPlural', { plural: t('list.count.sets', { count: n }) }) : '' }));
 }
 $('#btn-export').onclick = saveBackup;

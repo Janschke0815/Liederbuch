@@ -1,6 +1,7 @@
 // Capo-Hilfe: schlägt Capo-Lagen vor, in denen das Lied mit möglichst einfachen Griffen klingt wie
 // bisher. Wählt man eine, ändern sich {capo} im Text und die Transposition – der Klang bleibt.
 
+import { t } from '../i18n/index.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { transposeChord } from '../core/chords.js';
 import { capoOptions } from '../core/capo.js';
@@ -15,11 +16,11 @@ const dialog = $('#capo-dialog');
 
 function optionButton(o, capoOld) {
   const b = el('button', { type: 'button' },
-    el('span', { className: 'capo-pos', textContent: o.capo ? `Capo ${o.capo}` : 'ohne Capo' }),
+    el('span', { className: 'capo-pos', textContent: o.capo ? t('capo-help.capoCapo', { capo: o.capo }) : t('capo-help.ohneCapo') }),
     el('span', { className: 'capo-chords', textContent: o.chords.join('  ') }),
     el('span', {
       className: 'capo-score',
-      textContent: (o.easy === o.total ? 'alle einfach' : `${o.easy} von ${o.total} einfach`) + (o.capo === capoOld ? ' · jetzt' : ''),
+      textContent: (o.easy === o.total ? t('capo-help.alleEinfach') : t('capo-help.easyVonTotalEinfach', { easy: o.easy, total: o.total })) + (o.capo === capoOld ? t('capo-help.jetzt') : ''),
     }));
   if (o.capo === capoOld) b.classList.add('current');
   if (o.easy === o.total) b.classList.add('easy-all');
@@ -33,7 +34,7 @@ function optionButton(o, capoOld) {
     if (harp >= 0) text = setMeta(text, 'harp', harpKeyName(harp + o.capo - capoOld));
     setEditorText(text, false);
     await setViewOption({ transpose });
-    toast(o.capo ? `Capo in den ${o.capo}. Bund – Griffe angepasst, Klang bleibt gleich` : 'Ohne Capo – Griffe angepasst');
+    toast(o.capo ? t('capo-help.capoInDenCapo', { capo: o.capo }) : t('capo-help.ohneCapoGriffeAngepasst'));
   };
   return b;
 }
@@ -45,7 +46,7 @@ export function openCapoHelp() {
   const capoOld = Number(song.meta.capo) || 0;
   // klingende Akkorde = angezeigte (transponierte) Griffe + bisheriger Capo
   const sounding = usedChords(song).map((c) => transposeChord(c, state.current.transpose + capoOld, false));
-  if (!sounding.length) return toast('Im Lied stehen noch keine Akkorde');
+  if (!sounding.length) return toast(t('capo-help.imLiedStehenNoch'));
   const all = capoOptions(sounding);
   const shown = all.slice(0, 4);
   const now = all.find((o) => o.capo === capoOld);

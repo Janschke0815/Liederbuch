@@ -8,6 +8,7 @@
 // (data-srcs). Am Handy ist die Akkord-Ansicht eine Kopie der Vorschau – die abcjs-Daten hängen an der
 // Vorschau, darum wird über die Reihenfolge der Noten dorthin übersetzt.
 
+import { t } from '../i18n/index.js';
 import { abcChords } from '../core/abc.js';
 import { copyNote, describeNote, editNote, noteChord, parseNote, setNoteChord, unitLength } from '../core/abc-edit.js';
 import { songChords } from '../core/chord-place.js';
@@ -25,9 +26,9 @@ const NOTES = '.abcjs-note, .abcjs-rest, .abcjs-bar'; // auch Taktstriche
 // Taktstrich-Arten zum Umschalten
 // Taktstrich-Arten: ABC, Name, Beschriftung des Knopfs; Klammern für den 1./2. Durchgang (Volta)
 const BARS = [
-  ['|', 'einfach', '|'], ['||', 'doppelt', '||'], ['|]', 'Schluss', '|]'],
-  ['|:', 'Wiederholung Anfang', '|: Wdh. Anfang'], [':|', 'Wiederholung Ende', ':| Wdh. Ende'], ['::', 'Wiederholung Ende und Anfang', ':|: Ende + Anfang'],
-  ['|1', 'Klammer 1 (erster Durchgang)', '1. Klammer'], [':|2', 'Wiederholung Ende, Klammer 2 (zweiter Durchgang)', ':| 2. Klammer'],
+  ['|', 'einfach', '|'], ['||', 'doppelt', '||'], ['|]', t('abc-tap.schluss'), '|]'],
+  ['|:', t('abc-tap.wiederholungAnfang'), t('abc-tap.wdhAnfang')], [':|', t('abc-tap.wiederholungEnde'), t('abc-tap.wdhEnde')], ['::', t('abc-tap.wiederholungEndeUndAnfang'), t('abc-tap.endeAnfang')],
+  ['|1', t('abc-tap.klammer1ErsterDurchgang'), t('abc-tap.1Klammer')], [':|2', t('abc-tap.wiederholungEndeKlammer2'), t('abc-tap.2Klammer')],
 ];
 // Längen-Knöpfe (wie in „Noten prüfen“, dort in Achteln) als Dauer
 const LENGTHS = { len8: 1, len4: 0.5, len2: 0.25, len1: 0.125, 'len0.5': 0.0625 };
@@ -107,7 +108,7 @@ function open(host, k, index) {
   const el = elems[index];
   const where = el && sourceOf(score, el);
   if (!where) {
-    toast('Diese Noten lassen sich hier nicht antippen');
+    toast(t('abc-tap.dieseNotenLassenSich'));
     return;
   }
   const shown = mark(host, k, el);
@@ -116,7 +117,7 @@ function open(host, k, index) {
     const box = document.createElement('div');
     box.className = 'chord-pick note-pick';
     box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'Note ändern');
+    box.setAttribute('aria-label', t('omr.noteAendern'));
     document.body.append(box);
     pick = { el: box };
     addEventListener('pointerdown', onOutside, true);
@@ -144,15 +145,15 @@ function render() {
   head.className = 'cp-head';
   const where = document.createElement('span');
   where.className = 'cp-where';
-  const barName = BARS.find(([t]) => t === token.trim())?.[1] || token.trim();
-  if (pick.isBar) where.append('Taktstrich: ', Object.assign(document.createElement('strong'), { textContent: barName }));
-  else where.append('Note: ', Object.assign(document.createElement('strong'), { textContent: describeNote(token, unit) || token }));
-  const prev = btn('◀', 'vorherige Note (←)', 'prev');
-  const next = btn('▶', 'nächste Note (→)', 'next');
+  const barName = BARS.find(([tv]) => tv === token.trim())?.[1] || token.trim();
+  if (pick.isBar) where.append(t('abc-tap.barLabel'), Object.assign(document.createElement('strong'), { textContent: barName }));
+  else where.append(t('abc-tap.noteLabel'), Object.assign(document.createElement('strong'), { textContent: describeNote(token, unit) || token }));
+  const prev = btn('◀', t('abc-tap.vorherigeNote'), 'prev');
+  const next = btn('▶', t('abc-tap.naechsteNote'), 'next');
   prev.className = next.className = 'icon-btn';
   prev.disabled = index === 0;
   next.disabled = index >= count - 1;
-  const x = btn('✕', 'Schließen (Esc)', 'close');
+  const x = btn('✕', t('abc-tap.schliessenEsc'), 'close');
   x.className = 'icon-btn';
   head.append(where, prev, next, x);
   const group = (...items) => {
@@ -163,19 +164,19 @@ function render() {
   };
   if (pick.isBar) {
     const kinds = (list) => {
-      const g = group(...list.map(([t, name, label]) => [label, name, `barkind:${t}`]));
+      const g = group(...list.map(([tv, name, label]) => [label, name, `barkind:${tv}`]));
       [...g.children].forEach((b, i) => list[i][0] === token.trim().replace(/\s+/g, '') && b.setAttribute('aria-pressed', 'true'));
       return g;
     };
-    el.replaceChildren(head, kinds(BARS.slice(0, 3)), kinds(BARS.slice(3)), group(['+ Note', 'Note danach einfügen (+)', 'insert'], ['✕ löschen', 'Taktstrich löschen (Entf)', 'delete']));
+    el.replaceChildren(head, kinds(BARS.slice(0, 3)), kinds(BARS.slice(3)), group([t('omr.note'), t('omr.noteDanachEinfuegen'), 'insert'], [t('abc-tap.loeschen'), t('abc-tap.taktstrichLoeschenEntf'), 'delete']));
     return;
   }
   el.replaceChildren(
     head,
     chordRow(),
-    group(['▲', 'höher (↑)', 'up'], ['▼', 'tiefer (↓)', 'down'], ['♯', 'Kreuz (#)', 'sharp'], ['♭', 'B (B)', 'flat'], ['♮', 'Auflöser (N)', 'natural']),
-    group(['1', 'ganze (1)', 'len8'], ['½', 'halbe (2)', 'len4'], ['¼', 'Viertel (4)', 'len2'], ['⅛', 'Achtel (8)', 'len1'], ['1/16', 'Sechzehntel (6)', 'len0.5'], ['•', 'Punkt (.)', 'dot']),
-    group(['Pause', 'Note ↔ Pause (P)', 'rest'], ['+ Note', 'Note danach einfügen (+)', 'insert'], ['|', 'Taktstrich danach (|)', 'bar'], ['✕ löschen', 'löschen (Entf)', 'delete']),
+    group(['▲', t('omr.hoeher'), 'up'], ['▼', t('omr.tiefer'), 'down'], ['♯', t('omr.kreuz'), 'sharp'], ['♭', 'B (B)', 'flat'], ['♮', t('omr.aufloeserN'), 'natural']),
+    group(['1', t('omr.ganze1'), 'len8'], ['½', t('omr.halbe2'), 'len4'], ['¼', t('omr.viertel4'), 'len2'], ['⅛', t('omr.achtel8'), 'len1'], ['1/16', t('omr.sechzehntel6'), 'len0.5'], ['•', t('omr.punkt'), 'dot']),
+    group([t('omr.pause'), t('omr.notePauseP'), 'rest'], [t('omr.note'), t('omr.noteDanachEinfuegen'), 'insert'], ['|', t('omr.taktstrichDanach'), 'bar'], [t('abc-tap.loeschen'), t('omr.loeschenEntf'), 'delete']),
   );
 }
 
@@ -194,10 +195,10 @@ function chordRow() {
   const all = [...new Set([...songChords(editor.value), ...abcChords(score?.dataset.abc || '')])].filter(isChord);
   const box = document.createElement('div');
   box.className = 'np-chords';
-  box.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: 'Akkord darüber:' }));
+  box.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: t('abc-tap.akkordDarueber') }));
   const btn = (label, title, onclick, cls = '') => Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: label, title, onclick });
   for (const c of all) {
-    const b = btn(show(c), `Akkord ${show(c)} über diese Note`, () => act(`chord:${c}`), 'cp-chord');
+    const b = btn(show(c), t('abc-tap.akkordShowUeberDiese', { show: show(c) }), () => act(`chord:${c}`), 'cp-chord');
     if (current === c) b.setAttribute('aria-pressed', 'true');
     box.append(b);
   }
@@ -205,22 +206,22 @@ function chordRow() {
   form.className = 'cp-custom';
   form.hidden = true;
   const input = Object.assign(document.createElement('input'), { placeholder: 'z. B. Em7', autocomplete: 'off', spellcheck: false, autocapitalize: 'off' });
-  input.setAttribute('aria-label', 'Akkord');
-  const ok = btn('Setzen', '', null, 'primary');
+  input.setAttribute('aria-label', t('chord-tap.akkord'));
+  const ok = btn(t('abc-tap.setzen'), '', null, 'primary');
   ok.type = 'submit';
   form.append(input, ok);
   form.onsubmit = (e) => {
     e.preventDefault();
     const name = input.value.trim();
     if (!isChord(name)) {
-      toast(`„${name}“ ist kein Akkord, den die App kennt (z. B. G, Am7, D/F#)`);
+      toast(t('abc-tap.nameIstKeinAkkord', { name }));
       input.focus();
       return;
     }
     act(`chord:${write(name)}`);
   };
-  box.append(btn('anderer …', 'anderen Akkord eingeben', () => { form.hidden = false; input.focus(); }, 'link-btn'));
-  if (current) box.append(btn('entfernen', 'Akkord über dieser Note entfernen', () => act('chord-remove'), 'link-btn danger'));
+  box.append(btn(t('abc-tap.anderer'), t('abc-tap.anderenAkkordEingeben'), () => { form.hidden = false; input.focus(); }, 'link-btn'));
+  if (current) box.append(btn('entfernen', t('abc-tap.akkordUeberDieserNote'), () => act('chord-remove'), 'link-btn danger'));
   const wrap = document.createElement('div');
   wrap.append(box, form);
   return wrap;
@@ -265,8 +266,8 @@ function act(id) {
   const before = editor.value;
   setEditorText(all.join('\n'), true);
   if (id === 'delete' || id === 'insert') {
-    const what = id === 'insert' ? 'Note eingefügt' : pick.isBar ? 'Taktstrich gelöscht' : 'Note gelöscht';
-    toast(what, { action: 'Rückgängig', onAction: () => setEditorText(before, true) });
+    const what = id === 'insert' ? t('abc-tap.noteEingefuegt') : pick.isBar ? t('abc-tap.taktstrichGeloescht') : t('abc-tap.noteGeloescht');
+    toast(what, { action: t('common.undo'), onAction: () => setEditorText(before, true) });
   }
   reopen(host, k, select);
 }

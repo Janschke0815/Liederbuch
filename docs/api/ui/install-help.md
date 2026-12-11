@@ -6,6 +6,7 @@ Installieren-Hilfe: Welche Schritte passen zu diesem Gerät und Browser?
 
 Chrome/Edge auf Android und dem PC bieten die Installation selbst an (beforeinstallprompt) – dann startet der Knopf sie direkt. Safari auf iPhone/iPad tut das nie; dort (und wenn der Browser gerade nicht anbietet) zeigt die App die passenden Schritte. Reine Logik, ohne Bildschirm – testbar.
 
+**Benutzt:** [`i18n/index.js`](../i18n/index.md)  
 **Benutzt von:** [`pwa.js`](../pwa.md), [`ui/paste.js`](paste.md)
 
 ## Exportiert

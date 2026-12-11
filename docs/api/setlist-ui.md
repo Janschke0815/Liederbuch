@@ -4,7 +4,7 @@
 
 Setlisten in der linken Spalte: Übersicht, Bearbeiten (Reihenfolge, Notiz, eigene Transposition), Spielen und Drucken in Setlisten-Reihenfolge.
 
-**Benutzt:** [`context-menu.js`](context-menu.md), [`prefs.js`](prefs.md), [`storage/setlists.js`](storage/setlists.md), [`ui/app-state.js`](ui/app-state.md), [`ui/dom.js`](ui/dom.md)  
+**Benutzt:** [`context-menu.js`](context-menu.md), [`i18n/index.js`](i18n/index.md), [`prefs.js`](prefs.md), [`storage/setlists.js`](storage/setlists.md), [`ui/app-state.js`](ui/app-state.md), [`ui/dom.js`](ui/dom.md)  
 **Benutzt von:** [`app.js`](app.md)
 
 ## Exportiert

@@ -4,7 +4,7 @@
 
 Liederbücher: Auswahl in der Kopfleiste (mit Optionen per Rechtsklick), Dialog „Liederbücher“ (Liste, Umbenennen, Entfernen, Abo-Angaben) und „Neues Liederbuch“. Der Abgleich mit der Cloud steht in sync-ui.js – das richtet diesen Teil ein und reicht über `cloud` herein, was es dafür braucht.
 
-**Benutzt:** [`books.js`](books.md), [`context-menu.js`](context-menu.md), [`prefs.js`](prefs.md), [`storage/repository.js`](storage/repository.md), [`storage/stores.js`](storage/stores.md), [`sync/book-name.js`](sync/book-name.md), [`sync/book-settings.js`](sync/book-settings.md), [`ui/dom.js`](ui/dom.md)  
+**Benutzt:** [`books.js`](books.md), [`context-menu.js`](context-menu.md), [`i18n/index.js`](i18n/index.md), [`prefs.js`](prefs.md), [`storage/repository.js`](storage/repository.md), [`storage/stores.js`](storage/stores.md), [`sync/book-name.js`](sync/book-name.md), [`sync/book-settings.js`](sync/book-settings.md), [`ui/dom.js`](ui/dom.md)  
 **Benutzt von:** [`sync-ui.js`](sync-ui.md)
 
 ## Exportiert

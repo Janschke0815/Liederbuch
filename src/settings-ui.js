@@ -1,6 +1,7 @@
 // Einstellungsdialog mit Live-Muster. Änderungen wirken sofort auf Muster und Vorschau;
 // "Abbrechen" stellt den vorherigen Stand wieder her, "Speichern" übernimmt ihn dauerhaft.
 
+import { t } from './i18n/index.js';
 import {
   FONTS, CHORUS_STYLES, DEFAULT_SETTINGS, sanitize, applySettings, loadSettings, saveSettings, diagramOptions,
 } from './settings/settings.js';
@@ -71,7 +72,7 @@ export function setupSettings({ targets }) {
   // Schriftauswahl: jede Option in ihrer eigenen Schrift
   for (const id of ['#st-lyricFont', '#st-chordFont', '#st-titleFont']) {
     const entries = Object.keys(FONTS).map((f) => [f, f]);
-    if (id === '#st-titleFont') entries.unshift(['', 'wie Liedtext']);
+    if (id === '#st-titleFont') entries.unshift(['', t('settings-ui.wieLiedtext')]);
     fillSelect($(id), entries);
     [...$(id).options].forEach((o) => o.value && (o.style.fontFamily = FONTS[o.value]));
   }
@@ -118,7 +119,7 @@ export function setupSettings({ targets }) {
       const off = row.dataset.needs.split(/\s+/).some((key) => !input(key).checked);
       row.classList.toggle('st-off', off);
       for (const c of row.querySelectorAll('input, select, button')) c.disabled = off;
-      row.title = off ? 'Wirkt erst, wenn die übergeordnete Anzeige eingeschaltet ist' : '';
+      row.title = off ? t('settings-ui.wirktErstWennDie') : '';
     }
   }
 
@@ -136,7 +137,7 @@ export function setupSettings({ targets }) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'st-card-toggle';
-    btn.title = 'Bereich ein-/ausklappen';
+    btn.title = t('settings-ui.bereichEinAusklappen');
     const chevron = document.createElement('span');
     chevron.className = 'st-chevron';
     chevron.setAttribute('aria-hidden', 'true');

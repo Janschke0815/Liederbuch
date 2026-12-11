@@ -7,6 +7,8 @@
 
 let abcjsModule = null;
 /** abcjs laden (einmal, danach aus dem Speicher). */
+import { t } from '../i18n/index.js';
+
 const loadAbcjs = async () => (abcjsModule ||= (await import('abcjs')).default);
 
 /** Klavier-Samples liegen in der App (public/soundfont, siehe LIESMICH.md) – kein fremder Server. */
@@ -112,7 +114,7 @@ function draw(abcjs, score) {
     // nicht alles verstanden: Noten trotzdem zeigen, Hinweis unauffällig darunter
     const warn = document.createElement('p');
     warn.className = 'abc-warn';
-    warn.textContent = `⚠ ${warnings.length === 1 ? 'Eine Stelle' : `${warnings.length} Stellen`} im Notentext nicht verstanden`;
+    warn.textContent = t('abc-view.warnings', { count: warnings.length });
     warn.title = warnings.map(plain).join('\n');
     nodes.push(warn);
   }
@@ -137,7 +139,7 @@ export async function renderScores(root, { follow = true } = {}) {
     abcjs = await loadAbcjs();
   } catch (err) {
     // z. B. offline, bevor der Baustein je geladen wurde
-    for (const score of scores) score.replaceChildren(Object.assign(document.createElement('p'), { className: 'abc-warn', textContent: '⚠ Noten können gerade nicht angezeigt werden (Baustein nicht geladen – einmal mit Internet öffnen)' }));
+    for (const score of scores) score.replaceChildren(Object.assign(document.createElement('p'), { className: 'abc-warn', textContent: t('abc-view.notLoaded') }));
     console.warn('abcjs laden:', err);
     return;
   }
@@ -145,7 +147,7 @@ export async function renderScores(root, { follow = true } = {}) {
     try {
       draw(abcjs, score);
     } catch (err) {
-      score.replaceChildren(Object.assign(document.createElement('p'), { className: 'abc-warn', textContent: `⚠ Noten konnten nicht gezeichnet werden: ${err.message}` }));
+      score.replaceChildren(Object.assign(document.createElement('p'), { className: 'abc-warn', textContent: t('abc-view.failed', { message: err.message }) }));
     }
     if (!follow) continue;
     // Einstellungen → Noten geändert (Größe, Liedtext …): neu zeichnen
@@ -177,8 +179,8 @@ function addPlayButton(abcjs, score) {
   btn.type = 'button';
   btn.className = 'abc-play';
   btn.textContent = '▶';
-  btn.title = 'Melodie abspielen';
-  btn.setAttribute('aria-label', 'Melodie abspielen');
+  btn.title = t('abc-view.play');
+  btn.setAttribute('aria-label', t('abc-view.play'));
   btn.onclick = (e) => {
     e.stopPropagation(); // nicht als Antippen im Spielmodus (Blättern) zählen
     if (btn.classList.contains('playing')) stopAbc();
@@ -221,7 +223,7 @@ async function play(abcjs, score, btn) {
     unmark();
     btn.classList.remove('playing');
     btn.textContent = '▶';
-    btn.title = 'Melodie abspielen';
+    btn.title = t('abc-view.play');
     if (playing?.stop === stop) playing = null;
   }
   playing = { stop };

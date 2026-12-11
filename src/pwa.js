@@ -90,14 +90,14 @@ function showInstallHelp(platform, dlg) {
   $('#install-note').hidden = !help.note;
   const copy = $('#install-copy');
   copy.hidden = !help.copyLink;
-  copy.textContent = 'Adresse kopieren';
+  copy.textContent = t('install.adresseKopieren');
   copy.onclick = async () => {
     const url = location.href.split('#')[0];
     try {
       await navigator.clipboard.writeText(url);
-      copy.textContent = 'Kopiert ✓';
+      copy.textContent = t('pwa.kopiert');
     } catch {
-      prompt('Adresse zum Kopieren:', url);
+      prompt(t('pwa.adresseZumKopieren'), url);
     }
   };
   dlg.showModal();

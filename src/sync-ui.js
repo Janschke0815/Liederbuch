@@ -11,7 +11,7 @@
 // Einstellungen und Anmeldungen des geöffneten Buchs liegen unter bookKey(book, …); abgeglichen
 // wird nur das geöffnete Liederbuch.
 
-import { t } from './i18n/index.js';
+import { lang, t } from './i18n/index.js';
 import { SyncEngine, ReadOnlyError, SYNC_FORMAT } from './sync/sync-engine.js';
 import { GoogleAuth, googleRedirectUri, prefersRedirect } from './sync/google-auth.js';
 import { GoogleDriveProvider, driveLocationUrl } from './sync/google-drive.js';
@@ -31,7 +31,7 @@ import { prefs } from './prefs.js';
 
 const TITLES = Object.fromEntries(['off', 'idle', 'syncing', 'offline', 'auth', 'error'].map((s) => [s, t(`sync.state.${s}`)]));
 
-const fmtTime = (d) => d?.toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const fmtTime = (d) => d?.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 /**
  * Cloud-Dialog und Abgleich einrichten (Google Drive, Dropbox oder WebDAV, gemeinsame Liederbücher).
  * @param {{repo, book, beforeSync: () => Promise<void>, beforeConnect?: () => Promise<void>,
@@ -107,7 +107,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
   nameStore.addEventListener('remote-name', (e) => {
     books.refresh();
     render();
-    toast(`Liederbuch heißt jetzt „${e.detail}“ (auf einem anderen Gerät umbenannt)`);
+    toast(t('sync-ui.liederbuchHeisstJetztDetail', { detail: e.detail }));
   });
 
   // ---------- Weitere eigene Liederbücher in Drive (z. B. am Laptop angelegt) ----------
@@ -133,9 +133,9 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     const fresh = force ? found : found.filter((f) => !offered.has(f.fileId));
     if (!fresh.length) return;
     const names = fresh.map((f) => `„${driveBookName(f.name)}“`).join(', ');
-    toast(fresh.length === 1 ? `In deinem Google Drive liegt noch das Liederbuch ${names}`
-      : `In deinem Google Drive liegen noch ${fresh.length} Liederbücher: ${names}`, {
-      action: 'Hinzufügen',
+    toast(fresh.length === 1 ? t('sync-ui.inDeinemGoogleDrive', { names })
+      : t('sync-ui.inDeinemGoogleDrive2', { length: fresh.length, names }), {
+      action: t('books-ui.hinzufuegen'),
       ms: 12000,
       onAction: () => adoptAll(fresh),
     });
@@ -155,7 +155,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     files.forEach((f) => adoptDriveBook(f, from));
     books.refresh();
     const names = files.map((f) => `„${driveBookName(f.name)}“`).join(', ');
-    toast(`${names} hinzugefügt – oben in der Liederbuch-Auswahl`, { ms: 6000 });
+    toast(t('sync-ui.namesHinzugefuegtObenIn', { names }), { ms: 6000 });
   }
 
   /**
@@ -167,8 +167,8 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     const show = (text, files = []) => {
       $('#drive-found-text').textContent = text;
       $('#drive-found-list').replaceChildren(...files.map((f) => {
-        const li = el('li', {}, textSpan('book-name', driveBookName(f.name), f.shared ? 'gemeinsames Liederbuch' : 'eigenes Liederbuch'));
-        li.append(textButton('Hinzufügen', () => {
+        const li = el('li', {}, textSpan('book-name', driveBookName(f.name), f.shared ? t('sync-ui.gemeinsamesLiederbuch') : t('sync-ui.eigenesLiederbuch')));
+        li.append(textButton(t('books-ui.hinzufuegen'), () => {
           adoptAll([f]);
           li.remove();
           if (!$('#drive-found-list').children.length) box.hidden = true;
@@ -178,16 +178,16 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       box.hidden = false;
     };
     if (kind() !== 'gdrive' || !connectedFlag()) {
-      return show('Gesucht wird im Google-Konto des geöffneten Liederbuchs – das ist noch nicht mit Google Drive verbunden (unten „Mit Google anmelden“).');
+      return show(t('sync-ui.gesuchtWirdImGoogle'));
     }
     if (!auth.signedIn && !(await connect({ silent: true }))) return;
-    show('Suche in Google Drive …');
+    show(t('sync-ui.sucheInGoogleDrive'));
     try {
       const found = await unknownInDrive();
-      show(found.length ? `Gefunden in Google Drive${auth.account ? ` (${auth.account})` : ''}:`
-        : `Keine weiteren Liederbücher in Google Drive${auth.account ? ` (${auth.account})` : ''}.`, found);
+      show(found.length ? t('sync-ui.gefundenInGoogleDrive', { x: auth.account ? ` (${auth.account})` : '' })
+        : t('sync-ui.keineWeiterenLiederbuecherIn', { x: auth.account ? ` (${auth.account})` : '' }), found);
     } catch (err) {
-      show(`Suche in Google Drive fehlgeschlagen: ${err.message}`);
+      show(t('sync-ui.sucheInGoogleDrive2', { message: err.message }));
     }
   }
 
@@ -197,7 +197,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
    * fremde -> gemeinsames; keine Liederbuch-Datei -> Hinweis.
    */
   async function pickFromDrive() {
-    if (kind() !== 'gdrive' || !connectedFlag()) return toast('Zuerst das Liederbuch mit Google Drive verbinden');
+    if (kind() !== 'gdrive' || !connectedFlag()) return toast(t('sync-ui.zuerstDasLiederbuchMit'));
     if (!auth.signedIn && !(await connect({ silent: true }))) return;
     // Modale Dialoge lägen über der Google-Auswahl: vorher schließen, bei Abbruch wieder öffnen
     const reopen = [dlg, booksDlg].find((d) => d.open);
@@ -212,11 +212,11 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       const [meta, content] = await Promise.all([picked.info(), picked.read(null)]);
       if (content?.data?.format !== SYNC_FORMAT) {
         if (reopen) reopenDialog(reopen);
-        return toast(`„${file.name}“ ist keine Liederbuch-Datei der App (z. B. eine Sicherung: die über „Datei öffnen“ einlesen)`, { ms: 9000 });
+        return toast(t('sync-ui.nameIstKeineLiederbuch', { name: file.name }), { ms: 9000 });
       }
       if (listBooks().some((b) => b.fileId === file.id) || !unknownDriveBooks([{ fileId: file.id, name: file.name }]).length) {
         if (reopen) reopenDialog(reopen);
-        return toast(`„${driveBookName(file.name)}“ ist schon in der Liederbuch-Auswahl`);
+        return toast(t('sync-ui.drivebooknameIstSchonIn', { driveBookName: driveBookName(file.name) }));
       }
       const own = meta?.ownedByMe && !meta?.driveId;
       adoptAll([{ fileId: file.id, name: file.name, shared: !own, readOnly: !own && !meta?.capabilities?.canEdit }]);
@@ -224,7 +224,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     } catch (err) {
       if (reopen && !reopen.open) reopenDialog(reopen);
       if (/API-Schlüssel|Projektnummer/.test(err.message)) $('#sync-setup').open = true;
-      toast(`Aus Google Drive öffnen fehlgeschlagen: ${err.message}`);
+      toast(t('sync-ui.ausGoogleDriveOeffnen', { message: err.message }));
     }
   }
   $('#drive-pick').onclick = pickFromDrive;
@@ -238,8 +238,8 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     const ro = role === 'reader';
     if (!book.shared || ro === Boolean(book.readOnly)) return;
     addSharedBook({ fileId: book.fileId, name: book.name, readOnly: ro });
-    toast(ro ? `„${book.name}“: Du hast hier nur Leserechte – das Liederbuch ist jetzt schreibgeschützt`
-      : `„${book.name}“: Du darfst jetzt bearbeiten`, { ms: 6000 });
+    toast(ro ? t('sync-ui.nameDuHastHier', { name: book.name })
+      : t('sync-ui.nameDuDarfstJetzt', { name: book.name }), { ms: 6000 });
     setTimeout(() => location.reload(), 1500);
   }
 
@@ -261,30 +261,30 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     const dbx = kind() === 'dropbox';
     const gd = !dav && !dbx;
     const account = gd ? auth?.account : '';
-    const where = dav ? `WebDAV (${provider.host})` : dbx ? 'Dropbox' : `Google Drive${account ? ` · ${account}` : ''}`;
+    const where = dav ? `WebDAV (${provider.host})` : dbx ? t('books-ui.dropbox') : t('books-ui.googleDriveX', { x: account ? ` · ${account}` : '' });
     let text = '';
-    if (state === 'idle') text = `${where} · zuletzt abgeglichen ${fmtTime(engine.lastSync)}`;
+    if (state === 'idle') text = t('sync-ui.whereZuletztAbgeglichenFmttime', { where, fmtTime: fmtTime(engine.lastSync) });
     else if (state === 'syncing') text = where;
-    else if (state === 'offline') text = 'Änderungen werden abgeglichen, sobald wieder Verbindung besteht.';
+    else if (state === 'offline') text = t('sync-ui.aenderungenWerdenAbgeglichenSoba');
     else if (state === 'auth') {
       text = dav
-        ? `${engine.error?.message || 'Anmeldung fehlgeschlagen'}. Zugangsdaten prüfen und „Neu anmelden“ tippen – deine Lieder bleiben erhalten.`
-        : `Die ${dbx ? 'Dropbox' : 'Google'}-Anmeldung${account ? ` (${account})` : ''} ist abgelaufen. „Neu anmelden“ tippen – deine Lieder bleiben erhalten.`;
+        ? t('sync-ui.xZugangsdatenPruefenUnd', { x: engine.error?.message || t('sync-ui.anmeldungFehlgeschlagen') })
+        : t('sync-ui.dieXAnmeldungX2', { x: dbx ? t('books-ui.dropbox') : t('sync-ui.google'), x2: account ? ` (${account})` : '' });
     } else if (state === 'error') text = engine.error?.message || '';
-    else if (book.abo) text = 'Abonniertes Liederbuch – wird über das Abo aktualisiert, nicht über die Cloud.';
-    else if (book.all) text = 'Alle Liederbücher zusammen – abgeglichen wird jedes Buch, wenn es geöffnet ist.';
-    else if (book.readOnly) text = 'Gemeinsames Liederbuch, nur lesen – mit Google anmelden, um den neuesten Stand zu holen.';
-    else if (book.shared) text = 'Dieses gemeinsame Liederbuch braucht die Verbindung zu Google Drive.';
-    else if (dav) text = 'Adresse und Zugangsdaten eintragen, dann „Verbinden“.';
-    else if (dbx) text = appKey() ? 'Mit Dropbox verbinden, um alle Geräte abzugleichen.' : 'Zuerst die Dropbox-Einrichtung unten erledigen.';
-    else text = clientId() ? 'Mit Google anmelden, um deine Geräte über Google Drive abzugleichen.' : 'Zuerst die Google-Einrichtung unten erledigen.';
-    if (state === 'idle' && book.readOnly) text += ' · nur lesen';
+    else if (book.abo) text = t('sync-ui.abonniertesLiederbuchWirdUeber');
+    else if (book.all) text = t('sync-ui.alleLiederbuecherZusammenAbgegli');
+    else if (book.readOnly) text = t('sync-ui.gemeinsamesLiederbuchNurLesen');
+    else if (book.shared) text = t('sync-ui.diesesGemeinsameLiederbuchBrauch');
+    else if (dav) text = t('sync-ui.adresseUndZugangsdatenEintragen');
+    else if (dbx) text = appKey() ? t('sync-ui.mitDropboxVerbindenUm') : t('sync-ui.zuerstDieDropboxEinrichtung');
+    else text = clientId() ? t('sync-ui.mitGoogleAnmeldenUm') : t('sync-ui.zuerstDieGoogleEinrichtung');
+    if (state === 'idle' && book.readOnly) text += t('books-ui.nurLesen');
 
     btn.dataset.state = state;
     btn.title = t('header.cloud.state', { state: TITLES[state] }) + (text ? ' – ' + text : '');
     $('#cloud-label').textContent = state === 'off' ? t('header.cloud') : state === 'auth' ? t('header.cloud.login') : TITLES[state];
     $('#sync-status').dataset.state = state;
-    $('#sync-status-title').textContent = book.abo ? 'Abo – wird nicht abgeglichen' : TITLES[state]; // Buchname steht im Titel
+    $('#sync-status-title').textContent = book.abo ? t('sync-ui.aboWirdNichtAbgeglichen') : TITLES[state]; // Buchname steht im Titel
     $('#sync-dlg-book').textContent = book.name;
     $('#sync-status-text').textContent = text;
 
@@ -293,7 +293,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     $('#sync-disconnect').hidden = !connected;
     $('#sync-now').hidden = !usable;
     $('#sync-connect').hidden = usable;
-    $('#sync-connect').textContent = state === 'auth' ? 'Neu anmelden' : gd ? 'Mit Google anmelden' : 'Verbinden';
+    $('#sync-connect').textContent = state === 'auth' ? t('sync-ui.neuAnmelden') : gd ? t('sync-ui.mitGoogleAnmelden') : t('books.verbinden');
     // Abo: wird nie mit der Cloud abgeglichen – keine Einstellungen zum Abgleich zeigen
     $('#sync-config').hidden = Boolean(book.abo);
     $('#sync-card').classList.toggle('muted', Boolean(book.abo));
@@ -312,11 +312,11 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     $('#webdav-setup').hidden = !dav;
     $('#sync-setup').hidden = !gd || googleBuiltIn;
     $('#dropbox-setup').hidden = !dbx;
-    $('#sync-foot-hint').textContent = `${dav ? 'Die App legt Lieder und Setlisten als Dateien in den Ordner.'
-      : dbx ? 'Die App sieht in deiner Dropbox nur ihren eigenen Ordner (unter „Apps“).'
-        : 'Die App sieht in deinem Drive nur ihre eigenen Liederbuch-Dateien.'} `
-      + 'Abgeglichen werden Lieder, Setlisten und der Name des Buchs; Schrift- und Druckeinstellungen bleiben pro Gerät. '
-      + 'Gespeichert wird immer zuerst auf dem Gerät – ohne Netz geht nichts verloren.';
+    $('#sync-foot-hint').textContent = `${dav ? t('sync-ui.dieAppLegtLieder')
+      : dbx ? t('sync-ui.dieAppSiehtIn')
+        : t('sync-ui.dieAppSiehtIn2')} `
+      + t('sync-ui.abgeglichenWerdenLiederSetlisten')
+      + t('sync-ui.gespeichertWirdImmerZuerst');
   }
 
   /**
@@ -338,21 +338,21 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       $('#members-readonly').hidden = canShare;
       // Darf bearbeiten, aber nicht teilen: Einstellung des Ordners bzw. der Ablage, nicht der App
       $('#members-readonly').textContent = canEdit
-        ? 'Einladen ist hier nur dem Besitzer bzw. den Verwaltern des Ordners erlaubt (Einstellung in Google Drive).'
-        : 'Einladen und Rechte ändern kann nur, wer bearbeiten darf.';
+        ? t('sync-ui.einladenIstHierNur')
+        : t('books.einladenUndRechteAendern');
       $('#invite-box').hidden = !canShare;
       // Oben die direkt Eingeladenen; wer über den Ordner bzw. die geteilte Ablage Zugriff hat, steht
       // zusammengefasst darunter (in einer Stammes-Ablage können das viele sein)
-      const via = info.driveId ? 'über die geteilte Ablage' : 'über den Ordner';
+      const via = info.driveId ? t('sync-ui.ueberDieGeteilteAblage') : t('sync-ui.ueberDenOrdner');
       const direct = (members || []).filter((m) => !m.inherited);
       const inherited = (members || []).filter((m) => m.inherited);
       const reads = (m) => m.role === 'reader' || m.role === 'commenter';
       const folder = $('#members-folder');
       folder.hidden = !inherited.length;
-      $('#members-folder-sum').textContent = `${inherited.length} ${inherited.length === 1 ? 'Person' : 'Personen'} ${via}`;
+      $('#members-folder-sum').textContent = `${inherited.length} ${inherited.length === 1 ? t('sync-ui.person') : t('sync-ui.personen')} ${via}`;
       $('#members-folder-list').replaceChildren(...inherited.map((m) => el('li', {},
         textSpan('member-name', m.displayName || m.emailAddress, `${m.emailAddress || ''} · ${reads(m) ? 'liest' : 'bearbeitet'}`))));
-      $('#members-folder-text').textContent = `Wer ${via} Zugriff hat, verwaltet man in Google Drive am ${info.driveId ? 'Ablage-Ordner' : 'Ordner'}, nicht hier.`;
+      $('#members-folder-text').textContent = t('sync-ui.werViaZugriffHat', { via, x: info.driveId ? 'Ablage-Ordner' : t('sync-ui.ordner') });
       // Ordner, in dem die Datei liegt – oder, wenn Google ihn nicht nennt, die Drive-Suche nach der Datei
       // (nie die Vorschau der Datei: dort lässt sie sich nicht gut verschieben)
       const where = driveLocationUrl(info);
@@ -363,37 +363,37 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       $('#members-drive').onclick = () => {
         window.open(where, '_blank', 'noopener');
         toast(movable
-          ? `In Google Drive: „${info.name}“ mit Rechtsklick (am Handy ⋮) → Verschieben in den Ordner deiner Gruppe`
-          : `In Google Drive heißt das Liederbuch „${info.name}“`, { ms: 9000 });
+          ? t('sync-ui.inGoogleDriveName', { name: info.name })
+          : t('sync-ui.inGoogleDriveHeisst', { name: info.name }), { ms: 9000 });
       };
       $('#member-list').hidden = !direct.length;
       $('#member-list').replaceChildren(...direct.map((m) => {
         const owner = m.role === 'owner';
-        const row = el('li', {}, textSpan('member-name', m.displayName || m.emailAddress, owner ? 'Besitzer' : m.emailAddress));
+        const row = el('li', {}, textSpan('member-name', m.displayName || m.emailAddress, owner ? t('sync-ui.besitzer') : m.emailAddress));
         row.dataset.email = m.emailAddress || '';
         if (!owner && canShare) {
           const role = document.createElement('select');
-          role.title = 'Rechte';
+          role.title = t('books.rechte');
           role.append(new Option('liest', 'reader'), new Option('bearbeitet', 'writer'));
           role.value = m.role === 'reader' || m.role === 'commenter' ? 'reader' : 'writer';
           role.onchange = async () => {
             try {
               await provider.setMemberRole(m.id, role.value);
-              toast(role.value === 'reader' ? 'Darf jetzt nur noch lesen' : 'Darf jetzt bearbeiten');
+              toast(role.value === 'reader' ? t('sync-ui.darfJetztNurNoch') : t('sync-ui.darfJetztBearbeiten'));
             } catch (err) {
               toast(err.message);
             }
             renderMembers();
           };
           row.append(role);
-          row.append(textButton('Entfernen', async () => {
+          row.append(textButton(t('books-ui.entfernen2'), async () => {
             const who = m.displayName || m.emailAddress;
-            if (!(await askConfirm(`${who} entfernen?`, { text: `${who} hat danach keinen Zugriff mehr auf „${book.name}“.`, ok: 'Entfernen', danger: true }))) return;
+            if (!(await askConfirm(t('sync-ui.whoEntfernen', { who }), { text: t('sync-ui.whoHatDanachKeinen', { who, name: book.name }), ok: t('books-ui.entfernen2'), danger: true }))) return;
             try {
               await provider.removeMember(m.id);
               // noch nicht angenommene Einladung aus dem Briefkasten nehmen
               if (m.emailAddress) clearInvite(m.emailAddress, provider.fileId).catch(() => {});
-              toast('Mitglied entfernt');
+              toast(t('sync-ui.mitgliedEntfernt'));
             } catch (err) {
               toast(err.message);
             }
@@ -419,7 +419,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     const pending = new Set(open.filter((i) => i.fileId === provider.fileId).map((i) => normalizeEmail(i.email)));
     for (const li of $('#member-list').children) {
       if (!pending.has(normalizeEmail(li.dataset.email)) || li.querySelector('.invite-open')) continue;
-      li.querySelector('.member-name')?.append(el('span', { className: 'invite-open', textContent: 'Einladung offen', title: 'Hat das Liederbuch noch nicht geöffnet' }));
+      li.querySelector('.member-name')?.append(el('span', { className: 'invite-open', textContent: t('sync-ui.einladungOffen'), title: t('sync-ui.hatDasLiederbuchNoch') }));
     }
   }
 
@@ -428,8 +428,8 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     const s = prefs.get('aboPublished')[book.id];
     $('#abo-state').hidden = !s?.url;
     if (s?.url) {
-      const when = s.publishedAt ? new Date(s.publishedAt).toLocaleString('de', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-      $('#abo-state-text').textContent = `„${s.name || book.name}“ ist als Abo veröffentlicht${when ? ` (Stand ${when})` : ''}${s.auto ? ' und wird automatisch aktualisiert' : ''}.`;
+      const when = s.publishedAt ? new Date(s.publishedAt).toLocaleString(lang, { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      $('#abo-state-text').textContent = t('sync-ui.xIstAlsAbo', { x: s.name || book.name, x2: when ? ` (${t('abo.standWhen', { when })})` : '', x3: s.auto ? t('sync-ui.undWirdAutomatischAktualisiert') : '' });
     }
     updateShareStart();
   }
@@ -439,9 +439,9 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     if (!link) return;
     try {
       await navigator.clipboard.writeText(link);
-      toast('Abo-Link kopiert');
+      toast(t('sync-ui.aboLinkKopiert'));
     } catch {
-      await askText('Abo-Link zum Kopieren', link, { ok: 'Fertig' });
+      await askText(t('sync-ui.aboLinkZumKopieren'), link, { ok: t('common.done') });
     }
   };
 
@@ -472,7 +472,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     const url = $('#webdav-url').value.trim();
     const user = $('#webdav-user').value.trim();
     const pass = $('#webdav-pass').value;
-    if (!url) return 'Bitte die WebDAV-Adresse eintragen';
+    if (!url) return t('sync-ui.bitteDieWebdavAdresse');
     const problem = webdavUrlProblem(url);
     if (problem) return problem;
     const old = webdav();
@@ -488,7 +488,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
 
   async function connect({ silent = false } = {}) {
     if (book.abo) {
-      if (!silent) toast(`Ein Abo wird nicht mit der Cloud abgeglichen – oben zu „${myBook().name}“ wechseln`);
+      if (!silent) toast(t('sync-ui.einAboWirdNicht', { name: myBook().name }));
       return false;
     }
     if (kind() === 'webdav') return connectWebdav();
@@ -497,7 +497,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     if (!clientId()) {
       $('#sync-setup').open = true;
       $('#sync-client-id').focus();
-      toast('Bitte zuerst die Google-Client-ID eintragen');
+      toast(t('sync-ui.bitteZuerstDieGoogle'));
       return false;
     }
     if (!provider.signedIn) {
@@ -514,7 +514,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
           await provider.signIn();
         }
       } catch (err) {
-        toast(`Anmelden fehlgeschlagen: ${err.message}`);
+        toast(t('sync-ui.anmeldenFehlgeschlagenMessage', { message: err.message }));
         return false;
       }
     }
@@ -528,7 +528,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     if (first && !book.shared) await beforeConnect?.();
     if (engine.state === 'off') engine.start();
     else await engine.sync();
-    if (first) toast(`Mit Google Drive verbunden${auth.account ? ` (${auth.account})` : ''}`);
+    if (first) toast(t('sync-ui.mitGoogleDriveVerbunden', { x: auth.account ? ` (${auth.account})` : '' }));
     if (first) setTimeout(() => offerDriveBooks({ force: true }), 3000); // nach der Meldung „verbunden“
     // Konto nachtragen (Anmeldungen von vor 2.2 kennen es noch nicht) und anzeigen
     if (!auth.account) auth.ensureAccount().then(() => render()).catch(() => {});
@@ -542,7 +542,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       await beforeSwitch?.(); // Ungespeichertes sichern, die Seite wird gleich verlassen
       location.assign(via.loginUrl({ silent, choose, extra: { bookId: book.id, ...extra } }));
     } catch (err) {
-      toast(`Anmelden fehlgeschlagen: ${err.message}`);
+      toast(t('sync-ui.anmeldenFehlgeschlagenMessage', { message: err.message }));
     }
     return false;
   }
@@ -561,7 +561,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
         render();
         return;
       }
-      toast(`Anmelden fehlgeschlagen: ${err.message}`);
+      toast(t('sync-ui.anmeldenFehlgeschlagenMessage', { message: err.message }));
       render();
       return;
     }
@@ -570,7 +570,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     // Weiterleitung klappt für diese Adresse: ab jetzt darf die App damit von selbst erneuern
     localStorage.setItem(REDIRECT_OK, googleRedirectUri());
     localStorage.removeItem(REDIRECT_BROKEN);
-    if (saved.test) toast('Weiterleitung klappt – abgelaufene Anmeldungen erneuert die App hier jetzt von selbst');
+    if (saved.test) toast(t('sync-ui.weiterleitungKlapptAbgelaufeneAn'));
     if (saved.join) return joinDrive(saved.join);
     if (saved.bookId === book.id && kind() === 'gdrive') await startGoogle();
   }
@@ -601,7 +601,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     localStorage.removeItem(RENEW_PENDING);
     if (/access_token=|[#&]error=/.test(location.hash)) return; // zurück von Google: finishGoogle wertet aus
     localStorage.setItem(REDIRECT_BROKEN, pending);
-    setTimeout(() => toast('Automatisch bei Google anmelden geht hier noch nicht (Weiterleitung fehlt bei Google) – bis dahin auf ☁ tippen'), 1500);
+    setTimeout(() => toast(t('sync-ui.automatischBeiGoogleAnmelden')), 1500);
   }
 
   /** Weiterleitung zum Erneuern starten, wenn nötig und möglich; true = die Seite wird gleich verlassen. */
@@ -698,9 +698,9 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     for (const inv of fresh.reverse()) addInvite(inv);
     const first = invites[0];
     const text = invites.length > 1
-      ? `Du hast ${invites.length} Einladungen zu gemeinsamen Liederbüchern`
-      : `${first.from ? `${first.from} hat dich` : 'Du wurdest'} zum Liederbuch „${first.name || 'Gemeinsames Liederbuch'}“ eingeladen`;
-    toast(text, { action: 'Ansehen', ms: 15000, onAction: () => books.open() });
+      ? t('sync-ui.duHastLengthEinladungen', { length: invites.length })
+      : t('sync-ui.xZumLiederbuchX2', { x: first.from ? t('sync-ui.fromHatDich', { from: first.from }) : t('sync-ui.duWurdest'), x2: first.name || t('books.gemeinsamesLiederbuch') });
+    toast(text, { action: t('tabs.preview'), ms: 15000, onAction: () => books.open() });
   }
 
   /** Einladung ablehnen: nicht mehr zeigen und aus dem Briefkasten nehmen. */
@@ -708,7 +708,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     const inv = dropInvite(fileId);
     if (!inv) return;
     if (!inv.link) prefs.set('invitesDeclined', [...prefs.get('invitesDeclined'), fileId].slice(-50));
-    toast(`Einladung${inv.name ? ` zu „${inv.name}“` : ''} abgelehnt`);
+    toast(t('sync-ui.einladungXAbgelehnt', { x: inv.name ? t('sync-ui.zuName', { name: inv.name }) : '' }));
   }
 
   /**
@@ -723,7 +723,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       try {
         await ja.signIn({ choose: true });
       } catch (err) {
-        toast(`Anmelden fehlgeschlagen: ${err.message}`);
+        toast(t('sync-ui.anmeldenFehlgeschlagenMessage', { message: err.message }));
         return;
       }
     }
@@ -735,9 +735,9 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       const picker = driveFor({ shared: true, fileId }, ja);
       // Mit „✕ Schließen“ geschlossen: meist zeigte Google darin einen Fehler – kurz erklären, was hilft
       const onForcedClose = () => toast(
-        'Zeigte die Google-Auswahl einen Fehler wie „API-Schlüssel ungültig“? Dann die Einladung in einem '
-          + 'anderen Browser oder auf einem anderen Gerät öffnen – oder den Tracking-Schutz des Browsers '
-          + 'für Google lockern.',
+        t('sync-ui.zeigteDieGoogleAuswahl')
+          + t('sync-ui.anderenBrowserOderAuf')
+          + t('sync-ui.fuerGoogleLockern'),
         { ms: 15000 },
       );
       const file = await picker.pickShared({ fileId, onForcedClose });
@@ -756,12 +756,12 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
         if (v) localStorage.setItem(bookKey(joined, base), v);
         localStorage.removeItem(from);
       }
-      toast(`„${joined.name}“ geöffnet${readOnly ? ' – nur lesen' : ''}`);
+      toast(t('sync-ui.nameGeoeffnetX', { name: joined.name, x: readOnly ? t('sync-ui.nurLesen') : '' }));
       await switchTo(joined.id);
     } catch (err) {
       if (reopen && !reopen.open) reopenDialog(reopen);
       if (/API-Schlüssel/.test(err.message)) $('#sync-setup').open = true;
-      toast(`Öffnen fehlgeschlagen: ${err.message}`);
+      toast(t('sync-ui.oeffnenFehlgeschlagenMessage', { message: err.message }));
     }
   }
 
@@ -775,21 +775,21 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     let tip = '';
     if (/Passwort falsch|401/.test(m)) {
       field = '#webdav-pass';
-      tip = 'Benutzername und Passwort prüfen (Groß-/Kleinschreibung). Bei Nextcloud ein App-Passwort nehmen.';
+      tip = t('sync-ui.benutzernameUndPasswortPruefen');
     } else if (/Berechtigung|403/.test(m)) {
       field = '#webdav-user';
-      tip = 'Der Benutzer darf in diesen Ordner nicht schreiben – Freigabe bzw. Rechte auf dem Server prüfen.';
+      tip = t('sync-ui.derBenutzerDarfIn');
     } else if (/nicht erreichbar|Adresse|PROPFIND|404|405/.test(m)) {
       field = '#webdav-url';
       tip = /PROPFIND|405/.test(m)
-        ? 'Die Adresse zeigt auf keinen WebDAV-Ordner. Bei Nextcloud: …/remote.php/dav/files/NAME/Ordner/'
-        : 'Tipp: Liegt der Ordner auf demselben Server wie die App (gleiche Adresse und Port), gibt es keine CORS-Probleme.';
+        ? t('sync-ui.dieAdresseZeigtAuf')
+        : t('sync-ui.tippLiegtDerOrdner');
     } else if (/Offline/.test(m)) {
-      tip = 'Dieses Gerät hat gerade keine Internetverbindung.';
+      tip = t('sync-ui.diesesGeraetHatGerade');
     }
     for (const id of ['#webdav-url', '#webdav-user', '#webdav-pass']) $(id).classList.toggle('invalid', id === field);
     $('#sync-status').dataset.state = 'error';
-    $('#sync-status-title').textContent = 'Verbinden fehlgeschlagen';
+    $('#sync-status-title').textContent = t('sync-ui.verbindenFehlgeschlagen');
     $('#sync-status-text').textContent = tip ? `${m}. ${tip}` : m;
     if (field) $(field).focus();
   }
@@ -808,7 +808,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     } catch (err) {
       if (engine.state === 'auth') render();
       showProblem(err.message);
-      if (!dlg.open) toast(`Verbinden fehlgeschlagen: ${err.message}`);
+      if (!dlg.open) toast(t('sync-ui.verbindenFehlgeschlagenMessage', { message: err.message }));
       return false;
     }
     const first = !connectedFlag();
@@ -816,7 +816,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     if (first) await beforeConnect?.();
     if (engine.state === 'off') engine.start();
     else await engine.sync();
-    if (first) toast(`Mit ${provider.host} verbunden`);
+    if (first) toast(t('sync-ui.mitHostVerbunden', { host: provider.host }));
     return true;
   }
 
@@ -836,7 +836,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     if (first) await beforeConnect?.();
     if (engine.state === 'off') engine.start();
     else await engine.sync();
-    if (first) toast('Mit Dropbox verbunden');
+    if (first) toast(t('sync-ui.mitDropboxVerbunden'));
     return true;
   }
 
@@ -846,7 +846,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     if (!appKey()) {
       $('#dropbox-setup').open = true;
       $('#dropbox-app-key').focus();
-      toast('Bitte zuerst den Dropbox-App-Schlüssel eintragen');
+      toast(t('sync-ui.bitteZuerstDenDropbox'));
       return false;
     }
     if (provider.signedIn) return startDropbox();
@@ -854,7 +854,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       await beforeSwitch?.(); // Ungespeichertes sichern, die Seite wird gleich verlassen
       location.assign(await provider.loginUrl({ bookId: book.id }, { choose: !connectedFlag() }));
     } catch (err) {
-      toast(`Verbinden fehlgeschlagen: ${err.message}`);
+      toast(t('sync-ui.verbindenFehlgeschlagenMessage', { message: err.message }));
     }
     return false;
   }
@@ -870,7 +870,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       const saved = await provider.finishLogin(query);
       if (saved && saved.bookId === book.id) await startDropbox();
     } catch (err) {
-      toast(`Verbinden fehlgeschlagen: ${err.message}`);
+      toast(t('sync-ui.verbindenFehlgeschlagenMessage', { message: err.message }));
       render();
     }
   }
@@ -888,19 +888,19 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
   $('#sync-connect').onclick = () => connect({ silent: engine?.state === 'auth' });
   $('#sync-now').onclick = () => engine.sync();
   $('#webdav-forget').onclick = async () => {
-    if (!(await askConfirm('WebDAV-Zugangsdaten löschen?', { text: `Adresse, Benutzername und Passwort für ${webdav().url} werden auf diesem Gerät gelöscht.`, ok: 'Löschen', danger: true }))) return;
+    if (!(await askConfirm(t('sync-ui.webdavZugangsdatenLoeschen'), { text: t('sync-ui.adresseBenutzernameUndPasswort', { url: webdav().url }), ok: t('common.delete'), danger: true }))) return;
     for (const k of ['webdav.url', 'webdav.user', 'webdav.pass']) localStorage.removeItem(K(k));
     for (const id of ['#webdav-url', '#webdav-user', '#webdav-pass']) $(id).value = '';
     build();
     render();
-    toast('WebDAV-Zugangsdaten gelöscht');
+    toast(t('sync-ui.webdavZugangsdatenGeloescht'));
   };
 
   $('#sync-disconnect').onclick = async () => {
-    const where = { webdav: 'WebDAV', dropbox: 'Dropbox' }[kind()] || 'Google Drive';
-    if (!(await askConfirm(`Von ${where} trennen?`, {
-      text: `„${book.name}“ wird dann nicht mehr abgeglichen. Die Lieder bleiben auf diesem Gerät und in der Cloud; verbinden kannst du jederzeit wieder.`,
-      ok: 'Trennen', danger: true,
+    const where = { webdav: 'WebDAV', dropbox: t('books-ui.dropbox') }[kind()] || t('sync-ui.googleDrive');
+    if (!(await askConfirm(t('sync-ui.vonWhereTrennen', { where }), {
+      text: t('sync-ui.nameWirdDannNicht', { name: book.name }),
+      ok: t('sync-ui.trennen'), danger: true,
     }))) return;
     provider.signOut();
     engine.stop();
@@ -914,16 +914,16 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     }
     $('#members').hidden = true;
     updateShareStart();
-    toast('Abgleich getrennt – die Lieder bleiben auf diesem Gerät');
+    toast(t('sync-ui.abgleichGetrenntDieLieder'));
   };
 
   /** Gemeinsames Liederbuch auf diesem Gerät entfernen. */
   async function leaveBook() {
     const owner = info?.ownedByMe || (await provider.info().catch(() => null))?.ownedByMe;
     const text = owner
-      ? 'Die Datei bleibt in deinem Drive, die Mitglieder behalten Zugriff.'
-      : 'Die anderen Mitglieder behalten das Liederbuch.';
-    if (!(await askConfirm(`„${book.name}“ auf diesem Gerät entfernen?`, { text, ok: 'Entfernen', danger: true }))) return;
+      ? t('sync-ui.dieDateiBleibtIn')
+      : t('sync-ui.dieAnderenMitgliederBehalten');
+    if (!(await askConfirm(t('sync-ui.nameAufDiesemGeraet', { name: book.name }), { text, ok: t('books-ui.entfernen2'), danger: true }))) return;
     removeBook(book.id);
     indexedDB.deleteDatabase(book.dbName);
     await switchTo(homeBook().id);
@@ -933,43 +933,43 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     const email = $('#invite-email').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       $('#invite-email').focus();
-      toast('Bitte eine gültige E-Mail-Adresse eingeben');
+      toast(t('sync-ui.bitteEineGueltigeE'));
       return;
     }
     const role = $('#invite-role').value;
-    const message = `Du bist zum Liederbuch „${book.name}“ eingeladen${role === 'reader' ? ' (nur lesen)' : ''}. `
-      + `Öffne diesen Link, melde dich mit diesem Google-Konto an und bestätige die Datei: ${inviteLink(provider.fileId)}`;
+    const message = t('sync-ui.duBistZumLiederbuch', { name: book.name, x: role === 'reader' ? t('sync-ui.nurLesen2') : '' })
+      + t('sync-ui.oeffneDiesenLinkMelde', { inviteLink: inviteLink(provider.fileId) });
     try {
       await provider.invite(email, message, role);
       $('#invite-email').value = '';
-      toast(`Einladung an ${email} verschickt`);
+      toast(t('sync-ui.einladungAnEmailVerschickt', { email }));
       // zusätzlich in den Briefkasten: die App der Person zeigt die Einladung beim nächsten Start
       postInvite({ email, fileId: provider.fileId, name: book.name, from: auth.account || '', role })
         .catch((err) => console.warn('Einladung in den Briefkasten legen:', err));
       renderMembers();
     } catch (err) {
-      toast(`Einladen fehlgeschlagen: ${err.message}`);
+      toast(t('sync-ui.einladenFehlgeschlagenMessage', { message: err.message }));
     }
   };
   // Einladungslink kopieren oder teilen (Messenger) – öffnet nur für per E-Mail Eingeladene
-  const inviteText = () => `Du bist zum Liederbuch „${book.name}“ eingeladen. Öffne den Link und melde dich mit dem `
-    + `Google-Konto an, an das die Einladung ging: ${inviteLink(provider.fileId)}`;
+  const inviteText = () => t('sync-ui.duBistZumLiederbuch2', { name: book.name })
+    + t('sync-ui.googleKontoAnAn', { inviteLink: inviteLink(provider.fileId) });
   $('#invite-copy').onclick = async () => {
-    if (!provider?.fileId) return toast('Das Liederbuch liegt noch nicht in Google Drive');
+    if (!provider?.fileId) return toast(t('sync-ui.dasLiederbuchLiegtNoch'));
     try {
       await navigator.clipboard.writeText(inviteLink(provider.fileId));
-      toast('Einladungslink kopiert – öffnet für alle mit Zugriff (eingeladen oder über den Ordner)', { ms: 5000 });
+      toast(t('sync-ui.einladungslinkKopiertOeffnetFuer'), { ms: 5000 });
     } catch {
-      await askText('Einladungslink zum Kopieren', inviteLink(provider.fileId), { ok: 'Fertig' });
+      await askText(t('sync-ui.einladungslinkZumKopieren'), inviteLink(provider.fileId), { ok: t('common.done') });
     }
   };
   $('#invite-share').hidden = !navigator.share;
   $('#invite-share').onclick = async () => {
-    if (!provider?.fileId) return toast('Das Liederbuch liegt noch nicht in Google Drive');
+    if (!provider?.fileId) return toast(t('sync-ui.dasLiederbuchLiegtNoch'));
     try {
-      await navigator.share({ title: `Liederbuch „${book.name}“`, text: inviteText() });
+      await navigator.share({ title: t('sync-ui.liederbuchName', { name: book.name }), text: inviteText() });
     } catch (err) {
-      if (err?.name !== 'AbortError') toast(`Teilen fehlgeschlagen: ${err.message}`);
+      if (err?.name !== 'AbortError') toast(t('sync-ui.teilenFehlgeschlagenMessage', { message: err.message }));
     }
   };
   $('#invite-email').addEventListener('keydown', (e) => {
@@ -985,12 +985,12 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
     document.body.dataset.readonly = 'drive';
     $('#abo-bar').hidden = false;
     $('#publish-card').hidden = true;
-    $('#abo-bar-title').textContent = 'Nur lesen';
+    $('#abo-bar-title').textContent = t('sync-ui.nurLesen3');
     const status = () => {
       const st = engine.state;
       $('#abo-bar-status').textContent = st === 'idle'
-        ? `Google Drive · Stand ${fmtTime(engine.lastSync)}`
-        : st === 'auth' ? 'Google Drive · Anmeldung nötig' : `Google Drive · ${TITLES[st]}`;
+        ? t('sync-ui.googleDriveStandFmttime', { fmtTime: fmtTime(engine.lastSync) })
+        : st === 'auth' ? t('sync-ui.googleDriveAnmeldungNoetig') : t('sync-ui.googleDriveX', { x: TITLES[st] });
     };
     engine.addEventListener('status', status);
     status();
@@ -1029,7 +1029,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
   // App ab dann von selbst. Ist die Adresse bei Google nicht eingetragen, zeigt Google einen Fehler –
   // zurück in der App steht dann der Hinweis (checkRenewFailed).
   $('#sync-redirect-test').onclick = () => {
-    if (!clientId()) return toast('Bitte zuerst die Google-Client-ID eintragen');
+    if (!clientId()) return toast(t('sync-ui.bitteZuerstDieGoogle'));
     localStorage.removeItem(REDIRECT_BROKEN);
     localStorage.setItem(RENEW_PENDING, googleRedirectUri());
     redirectToGoogle({ extra: { test: true } });

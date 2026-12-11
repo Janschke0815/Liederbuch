@@ -2,6 +2,7 @@
 // Sprung vom Lied in sein eigenes Liederbuch (dort lässt es sich bearbeiten). Die Lieder liefert
 // storage/all-books.js; die Ansicht ist nur zum Lesen (readOnly in app-state.js), Setlisten gibt es hier nicht.
 
+import { t } from '../i18n/index.js';
 import { listBooks, myBook, setActiveBook } from '../books.js';
 import { prefs } from '../prefs.js';
 import { splitAllBooksId } from '../storage/all-books.js';
@@ -26,24 +27,24 @@ export function openInOwnBook(song) {
  */
 export function openInBookItem(song) {
   if (!allBooks || !song?.bookName) return null;
-  return { label: `In „${song.bookName}“ öffnen`, icon: 'open', action: () => openInOwnBook(song) };
+  return { label: t('all-books.inBooknameOeffnen', { bookName: song.bookName }), icon: 'open', action: () => openInOwnBook(song) };
 }
 
 /** Leiste über der Liste: wie viele Bücher und Lieder, Knopf zum Buch des geöffneten Liedes. */
 async function renderBar() {
   const n = listBooks().length;
   const songs = (await repo.list()).length;
-  $('#abo-bar-status').textContent = `${n} Liederbücher · ${songs} ${songs === 1 ? 'Lied' : 'Lieder'}`;
+  $('#abo-bar-status').textContent = t('all-books.nLiederbuecherSongsX', { n, x: t('list.count.songs', { count: songs }) });
   const home = $('#abo-home');
   const current = state.current;
-  home.textContent = current?.bookName ? `In „${current.bookName}“ öffnen` : myBook().name;
-  home.title = current?.bookName ? 'Dieses Lied in seinem Liederbuch öffnen – dort lässt es sich bearbeiten' : 'Zurück zu deinen eigenen Liedern';
+  home.textContent = current?.bookName ? t('all-books.inBooknameOeffnen', { bookName: current.bookName }) : myBook().name;
+  home.title = current?.bookName ? t('all-books.diesesLiedInSeinem') : t('abo.bar.home.title');
 }
 
 if (allBooks) {
   document.body.dataset.readonly = 'all';
   $('#abo-bar').hidden = false;
-  $('#abo-bar-title').textContent = 'Alle Liederbücher';
+  $('#abo-bar-title').textContent = t('all-books.alleLiederbuecher');
   $('#abo-refresh').hidden = true;
   $('#abo-leave').hidden = true;
   $('#abo-home').onclick = () => {

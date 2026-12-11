@@ -2,6 +2,7 @@
 // eigene Liederbuch kopieren: copySongsTo in song-actions.js. Ein Abo ist ein eigenes Liederbuch (eigene
 // Datenbank), nur zum Lesen (siehe readOnly in app-state.js).
 
+import { lang, t } from '../i18n/index.js';
 import { addAboBook, homeBook, listBooks, myBook, removeBook, setActiveBook } from '../books.js';
 import { parseAboLink } from '../formats/abo.js';
 import { prefs } from '../prefs.js';
@@ -36,8 +37,8 @@ async function check() {
   const url = parseAboLink($('#abo-link').value);
   $('#abo-ok').disabled = true;
   $('#abo-preview').hidden = true;
-  if (!url) return setStatus('Bitte den Einladungslink einfügen (beginnt mit https://).', true);
-  setStatus('Wird geladen …');
+  if (!url) return setStatus(t('abo.bitteDenEinladungslinkEinfuegen'), true);
+  setStatus(t('abo.wirdGeladen'));
   const user = $('#abo-user').value.trim();
   const password = $('#abo-pass').value;
   try {
@@ -45,14 +46,14 @@ async function check() {
     pending = { url, data, user, password };
     $('#abo-name').textContent = data.name;
     const n = data.songs.length;
-    const when = data.publishedAt ? new Date(data.publishedAt).toLocaleDateString('de') : '';
-    $('#abo-meta').textContent = [`${n} ${n === 1 ? 'Lied' : 'Lieder'}`, data.setlists.length && `${data.setlists.length} Setliste(n)`,
-      data.publisher && `von ${data.publisher}`, when && `Stand ${when}`].filter(Boolean).join(' · ');
+    const when = data.publishedAt ? new Date(data.publishedAt).toLocaleDateString(lang) : '';
+    $('#abo-meta').textContent = [`${t('list.count.songs', { count: n })}`, data.setlists.length && t('abo.lengthSetlisteN', { length: data.setlists.length }),
+      data.publisher && t('books-ui.vonPublisher', { publisher: data.publisher }), when && t('abo.standWhen', { when })].filter(Boolean).join(' · ');
     $('#abo-desc').textContent = data.description || '';
     $('#abo-preview').hidden = false;
     $('#abo-ok').disabled = false;
     const known = listBooks().find((b) => b.abo?.url === url);
-    setStatus(known ? `Du hast „${known.name}“ schon abonniert – „Abonnieren“ öffnet es und holt den neuesten Stand.` : '');
+    setStatus(known ? t('abo.duHastNameSchon', { name: known.name }) : '');
   } catch (err) {
     if (err instanceof LoginNeeded) {
       $('#abo-login').hidden = false;
@@ -114,11 +115,11 @@ addEventListener('hashchange', checkAboHash);
 
 // ---------- Geöffnetes Abo: Leiste, Aktualisieren, Beenden ----------
 
-const fmtWhen = (iso) => (iso ? new Date(iso).toLocaleString('de', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–');
+const fmtWhen = (iso) => (iso ? new Date(iso).toLocaleString(lang, { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–');
 
 function renderBar() {
   const st = prefs.get('aboState')[book.id] || {};
-  const parts = [book.abo.publisher && `von ${book.abo.publisher}`, `Stand ${fmtWhen(st.publishedAt)}`];
+  const parts = [book.abo.publisher && t('books-ui.vonPublisher', { publisher: book.abo.publisher }), t('books-ui.standFmtwhen', { fmtWhen: fmtWhen(st.publishedAt) })];
   if (st.error) parts.push(`⚠ ${st.error}`);
   $('#abo-bar-status').textContent = parts.filter(Boolean).join(' · ');
   $('#abo-bar').classList.toggle('warn', Boolean(st.error));
@@ -136,10 +137,10 @@ export function refreshAbo({ quiet = true } = {}) {
       if (!r.unchanged) {
         const { added, changed, removed } = await storeAbo(repo, sets, r.data);
         Object.assign(next, { etag: r.etag || '', publishedAt: r.data.publishedAt, count: r.data.songs.length });
-        const what = [added && `${added} neu`, changed && `${changed} geändert`, removed && `${removed} entfernt`].filter(Boolean);
-        if (what.length) toast(`Abo „${book.name}“ aktualisiert: ${what.join(', ')}`);
-        else if (!quiet) toast('Das Abo ist auf dem neuesten Stand');
-      } else if (!quiet) toast('Das Abo ist auf dem neuesten Stand');
+        const what = [added && t('abo.addedNeu', { added }), changed && t('abo.changedGeaendert', { changed }), removed && t('abo.removedEntfernt', { removed })].filter(Boolean);
+        if (what.length) toast(t('abo.aboNameAktualisiertX', { name: book.name, x: what.join(', ') }));
+        else if (!quiet) toast(t('abo.dasAboIstAuf'));
+      } else if (!quiet) toast(t('abo.dasAboIstAuf'));
       prefs.setIn('aboState', book.id, next);
     } catch (err) {
       prefs.setIn('aboState', book.id, { ...st, error: navigator.onLine === false ? 'offline' : err.message });
@@ -160,7 +161,7 @@ export function refreshAbo({ quiet = true } = {}) {
  */
 export async function leaveAbo(entry = book) {
   if (!entry?.abo) return false;
-  if (!(await askConfirm(`Abo „${entry.name}“ beenden?`, { text: 'Die Lieder verschwinden auf diesem Gerät; das Original bleibt, wo es ist.', ok: 'Beenden', danger: true }))) return false;
+  if (!(await askConfirm(t('abo.aboNameBeenden', { name: entry.name }), { text: t('abo.dieLiederVerschwindenAuf'), ok: t('abo.bar.leave'), danger: true }))) return false;
   removeBook(entry.id);
   const st = prefs.get('aboState');
   delete st[entry.id];
@@ -185,7 +186,7 @@ if (book.abo) {
   };
   if (sessionStorage.getItem('aboJustAdded')) {
     sessionStorage.removeItem('aboJustAdded');
-    toast(`Abo „${book.name}“ geöffnet. Deine eigenen Lieder: oben auf den Namen tippen oder „${myBook().name}“`, { ms: 8000 });
+    toast(t('abo.aboNameGeoeffnetDeine', { name: book.name, name2: myBook().name }), { ms: 8000 });
   }
   $('#publish-card').hidden = true; // ein Abo veröffentlicht man nicht weiter
   renderBar();

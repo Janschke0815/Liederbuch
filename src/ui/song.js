@@ -1,6 +1,7 @@
 // Das geöffnete Lied: öffnen, automatisch speichern, Vorschau, Transponieren und die Liedinfo
 // (Titel, Capo, Takt … über dem Editor).
 
+import { t } from '../i18n/index.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { transposeChord } from '../core/chords.js';
 import { getAllMeta, setMeta, getTags, setTags } from '../core/meta-edit.js';
@@ -16,7 +17,7 @@ import { $, $$, isMobile, toast } from './dom.js';
 /** Schreibweise kurz (Knopf über der Vorschau). */
 const ACC_SHORT = { auto: '♯/♭', sharp: '♯', flat: '♭' };
 const ACC_NEXT = { auto: 'sharp', sharp: 'flat', flat: 'auto' };
-const ACC_TITLE = { auto: 'automatisch mit ♯ oder ♭', sharp: 'immer mit ♯', flat: 'immer mit ♭' };
+const ACC_TITLE = { auto: t('play-mode.automatischMitOder'), sharp: t('play-mode.immerMit'), flat: t('play-mode.immerMit2') };
 
 export const editor = $('#editor');
 export const preview = $('#preview');
@@ -41,9 +42,9 @@ function history() {
 
 /** Getipptes: Schreiben bzw. Löschen am Stück wird ein Schritt; Einfügen, Ziehen u. Ä. je ein eigener. */
 function typingGroup(e) {
-  const t = e.inputType || '';
-  if (/^insert(Text|CompositionText|ReplacementText)$/.test(t)) return 'type';
-  if (/^delete(Content|Word|SoftLine|HardLine)/.test(t)) return 'delete';
+  const tv = e.inputType || '';
+  if (/^insert(Text|CompositionText|ReplacementText)$/.test(tv)) return 'type';
+  if (/^delete(Content|Word|SoftLine|HardLine)/.test(tv)) return 'delete';
   return null;
 }
 
@@ -93,13 +94,13 @@ export function setStatus(text, kind = '') {
   const box = $('#save-status');
   box.textContent = text;
   box.dataset.state = kind;
-  $('#btn-save').title = `${text ? `${text} – ` : ''}Speichern (Strg+S)`;
+  $('#btn-save').title = `${text ? `${text} – ` : ''}${t('editor.speichernStrgS')}`;
 }
 
 /** Sofort speichern (Diskette, Strg+S); ist schon alles gespeichert, wird das kurz bestätigt. */
 export async function saveNow() {
   if (!state.current) return;
-  if (!saveTimer) setStatus('Gespeichert', 'saved');
+  if (!saveTimer) setStatus(t('song.gespeichert'), 'saved');
   await flushSave();
 }
 $('#btn-save').onclick = () => saveNow();
@@ -113,7 +114,7 @@ export const isDirty = () => Boolean(saveTimer);
 export function renderPreview() {
   const current = state.current;
   if (!current) {
-    preview.replaceChildren(Object.assign(document.createElement('p'), { className: 'empty', textContent: 'Kein Lied ausgewählt.' }));
+    preview.replaceChildren(Object.assign(document.createElement('p'), { className: 'empty', textContent: t('song.keinLiedAusgewaehlt') }));
     fillMeta();
     return;
   }
@@ -133,9 +134,9 @@ export function renderPreview() {
   keyEl.classList.toggle('guessed', Boolean(k?.guessed));
   const capo = Number(song.meta.capo) || 0;
   keyEl.parentElement.title = (k?.guessed
-    ? 'Tonart geschätzt aus dem ersten Akkord – unter „Liedinfo“ festlegen'
-    : 'Tonart (Transposition wird mit dem Lied gespeichert)') +
-    (k && capo > 0 ? `\nGriffe in ${k.key}, klingt mit Capo ${capo} in ${transposeChord(k.key, capo)}` : '');
+    ? t('song.tonartGeschaetztAusDem')
+    : t('song.tonartTranspositionWirdMit')) +
+    (k && capo > 0 ? t('song.griffeInKeyKlingt', { key: k.key, capo, transposeChord: transposeChord(k.key, capo) }) : '');
 }
 
 /**
@@ -148,12 +149,12 @@ function showHarpChip(harp) {
   $('#meta-harp-field').hidden = !harp;
   if (!harp) return;
   const btn = $('#btn-harp-help');
-  btn.textContent = `${harp.harp}-Harp${harp.map ? ' (umgeschrieben)' : ''} …`;
-  chip.textContent = `Harp ${harp.harp}`;
+  btn.textContent = t('song.harpHarpX', { harp: harp.harp, x: harp.map ? t('song.rewritten') : '' });
+  chip.textContent = t('song.harpChip', { harp: harp.harp });
   chip.classList.toggle('changed', Boolean(harp.map));
   chip.title = harp.map
-    ? `Tabs umgeschrieben für die ${harp.harp}-Harp – Harp-Hilfe`
-    : `Die Tabs passen zur ${harp.harp}-Harp – andere Harp? Harp-Hilfe`;
+    ? t('song.tabsUmgeschriebenFuerDie', { harp: harp.harp })
+    : t('song.dieTabsPassenZur', { harp: harp.harp });
 }
 
 /** Hat das geöffnete Lied Mundharmonika-Tabs? (für Menüs) */
@@ -168,17 +169,17 @@ export function updateControls() {
   if (readOnly) for (const b of $$('.snippets button[data-snippet]')) b.disabled = true;
   $('#btn-undo').hidden = $('#btn-redo').hidden = readOnly;
   updateUndoButtons();
-  const t = current?.transpose || 0;
+  const tv = current?.transpose || 0;
   const out = $('#tr-value');
-  out.textContent = (t > 0 ? '+' : '') + t;
-  out.classList.toggle('changed', t !== 0);
-  $('#tr-reset').hidden = t === 0;
+  out.textContent = (tv > 0 ? '+' : '') + tv;
+  out.classList.toggle('changed', tv !== 0);
+  $('#tr-reset').hidden = tv === 0;
   const acc = current?.accidentals || 'auto';
   // Schreibweise erst zeigen, wenn transponiert wird oder eine gewählt ist (sonst über Rechtsklick)
   $('#acc-value').textContent = ACC_SHORT[acc];
-  $('#acc-btn').title = `Akkorde ${ACC_TITLE[acc]} – tippen zum Wechseln (wird mit dem Lied gespeichert)`;
+  $('#acc-btn').title = t('song.akkordeXTippenZum', { x: ACC_TITLE[acc] });
   $('#acc-btn').setAttribute('aria-pressed', String(acc !== 'auto'));
-  $('#acc-field').hidden = t === 0 && acc === 'auto';
+  $('#acc-field').hidden = tv === 0 && acc === 'auto';
   $('#acc-field').classList.toggle('acc-auto', acc === 'auto');
 }
 
@@ -206,9 +207,9 @@ export async function flushSave() {
   if (!state.current) return;
   try {
     state.current = await repo.update(state.current.id, { chordpro: editor.value });
-    setStatus('Gespeichert', 'saved');
+    setStatus(t('song.gespeichert'), 'saved');
   } catch (err) {
-    setStatus('Fehler beim Speichern!', 'error');
+    setStatus(t('song.fehlerBeimSpeichern'), 'error');
     console.error(err);
   }
 }
@@ -218,7 +219,7 @@ editor.addEventListener('input', (e) => {
   nextGroup = undefined;
   updateUndoButtons();
   renderPreview();
-  setStatus('Ungespeichert …', 'dirty');
+  setStatus(t('song.ungespeichert'), 'dirty');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flushSave, 500);
 });
@@ -265,7 +266,7 @@ repo.addEventListener('remote-change', async (e) => {
   if (!e.detail.includes(current.id) || saveTimer) return; // hier wird gerade getippt – die eigene Fassung ist neuer
   const fresh = await repo.get(current.id);
   if (!fresh) {
-    toast(`„${current.title || 'Ohne Titel'}“ wurde auf einem anderen Gerät gelöscht`);
+    toast(t('song.xWurdeAufEinem', { x: current.title || t('list.untitled') }));
     return openSong((await repo.list())[0]?.id);
   }
   state.current = fresh;
@@ -307,25 +308,25 @@ function fillMeta() {
   if (noteInput !== document.activeElement) noteInput.value = current?.note || '';
   const capo = Number(m.capo) || 0;
   $('#meta-summary').textContent = [
-    m.number && `Nr. ${m.number}`, m.key && `Tonart ${m.key}`, capo > 0 && `Capo ${capo}`, m.time && `${m.time}-Takt`, m.tempo && `${m.tempo} bpm`, m.duration && (m.duration.includes(':') ? `${m.duration} min` : `${m.duration} s`),
+    m.number && t('list.number.title', { number: m.number }), m.key && t('song.keyChip', { key: m.key }), capo > 0 && t('capo-help.capoCapo', { capo }), m.time && t('song.timeChip', { time: m.time }), m.tempo && `${m.tempo} bpm`, m.duration && (m.duration.includes(':') ? `${m.duration} min` : `${m.duration} s`),
     m.columns === '2' && 'zweispaltig', m.columns === '1' && 'einspaltig',
   ].filter(Boolean).join(' · ');
   // „Erweitert“ eingeklappt: zeigen, was darin gesetzt ist
   $('#meta-more-summary').textContent = [
     m.number && `Nr. ${m.number}`, m.columns === '2' && 'zweispaltig', m.columns === '1' && 'einspaltig',
-    m.year && `Jahr ${m.year}`, m.order && `Ablauf ${m.order}`, m.link && 'Link', m.copyright && '©',
+    m.year && t('song.yearChip', { year: m.year }), m.order && t('song.orderChip', { order: m.order }), m.link && t('song.link'), m.copyright && '©',
   ].filter(Boolean).join(' · ');
   const capoChip = $('#capo-chip');
   capoChip.hidden = !(capo > 0);
-  capoChip.textContent = `Capo ${m.capo}`;
-  capoChip.title = `Kapodaster im ${m.capo}. Bund`;
+  capoChip.textContent = t('capo-help.capoCapo', { capo: m.capo });
+  capoChip.title = t('song.kapodasterImCapoBund', { capo: m.capo });
   const timeChip = $('#time-chip');
   timeChip.dataset.tempo = m.tempo || '';
   timeChip.dataset.time = m.time || '';
   const timeText = [m.time, m.tempo && `♩ ${m.tempo}`].filter(Boolean).join(' · ');
   $('#time-field').hidden = !timeText;
   timeChip.textContent = timeText;
-  timeChip.title = [m.time && `${m.time}-Takt`, m.tempo && `Tempo ${m.tempo} Schläge/Minute`].filter(Boolean).join(', ');
+  timeChip.title = [m.time && t('song.timeChip', { time: m.time }), m.tempo && t('song.tempoTempoSchlaegeMinute', { tempo: m.tempo })].filter(Boolean).join(', ');
 }
 
 /**
@@ -363,7 +364,7 @@ $('#meta-note').addEventListener('input', (e) => {
   if (!state.current) return;
   const id = state.current.id;
   const note = e.target.value;
-  setStatus('Ungespeichert …', 'dirty');
+  setStatus(t('song.ungespeichert'), 'dirty');
   clearTimeout(noteTimer);
   noteTimer = setTimeout(async () => {
     const rec = await repo.update(id, { note });
@@ -371,6 +372,6 @@ $('#meta-note').addEventListener('input', (e) => {
       state.current = { ...state.current, note: rec.note, updatedAt: rec.updatedAt };
       renderPreview();
     }
-    setStatus('Gespeichert', 'saved');
+    setStatus(t('song.gespeichert'), 'saved');
   }, 500);
 });

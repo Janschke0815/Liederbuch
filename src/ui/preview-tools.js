@@ -1,5 +1,6 @@
 // Werkzeuge an der Vorschau: Vergrößern/Verkleinern und Metronom (Klick auf Takt/Tempo).
 
+import { t } from '../i18n/index.js';
 import { metronome, beatsPerBar } from '../metronome.js';
 import { prefs } from '../prefs.js';
 import { $, $$, toast } from './dom.js';
@@ -30,7 +31,7 @@ export function toggleMetronome() {
   const chip = $('#time-chip');
   const on = metronome.toggle(Number(chip.dataset.tempo) || 100, beatsPerBar(chip.dataset.time));
   chip.setAttribute('aria-pressed', String(on));
-  if (on && !chip.dataset.tempo) toast('Kein Tempo angegeben – Metronom läuft mit 100 bpm (unter „Liedinfo“ einstellbar)');
+  if (on && !chip.dataset.tempo) toast(t('preview-tools.keinTempoAngegebenMetronom'));
 }
 $('#time-chip').onclick = toggleMetronome;
 

@@ -4,7 +4,7 @@
 
 „Was kann ich spielen?“ über der Liederliste: Filter nach Griffen, die man kann (optional mit Capo). Eingeklappt filtert er weiter und zeigt die eigenen Griffe; der Hinweis „Gefiltert: …“ über der Liste hat „Aus“. Die Liste (list.js) fragt hier nach, was sie zeigen soll.
 
-**Benutzt:** [`core/chordpro.js`](../core/chordpro.md), [`core/chords.js`](../core/chords.md), [`core/playable.js`](../core/playable.md), [`prefs.js`](../prefs.md), [`render/song-view.js`](../render/song-view.md), [`ui/dom.js`](dom.md)  
+**Benutzt:** [`core/chordpro.js`](../core/chordpro.md), [`core/chords.js`](../core/chords.md), [`core/playable.js`](../core/playable.md), [`i18n/index.js`](../i18n/index.md), [`prefs.js`](../prefs.md), [`render/song-view.js`](../render/song-view.md), [`ui/dom.js`](dom.md)  
 **Benutzt von:** [`ui/context-menus.js`](context-menus.md), [`ui/list.js`](list.md)
 
 ## Exportiert

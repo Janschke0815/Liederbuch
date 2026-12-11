@@ -2,6 +2,7 @@
 // Eingeklappt filtert er weiter und zeigt die eigenen Griffe; der Hinweis „Gefiltert: …“ über der Liste
 // hat „Aus“. Die Liste (list.js) fragt hier nach, was sie zeigen soll.
 
+import { t } from '../i18n/index.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { transposeChord } from '../core/chords.js';
 import { chordKey, parseKnown, playableCapo } from '../core/playable.js';
@@ -92,7 +93,7 @@ function sync() {
   // Eingeklappt und aktiv: statt der Frage die eigenen Griffe zeigen – eine kurze Zeile
   toggle.querySelector('.cf-label').textContent = chordFilterActive() && !cf.expanded
     ? `🎸 ${cf.chords.trim().replace(/[\s,;]+/g, ' ')}`
-    : '🎸 Was kann ich spielen?';
+    : t('list.cf');
 }
 
 /** Einklappen; ohne eingetragene Griffe heißt das: Filter aus. */

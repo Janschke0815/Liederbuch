@@ -6,7 +6,7 @@ Noten per Antippen ändern – im Akkord-Modus (PC: Knopf „Akkorde“ über de
 
 Welche Note: abcjs merkt sich je gezeichneter Note die Stelle im ABC-Text (startChar/endChar). Der Renderer schreibt an jeden Notenabschnitt, aus welchen Zeilen des Liedtexts seine Notenzeilen stammen (data-srcs). Am Handy ist die Akkord-Ansicht eine Kopie der Vorschau – die abcjs-Daten hängen an der Vorschau, darum wird über die Reihenfolge der Noten dorthin übersetzt.
 
-**Benutzt:** [`core/abc-edit.js`](../core/abc-edit.md), [`core/abc.js`](../core/abc.md), [`core/chord-place.js`](../core/chord-place.md), [`core/chordpro.js`](../core/chordpro.md), [`core/chords.js`](../core/chords.md), [`render/song-view.js`](../render/song-view.md), [`ui/app-state.js`](app-state.md), [`ui/chord-tap.js`](chord-tap.md), [`ui/dom.js`](dom.md), [`ui/shortcuts.js`](shortcuts.md), [`ui/song.js`](song.md)  
+**Benutzt:** [`core/abc-edit.js`](../core/abc-edit.md), [`core/abc.js`](../core/abc.md), [`core/chord-place.js`](../core/chord-place.md), [`core/chordpro.js`](../core/chordpro.md), [`core/chords.js`](../core/chords.md), [`i18n/index.js`](../i18n/index.md), [`render/song-view.js`](../render/song-view.md), [`ui/app-state.js`](app-state.md), [`ui/chord-tap.js`](chord-tap.md), [`ui/dom.js`](dom.md), [`ui/shortcuts.js`](shortcuts.md), [`ui/song.js`](song.md)  
 **Benutzt von:** [`app.js`](../app.md)
 
 ## Intern

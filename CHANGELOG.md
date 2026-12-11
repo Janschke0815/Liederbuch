@@ -8,6 +8,17 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.2 – 11.12.2026 · Mehrsprachigkeit, Stufe 3: Meldungen auf Englisch
+
+- **Auf Englisch sind jetzt auch alle Texte übersetzt, die erst beim Bedienen entstehen:** Hinweise und
+  Fehlermeldungen unten am Rand, Rückfragen („… löschen?“), Rechtsklick- und ⋯-Menüs, Statuszeilen
+  (Abgleich, Abo, Live-Modus, Druck „3 Lieder, 4 Seiten“), Setlisten, Papierkorb, Akkord- und Noten-Modus,
+  Harp- und Capo-Hilfe, die Installationsanleitung und die Tastenkürzel-Übersicht.
+- Mengen heißen richtig „1 song“ bzw. „3 songs“; Datum und Uhrzeit erscheinen im Format der gewählten Sprache.
+- Noch deutsch: die Liedinhalte (z. B. „Strophe 1“, „Refrain“, Inhaltsverzeichnis im Druck) und einzelne
+  Fehlermeldungen von Google, Dropbox und WebDAV – das ist die nächste Stufe.
+- Auf Deutsch ändert sich nichts.
+
 ## 2.15.1 – 11.12.2026 · Mehrsprachigkeit, Stufe 2: Dialoge auf Englisch
 
 - **Auf Englisch sind jetzt auch alle Dialoge und Bereiche übersetzt:** Editor und Liedinfo, Vorschau,

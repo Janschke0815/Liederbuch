@@ -6,6 +6,7 @@
 // Automatisch veröffentlichen (nur Sync-Ordner): Ändern sich Lieder oder Setlisten, wird kurz danach
 // von selbst neu veröffentlicht – mit derselben Auswahl wie beim letzten Mal.
 
+import { lang, t } from '../i18n/index.js';
 import { aboLink, aboToText, buildAboPayload, randomFilePart } from '../formats/abo.js';
 import { cleanFileName } from '../formats/song-files.js';
 import { bookKey } from '../books.js';
@@ -31,8 +32,8 @@ const webdav = () => {
   return { url: active ? k('webdav.url') || '' : '', user: k('webdav.user') || '', password: k('webdav.pass') || '' };
 };
 const saved = () => prefs.get('aboPublished')[book.id] || {};
-const plural = (n) => `${n} ${n === 1 ? 'Lied' : 'Lieder'}`;
-const fmtTime = (iso) => new Date(iso).toLocaleString('de', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const plural = (n) => `${t('list.count.songs', { count: n })}`;
+const fmtTime = (iso) => new Date(iso).toLocaleString(lang, { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 /**
  * Lieder und Setlisten einer Auswahl.
@@ -60,7 +61,7 @@ function formScope() {
 /** Abo-Datei in den Sync-Ordner (Unterordner „Abo“) schreiben. Liefert die Adresse der Datei. */
 async function putToWebdav(name, text) {
   const dav = webdav();
-  if (!dav.url) throw new Error('Die App gleicht gerade nicht über einen WebDAV-Ordner ab');
+  if (!dav.url) throw new Error(t('publish.dieAppGleichtGerade'));
   const base = webdavFileUrl(dav.url).replace(/[^/]*$/, '');
   const fileUrl = `${base}Abo/${encodeURIComponent(cleanFileName(name))}.json`;
   const client = new WebdavClient({ ...dav, fetch: (...a) => globalThis.fetch(...a), host: new URL(base).host });
@@ -77,7 +78,7 @@ let filePart = '';
 
 /** Adresse aus dem Namen vorschlagen: …/abo/<Name>-<Zufall>.json */
 function suggestedUrl() {
-  const slug = cleanFileName($('#pub-name').value).replace(/\s+/g, '-') || 'Liederbuch';
+  const slug = cleanFileName($('#pub-name').value).replace(/\s+/g, '-') || t('list.sortBy.book');
   return `${appUrl()}abo/${slug}-${filePart}.json`;
 }
 
@@ -98,7 +99,7 @@ function showResult(s) {
   $('#pub-link').value = aboLink(appUrl(), s.url);
   $('#pub-share').hidden = !navigator.share;
   $('#pub-when').textContent = s.publishedAt
-    ? `Zuletzt veröffentlicht: ${fmtTime(s.publishedAt)}${s.auto ? ' · wird automatisch aktualisiert' : ''}`
+    ? t('publish.zuletztVeroeffentlichtFmttimeX', { fmtTime: fmtTime(s.publishedAt), x: s.auto ? t('publish.wirdAutomatischAktualisiert') : '' })
     : '';
   $('#pub-result').hidden = false;
 }
@@ -112,9 +113,9 @@ async function open() {
   $('#pub-publisher').value = s.publisher || '';
   $('#pub-desc').value = s.description || '';
   const tags = await repo.tags();
-  $('#pub-tag').replaceChildren(...tags.map((t) => new Option(`${t.tag} (${t.count})`, t.tag)));
+  $('#pub-tag').replaceChildren(...tags.map((tv) => new Option(`${tv.tag} (${tv.count})`, tv.tag)));
   const allSets = await sets.list();
-  $('#pub-setlist').replaceChildren(...allSets.map((x) => new Option(x.name || 'Ohne Namen', x.id)));
+  $('#pub-setlist').replaceChildren(...allSets.map((x) => new Option(x.name || t('setlist-ui.ohneNamen'), x.id)));
   for (const r of $$('input[name="pub-scope"]')) {
     r.checked = r.value === (s.scope || 'all');
     r.disabled = (r.value === 'tag' && !tags.length) || (r.value === 'setlist' && !allSets.length);
@@ -148,11 +149,11 @@ async function publishFromDialog() {
     let url;
     if (target === 'webdav') {
       url = await putToWebdav(name, text);
-      toast(`Veröffentlicht: ${plural(songs.length)} im Sync-Ordner „Abo“`);
+      toast(t('publish.veroeffentlichtPluralImSync', { plural: plural(songs.length) }));
     } else {
       url = $('#pub-url').value.trim();
       download(decodeURIComponent(url.split('/').pop()) || 'liederbuch-abo.json', text, 'application/json');
-      toast('Datei heruntergeladen – jetzt an die angegebene Adresse legen (geschützter Ordner)');
+      toast(t('publish.dateiHeruntergeladenJetztAn'));
     }
     if (target === 'file') urlFollowsName = false; // ab jetzt gilt diese Adresse (Einladungslink)
     const s = { ...meta, scope, value, target, url, auto: target === 'webdav' && $('#pub-auto').checked, publishedAt: new Date().toISOString() };
@@ -160,7 +161,7 @@ async function publishFromDialog() {
     showResult(s);
     setupAuto();
   } catch (err) {
-    toast(`Veröffentlichen fehlgeschlagen: ${err.message}`);
+    toast(t('publish.veroeffentlichenFehlgeschlagenMe', { message: err.message }));
   } finally {
     await update();
   }
@@ -176,7 +177,7 @@ $('#pub-ok').onclick = publishFromDialog;
 $('#pub-copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText($('#pub-link').value);
-    toast('Einladungslink kopiert – nur an die Gruppe schicken');
+    toast(t('publish.einladungslinkKopiertNurAn'));
   } catch {
     $('#pub-link').select();
   }
@@ -210,7 +211,7 @@ export async function republish() {
     lastError = '';
     return true;
   } catch (err) {
-    if (err.message !== lastError) toast(`Abo „${s.name}“ konnte nicht automatisch veröffentlicht werden: ${err.message}`);
+    if (err.message !== lastError) toast(t('publish.aboNameKonnteNicht', { name: s.name, message: err.message }));
     lastError = err.message;
     return false;
   }

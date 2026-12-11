@@ -4,7 +4,7 @@
 
 Werkzeuge an der Vorschau: Vergrößern/Verkleinern und Metronom (Klick auf Takt/Tempo).
 
-**Benutzt:** [`metronome.js`](../metronome.md), [`prefs.js`](../prefs.md), [`ui/dom.js`](dom.md), [`ui/song.js`](song.md)  
+**Benutzt:** [`i18n/index.js`](../i18n/index.md), [`metronome.js`](../metronome.md), [`prefs.js`](../prefs.md), [`ui/dom.js`](dom.md), [`ui/song.js`](song.md)  
 **Benutzt von:** [`app.js`](../app.md), [`ui/app-keys.js`](app-keys.md), [`ui/context-menus.js`](context-menus.md)
 
 ## Exportiert

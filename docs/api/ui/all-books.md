@@ -4,7 +4,7 @@
 
 Gesamtansicht „Alle Liederbücher“ (ab 2.14): Leiste über der Liste mit Anzahl und „In … öffnen“, und der Sprung vom Lied in sein eigenes Liederbuch (dort lässt es sich bearbeiten). Die Lieder liefert storage/all-books.js; die Ansicht ist nur zum Lesen (readOnly in app-state.js), Setlisten gibt es hier nicht.
 
-**Benutzt:** [`books.js`](../books.md), [`prefs.js`](../prefs.md), [`storage/all-books.js`](../storage/all-books.md), [`ui/app-state.js`](app-state.md), [`ui/dom.js`](dom.md)  
+**Benutzt:** [`books.js`](../books.md), [`i18n/index.js`](../i18n/index.md), [`prefs.js`](../prefs.md), [`storage/all-books.js`](../storage/all-books.md), [`ui/app-state.js`](app-state.md), [`ui/dom.js`](dom.md)  
 **Benutzt von:** [`app.js`](../app.md), [`ui/context-menus.js`](context-menus.md)
 
 ## Exportiert

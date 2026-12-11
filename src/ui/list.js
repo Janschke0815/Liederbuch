@@ -23,7 +23,7 @@ let activeTag = prefs.get('activeTag');
 /** Tag-Filter über der Liste (nur sichtbar, wenn es Tags gibt). */
 async function renderTagFilter() {
   const tags = await repo.tags();
-  if (activeTag && !tags.some((t) => t.tag === activeTag)) activeTag = '';
+  if (activeTag && !tags.some((tv) => tv.tag === activeTag)) activeTag = '';
   const box = $('#tag-filter');
   box.hidden = !tags.length;
   const scrolled = box.scrollLeft; // Neuaufbau setzt die Leiste sonst an den Anfang zurück
@@ -37,7 +37,7 @@ async function renderTagFilter() {
     };
     return b;
   }));
-  $('#dl-tags').replaceChildren(...tags.map((t) => new Option(t.tag)));
+  $('#dl-tags').replaceChildren(...tags.map((tv) => new Option(tv.tag)));
   // Gewählten Tag in der einzeiligen Leiste sichtbar halten
   // (nur seitwärts – scrollIntoView würde auch die Liste verschieben)
   box.scrollLeft = scrolled;

@@ -1,6 +1,7 @@
 // Bausteine über dem Editor: Akkord, Strophe, Refrain, Bridge, Tab, Noten, Wiederholung, Hinweis –
 // und die Übersicht der ChordPro-Syntax („?“).
 
+import { t } from '../i18n/index.js';
 import { abcSkeleton } from '../core/abc.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { bumpRepeat } from '../core/repeat.js';
@@ -52,7 +53,7 @@ function insertRepeat() {
     const head = '{start_of_repeat: 2×}\n';
     return insertText(`${head}${v.slice(a, selEnd)}\n{end_of_repeat}`, head.length - 1);
   }
-  if (!v.slice(a, b).trim()) return toast('Cursor in eine Zeile oder einen Abschnittsanfang setzen');
+  if (!v.slice(a, b).trim()) return toast(t('snippets.cursorInEineZeile'));
   if (/^\s*\{\s*(end_of_\w+|eo[cvbt])\s*\}\s*$/i.test(v.slice(a, b))) {
     // auf "{end_of_…}": Wiederholung gehört zum Abschnittsanfang
     const start = v.slice(0, a).search(/\{\s*(start_of_\w+|so[cvbt])\b[^}]*\}[^{]*$/i);
@@ -71,8 +72,8 @@ function insertSnippet(kind) {
     return insertText(`[${name}]`, 1, 1 + name.length);
   }
   if (kind === 'comment') {
-    const t = sel.trim() || 'Hinweis';
-    return insertText(`{comment: ${t}}`, 10, 10 + t.length);
+    const tv = sel.trim() || 'Hinweis';
+    return insertText(`{comment: ${tv}}`, 10, 10 + tv.length);
   }
   if (kind === 'times') return insertRepeat();
   const atLineStart = editor.selectionStart === 0 || editor.value[editor.selectionStart - 1] === '\n';

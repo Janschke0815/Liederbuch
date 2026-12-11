@@ -2,6 +2,7 @@
 // Liederbuch über Google Drive) oder nur lesen sollen (Abo) – und dann in den passenden bestehenden
 // Ablauf führt (Cloud-Dialog „Mitglieder“, „Neues Liederbuch“, „Veröffentlichen …“).
 
+import { t } from '../i18n/index.js';
 import { book, readOnly, services } from './app-state.js';
 import { $, closeOnBackdrop } from './dom.js';
 import { openPublish } from './publish.js';
@@ -49,18 +50,18 @@ function shareEditable() {
     return;
   }
   if (kind === 'webdav' && connected) {
-    step2('Dieses Liederbuch liegt auf einem WebDAV-Server (z. B. Nextcloud). Zum gemeinsamen Bearbeiten den Ordner auf dem Server mit den anderen teilen; alle tragen unter Cloud dieselbe Adresse ein. Bequemer mit Einladung per E-Mail geht es mit Google Drive.', [
-      ['Cloud-Einstellungen öffnen', () => sync.openCloud(), true],
-      ['Neues gemeinsames Liederbuch (Google Drive)', () => sync.openNewBook({ where: 'gdrive', copy: true })],
+    step2(t('share-with.diesesLiederbuchLiegtAuf'), [
+      [t('share-with.cloudEinstellungenOeffnen'), () => sync.openCloud(), true],
+      [t('share-with.neuesGemeinsamesLiederbuchGoogle'), () => sync.openNewBook({ where: 'gdrive', copy: true })],
     ]);
     return;
   }
   const busy = connected && kind !== 'gdrive'; // z. B. mit Dropbox verbunden: erst trennen
   step2(busy
-    ? 'Gemeinsame Liederbücher laufen über Google Drive. Dieses Buch gleicht gerade über Dropbox ab – zum Umstellen unter Cloud erst „Trennen“, dann Google Drive wählen. Oder ein neues gemeinsames Liederbuch anlegen und die Lieder übernehmen.'
-    : 'Gemeinsame Liederbücher laufen über Google Drive: Du legst das Buch in dein Drive und lädst die anderen per E-Mail ein.', [
-    [busy ? 'Cloud-Einstellungen öffnen' : 'Dieses Buch auf Google Drive umstellen', () => sync.openCloud({ provider: 'gdrive' }), true],
-    ['Neues gemeinsames Liederbuch anlegen', () => sync.openNewBook({ where: 'gdrive', copy: true })],
+    ? t('share-with.gemeinsameLiederbuecherLaufenUeb')
+    : t('share-with.gemeinsameLiederbuecherLaufenUeb2'), [
+    [busy ? t('share-with.cloudEinstellungenOeffnen') : t('share-with.diesesBuchAufGoogle'), () => sync.openCloud({ provider: 'gdrive' }), true],
+    [t('share-with.neuesGemeinsamesLiederbuchAnlege'), () => sync.openNewBook({ where: 'gdrive', copy: true })],
   ]);
 }
 

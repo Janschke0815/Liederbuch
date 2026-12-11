@@ -2,6 +2,7 @@
 // Auch Strg+V irgendwo in der App und das Lesezeichen „Ins Liederbuch“ landen hier.
 // Mit Mundharmonika: zweite Fassung mit Harp-Tabs dazu – beide werden ein Lied (formats/merge-versions.js).
 
+import { t } from '../i18n/index.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { pastedToSongs } from '../formats/paste-import.js';
 import { countMarks, mergeVersions } from '../formats/merge-versions.js';
@@ -30,7 +31,7 @@ function mergedSongs(override) {
   const first = pastedToSongs($('#imp-text').value, override);
   const second = pastedToSongs($('#imp-text2').value);
   if (!first.length || !second.length) {
-    mergeNote = first.length || second.length ? 'Zweite Fassung fehlt noch – bis dahin wird nichts zusammengeführt' : '';
+    mergeNote = first.length || second.length ? t('paste.zweiteFassungFehltNoch') : '';
     return first.length ? first : second;
   }
   const [a, b] = [first[0], second[0]];
@@ -51,11 +52,11 @@ ${r.chordpro}`;
   }
   const meta = parseChordPro(r.chordpro).meta;
   const which = (isFirst) => (isFirst ? 'oben' : 'unten');
-  const notes = [`Zusammengeführt: Akkorde von ${which(!firstIsHarp)}, Harp-Tabs von ${which(firstIsHarp)}`];
-  if (!countMarks(harp.chordpro).harp) notes[0] = 'Keine Harp-Tabs gefunden – nur die Akkorde werden übernommen';
-  else if (!countMarks(chords.chordpro).chords) notes[0] = 'Keine Akkorde gefunden – nur die Harp-Tabs werden übernommen';
-  if (r.filled.length) notes.push(`nach dem Schema ergänzt: ${r.filled.join(', ')}`);
-  if (first.length > 1 || second.length > 1) notes.push('nur das jeweils erste Lied');
+  const notes = [t('paste.zusammengefuehrtAkkordeVonWhich', { which: which(!firstIsHarp), which2: which(firstIsHarp) })];
+  if (!countMarks(harp.chordpro).harp) notes[0] = t('paste.keineHarpTabsGefunden');
+  else if (!countMarks(chords.chordpro).chords) notes[0] = t('paste.keineAkkordeGefundenNur');
+  if (r.filled.length) notes.push(t('paste.nachDemSchemaErgaenzt', { x: r.filled.join(', ') }));
+  if (first.length > 1 || second.length > 1) notes.push(t('paste.nurDasJeweilsErste'));
   mergeNote = notes.join(' · ');
   return [{ chordpro: r.chordpro, title: meta.title || '', artist: (meta.artist || []).join(', ') }];
 }
@@ -81,9 +82,9 @@ $('#imp-merge-remove').onclick = () => showMerge(false);
 function infoText(songs) {
   const n = songs.length;
   if (!n) return '';
-  if (n > 1) return `${n} Lieder erkannt: ${songs.map((s) => s.title || 'Ohne Titel').join(', ')}`;
+  if (n > 1) return t('paste.nLiederErkanntX', { n, x: songs.map((s) => s.title || t('list.untitled')).join(', ') });
   const [s] = songs;
-  return `1 Lied${s.title ? `: ${s.title}${s.artist ? ' – ' + s.artist : ''}` : ' (Titel unten eintragen oder im Editor ergänzen)'}`;
+  return t('paste.1LiedX', { x: s.title ? `: ${s.title}${s.artist ? ' – ' + s.artist : ''}` : t('paste.titelUntenEintragenOder') });
 }
 
 function renderPreview() {
@@ -91,22 +92,22 @@ function renderPreview() {
   const n = songs.length;
   const merging = !mergeBox.hidden;
   $('#imp-ok').disabled = !n;
-  $('#imp-ok').textContent = n > 1 ? `${n} Lieder anlegen` : 'Als neues Lied anlegen';
+  $('#imp-ok').textContent = n > 1 ? t('paste.nLiederAnlegen', { n }) : t('import.alsNeuesLiedAnlegen');
   // Erkanntes als Platzhalter zeigen; bei mehreren Liedern gelten die Felder nicht
   const auto = n === 1 ? (merging ? songs[0] : pastedToSongs($('#imp-text').value)[0]) : null;
   for (const [id, key] of [['#imp-title', 'title'], ['#imp-artist', 'artist']]) {
     $(id).disabled = n > 1;
-    $(id).placeholder = n > 1 ? 'aus dem Text' : auto?.[key] ? `erkannt: ${auto[key]}` : '';
+    $(id).placeholder = n > 1 ? t('paste.ausDemText') : auto?.[key] ? t('paste.erkanntX', { x: auto[key] }) : '';
   }
   // schon vorhandene Lieder gleich hier anzeigen (gefragt wird beim Anlegen)
   const dups = countDuplicates(existing, songs);
   const info = $('#imp-info');
-  info.textContent = infoText(songs) + (dups ? (n === 1 ? ' – ⚠ gibt es schon im Liederbuch' : ` – ⚠ ${dups} davon gibt es schon`) : '') +
+  info.textContent = infoText(songs) + (dups ? (n === 1 ? t('paste.gibtEsSchonIm') : t('paste.dupsDavonGibtEs', { dups })) : '') +
     (mergeNote ? `
 ${mergeNote}` : '');
   info.classList.toggle('warn', dups > 0);
   if (!n) {
-    preview.replaceChildren(el('p', { className: 'empty', textContent: 'Links Text einfügen – hier erscheint das Ergebnis.' }));
+    preview.replaceChildren(el('p', { className: 'empty', textContent: t('paste.linksTextEinfuegenHier') }));
     return;
   }
   preview.replaceChildren(...songs.flatMap((s, i) => [...(i ? [el('hr')] : []), renderSong(parseChordPro(s.chordpro))]));
@@ -152,8 +153,8 @@ dialog.addEventListener('close', async () => {
   if (!r) return;
   if (songs.length === 1 && r.firstId) {
     setView('editor');
-    toast(r.replaced ? 'Vorhandenes Lied ersetzt – bitte im Editor prüfen' : 'Umgewandelt – bitte im Editor prüfen');
-  } else toast(r.message || 'Nichts angelegt');
+    toast(r.replaced ? t('paste.vorhandenesLiedErsetztBitte') : t('paste.umgewandeltBitteImEditor'));
+  } else toast(r.message || t('paste.nichtsAngelegt'));
 });
 
 // ---------- Lesezeichen „Ins Liederbuch“ (Ultimate Guitar) ----------
@@ -186,7 +187,7 @@ export async function takeUgLink(href) {
 
 async function showUgData(data) {
   if (!data) {
-    toast('Die Daten vom Lesezeichen waren unvollständig – bitte noch einmal versuchen');
+    toast(t('paste.dieDatenVomLesezeichen'));
     return;
   }
   await services.started;
@@ -216,7 +217,7 @@ const canOpenApp = () => platform.os === 'desktop' && (platform.browser === 'chr
 const wantsApp = () => canOpenApp() && $('#ugm-app').checked;
 function updateBookmarkLink() {
   $('#ugm-link').href = bookmarkletHref(appUrl(), { installedApp: wantsApp() });
-  $('#ugm-target').textContent = wantsApp() ? 'die installierte App (beim ersten Mal fragt der Browser nach)' : appUrl();
+  $('#ugm-target').textContent = wantsApp() ? t('paste.dieInstallierteAppBeim') : appUrl();
 }
 $('#ugm-app').onchange = updateBookmarkLink;
 function openBookmarkDialog() {
@@ -233,14 +234,14 @@ $('#imp-bookmark').onclick = () => {
 // Ein Klick hier in der App würde nichts finden: Hinweis statt Ausführen
 $('#ugm-link').addEventListener('click', (e) => {
   e.preventDefault();
-  toast('In die Lesezeichenleiste ziehen – dann auf einer Ultimate-Guitar-Seite anklicken');
+  toast(t('paste.inDieLesezeichenleisteZiehen'));
 });
 $('#ugm-copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText(bookmarkletHref(appUrl()));
-    toast('Code kopiert – jetzt als Adresse eines Lesezeichens einfügen');
+    toast(t('paste.codeKopiertJetztAls'));
   } catch {
-    toast('Kopieren nicht möglich – bitte am PC einrichten');
+    toast(t('paste.kopierenNichtMoeglichBitte'));
   }
 };
 closeOnBackdrop('#ug-bookmark-dialog');

@@ -5,6 +5,7 @@
 // Alles läuft auf dem Gerät; Bild und Text gehen nicht ins Netz. Beide Bibliotheken werden erst beim
 // ersten Gebrauch geladen (Tesseract aus ocr/, siehe vite.config.js).
 
+import { t } from '../i18n/index.js';
 import { binarize, findStaffPaths, groupStaves, readStaff, toAbc, topAt } from '../formats/omr.js';
 import { bandChords, chordBand, fixSpaceGlyphs, groupLines, layoutPages, splitTitleLine, splitWords } from '../formats/page-layout.js';
 import { reviewSheet } from './omr-review.js';
@@ -72,7 +73,7 @@ async function pdfPageImage(page) {
 }
 
 async function readPdf(file, ocr) {
-  show(`${file.name}: PDF wird gelesen …`);
+  show(t('scan-import.namePdfWirdGelesen', { name: file.name }));
   const pdfjs = await loadPdfjs();
   const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
   const doc = await task.promise;
@@ -84,7 +85,7 @@ async function readPdf(file, ocr) {
     if (words.flat().reduce((s, w) => s + w.text.length, 0) >= 20) return layoutPages(words.map(groupLines));
     const lines = [];
     for (const [i, page] of pages.entries()) {
-      lines.push(await ocr(await pdfPageImage(page), `${file.name}, Seite ${i + 1} von ${pages.length}`));
+      lines.push(await ocr(await pdfPageImage(page), t('scan-import.nameSeiteXVon', { name: file.name, x: i + 1, length: pages.length })));
     }
     return await pagesToText(lines, file.name);
   } finally {
@@ -104,7 +105,7 @@ async function pagesToText(pages, name = '') {
   for (const [i, p] of sheets.entries()) {
     const first = p.sheet.staves.flatMap((st) => st.chords || [])[0]?.text || '';
     minor ||= /^[a-h]|^[A-H][#b]?m(?!aj)/.test(first);
-    const label = [name, sheets.length > 1 ? `Seite ${i + 1} von ${sheets.length}` : ''].filter(Boolean).join(' · ');
+    const label = [name, sheets.length > 1 ? t('scan-import.seiteXVonLength', { x: i + 1, length: sheets.length }) : ''].filter(Boolean).join(' · ');
     // Fortschritt ausblenden, solange geprüft wird (danach geht es ggf. mit der nächsten Datei weiter)
     if (dialog.open) dialog.close('done');
     const chosen = await reviewSheet(p.sheet, { minor, label });
@@ -124,16 +125,16 @@ ${abc}
 // ---------- Texterkennung ----------
 
 const OCR_STEPS = {
-  'loading tesseract core': 'Texterkennung wird geladen',
-  'initializing tesseract': 'Texterkennung startet',
-  'loading language traineddata': 'Sprachdaten werden geladen',
-  'initializing api': 'Texterkennung startet',
-  'recognizing text': 'Text wird erkannt',
+  'loading tesseract core': t('scan-import.texterkennungWirdGeladen'),
+  'initializing tesseract': t('scan-import.texterkennungStartet'),
+  'loading language traineddata': t('scan-import.sprachdatenWerdenGeladen'),
+  'initializing api': t('scan-import.texterkennungStartet'),
+  'recognizing text': t('scan-import.textWirdErkannt'),
 };
 
 /** Texterkennung starten; liefert eine Funktion Bild -> Zeilen und eine zum Beenden. */
 async function startOcr() {
-  show('Texterkennung wird geladen … (beim ersten Mal gut 8 MB, danach offline)');
+  show(t('scan-import.texterkennungWirdGeladenBeim'));
   const { createWorker } = await import('tesseract.js');
   const base = new URL('ocr/', document.baseURI).href;
   let label = '';
@@ -161,7 +162,7 @@ async function startOcr() {
   };
   const recognize = async (image, name) => {
     label = name;
-    show(`${name}: Text wird erkannt …`, 0);
+    show(t('scan-import.nameTextWirdErkannt', { name }), 0);
     const sheet = await readSheet(await toCanvas(image), read);
     const lines = ocrLines(await read(sheet.canvas, '4'));
     attachLyrics(sheet, lines);
@@ -363,10 +364,10 @@ export async function importScans(files) {
     ocr?.stop();
     if (dialog.open) dialog.close('done');
   }
-  if (failed.length) toast(`Kein Text gefunden in ${failed.join(', ')}`);
+  if (failed.length) toast(t('scan-import.keinTextGefundenIn', { x: failed.join(', ') }));
   if (texts.length) {
     await openImport(texts.join('\n\n---\n\n'));
-    toast('Bitte prüfen: Erkannter Text kann Fehler enthalten, vor allem bei Fotos');
+    toast(t('scan-import.bittePruefenErkannterText'));
   }
 }
 

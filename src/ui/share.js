@@ -1,6 +1,7 @@
 // Lied teilen: über das Teilen-Menü des Geräts, als ChordPro-Datei, als Text oder als PDF –
 // jeweils in der aktuellen Transposition.
 
+import { t } from '../i18n/index.js';
 import { transposeChordPro, chordproToText } from '../formats/export-text.js';
 import { toWindowsText } from '../formats/file-format.js';
 import { loadSettings } from '../settings/settings.js';
@@ -13,22 +14,22 @@ const dialog = $('#share-dialog');
 
 function currentExport() {
   const { current } = state;
-  const t = current.transpose || 0;
+  const tv = current.transpose || 0;
   const acc = current.accidentals || 'auto';
-  const name = (current.title || 'Lied').replace(/[\/:*?"<>|]+/g, '').trim() || 'Lied';
+  const name = (current.title || t('books-ui.lied')).replace(/[\/:*?"<>|]+/g, '').trim() || t('books-ui.lied');
   return {
     name,
-    chordpro: transposeChordPro(editor.value, t, acc),
-    text: chordproToText(editor.value, t, acc, { harpLayout: loadSettings().harpLayout }),
+    chordpro: transposeChordPro(editor.value, tv, acc),
+    text: chordproToText(editor.value, tv, acc, { harpLayout: loadSettings().harpLayout }),
   };
 }
 const asFile = ({ name, chordpro }) => new File([chordpro], `${name}.cho`, { type: 'text/plain' });
 
 /** Dialog „Lied teilen“ für das geöffnete Lied. */
 export async function shareSong() {
-  if (!state.current) return toast('Kein Lied geöffnet');
+  if (!state.current) return toast(t('share.keinLiedGeoeffnet'));
   await flushSave();
-  $('#share-title').textContent = state.current.title || 'Ohne Titel';
+  $('#share-title').textContent = state.current.title || t('list.untitled');
   $('#share-native').hidden = !navigator.canShare?.({ files: [asFile(currentExport())] }) && !navigator.share;
   dialog.showModal();
 }
@@ -41,7 +42,7 @@ $('#share-native').onclick = async () => {
     else await navigator.share({ title: exp.name, text: exp.text });
     dialog.close();
   } catch (err) {
-    if (err.name !== 'AbortError') toast(`Teilen nicht möglich: ${err.message}`);
+    if (err.name !== 'AbortError') toast(t('share.teilenNichtMoeglichMessage', { message: err.message }));
   }
 };
 $('#share-file').onclick = () => {
@@ -52,9 +53,9 @@ $('#share-file').onclick = () => {
 $('#share-text').onclick = async () => {
   try {
     await navigator.clipboard.writeText(currentExport().text);
-    toast('Text kopiert – zum Einfügen eine Schrift mit fester Breite verwenden, damit die Akkorde passen');
+    toast(t('share.textKopiertZumEinfuegen'));
   } catch {
-    toast('Kopieren nicht erlaubt – bitte die ChordPro-Datei nehmen');
+    toast(t('share.kopierenNichtErlaubtBitte'));
   }
   dialog.close();
 };

@@ -10,6 +10,7 @@
 // Zeile vor der getippten Stelle zählen (Akkord-Spans und unsichtbare Leerzeichen zählen nicht), dann
 // am Wort- bzw. Silbenanfang einrasten (snapColumn). Ein Tipp auf einen Akkord wählt genau diesen.
 
+import { t } from '../i18n/index.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { isChord } from '../core/chords.js';
 import {
@@ -243,9 +244,9 @@ function onDragEnd(e) {
   dragged = true;
   setTimeout(() => { dragged = false; }, 400); // falls kein Klick mehr folgt (Finger)
   if (e.type === 'pointercancel' || !d.target) return;
-  const label = d.kind === 'harp' ? `Harp ${d.el.textContent}` : `Akkord ${d.el.textContent}`;
-  const t = moveMarkAt(editor.value, d.src, d.col, d.kind, d.target.src, d.target.col);
-  if (t !== editor.value) apply(t, `${label} verschoben`);
+  const label = d.kind === 'harp' ? t('chord-tap.harpTextcontent', { textContent: d.el.textContent }) : t('chord-tap.akkordTextcontent', { textContent: d.el.textContent });
+  const tv = moveMarkAt(editor.value, d.src, d.col, d.kind, d.target.src, d.target.col);
+  if (tv !== editor.value) apply(tv, t('chord-tap.labelVerschoben', { label }));
 }
 
 for (const host of [preview, chordView]) host.addEventListener('pointerdown', onDragStart(host), true);
@@ -301,15 +302,15 @@ function whereLabel(src, col, text, kind) {
   if (marksOnly(editor.value, src)) {
     const cols = markColumns(editor.value, src);
     const i = cols.indexOf(col);
-    const pos = i >= 0 ? `Stelle ${i + 1} von ${cols.length}` : 'neue Stelle';
+    const pos = i >= 0 ? t('chord-tap.stelleXVonLength', { x: i + 1, length: cols.length }) : t('chord-tap.neueStelle');
     const other = kind === 'harp' ? chordAt(editor.value, src, col) : harpAt(editor.value, src, col);
-    const with_ = other ? (kind === 'harp' ? ` · unter Akkord ${names().show(other)}` : ` · über Harp ${other}`) : '';
-    return [`${kind === 'harp' ? 'Harp' : 'Akkord'}: `, pos + with_];
+    const with_ = other ? (kind === 'harp' ? t('chord-tap.unterAkkordX', { x: names().show(other) }) : t('chord-tap.ueberHarpOther', { other })) : '';
+    return [`${kind === 'harp' ? t('chord-tap.harp') : t('chord-tap.akkord')}: `, pos + with_];
   }
   const left = text.lastIndexOf(' ', col - 1) + 1;
   let right = text.indexOf(' ', col);
   if (right < 0) right = text.length;
-  return [kind === 'harp' ? 'vor „' : 'Akkord vor „', `${text.slice(left, col)}|${text.slice(col, right)}`.trim() || '|', '“'];
+  return [kind === 'harp' ? t('chord-tap.vor') : t('chord-tap.akkordVor'), `${text.slice(left, col)}|${text.slice(col, right)}`.trim() || '|', '“'];
 }
 
 function closePick() {
@@ -358,7 +359,7 @@ function applyKeep(newText, msg) {
   const before = pick.origin;
   pick.keep = true;
   setEditorText(newText, true);
-  toast(msg, { action: 'Rückgängig', onAction: () => { closePick(); setEditorText(before, true); } });
+  toast(msg, { action: t('common.undo'), onAction: () => { closePick(); setEditorText(before, true); } });
 }
 
 /**
@@ -385,14 +386,14 @@ function nudge(d) {
     return;
   }
   pick.col = to;
-  applyKeep(moveMarkAt(text, pick.src, from, kind, pick.src, to, { swap: true }), `${kind === 'harp' ? 'Harp' : 'Akkord'} ${kind === 'harp' ? cur : names().show(cur)} verschoben`);
+  applyKeep(moveMarkAt(text, pick.src, from, kind, pick.src, to, { swap: true }), t('chord-tap.xX2Verschoben', { x: kind === 'harp' ? t('chord-tap.harp') : t('chord-tap.akkord'), x2: kind === 'harp' ? cur : names().show(cur) }));
 }
 
 function removeCurrent() {
   const cur = currentMark();
   if (!cur) return;
-  if (pick.mode === 'harp') apply(removeHarpAt(editor.value, pick.src, pick.col), `Harp ${cur} entfernt`);
-  else apply(removeChordAt(editor.value, pick.src, pick.col), `Akkord ${names().show(cur)} entfernt`);
+  if (pick.mode === 'harp') apply(removeHarpAt(editor.value, pick.src, pick.col), t('chord-tap.harpCurEntfernt', { cur }));
+  else apply(removeChordAt(editor.value, pick.src, pick.col), t('chord-tap.akkordXEntfernt', { x: names().show(cur) }));
 }
 
 /** Ansicht wie in der Vorschau (transponiert) und zurück in den Text. */
@@ -407,7 +408,7 @@ function apply(newText, msg) {
   closePick();
   if (newText === before) return;
   setEditorText(newText, true);
-  toast(msg, { action: 'Rückgängig', onAction: () => setEditorText(before, true) });
+  toast(msg, { action: t('common.undo'), onAction: () => setEditorText(before, true) });
 }
 
 function openPick(target, x, y) {
@@ -415,7 +416,7 @@ function openPick(target, x, y) {
   const el = document.createElement('div');
   el.className = 'chord-pick';
   el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', 'Akkord setzen');
+  el.setAttribute('aria-label', t('chord-tap.akkordSetzen'));
   document.body.append(el);
   pick = { ...target, col: Math.min(target.col, lineText(target.src).length), el };
   render();
@@ -437,9 +438,9 @@ function modeSwitch() {
   const box = document.createElement('span');
   box.className = 'cp-mode';
   box.setAttribute('role', 'group');
-  const modes = [['chord', 'Akkord', 'Akkord setzen oder ändern']];
-  if (harpToolsOn() || pick.mode === 'harp') modes.push(['harp', 'Harp', 'Harp-Tab setzen oder ändern']);
-  modes.push(['text', '✎ Text', 'Text dieser Zeile ändern (am PC auch Doppelklick) – Akkorde und Tabs bleiben an ihren Buchstaben']);
+  const modes = [['chord', t('chord-tap.akkord'), t('chord-tap.akkordSetzenOderAendern')]];
+  if (harpToolsOn() || pick.mode === 'harp') modes.push(['harp', t('chord-tap.harp'), t('chord-tap.harpTabSetzenOder')]);
+  modes.push(['text', t('chord-tap.text'), t('chord-tap.textDieserZeileAendern')]);
   for (const [m, label, title] of modes) {
     const b = Object.assign(document.createElement('button'), {
       type: 'button', textContent: label, title,
@@ -459,7 +460,7 @@ function modeSwitch() {
 function topRow() {
   const row = document.createElement('div');
   row.className = 'cp-top';
-  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'icon-btn', textContent: '✕', title: 'Schließen (Esc)', onclick: closePick });
+  const close = Object.assign(document.createElement('button'), { type: 'button', className: 'icon-btn', textContent: '✕', title: t('abc-tap.schliessenEsc'), onclick: closePick });
   row.append(modeSwitch(), close);
   return row;
 }
@@ -467,13 +468,13 @@ function topRow() {
 /** Pfeile in der Kopfzeile: verschieben den angetippten Akkord/Tab, sonst die Einfügestelle (im Intro auch über den Rand). */
 function arrows(col, len, has, what, intro = false) {
   const btn = (label, title, d) => Object.assign(document.createElement('button'), { type: 'button', className: 'icon-btn', textContent: label, title, onclick: () => nudge(d) });
-  const prev = btn('◀', has ? `${what} einen Buchstaben nach links (←)` : 'Einen Buchstaben nach links', -1);
-  const next = btn('▶', has ? `${what} einen Buchstaben nach rechts (→)` : 'Einen Buchstaben nach rechts', 1);
+  const prev = btn('◀', has ? t('chord-tap.whatEinenBuchstabenNach', { what }) : t('chord-tap.einenBuchstabenNachLinks'), -1);
+  const next = btn('▶', has ? t('chord-tap.whatEinenBuchstabenNach2', { what }) : t('chord-tap.einenBuchstabenNachRechts'), 1);
   prev.disabled = col === 0 && !(intro && has);
   next.disabled = col >= len && !(intro && has);
   if (intro && has) {
-    prev.title = `${what} eine Stelle nach links (←) – steht dort einer, tauschen beide`;
-    next.title = `${what} eine Stelle nach rechts (→) – steht dort einer, tauschen beide`;
+    prev.title = t('chord-tap.whatEineStelleNach', { what });
+    next.title = t('chord-tap.whatEineStelleNach2', { what });
   }
   return [prev, next];
 }
@@ -486,17 +487,17 @@ function renderText() {
   const btn = (label, cls, onclick, title = '') => Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: label, title, onclick });
   const head = document.createElement('div');
   head.className = 'cp-head';
-  const where = Object.assign(document.createElement('span'), { className: 'cp-where', textContent: pick.newLine ? 'Neue Zeile darunter' : 'Text der Zeile – Akkorde und Tabs bleiben an ihren Buchstaben' });
+  const where = Object.assign(document.createElement('span'), { className: 'cp-where', textContent: pick.newLine ? t('chord-tap.neueZeileDarunter') : t('chord-tap.textDerZeileAkkorde') });
   head.append(where);
 
   const form = document.createElement('form');
   form.className = 'cp-custom cp-text';
   const input = Object.assign(document.createElement('input'), {
     value: pick.newLine ? '' : text, autocomplete: 'off', spellcheck: true,
-    placeholder: pick.newLine ? 'Text der neuen Zeile – Akkorde wie gewohnt antippen oder [G] schreiben' : '',
+    placeholder: pick.newLine ? t('chord-tap.textDerNeuenZeile') : '',
   });
-  input.setAttribute('aria-label', pick.newLine ? 'Neue Zeile' : 'Text der Zeile');
-  const ok = btn(pick.newLine ? 'Einfügen' : 'Übernehmen', 'primary', null);
+  input.setAttribute('aria-label', pick.newLine ? t('chord-tap.neueZeile') : t('chord-tap.textDerZeile'));
+  const ok = btn(pick.newLine ? t('toolbar.short.import') : t('common.uebernehmen'), 'primary', null);
   ok.type = 'submit';
   form.append(input, ok);
   form.onsubmit = (e) => {
@@ -507,24 +508,24 @@ function renderText() {
       pick.src++;
       pick.col = 0;
       pick.mode = 'chord';
-      applyKeep(insertLine(editor.value, src + 1, input.value), 'Zeile eingefügt');
+      applyKeep(insertLine(editor.value, src + 1, input.value), t('chord-tap.zeileEingefuegt'));
       return;
     }
     if (!input.value.trim()) {
-      apply(deleteLine(editor.value, src), 'Zeile gelöscht');
+      apply(deleteLine(editor.value, src), t('chord-tap.zeileGeloescht'));
       return;
     }
     pick.mode = pick.prevMode || 'chord';
     if (input.value === text) return render();
     pick.col = mapColumn(text, input.value, pick.col); // die Auswahl wandert mit ihrem Buchstaben
-    applyKeep(replaceLineText(editor.value, src, input.value), 'Text geändert');
+    applyKeep(replaceLineText(editor.value, src, input.value), t('chord-tap.textGeaendert'));
   };
 
   const foot = document.createElement('div');
   foot.className = 'cp-foot';
   foot.append(
-    btn(pick.newLine ? 'diese Zeile ändern' : '＋ neue Zeile darunter', 'link-btn', () => { pick.newLine = !pick.newLine; render(); }),
-    btn('Zeile löschen', 'link-btn danger', () => apply(deleteLine(editor.value, src), 'Zeile gelöscht')),
+    btn(pick.newLine ? t('chord-tap.dieseZeileAendern') : t('chord-tap.neueZeileDarunter2'), 'link-btn', () => { pick.newLine = !pick.newLine; render(); }),
+    btn(t('chord-tap.zeileLoeschen'), 'link-btn danger', () => apply(deleteLine(editor.value, src), t('chord-tap.zeileGeloescht'))),
   );
   el.replaceChildren(topRow(), head, form, foot);
   input.focus({ preventScroll: true });
@@ -550,7 +551,7 @@ function renderHarp() {
   pick.sign ??= current?.startsWith('-') ? '-' : '';
   pick.bend ??= (current?.match(/'/g) || []).length;
   const btn = (label, cls, onclick, title = '') => Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: label, title, onclick });
-  const set = (h) => apply(setHarpAt(editor.value, src, col, h), `Harp ${h} gesetzt`);
+  const set = (h) => apply(setHarpAt(editor.value, src, col, h), t('chord-tap.harpHGesetzt', { h }));
 
   const head = document.createElement('div');
   head.className = 'cp-head';
@@ -572,12 +573,12 @@ function renderHarp() {
   // Blasen / Ziehen, Bending, Kanäle 1–10
   const kind = document.createElement('div');
   kind.className = 'cp-harp-kind';
-  for (const [sign, label] of [['', 'Blasen'], ['-', 'Ziehen']]) {
+  for (const [sign, label] of [['', t('chord-tap.blasen')], ['-', t('chord-tap.ziehen')]]) {
     const b = btn(label, '', () => { pick.sign = sign; render(); });
     b.setAttribute('aria-pressed', String(pick.sign === sign));
     kind.append(b);
   }
-  kind.append(btn(`Bending: ${pick.bend ? "'".repeat(pick.bend) : 'aus'}`, '', () => { pick.bend = (pick.bend + 1) % 4; render(); }, 'Halbton(e) tiefer ziehen'));
+  kind.append(btn(t('chord-tap.bendingX', { x: pick.bend ? "'".repeat(pick.bend) : t('chord-tap.off') }), '', () => { pick.bend = (pick.bend + 1) % 4; render(); }, t('chord-tap.halbtonETieferZiehen')));
   const holes = document.createElement('div');
   holes.className = 'cp-chords cp-holes';
   for (let n = 1; n <= 10; n++) {
@@ -592,26 +593,26 @@ function renderHarp() {
   const form = document.createElement('form');
   form.className = 'cp-custom';
   form.hidden = true;
-  const input = Object.assign(document.createElement('input'), { placeholder: "z. B. -3' oder (4 5)", autocomplete: 'off', spellcheck: false, autocapitalize: 'off' });
-  input.setAttribute('aria-label', 'Harp-Ton');
-  const ok = btn('Setzen', 'primary', null);
+  const input = Object.assign(document.createElement('input'), { placeholder: t('chord-tap.zB3Oder'), autocomplete: 'off', spellcheck: false, autocapitalize: 'off' });
+  input.setAttribute('aria-label', t('chord-tap.harpTon'));
+  const ok = btn(t('abc-tap.setzen'), 'primary', null);
   ok.type = 'submit';
   form.append(input, ok);
   form.onsubmit = (e) => {
     e.preventDefault();
     const h = input.value.trim();
     if (!isHarpTab(h)) {
-      toast(`„${h}“ ist kein Harp-Ton (z. B. 4, -4, -3', 6o, (4 5))`);
+      toast(t('chord-tap.hIstKeinHarp', { h }));
       input.focus();
       return;
     }
     set(h);
   };
-  foot.append(btn('anderer Ton …', 'link-btn', () => {
+  foot.append(btn(t('chord-tap.andererTon'), 'link-btn', () => {
     form.hidden = false;
     input.focus();
   }));
-  if (current) foot.append(btn('entfernen', 'link-btn danger', removeCurrent, 'Entf'));
+  if (current) foot.append(btn('entfernen', 'link-btn danger', removeCurrent, t('key.del')));
   el.replaceChildren(topRow(), head, ...(used.children.length ? [used] : []), kind, holes, foot, form);
 }
 
@@ -635,16 +636,16 @@ function render() {
   // Wort mit Markierung, wo der Akkord landet: „|sweet“, „dar|ling“ – im Intro „Stelle 3 von 8“
   const [pre, mid, post = ''] = whereLabel(src, col, text, 'chord');
   where.append(pre, Object.assign(document.createElement('strong'), { textContent: mid }), post);
-  head.append(where, ...arrows(col, text.length, current, 'Akkord', marksOnly(editor.value, src)));
+  head.append(where, ...arrows(col, text.length, current, t('chord-tap.akkord'), marksOnly(editor.value, src)));
 
   const chords = document.createElement('div');
   chords.className = 'cp-chords';
   for (const c of songChords(editor.value)) {
-    const b = btn(show(c), 'cp-chord', () => apply(setChordAt(editor.value, src, col, c), `Akkord ${show(c)} gesetzt`));
+    const b = btn(show(c), 'cp-chord', () => apply(setChordAt(editor.value, src, col, c), t('chord-tap.akkordShowGesetzt', { show: show(c) })));
     if (current === c) b.setAttribute('aria-pressed', 'true');
     chords.append(b);
   }
-  if (!chords.children.length) chords.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: 'Noch keine Akkorde im Lied – „anderer Akkord …“' }));
+  if (!chords.children.length) chords.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: t('chord-tap.nochKeineAkkordeIm') }));
 
   const foot = document.createElement('div');
   foot.className = 'cp-foot';
@@ -652,26 +653,26 @@ function render() {
   form.className = 'cp-custom';
   form.hidden = true;
   const input = Object.assign(document.createElement('input'), {
-    placeholder: 'z. B. Em7 oder D/F#', autocomplete: 'off', spellcheck: false, autocapitalize: 'off',
+    placeholder: t('chord-tap.zBEm7Oder'), autocomplete: 'off', spellcheck: false, autocapitalize: 'off',
   });
-  input.setAttribute('aria-label', 'Akkord');
-  const ok = btn('Setzen', 'primary', null);
+  input.setAttribute('aria-label', t('chord-tap.akkord'));
+  const ok = btn(t('abc-tap.setzen'), 'primary', null);
   ok.type = 'submit';
   form.append(input, ok);
   form.onsubmit = (e) => {
     e.preventDefault();
     const name = input.value.trim();
     if (!isChord(name)) {
-      toast(`„${name}“ ist kein Akkord, den die App kennt (z. B. G, Am7, D/F#)`);
+      toast(t('abc-tap.nameIstKeinAkkord', { name }));
       input.focus();
       return;
     }
-    apply(setChordAt(editor.value, src, col, write(name)), `Akkord ${name} gesetzt`);
+    apply(setChordAt(editor.value, src, col, write(name)), t('chord-tap.akkordNameGesetzt', { name }));
   };
-  foot.append(btn('anderer Akkord …', 'link-btn', () => {
+  foot.append(btn(t('chord-tap.andererAkkord'), 'link-btn', () => {
     form.hidden = false;
     input.focus();
   }));
-  if (current) foot.append(btn('entfernen', 'link-btn danger', removeCurrent, 'Entf'));
+  if (current) foot.append(btn('entfernen', 'link-btn danger', removeCurrent, t('key.del')));
   el.replaceChildren(topRow(), head, chords, foot, form);
 }

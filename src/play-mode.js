@@ -4,6 +4,7 @@
 // Tasten: siehe SHORTCUTS.play in ui/shortcuts.js. Rechnungen (Tempo, Doppelseiten) in
 // core/play-scroll.js, gemerkte Werte (Schrift, Tempo pro Lied …) über prefs.js.
 
+import { t } from './i18n/index.js';
 import { parseChordPro } from './core/chordpro.js';
 import { renderSong } from './render/song-view.js';
 import { harpView } from './core/harp-transpose.js';
@@ -198,12 +199,12 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
   function syncKeyControls(transpose) {
     const live = Boolean(entries[index]?.song);
     $('#pl-key').hidden = live;
-    const t = transpose || 0;
-    $('#pl-tr').textContent = (t > 0 ? '+' : '') + t;
-    $('#pl-tr').classList.toggle('changed', t !== 0);
+    const tv = transpose || 0;
+    $('#pl-tr').textContent = (tv > 0 ? '+' : '') + tv;
+    $('#pl-tr').classList.toggle('changed', tv !== 0);
     const acc = song?.accidentals || 'auto';
     $('#pl-acc').textContent = ACC_LABEL[acc];
-    $('#pl-acc').title = `Akkorde ${{ auto: 'automatisch mit ♯ oder ♭', sharp: 'immer mit ♯', flat: 'immer mit ♭' }[acc]} – tippen zum Wechseln`;
+    $('#pl-acc').title = t('play-mode.akkordeXTippenZum', { x: { auto: t('play-mode.automatischMitOder'), sharp: t('play-mode.immerMit'), flat: t('play-mode.immerMit2') }[acc] });
     $('#pl-acc').setAttribute('aria-pressed', String(acc !== 'auto'));
   }
 
@@ -214,13 +215,13 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
     const rel = pos() / Math.max(1, maxPos());
     if (transpose !== undefined && entry.transpose !== undefined) entry.transpose = transpose;
     else if (song.id) song = await repo.update(song.id, { ...(transpose !== undefined ? { transpose } : {}), ...(accidentals ? { accidentals } : {}) });
-    const t = await renderSheet();
+    const tv = await renderSheet();
     applyZoom();
     layout();
     setPos(cols ? snap(rel * maxPos()) : rel * maxPos());
     updateProgress();
     // Live-Modus (Vorsinger): neue Tonart an alle
-    dispatchEvent(new CustomEvent('playsong', { detail: { chordpro: song.chordpro, transpose: t, accidentals: song.accidentals || 'auto' } }));
+    dispatchEvent(new CustomEvent('playsong', { detail: { chordpro: song.chordpro, transpose: tv, accidentals: song.accidentals || 'auto' } }));
   }
   const currentTranspose = () => entries[index]?.transpose ?? song?.transpose ?? 0;
   $('#pl-tr-down').onclick = () => changeKey({ transpose: currentTranspose() - 1 });
@@ -246,15 +247,15 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
     songZoom = song.id ? Number(prefs.get('playZoomSong')[song.id]) || 0 : 0;
     applyZoom();
     const next = index < entries.length - 1 ? await repo.get(entries[index + 1].id) : null;
-    $('#pl-title').textContent = song.title || meta.title || 'Ohne Titel';
+    $('#pl-title').textContent = song.title || meta.title || t('list.untitled');
     $('#pl-pos').textContent = entries.length > 1
-      ? `${index + 1} / ${entries.length}${next ? ` · Nächstes: ${next.title || 'Ohne Titel'}` : ' · Letztes Lied'}`
+      ? `${index + 1} / ${entries.length}${next ? t('play-mode.naechstesX', { x: next.title || t('list.untitled') }) : t('play-mode.letztesLied')}`
       : song.artist || [].concat(meta.artist || []).join(', ');
     $('#pl-prev').disabled = index === 0;
     $('#pl-next').disabled = index >= entries.length - 1;
     const endBtn = $('#pl-next-end');
     endBtn.hidden = !next;
-    endBtn.textContent = next ? `Nächstes Lied: ${next.title || 'Ohne Titel'} →` : '';
+    endBtn.textContent = next ? t('play-mode.naechstesLiedX', { x: next.title || t('list.untitled') }) : '';
     setSpeed(prefs.get('playSpeed')[song.id] || 1, false);
     // Metronom läuft weiter, aber im Tempo des neuen Liedes
     if (metronome.running) metronome.start(Number(meta.tempo) || 100, beatsPerBar(meta.time));
@@ -287,10 +288,10 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
     return maxPos();
   }
 
-  function step(t) {
+  function step(tv) {
     if (!playing) return;
-    const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0;
-    lastT = t;
+    const dt = lastT ? Math.min(0.1, (tv - lastT) / 1000) : 0;
+    lastT = tv;
     if (cols) {
       // zweispaltig: im Liedtempo umblättern, auf der letzten Doppelseite anhalten
       const secs = secondsPerPage(meta.duration, pageCount(), speed);
@@ -308,10 +309,10 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
       return;
     }
     // Messen kostet (der Browser muss das Layout berechnen): nur alle 0,5 s, nicht in jedem Bild
-    if (!measured || t - measured.at > 500) {
+    if (!measured || tv - measured.at > 500) {
       const end = $('.play-end');
       measured = {
-        at: t,
+        at: tv,
         rate: basePxPerSecond(),
         endTop: end.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop,
         height: scroller.clientHeight,
@@ -340,7 +341,7 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
     view.classList.toggle('autoscrolling', on);
     if (!on) setSubPixel(0);
     toggleBtn.innerHTML = `<svg class="icon"><use href="#i-${on ? 'pause' : 'play'}"/></svg>`;
-    toggleBtn.setAttribute('aria-label', on ? 'Scrollen anhalten' : 'Scrollen starten');
+    toggleBtn.setAttribute('aria-label', on ? t('play-mode.scrollenAnhalten') : t('play.scrollenStarten'));
     if (on) setExtra(false);
     if (on) {
       lastT = 0;
@@ -382,8 +383,8 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
     const from = pos();
     gliding = to;
     const t0 = performance.now();
-    const tick = (t) => {
-      const k = Math.min(1, (t - t0) / ms);
+    const tick = (tv) => {
+      const k = Math.min(1, (tv - t0) / ms);
       setPos(from + (to - from) * (1 - (1 - k) ** 3));
       if (k < 1) anim = requestAnimationFrame(tick);
       else updateProgress();
@@ -528,7 +529,7 @@ export function setupPlayMode({ repo, getSongIds, onClose }) {
   function syncMetro() {
     const b = $('#pl-metro');
     b.setAttribute('aria-pressed', String(metronome.running));
-    b.title = `Metronom${meta.tempo ? ` ${meta.tempo} bpm` : ' (kein Tempo angegeben: 100 bpm)'}${meta.time ? `, ${meta.time}` : ''} (M)`;
+    b.title = t('play-mode.metronomXX2M', { x: meta.tempo ? ` ${meta.tempo} bpm` : t('play-mode.keinTempoAngegeben100'), x2: meta.time ? `, ${meta.time}` : '' });
     const chip = $('#time-chip');
     if (chip) chip.setAttribute('aria-pressed', String(metronome.running));
   }

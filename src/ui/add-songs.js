@@ -1,6 +1,7 @@
 // Neue Lieder anlegen – mit Nachfrage, wenn es Titel und Interpret schon gibt
 // (eingefügter Text, Lesezeichen von Ultimate Guitar, ChordPro-/Textdateien).
 
+import { t } from '../i18n/index.js';
 import { findDuplicates } from '../core/song-list.js';
 import { deriveSummary } from '../storage/repository.js';
 import { myBook } from '../books.js';
@@ -9,7 +10,7 @@ import { $, el, ask, toast } from './dom.js';
 import { clearSearch } from './list.js';
 import { flushSave, openSong } from './song.js';
 
-const label = (s) => `${s.title || 'Ohne Titel'}${s.artist ? ' – ' + s.artist : ''}`;
+const label = (s) => `${s.title || t('list.untitled')}${s.artist ? ' – ' + s.artist : ''}`;
 
 /**
  * Fragt nach, was mit Liedern geschehen soll, die es schon gibt.
@@ -19,11 +20,11 @@ const label = (s) => `${s.title || 'Ohne Titel'}${s.artist ? ' – ' + s.artist 
 function askDuplicates(dups) {
   const one = dups.length === 1;
   $('#dup-text').textContent = one
-    ? 'Dieses Lied gibt es schon im Liederbuch:'
-    : `${dups.length} dieser Lieder gibt es schon im Liederbuch:`;
+    ? t('add-songs.diesesLiedGibtEs')
+    : t('add-songs.lengthDieserLiederGibt', { length: dups.length });
   $('#dup-list').replaceChildren(...dups.map((x) => el('li', { textContent: label(x) })));
-  $('#dup-skip').textContent = one ? 'Nicht anlegen' : 'Diese überspringen';
-  $('#dup-replace').textContent = one ? 'Vorhandenes ersetzen' : 'Vorhandene ersetzen';
+  $('#dup-skip').textContent = one ? t('dup.nichtAnlegen') : t('add-songs.dieseUeberspringen');
+  $('#dup-replace').textContent = one ? t('dup.vorhandenesErsetzen') : t('add-songs.vorhandeneErsetzen');
   return ask('#dup-dialog');
 }
 
@@ -35,7 +36,7 @@ function askDuplicates(dups) {
  */
 export async function addSongs(items) {
   if (readOnly) {
-    toast(`${book.all ? '„Alle Liederbücher“ ist nur zum Ansehen' : 'Ein abonniertes Liederbuch ist nur zum Lesen'} – zum Anlegen oben zu „${myBook().name}“ wechseln`);
+    toast(t('add-songs.xZumAnlegenOben', { x: book.all ? t('add-songs.alleLiederbuecherIstNur') : t('add-songs.einAbonniertesLiederbuchIst'), name: myBook().name }));
     return null;
   }
   await flushSave();
@@ -77,9 +78,9 @@ export async function addSongs(items) {
     await openSong(firstId);
   }
   const parts = [];
-  if (created) parts.push(`${created} ${created === 1 ? 'Lied' : 'Lieder'} angelegt`);
-  if (replaced) parts.push(`${replaced} ersetzt`);
-  if (skipped) parts.push(`${skipped} übersprungen (gab es schon)`);
+  if (created) parts.push(t('add-songs.tAngelegt', { t: t('list.count.songs', { count: created }) }));
+  if (replaced) parts.push(t('add-songs.replacedErsetzt', { replaced }));
+  if (skipped) parts.push(t('add-songs.skippedUebersprungenGabEs', { skipped }));
   return { firstId, created, replaced, skipped, message: parts.join(', ') };
 }
 

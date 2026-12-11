@@ -4,6 +4,8 @@
 // startet der Knopf sie direkt. Safari auf iPhone/iPad tut das nie; dort (und wenn der Browser
 // gerade nicht anbietet) zeigt die App die passenden Schritte. Reine Logik, ohne Bildschirm – testbar.
 
+import { t } from '../i18n/index.js';
+
 /**
  * Gerät und Browser grob einordnen.
  * @param {{userAgent?: string, maxTouchPoints?: number, standalone?: boolean, displayStandalone?: boolean}} env
@@ -39,20 +41,20 @@ export function detectPlatform({ userAgent = '', maxTouchPoints = 0, standalone 
 export function installSteps(p) {
   if (p.installed) {
     return {
-      title: 'Schon installiert',
-      intro: 'Du benutzt die App bereits als installierte App – hier ist nichts mehr zu tun.',
+      title: t('install-help.schonInstalliert'),
+      intro: t('install-help.duBenutztDieApp'),
       steps: [],
     };
   }
   if (p.inApp) {
-    const target = p.os === 'ios' ? 'Safari' : 'Chrome';
+    const target = p.os === 'ios' ? t('install-help.safari') : t('install-help.chrome');
     return {
-      title: `Bitte in ${target} öffnen`,
-      intro: `Die Seite läuft gerade im eingebauten Browser einer anderen App (z. B. nach einem Link aus WhatsApp oder Mail). Dort lässt sie sich nicht installieren.`,
+      title: t('install-help.bitteInTargetOeffnen', { target }),
+      intro: t('install-help.dieSeiteLaeuftGerade'),
       steps: [
-        `Im Menü dieser App „In ${target} öffnen“ bzw. „Im Browser öffnen“ wählen (oft unter ••• oder ⋮, auf dem iPhone auch das Kompass-Symbol).`,
-        `Oder die Adresse kopieren und in ${target} einfügen.`,
-        'Dort diese Hilfe noch einmal öffnen.',
+        t('install-help.imMenueDieserApp', { target }),
+        t('install-help.oderDieAdresseKopieren', { target }),
+        t('install-help.dortDieseHilfeNoch'),
       ],
       copyLink: true,
     };
@@ -60,66 +62,66 @@ export function installSteps(p) {
   if (p.os === 'ios') {
     const safari = p.browser === 'safari';
     return {
-      title: 'Auf dem iPhone/iPad installieren',
-      intro: 'Auf dem iPhone und iPad installiert man Web-Apps über das Teilen-Menü – die App selbst kann dort keinen Knopf dafür anbieten.',
+      title: t('install-help.aufDemIphoneIpad'),
+      intro: t('install-help.aufDemIphoneUnd'),
       steps: [
         safari
-          ? 'Unten in der Adressleiste auf ••• tippen und „Teilen“ wählen (bei älteren iOS-Versionen gleich das Teilen-Symbol □↑).'
-          : 'Oben rechts in der Adressleiste auf das Teilen-Symbol □↑ tippen.',
-        'Im Teilen-Fenster nach unten wischen (ggf. „Mehr anzeigen“) und „Zum Home-Bildschirm“ wählen.',
-        '„Als Web-App öffnen“ eingeschaltet lassen und auf „Hinzufügen“ tippen.',
+          ? t('install-help.untenInDerAdressleiste')
+          : t('install-help.obenRechtsInDer'),
+        t('install-help.imTeilenFensterNach'),
+        t('install-help.alsWebAppOeffnen'),
       ],
-      note: '„Zum Home-Bildschirm“ fehlt? Ganz unten im Teilen-Fenster „Aktionen bearbeiten …“ antippen und es hinzufügen. Im privaten Modus bietet iOS es teils nicht an – dann einen normalen Tab nehmen. Siehst du gar kein ••• bzw. Teilen-Symbol, läuft die Seite in einer anderen App: über das Kompass-Symbol in Safari öffnen.'
-        + (safari ? '' : ' Klappt es in diesem Browser nicht, die Seite in Safari öffnen.'),
+      note: t('install-help.zumHomeBildschirmFehlt')
+        + (safari ? '' : t('install-help.klapptEsInDiesem')),
       copyLink: !safari,
     };
   }
   if (p.os === 'android') {
     if (p.browser === 'samsung') {
       return {
-        title: 'Auf dem Android-Gerät installieren',
-        intro: 'Im Samsung Internet:',
-        steps: ['Unten auf das Menü ≡ tippen.', '„Seite hinzufügen zu“ → „Startbildschirm“ wählen.'],
+        title: t('install-help.aufDemAndroidGeraet'),
+        intro: t('install-help.imSamsungInternet'),
+        steps: [t('install-help.untenAufDasMenue'), t('install-help.seiteHinzufuegenZuStartbildschir')],
       };
     }
     if (p.browser === 'firefox') {
       return {
-        title: 'Auf dem Android-Gerät installieren',
-        intro: 'In Firefox:',
-        steps: ['Auf das Menü ⋮ tippen.', '„Installieren“ bzw. „Zum Startbildschirm hinzufügen“ wählen.'],
+        title: t('install-help.aufDemAndroidGeraet'),
+        intro: t('install-help.inFirefox'),
+        steps: [t('install-help.aufDasMenueTippen'), t('install-help.installierenBzwZumStartbildschir')],
       };
     }
     return {
-      title: 'Auf dem Android-Gerät installieren',
-      intro: 'In Chrome (in Edge entsprechend):',
+      title: t('install-help.aufDemAndroidGeraet'),
+      intro: t('install-help.inChromeInEdge'),
       steps: [
-        'Oben rechts auf das Menü ⋮ tippen.',
-        '„App installieren“ bzw. „Zum Startbildschirm hinzufügen“ wählen und bestätigen.',
+        t('install-help.obenRechtsAufDas'),
+        t('install-help.appInstallierenBzwZum'),
       ],
-      note: 'Steht dort „App öffnen“, ist die App auf diesem Gerät schon installiert.',
+      note: t('install-help.stehtDortAppOeffnen'),
     };
   }
   if (p.browser === 'chrome' || p.browser === 'edge') {
     return {
-      title: 'Auf dem PC installieren',
-      intro: `In ${p.browser === 'edge' ? 'Edge' : 'Chrome'}:`,
+      title: t('install-help.aufDemPcInstallieren'),
+      intro: `In ${p.browser === 'edge' ? t('install-help.edge') : t('install-help.chrome')}:`,
       steps: [
-        'Rechts in der Adressleiste auf das Installieren-Symbol (Bildschirm mit Pfeil) klicken – oder im Menü ⋮ bzw. … „App installieren“ wählen.',
+        t('install-help.rechtsInDerAdressleiste'),
       ],
-      note: 'Fehlt das Symbol, ist die App auf diesem PC vermutlich schon installiert (dann steht im Menü „Liederbuch öffnen“).',
+      note: t('install-help.fehltDasSymbolIst'),
     };
   }
   if (p.browser === 'safari') {
     return {
-      title: 'Auf dem Mac installieren',
-      intro: 'In Safari (ab macOS Sonoma):',
-      steps: ['Im Menü „Ablage“ → „Zum Dock hinzufügen …“ wählen.'],
+      title: t('install-help.aufDemMacInstallieren'),
+      intro: t('install-help.inSafariAbMacos'),
+      steps: [t('install-help.imMenueAblageZum')],
     };
   }
   return {
-    title: 'Installieren',
-    intro: 'Dieser Browser kann Web-Apps nicht installieren (z. B. Firefox auf dem PC).',
-    steps: ['Die Seite in Chrome oder Edge öffnen und dort installieren – oder einfach ein Lesezeichen setzen; die App funktioniert auch so, auch offline.'],
+    title: t('menu.install'),
+    intro: t('install-help.dieserBrowserKannWeb'),
+    steps: [t('install-help.dieSeiteInChrome')],
     copyLink: true,
   };
 }

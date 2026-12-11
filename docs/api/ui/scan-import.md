@@ -11,7 +11,7 @@ Lied aus Bild oder PDF: Text lesen, zu „Akkorde über dem Text“ setzen und i
 
 Alles läuft auf dem Gerät; Bild und Text gehen nicht ins Netz. Beide Bibliotheken werden erst beim ersten Gebrauch geladen (Tesseract aus ocr/, siehe vite.config.js).
 
-**Benutzt:** [`formats/omr.js`](../formats/omr.md), [`formats/page-layout.js`](../formats/page-layout.md), [`ui/dom.js`](dom.md), [`ui/omr-review.js`](omr-review.md), [`ui/paste.js`](paste.md)  
+**Benutzt:** [`formats/omr.js`](../formats/omr.md), [`formats/page-layout.js`](../formats/page-layout.md), [`i18n/index.js`](../i18n/index.md), [`ui/dom.js`](dom.md), [`ui/omr-review.js`](omr-review.md), [`ui/paste.js`](paste.md)  
 **Benutzt von:** [`app.js`](../app.md), [`ui/files.js`](files.md)
 
 ## Exportiert

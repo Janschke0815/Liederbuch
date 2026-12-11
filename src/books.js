@@ -12,9 +12,11 @@
 //   alle zusammen:           ALL – keine eigene Datenbank: zeigt die Lieder aller Bücher gemeinsam, nur zum
 //                            Ansehen und Suchen (ab 2.14, storage/all-books.js). Steht nicht in listBooks().
 
+import { t } from './i18n/index.js';
+
 export const PERSONAL = Object.freeze({
   id: 'personal',
-  name: 'Mein Liederbuch',
+  name: t('abo.bar.home'),
   dbName: 'liederbuch',
   shared: false,
   fileId: null,
@@ -23,7 +25,7 @@ export const PERSONAL = Object.freeze({
 /** Gesamtansicht „Alle Liederbücher“ (nur, wenn es mehr als ein Liederbuch gibt). */
 export const ALL = Object.freeze({
   id: 'all',
-  name: 'Alle Liederbücher',
+  name: t('all-books.alleLiederbuecher'),
   all: true,
   shared: false,
   fileId: null,
@@ -122,7 +124,7 @@ export function setActiveBook(id, storage = localStorage) {
 export function addSharedBook({ fileId, name, readOnly = false, ownAuth }, storage = localStorage) {
   const list = read(storage);
   const id = `shared-${fileId}`;
-  const book = { id, name: name || 'Gemeinsames Liederbuch', dbName: `liederbuch-${fileId}`, shared: true, fileId };
+  const book = { id, name: name || t('books.gemeinsamesLiederbuch'), dbName: `liederbuch-${fileId}`, shared: true, fileId };
   if (readOnly) book.readOnly = true;
   // eigene Anmeldung behalten, wenn das Buch schon eine hatte (Rechte ändern sich, Konto nicht)
   if (ownAuth ?? list.find((b) => b.id === id)?.ownAuth) book.ownAuth = true;
@@ -149,7 +151,7 @@ export function addAboBook({ url, name, publisher = '', user = '', password = ''
   const list = read(storage);
   const h = shortHash(url);
   const id = `abo-${h}`;
-  const book = { id, name: name || 'Abonniertes Liederbuch', dbName: `liederbuch-abo-${h}`, shared: false, abo: { url, publisher, user, password } };
+  const book = { id, name: name || t('books.abonniertesLiederbuch'), dbName: `liederbuch-abo-${h}`, shared: false, abo: { url, publisher, user, password } };
   const i = list.findIndex((b) => b.id === id);
   if (i >= 0) list[i] = book;
   else list.push(book);
@@ -164,7 +166,7 @@ export function addAboBook({ url, name, publisher = '', user = '', password = ''
  */
 export function addBook({ name }, storage = localStorage) {
   const list = read(storage);
-  const clean = String(name || '').trim() || 'Liederbuch';
+  const clean = String(name || '').trim() || t('list.sortBy.book');
   const rand = [...crypto.getRandomValues(new Uint8Array(5))].map((b) => b.toString(36).padStart(2, '0')).join('');
   const id = `book-${rand}`;
   const book = { id, name: clean, dbName: `liederbuch-${id}`, own: true, file: fileNameForBook(clean) };
@@ -269,7 +271,7 @@ export function removeBook(id, storage = localStorage) {
 export function bookNameFromFile(fileName) {
   const base = String(fileName || '').replace(/\.json$/i, '').trim();
   const m = /^Liederbuch\s*[–—-]\s*(.+)$/i.exec(base);
-  return (m ? m[1] : base).trim() || 'Gemeinsames Liederbuch';
+  return (m ? m[1] : base).trim() || t('books.gemeinsamesLiederbuch');
 }
 
 /**
@@ -278,7 +280,7 @@ export function bookNameFromFile(fileName) {
  */
 export function driveBookName(fileName, ownerName = '') {
   if (/^Liederbuch\.json$/i.test(String(fileName || '').trim())) {
-    return ownerName ? `Liederbuch von ${ownerName}` : 'Geteiltes Liederbuch';
+    return ownerName ? t('books.liederbuchVonOwnername', { ownerName }) : t('books.geteiltesLiederbuch');
   }
   return bookNameFromFile(fileName);
 }

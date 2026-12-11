@@ -18,6 +18,7 @@ Mehrere Liederbücher auf einem Gerät. Jedes hat eine eigene lokale Datenbank.
                            Ansehen und Suchen (ab 2.14, storage/all-books.js). Steht nicht in listBooks().
 ```
 
+**Benutzt:** [`i18n/index.js`](i18n/index.md)  
 **Benutzt von:** [`app.js`](app.md), [`books-ui.js`](books-ui.md), [`sync-ui.js`](sync-ui.md), [`sync/book-name.js`](sync/book-name.md), [`sync/book-settings.js`](sync/book-settings.md), [`ui/abo.js`](ui/abo.md), [`ui/add-songs.js`](ui/add-songs.md), [`ui/all-books.js`](ui/all-books.md), [`ui/app-state.js`](ui/app-state.md), [`ui/context-menus.js`](ui/context-menus.md), [`ui/files.js`](ui/files.md), [`ui/publish.js`](ui/publish.md), [`ui/selection.js`](ui/selection.md), [`ui/song-actions.js`](ui/song-actions.md)
 
 ## Exportiert

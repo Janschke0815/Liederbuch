@@ -3,6 +3,7 @@
 // Noten (Tonhöhe, Länge, Punkt, Vorzeichen, Pause, löschen, einfügen, Taktstrich). Das Ergebnis
 // steht sofort als Noten darunter (ABC, wie im Lied) und wird mit „Übernehmen“ ins Lied gesetzt.
 
+import { t } from '../i18n/index.js';
 import { abcSection } from '../core/abc-import.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { clefShift, toAbc, topAt } from '../formats/omr.js';
@@ -19,9 +20,9 @@ let sel = null; // {staff, index}
 let zoom = 1;
 let opts = {};
 
-const LEN_NAMES = { 8: 'ganze', 4: 'halbe', 2: 'Viertel', 1: 'Achtel', 0.5: 'Sechzehntel' };
+const LEN_NAMES = { 8: 'ganze', 4: 'halbe', 2: t('omr-review.viertel'), 1: t('omr-review.achtel'), 0.5: t('omr-review.sechzehntel') };
 const NOTE_NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'H'];
-const CLEFS = [['treble', 'Violinschlüssel'], ['alto', 'Altschlüssel'], ['bass', 'Bassschlüssel']];
+const CLEFS = [['treble', t('omr-review.violinschluessel')], ['alto', t('omr-review.altschluessel')], ['bass', t('omr-review.bassschluessel')]];
 
 /** Mehrstimmiger Satz: je Stimme ein Knopf (an/aus in allen Systemen) und ihr Schlüssel. */
 function renderVoices() {
@@ -33,7 +34,7 @@ function renderVoices() {
     const own = sheet.staves.filter((st) => (st.voice ?? 0) === v);
     const wrap = document.createElement('span');
     wrap.className = 'omr-voice';
-    const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: `Stimme ${v + 1}`, title: 'in allen Systemen übernehmen oder weglassen' });
+    const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: t('omr-review.stimmeX', { x: v + 1 }), title: t('omr-review.inAllenSystemenUebernehmen') });
     const on = own.every((st) => st.melody);
     btn.setAttribute('aria-pressed', String(on));
     btn.onclick = () => {
@@ -42,7 +43,7 @@ function renderVoices() {
       update();
     };
     const pick = document.createElement('select');
-    pick.setAttribute('aria-label', `Schlüssel Stimme ${v + 1}`);
+    pick.setAttribute('aria-label', t('omr-review.clefVoice', { x: v + 1 }));
     for (const [value, label] of CLEFS) pick.append(new Option(label, value, false, own[0].clef === value));
     pick.onchange = () => {
       for (const st of own) st.clef = pick.value;
@@ -128,10 +129,10 @@ function update() {
   renderVoices();
   const sym = sel && sel.staff.symbols[sel.index];
   if (!sym) $('#omr-sel').textContent = '';
-  else if (sym.kind === 'bar') $('#omr-sel').textContent = 'Taktstrich';
+  else if (sym.kind === 'bar') $('#omr-sel').textContent = t('omr-review.taktstrich');
   else {
-    const base = LEN_NAMES[sym.len] || `${LEN_NAMES[sym.len / 1.5] || sym.len} punktiert`;
-    const name = sym.kind === 'rest' ? 'Pause' : `${NOTE_NAMES[(((2 + sym.step + clefShift(sel.staff.clef)) % 7) + 7) % 7]}${{ '^': 'is', _: 'es', '=': ' (aufgelöst)' }[sym.acc] || ''}`;
+    const base = LEN_NAMES[sym.len] || t('omr-review.xPunktiert', { x: LEN_NAMES[sym.len / 1.5] || sym.len });
+    const name = sym.kind === 'rest' ? t('omr.pause') : `${NOTE_NAMES[(((2 + sym.step + clefShift(sel.staff.clef)) % 7) + 7) % 7]}${{ '^': 'is', _: 'es', '=': t('omr-review.aufgeloest') }[sym.acc] || ''}`;
     $('#omr-sel').textContent = `${name}, ${base}`;
   }
   clearTimeout(previewTimer);
@@ -140,7 +141,7 @@ function update() {
 
 async function showResult() {
   const abc = currentAbc();
-  $('#omr-abc').textContent = abc || '(keine Notenzeile als Melodie gewählt)';
+  $('#omr-abc').textContent = abc || t('omr-review.keineNotenzeileAlsMelodie');
   const box = $('#omr-preview');
   if (!abc) {
     box.replaceChildren();
@@ -260,7 +261,7 @@ export function reviewSheet(page, options = {}) {
   sel = null;
   zoom = 1;
   $('#omr-page').textContent = options.label || '';
-  $('#omr-keys').textContent = `Tasten: ${SHORTCUTS.omr.filter((s) => s.show).map((s) => `${s.show} ${s.label}`).join(' · ')}`;
+  $('#omr-keys').textContent = t('omr-review.tastenX', { x: SHORTCUTS.omr.filter((s) => s.show).map((s) => `${s.show} ${s.label}`).join(' · ') });
   dlg.returnValue = '';
   dlg.showModal();
   update();

@@ -4,7 +4,7 @@
 
 „Noten prüfen“: nach dem Lesen eines Notenblatts das Bild mit den erkannten Notenzeilen und Noten zeigen. Man wählt, welche Notenzeilen die Melodie sind (Schlüssel antippen), und ändert einzelne Noten (Tonhöhe, Länge, Punkt, Vorzeichen, Pause, löschen, einfügen, Taktstrich). Das Ergebnis steht sofort als Noten darunter (ABC, wie im Lied) und wird mit „Übernehmen“ ins Lied gesetzt.
 
-**Benutzt:** [`core/abc-import.js`](../core/abc-import.md), [`core/chordpro.js`](../core/chordpro.md), [`formats/omr.js`](../formats/omr.md), [`render/abc-view.js`](../render/abc-view.md), [`render/song-view.js`](../render/song-view.md), [`settings/settings.js`](../settings/settings.md), [`ui/dom.js`](dom.md), [`ui/shortcuts.js`](shortcuts.md)  
+**Benutzt:** [`core/abc-import.js`](../core/abc-import.md), [`core/chordpro.js`](../core/chordpro.md), [`formats/omr.js`](../formats/omr.md), [`i18n/index.js`](../i18n/index.md), [`render/abc-view.js`](../render/abc-view.md), [`render/song-view.js`](../render/song-view.md), [`settings/settings.js`](../settings/settings.md), [`ui/dom.js`](dom.md), [`ui/shortcuts.js`](shortcuts.md)  
 **Benutzt von:** [`ui/scan-import.js`](scan-import.md)
 
 ## Exportiert

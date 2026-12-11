@@ -4,7 +4,7 @@
 
 Abonnierte Liederbücher: per Einladungslink abonnieren, regelmäßig aktualisieren, beenden. Lieder ins eigene Liederbuch kopieren: copySongsTo in song-actions.js. Ein Abo ist ein eigenes Liederbuch (eigene Datenbank), nur zum Lesen (siehe readOnly in app-state.js).
 
-**Benutzt:** [`books.js`](../books.md), [`formats/abo.js`](../formats/abo.md), [`prefs.js`](../prefs.md), [`storage/repository.js`](../storage/repository.md), [`storage/setlists.js`](../storage/setlists.md), [`storage/stores.js`](../storage/stores.md), [`sync/abo-client.js`](../sync/abo-client.md), [`ui/app-state.js`](app-state.md), [`ui/dom.js`](dom.md)  
+**Benutzt:** [`books.js`](../books.md), [`formats/abo.js`](../formats/abo.md), [`i18n/index.js`](../i18n/index.md), [`prefs.js`](../prefs.md), [`storage/repository.js`](../storage/repository.md), [`storage/setlists.js`](../storage/setlists.md), [`storage/stores.js`](../storage/stores.md), [`sync/abo-client.js`](../sync/abo-client.md), [`ui/app-state.js`](app-state.md), [`ui/dom.js`](dom.md)  
 **Benutzt von:** [`app.js`](../app.md)
 
 ## Exportiert

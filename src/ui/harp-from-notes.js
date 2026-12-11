@@ -2,6 +2,7 @@
 // Der Dialog schlägt die passende Harp vor, zeigt das Ergebnis und fügt es als eigenen Abschnitt
 // hinter die Noten in den Liedtext ein (mit Rückgängig im Editor).
 
+import { t } from '../i18n/index.js';
 import { abcChords } from '../core/abc.js';
 import { harpTabsFromAbc, rankHarpKeys } from '../core/harp-melody.js';
 import { prefs } from '../prefs.js';
@@ -20,10 +21,10 @@ let current = null; // { abc, index, transpose }
 /** Kurzbeschreibung einer Harp für die Auswahl: „alles ohne Bending“, „3 Bendings“, „2 Töne fehlen“. */
 function describe(r) {
   const parts = [];
-  if (r.missing) parts.push(`${r.missing} ${r.missing === 1 ? 'Ton fehlt' : 'Töne fehlen'}`);
-  if (r.bends) parts.push(`${r.bends} Bending${r.bends === 1 ? '' : 's'}`);
-  if (r.overs) parts.push(`${r.overs} Overblow${r.overs === 1 ? '' : 's'}`);
-  return parts.join(', ') || 'alles ohne Bending';
+  if (r.missing) parts.push(`${r.missing} ${r.missing === 1 ? t('harp-from-notes.tonFehlt') : t('harp-from-notes.toeneFehlen')}`);
+  if (r.bends) parts.push(t('harp-from-notes.bendsBendingX', { bends: r.bends, x: r.bends === 1 ? '' : 's' }));
+  if (r.overs) parts.push(t('harp-from-notes.oversOverblowX', { overs: r.overs, x: r.overs === 1 ? '' : 's' }));
+  return parts.join(', ') || t('harp-from-notes.allesOhneBending');
 }
 
 function result() {
@@ -34,8 +35,8 @@ function result() {
 function showResult() {
   const r = result();
   const name = $('#harp-key').selectedOptions[0]?.dataset.name;
-  const octave = { 12: ' · eine Oktave höher als notiert', 24: ' · zwei Oktaven höher als notiert', '-12': ' · eine Oktave tiefer als notiert', '-24': ' · zwei Oktaven tiefer als notiert' }[r.octave] || '';
-  $('#harp-info').textContent = `${r.count} Töne auf der ${name}-Harp${octave}.${r.missing ? ' „?“ = gibt es auf dieser Harp nicht.' : ''}`;
+  const octave = { 12: t('harp-from-notes.eineOktaveHoeherAls'), 24: t('harp-from-notes.zweiOktavenHoeherAls'), '-12': t('harp-from-notes.eineOktaveTieferAls'), '-24': t('harp-from-notes.zweiOktavenTieferAls') }[r.octave] || '';
+  $('#harp-info').textContent = t('harp-from-notes.countToeneAufDer', { count: r.count, name, octave, x: r.missing ? t('harp-from-notes.gibtEsAufDieser') : '' });
   const box = $('#harp-preview');
   // Akkorde wie im Lied: transponiert, ♯/♭ nach Einstellung (die Tabs selbst werden nie transponiert)
   const settings = loadSettings();
@@ -49,7 +50,7 @@ function open(abc, index) {
   current = { abc, index, transpose: state.current?.transpose || 0 };
   const ranked = rankHarpKeys(abc, current.transpose);
   $('#harp-key').replaceChildren(...ranked.map((r, i) => {
-    const o = new Option(`${r.name}-Harp – ${describe(r)}${i === 0 ? ' (empfohlen)' : ''}`, String(r.key));
+    const o = new Option(t('harp-from-notes.nameHarpDescribeX', { name: r.name, describe: describe(r), x: i === 0 ? t('harp-from-notes.recommended') : '' }), String(r.key));
     o.dataset.name = r.name;
     return o;
   }));
@@ -86,7 +87,7 @@ $('#harp-ok').onclick = (e) => {
   editor.setSelectionRange(at, at);
   const block = `\n\n{start_of_part: Melodie (${name}-Harp)}\n${r.text}\n{end_of_part}`;
   insertText(block, 2, block.length);
-  toast(`Harp-Tabs für die ${name}-Harp eingefügt${r.missing ? ` – ${r.missing} Töne gibt es darauf nicht („?“)` : ''}`);
+  toast(t('harp-from-notes.harpTabsFuerDie', { name, x: r.missing ? t('harp-from-notes.missingToeneGibtEs', { missing: r.missing }) : '' }));
 };
 closeOnBackdrop(dlg);
 
@@ -97,10 +98,10 @@ addEventListener('previewrendered', () => {
     const label = section.querySelector('.block-label');
     const score = section.querySelector('.abc-score');
     if (!label || !score || label.querySelector('.abc-harp')) return;
-    const btn = el('button', { type: 'button', className: 'abc-harp', textContent: 'Harp', title: 'Melodie als Mundharmonika-Tabs in den Liedtext einfügen' });
+    const btn = el('button', { type: 'button', className: 'abc-harp', textContent: t('chord-tap.harp'), title: t('harp-from-notes.melodieAlsMundharmonikaTabs') });
     btn.onclick = (e) => {
       e.stopPropagation();
-      if (!score.dataset.abc) return toast('Keine Noten gefunden');
+      if (!score.dataset.abc) return toast(t('harp-from-notes.keineNotenGefunden'));
       open(score.dataset.abc, index);
     };
     label.append(btn);

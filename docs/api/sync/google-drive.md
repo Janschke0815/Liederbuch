@@ -18,7 +18,7 @@ Berechtigung "drive.file": Die App sieht ausschließlich Dateien, die sie selbst
 
 Geteilte Ordner und geteilte Ablagen (Shared Drives): Liegt die Datei in einem Ordner, den mehrere nutzen, gelten dessen Rechte – wer im Ordner bearbeiten darf, darf auch das Liederbuch bearbeiten, ohne eigene Einladung. Er öffnet die Datei einmal über die Dateiauswahl (drive.file). Alle Aufrufe tragen supportsAllDrives=true, sonst meldet Google Dateien in geteilten Ablagen als „nicht gefunden“. Rechte, die vom Ordner kommen (inherited), lassen sich nur im Ordner ändern, nicht an der Datei.
 
-**Benutzt:** [`formats/file-format.js`](../formats/file-format.md), [`sync/google-auth.js`](google-auth.md), [`sync/sync-engine.js`](sync-engine.md)  
+**Benutzt:** [`formats/file-format.js`](../formats/file-format.md), [`i18n/index.js`](../i18n/index.md), [`sync/google-auth.js`](google-auth.md), [`sync/sync-engine.js`](sync-engine.md)  
 **Benutzt von:** [`sync-ui.js`](../sync-ui.md), [`sync/book-name.js`](book-name.md)
 
 ## Exportiert

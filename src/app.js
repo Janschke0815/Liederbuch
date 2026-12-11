@@ -66,7 +66,7 @@ import './ui/language.js';
 import { initialModes } from './core/modes.js';
 import { modesChosen, setModes } from './modes.js';
 
-if (book.shared) document.title = `${book.name} – Liederbuch`;
+if (book.shared) document.title = t('app.nameLiederbuch', { name: book.name });
 navigator.storage?.persist?.(); // Browser bitten, die Daten nicht automatisch zu löschen
 
 // Version der App: in den Einstellungen und als Hinweis am App-Namen
@@ -75,7 +75,7 @@ const versionText = t('settings.version.label', {
   date: new Date(`${APP_DATE}T12:00`).toLocaleDateString(lang, lang === 'de' ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { dateStyle: 'medium' }),
 });
 $('#app-version').textContent = versionText;
-$('#app-name').title = `Liederbuch ${versionText}`;
+$('#app-name').title = t('app.liederbuchVersiontext', { versionText });
 
 // Einstellungen wirken live auf Vorschau und Import-Vorschau
 setupSettings({ targets: () => [preview, $('#imp-preview'), $('#chord-view-sheet')] });

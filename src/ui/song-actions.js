@@ -1,9 +1,12 @@
 // Was man mit ganzen Liedern tun kann: anlegen, löschen, duplizieren, zu einer Setliste hinzufügen,
 // in ein anderes Liederbuch kopieren. Wird von Knöpfen, Kontextmenüs und der Mehrfachauswahl benutzt.
 
+import { lang, t } from '../i18n/index.js';
 import { setActiveBook } from '../books.js';
 import { setMeta } from '../core/meta-edit.js';
-import { planCopy, songCount } from '../core/song-copy.js';
+import { planCopy } from '../core/song-copy.js';
+
+const songCount = (n) => t('list.count.songs', { count: n });
 import { NEW_SONG_TEMPLATE } from '../sample.js';
 import { SongRepository } from '../storage/repository.js';
 import { openIdbStore } from '../storage/stores.js';
@@ -48,8 +51,8 @@ export async function deleteSong(id) {
   if (!song) return;
   await repo.remove(id);
   if (state.current?.id === id) await openSong((await repo.list())[0]?.id);
-  toast(`„${song.title || 'Ohne Titel'}“ gelöscht`, {
-    action: 'Rückgängig',
+  toast(t('song-actions.xGeloescht', { x: song.title || t('list.untitled') }), {
+    action: t('common.undo'),
     onAction: async () => {
       await repo.restore(id);
       await openSong(id);
@@ -62,10 +65,10 @@ export async function duplicateSong(id) {
   await flushSave();
   const s = await repo.get(id);
   if (!s) return;
-  const text = setMeta(s.chordpro, 'title', `${s.title || 'Ohne Titel'} (Kopie)`);
+  const text = setMeta(s.chordpro, 'title', t('setlist-ui.nameKopie', { name: s.title || t('list.untitled') }));
   const rec = await repo.create(text, { transpose: s.transpose, accidentals: s.accidentals, note: s.note || '' });
   await openSong(rec.id);
-  toast('Kopie angelegt');
+  toast(t('song-actions.kopieAngelegt'));
 }
 
 /** Editor zeigen und hineinspringen. */
@@ -81,25 +84,25 @@ export function printSong(song) {
 }
 
 /** „Titel“ bei einem Lied, sonst „3 Lieder“ – für Rückmeldungen. */
-const songsLabel = (songs) => (songs.length === 1 ? `„${songs[0].title || 'Ohne Titel'}“` : songCount(songs.length));
+const songsLabel = (songs) => (songs.length === 1 ? `„${songs[0].title || t('list.untitled')}“` : songCount(songs.length));
 
 /** Lieder hinten an eine Setliste anhängen. */
 export async function addToSetlist(setId, songs) {
   const set = await sets.get(setId);
   if (!set || !songs.length) return;
   await sets.update(setId, { items: [...set.items, ...songs.map((s) => ({ songId: s.id, transpose: null, note: '' }))] });
-  toast(`${songsLabel(songs)} zu „${set.name}“ hinzugefügt`, {
-    action: 'Anzeigen',
+  toast(t('song-actions.songslabelZuNameHinzugefuegt', { songsLabel: songsLabel(songs), name: set.name }), {
+    action: t('settings.anzeigen2'),
     onAction: () => services.setlists.open(setId),
   });
 }
 
 /** Neue Setliste mit diesen Liedern anlegen und öffnen. */
 export async function newSetlistWith(songs) {
-  const set = await sets.create(`Setliste ${new Date().toLocaleDateString('de')}`, songs.map((s) => ({ songId: s.id })));
+  const set = await sets.create(t('setlist-ui.setlisteX', { x: new Date().toLocaleDateString(lang) }), songs.map((s) => ({ songId: s.id })));
   await services.setlists.open(set.id);
   if (isMobile()) setView('list');
-  toast(`Neue Setliste angelegt${songs.length > 1 ? ` (${songCount(songs.length)})` : ''} – Namen oben eintragen`);
+  toast(t('song-actions.neueSetlisteAngelegtX', { x: songs.length > 1 ? ` (${songCount(songs.length)})` : '' }));
 }
 
 /**
@@ -116,11 +119,11 @@ export async function setlistMenu(getSongs, done = () => {}) {
     await fn(songs);
   };
   return {
-    label: 'Zur Setliste hinzufügen', icon: 'list',
+    label: t('song-actions.zurSetlisteHinzufuegen'), icon: 'list',
     items: [
-      ...allSets.map((s) => ({ label: s.name || 'Ohne Namen', hint: String(s.items.filter((i) => i.songId).length), action: run((songs) => addToSetlist(s.id, songs)) })),
+      ...allSets.map((s) => ({ label: s.name || t('setlist-ui.ohneNamen'), hint: String(s.items.filter((i) => i.songId).length), action: run((songs) => addToSetlist(s.id, songs)) })),
       allSets.length ? '-' : null,
-      { label: 'Neue Setliste …', icon: 'plus', action: run(newSetlistWith) },
+      { label: t('song-actions.neueSetliste'), icon: 'plus', action: run(newSetlistWith) },
     ],
   };
 }
@@ -136,10 +139,10 @@ export async function copySongsTo(songs, target) {
   const dest = new SongRepository(await openIdbStore(target.dbName));
   const { copy, skip } = planCopy(songs, await dest.list());
   for (const s of copy) await dest.create(s.chordpro, { transpose: s.transpose || 0, accidentals: s.accidentals || 'auto', note: s.note || '' });
-  const msg = [copy.length && `${songCount(copy.length)} nach „${target.name}“ kopiert`, skip.length && `${skip.length} gab es dort schon`]
-    .filter(Boolean).join(' · ') || 'Nichts kopiert';
+  const msg = [copy.length && t('song-actions.songcountNachNameKopiert', { songCount: songCount(copy.length), name: target.name }), skip.length && t('song-actions.alreadyThere', { count: skip.length })]
+    .filter(Boolean).join(' · ') || t('song-actions.nichtsKopiert');
   toast(msg, copy.length ? {
-    action: 'Öffnen',
+    action: t('toolbar.short.open'),
     onAction: async () => {
       await flushSave();
       setActiveBook(target.id);

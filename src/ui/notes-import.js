@@ -3,6 +3,7 @@
 // Titel, Tonart, Takt oder Tempo, werden sie auf Wunsch aus den Noten übernommen.
 // Fügt man ein ganzes Notenstück direkt in den Editor ein, öffnet sich der Dialog ebenfalls.
 
+import { t } from '../i18n/index.js';
 import { abcSection, looksLikeNotes, placeNotes, readNotes } from '../core/abc-import.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { readMxl } from '../core/musicxml.js';
@@ -23,14 +24,14 @@ let selection = [0, 0]; // Cursor im Editor beim Öffnen
 const tune = () => result?.tunes[result.kind === 'abc' ? Number($('#notes-pick').value) || 0 : 0] || null;
 
 /** Was aus den Noten ins Lied übernommen würde (nur, was dort noch fehlt). */
-function missingMeta(t) {
+function missingMeta(tv) {
   const meta = parseChordPro(editor.value).meta;
   const out = [];
-  if (t.title && !meta.title) out.push(['title', t.title, 'Titel']);
-  if (t.composer && !meta.composer && !meta.artist) out.push(['composer', t.composer, 'Komponist']);
-  if (t.key && !meta.key) out.push(['key', t.key, 'Tonart']);
-  if (t.time && !meta.time) out.push(['time', t.time, 'Takt']);
-  if (t.tempo && !meta.tempo) out.push(['tempo', String(t.tempo), 'Tempo']);
+  if (tv.title && !meta.title) out.push(['title', tv.title, t('list.sortBy.title')]);
+  if (tv.composer && !meta.composer && !meta.artist) out.push(['composer', tv.composer, t('notes-import.komponist')]);
+  if (tv.key && !meta.key) out.push(['key', tv.key, t('common.tonart')]);
+  if (tv.time && !meta.time) out.push(['time', tv.time, t('editor.takt')]);
+  if (tv.tempo && !meta.tempo) out.push(['tempo', String(tv.tempo), t('editor.tempo')]);
   return out;
 }
 
@@ -49,9 +50,9 @@ async function update({ part } = {}) {
     return;
   }
   // Auswahl: mehrere ABC-Stücke oder mehrere Spuren einer Partitur
-  const choices = result.kind === 'abc' ? result.tunes.map((t, i) => t.title || `Stück ${i + 1}`) : result.parts;
+  const choices = result.kind === 'abc' ? result.tunes.map((tv, i) => tv.title || t('notes-import.stueckX', { x: i + 1 })) : result.parts;
   if (choices.length > 1) {
-    $('#notes-pick-label').textContent = result.kind === 'abc' ? 'Stück' : 'Spur';
+    $('#notes-pick-label').textContent = result.kind === 'abc' ? t('notes.stueck') : t('notes-import.spur');
     $('#notes-pick').replaceChildren(...choices.map((c, i) => new Option(c, String(i))));
     $('#notes-pick').value = String(result.kind === 'abc' ? 0 : result.part);
     $('#notes-pick-row').hidden = false;
@@ -60,18 +61,18 @@ async function update({ part } = {}) {
 }
 
 async function showTune() {
-  const t = tune();
-  if (!t) return;
+  const tv = tune();
+  if (!tv) return;
   $('#notes-info').textContent = result.kind === 'musicxml'
-    ? `MusicXML: ${t.measures} ${t.measures === 1 ? 'Takt' : 'Takte'}${t.title ? ` · „${t.title}“` : ''} · Tonart ${t.key}${t.time ? ` · ${t.time}` : ''}`
-    : `ABC${t.title ? `: „${t.title}“` : ''}${t.key ? ` · Tonart ${t.key}` : ''}`;
-  const miss = missingMeta(t);
+    ? t('notes-import.musicxmlMeasuresXX2', { bars: t('notes-import.bars', { count: tv.measures }), x2: tv.title ? ` · „${tv.title}“` : '', key: tv.key, x3: tv.time ? ` · ${tv.time}` : '' })
+    : t('notes-import.abcXX2', { x: tv.title ? `: „${tv.title}“` : '', x2: tv.key ? t('notes-import.tonartKey', { key: tv.key }) : '' });
+  const miss = missingMeta(tv);
   $('#notes-meta-row').hidden = !miss.length;
-  $('#notes-meta-text').textContent = `Ins Lied übernehmen: ${miss.map(([, v, l]) => `${l} ${v}`).join(', ')}`;
+  $('#notes-meta-text').textContent = t('notes-import.insLiedUebernehmenX', { x: miss.map(([, v, l]) => `${l} ${v}`).join(', ') });
   $('#notes-ok').disabled = false;
   const box = $('#notes-preview');
   applySettings(box, { ...loadSettings(), showAbc: true });
-  box.replaceChildren(renderSong(parseChordPro(abcSection(t.abc))).querySelector('.song-body'));
+  box.replaceChildren(renderSong(parseChordPro(abcSection(tv.abc))).querySelector('.song-body'));
   box.hidden = false;
   await renderScores(box, { follow: false }).catch((err) => console.warn('Noten-Vorschau:', err));
 }
@@ -131,17 +132,17 @@ $('#notes-empty').onclick = () => {
 
 $('#notes-ok').onclick = (e) => {
   e.preventDefault();
-  const t = tune();
-  if (!t) return;
-  const meta = $('#notes-meta').checked ? missingMeta(t) : [];
+  const tv = tune();
+  if (!tv) return;
+  const meta = $('#notes-meta').checked ? missingMeta(tv) : [];
   dlg.close();
-  const r = placeNotes(editor.value, selection[0], abcSection(t.abc), meta.map(([k, v]) => [k, v]));
+  const r = placeNotes(editor.value, selection[0], abcSection(tv.abc), meta.map(([k, v]) => [k, v]));
   // ganzer Text in einem Schritt ersetzt – Strg+Z nimmt alles zurück
   editor.focus();
   editor.setSelectionRange(0, editor.value.length);
   insertText(r.text);
   editor.setSelectionRange(r.cursor, r.cursor);
-  toast(`Noten eingefügt${meta.length ? ` – ${meta.map(([, , l]) => l).join(', ')} übernommen` : ''}`);
+  toast(t('notes-import.notenEingefuegtX', { x: meta.length ? t('notes-import.xUebernommen', { x: meta.map(([, , l]) => l).join(', ') }) : '' }));
 };
 closeOnBackdrop(dlg);
 

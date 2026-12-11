@@ -6,6 +6,7 @@
 // Mitsinger: Beitritt per Link „…#live=CODE“ (QR-Code) oder Code-Eingabe; das Lied erscheint im
 // Spielmodus, mit eigener Zusatz-Tonart und „Übernehmen“ ins eigene Liederbuch.
 
+import { t } from './i18n/index.js';
 import { LiveRoom } from './live/live.js';
 import { newCode, normalizeCode, formatCode } from './live/live-crypto.js';
 import { parseChordPro } from './core/chordpro.js';
@@ -27,18 +28,18 @@ export function setupLive() {
     for (const id of ['live-start', 'live-leading', 'live-waiting']) $(`#${id}`).hidden = id !== which;
     const stop = $('#live-stop');
     stop.hidden = which === 'live-start';
-    stop.textContent = room?.role === 'lead' ? 'Live beenden' : 'Verlassen';
+    stop.textContent = room?.role === 'lead' ? t('live.liveBeenden') : t('live-ui.verlassen');
   }
 
   function statusText() {
     if (!room) return '';
-    if (room.status === 'connecting') return 'Verbinde …';
-    if (room.status === 'offline') return '⚠ Keine Verbindung – bitte Internet prüfen. Es wird weiter versucht.';
+    if (room.status === 'connecting') return t('live-ui.verbinde');
+    if (room.status === 'offline') return t('live-ui.keineVerbindungBitteInternet');
     if (room.role === 'lead') {
       const n = room.count || 0;
-      return `Verbunden · ${n === 0 ? 'noch niemand dabei' : n === 1 ? '1 Mitsinger' : `${n} Mitsinger`}`;
+      return t('live-ui.verbundenX', { x: n === 0 ? t('live-ui.nochNiemandDabei') : t('live-ui.singers', { count: n }) });
     }
-    return lastSong ? 'Verbunden' : 'Verbunden – warte auf das erste Lied des Vorsingers …';
+    return lastSong ? t('live-ui.verbunden') : t('live-ui.verbundenWarteAufDas');
   }
 
   function refresh() {
@@ -69,7 +70,7 @@ export function setupLive() {
     refresh();
     showSection('live-start');
     await r.stop();
-    if (!quiet) toast(r.role === 'lead' ? 'Live-Modus beendet' : 'Live-Modus verlassen');
+    if (!quiet) toast(r.role === 'lead' ? t('live-ui.liveModusBeendet') : t('live-ui.liveModusVerlassen'));
   }
 
   // ---------- Vorsingen ----------
@@ -102,14 +103,14 @@ export function setupLive() {
     const link = joinLink(room.code);
     try {
       await navigator.clipboard.writeText(link);
-      toast('Link kopiert – z. B. in den Gruppen-Chat schicken');
+      toast(t('live-ui.linkKopiertZB'));
     } catch {
-      prompt('Link zum Beitreten:', link);
+      prompt(t('live-ui.linkZumBeitreten'), link);
     }
   };
   $('#live-share').onclick = () => navigator.share({
-    title: 'Liederbuch – live mitsingen',
-    text: `Sing mit! Code ${formatCode(room.code)}`,
+    title: t('live-ui.liederbuchLiveMitsingen'),
+    text: t('live-ui.singMitCodeFormatcode', { formatCode: formatCode(room.code) }),
     url: joinLink(room.code),
   }).catch(() => {});
 
@@ -148,7 +149,7 @@ export function setupLive() {
       refresh();
     });
     r.addEventListener('end', () => {
-      toast('Der Vorsinger hat den Live-Modus beendet');
+      toast(t('live-ui.derVorsingerHatDen'));
       services.play.liveEnded();
       if (room === r) {
         room = null;
@@ -183,17 +184,17 @@ export function setupLive() {
   async function adopt() {
     if (!lastSong) return;
     if (readOnly) {
-      toast('Dieses Liederbuch ist nur zum Lesen – öffne ein eigenes, um Lieder zu übernehmen');
+      toast(t('live-ui.diesesLiederbuchIstNur'));
       return;
     }
     const { chordpro } = lastSong.song;
-    const title = parseChordPro(chordpro).meta.title || 'Lied';
+    const title = parseChordPro(chordpro).meta.title || t('books-ui.lied');
     if ((await repo.list()).some((s) => s.chordpro === chordpro)) {
-      toast(`„${title}“ ist schon in deinem Liederbuch`);
+      toast(t('live-ui.titleIstSchonIn', { title }));
       return;
     }
     await repo.create(chordpro, { transpose: lastSong.transpose || 0, accidentals: lastSong.accidentals || 'auto' });
-    toast(`„${title}“ ist jetzt in deinem Liederbuch`);
+    toast(t('live-ui.titleIstJetztIn', { title }));
   }
 
   // ---------- Dialog ----------
@@ -212,7 +213,7 @@ export function setupLive() {
   const tryJoin = () => {
     const code = normalizeCode($('#live-code').value);
     if (!code) {
-      toast('Bitte den 8-stelligen Code des Vorsingers eingeben (z. B. K7MQ-2XPA)');
+      toast(t('live-ui.bitteDen8Stelligen'));
       $('#live-code').focus();
       return;
     }
@@ -237,11 +238,11 @@ export function setupLive() {
     history.replaceState(null, '', location.href.split('#')[0]);
     const code = normalizeCode(fromHash[1]);
     if (code) join(code);
-    else toast('Der Live-Link ist unvollständig – bitte den Code von Hand eingeben');
+    else toast(t('live-ui.derLiveLinkIst'));
   } else {
     const code = normalizeCode(sessionStorage.getItem(LEAD_KEY));
     // services.started setzt app.js erst nach setupLive() – darum einen Takt später darauf warten
-    if (code) Promise.resolve().then(() => services.started).then(() => startLead(code)).then(() => toast('Live-Modus läuft weiter'));
+    if (code) Promise.resolve().then(() => services.started).then(() => startLead(code)).then(() => toast(t('live-ui.liveModusLaeuftWeiter')));
   }
   return { open: openDialog };
 }

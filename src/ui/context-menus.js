@@ -1,6 +1,7 @@
 // Kontextmenüs (Rechtsklick / langes Drücken) für Lieder in der Liste und für die Vorschau,
 // außerdem Doppelklick (spielen) und Entf (löschen) in der Liste.
 
+import { t } from '../i18n/index.js';
 import { attachContextMenu } from '../context-menu.js';
 import { loadSettings, saveSettings } from '../settings/settings.js';
 import { myBook } from '../books.js';
@@ -21,7 +22,7 @@ import { openInBookItem } from './all-books.js';
 
 /** Abo: „In ‚Mein Liederbuch' kopieren“. */
 const copyMineItem = (song) => ({
-  label: `In „${myBook().name}“ kopieren`, icon: 'paste', action: () => copySongsTo([song], myBook()),
+  label: t('context-menus.inNameKopieren', { name: myBook().name }), icon: 'paste', action: () => copySongsTo([song], myBook()),
 });
 /** Lieder für das Setlisten-Menü: frisch aus der Datenbank, falls inzwischen geändert. */
 const songsById = (id) => async () => [await repo.get(id)].filter(Boolean);
@@ -32,27 +33,27 @@ attachContextMenu(listEl, '.song-item', async (btn) => {
   if (!song) return null;
   if (readOnly) {
     return [
-      { label: 'Öffnen', icon: 'eye', action: async () => { await openSong(id); if (isMobile()) setView('preview'); } },
-      { label: 'Spielen', icon: 'stage', hint: 'Doppelklick', action: () => playSong(id) },
+      { label: t('toolbar.short.open'), icon: 'eye', action: async () => { await openSong(id); if (isMobile()) setView('preview'); } },
+      { label: t('sets.play'), icon: 'stage', hint: t('context-menus.doppelklick'), action: () => playSong(id) },
       openInBookItem(song),
-      { label: 'Auswählen', icon: 'select', hint: 'Strg+Klick', expert: true, action: () => startSelection(id) },
+      { label: t('context-menus.auswaehlen'), icon: 'select', hint: t('key.ctrlClick'), expert: true, action: () => startSelection(id) },
       '-',
       song.bookId !== myBook().id && copyMineItem(song),
-      { label: 'Drucken / PDF', icon: 'print', action: () => printSong(song) },
+      { label: t('print.druckenPdf'), icon: 'print', action: () => printSong(song) },
     ];
   }
   return [
-    { label: 'Öffnen', icon: 'eye', action: async () => { await openSong(id); if (isMobile()) setView('preview'); } },
-    { label: 'Bearbeiten', icon: 'edit', action: async () => { await openSong(id); editSong(); } },
-    { label: 'Spielen', icon: 'stage', hint: 'Doppelklick', action: () => playSong(id) },
-    { label: 'Auswählen', icon: 'select', hint: 'Strg+Klick', expert: true, action: () => startSelection(id) },
+    { label: t('toolbar.short.open'), icon: 'eye', action: async () => { await openSong(id); if (isMobile()) setView('preview'); } },
+    { label: t('tabs.editor'), icon: 'edit', action: async () => { await openSong(id); editSong(); } },
+    { label: t('sets.play'), icon: 'stage', hint: t('context-menus.doppelklick'), action: () => playSong(id) },
+    { label: t('context-menus.auswaehlen'), icon: 'select', hint: t('key.ctrlClick'), expert: true, action: () => startSelection(id) },
     '-',
     asExpert(await setlistMenu(songsById(id))),
-    { label: 'Duplizieren', icon: 'paste', action: () => duplicateSong(id) },
-    { label: 'Teilen …', icon: 'share', action: async () => { await openSong(id); shareSong(); } },
-    { label: 'Drucken / PDF', icon: 'print', action: () => printSong(song) },
+    { label: t('setlist-ui.duplizieren'), icon: 'paste', action: () => duplicateSong(id) },
+    { label: t('common.teilen'), icon: 'share', action: async () => { await openSong(id); shareSong(); } },
+    { label: t('print.druckenPdf'), icon: 'print', action: () => printSong(song) },
     '-',
-    { label: 'Löschen', icon: 'trash', danger: true, hint: 'Entf', action: () => deleteSong(id) },
+    { label: t('common.delete'), icon: 'trash', danger: true, hint: t('key.del'), action: () => deleteSong(id) },
   ];
 }, { title: (btn) => btn.querySelector('.song-item-title').textContent });
 
@@ -83,18 +84,18 @@ function diagramMenu(fig) {
   const known = isKnownChord(name);
   return [
     {
-      label: known ? `${name}: kann ich noch nicht` : `${name}: kann ich – Griffbild ausblenden`,
+      label: known ? t('context-menus.nameKannIchNoch', { name }) : t('context-menus.nameKannIchGriffbild', { name }),
       action: () => {
         setKnownChord(name, !known);
         if (!known && !s.hideKnownDiagrams) saveSettings({ ...s, hideKnownDiagrams: true });
-        if (!known) toast(`${name} steht jetzt bei deinen Griffen („Was kann ich spielen?“) – Griffbild ausgeblendet`);
+        if (!known) toast(t('context-menus.nameStehtJetztBei', { name }));
       },
     },
-    toggleItem(s, 'Nur neue Griffe zeigen', 'hideKnownDiagrams'),
-    toggleItem(s, 'Für Linkshänder', 'leftHanded'),
+    toggleItem(s, t('settings.nurNeueGriffeZeigen'), 'hideKnownDiagrams'),
+    toggleItem(s, t('settings.fuerLinkshaender'), 'leftHanded'),
     {
-      label: 'Instrument',
-      items: [['guitar', 'Gitarre'], ['ukulele', 'Ukulele']].map(([v, l]) => ({
+      label: t('settings.instrument'),
+      items: [['guitar', t('settings.gitarre')], ['ukulele', t('settings.ukulele')]].map(([v, l]) => ({
         label: l, checked: s.instrument === v, action: () => saveSettings({ ...s, instrument: v }),
       })),
     },
@@ -106,56 +107,56 @@ attachContextMenu($('.preview-scroll'), '#preview', async (_target, origin) => {
   if (!current) return null;
   const fig = origin?.closest?.('.chord-diagram');
   if (fig) return diagramMenu(fig);
-  const t = current.transpose || 0;
+  const tv = current.transpose || 0;
   const acc = current.accidentals || 'auto';
   const s = loadSettings();
   const zoom = getViewZoom();
   return [
-    { label: 'Halbton höher', icon: 'plus', hint: '+', action: () => setViewOption({ transpose: t + 1 }) },
-    { label: 'Halbton tiefer', hint: '−', action: () => setViewOption({ transpose: t - 1 }) },
-    { label: 'Originaltonart', disabled: t === 0, action: () => setViewOption({ transpose: 0 }) },
+    { label: t('common.halbtonHoeher'), icon: 'plus', hint: '+', action: () => setViewOption({ transpose: tv + 1 }) },
+    { label: t('common.halbtonTiefer'), hint: '−', action: () => setViewOption({ transpose: tv - 1 }) },
+    { label: t('context-menus.originaltonart'), disabled: tv === 0, action: () => setViewOption({ transpose: 0 }) },
     {
-      label: 'Schreibweise',
+      label: t('preview.schreibweise'),
       expert: true,
-      items: [['auto', 'automatisch'], ['sharp', 'mit ♯'], ['flat', 'mit ♭']].map(([v, l]) => ({
+      items: [['auto', 'automatisch'], ['sharp', t('context-menus.mit')], ['flat', t('context-menus.mit2')]].map(([v, l]) => ({
         label: l, checked: acc === v, action: () => setViewOption({ accidentals: v }),
       })),
     },
-    { label: 'Capo-Hilfe …', action: openCapoHelp },
-    ...(songHasHarp() ? [{ label: 'Harp-Hilfe …', harp: true, action: openHarpHelp }] : []),
+    { label: t('context-menus.capoHilfe'), action: openCapoHelp },
+    ...(songHasHarp() ? [{ label: t('context-menus.harpHilfe'), harp: true, action: openHarpHelp }] : []),
     '-',
-    { label: 'Spielen', icon: 'stage', hint: 'F', action: () => playSong() },
-    ...(readOnly ? [] : [{ label: 'Bearbeiten', icon: 'edit', action: editSong }]),
+    { label: t('sets.play'), icon: 'stage', hint: 'F', action: () => playSong() },
+    ...(readOnly ? [] : [{ label: t('tabs.editor'), icon: 'edit', action: editSong }]),
     openInBookItem(current),
     {
-      label: 'Anzeigen',
+      label: t('settings.anzeigen2'),
       items: [
         toggleItem(s, 'Gitarren-Akkorde', 'showChords'),
-        toggleItem(s, 'Griffbilder', 'showDiagrams', { disabled: !s.showChords }),
+        toggleItem(s, t('settings.griffbilder'), 'showDiagrams', { disabled: !s.showChords }),
         toggleItem(s, 'Mundharmonika-Tabs', 'showHarp', { harp: true }),
         {
-          label: 'Harp-Tabs in eigener Zeile',
+          label: t('context-menus.harpTabsInEigener'),
           checked: s.harpLayout === 'split',
           disabled: !s.showHarp,
           harp: true,
           action: () => saveSettings({ ...s, harpLayout: s.harpLayout === 'split' ? 'inline' : 'split' }),
         },
         toggleItem(s, 'Gitarren-Tabs', 'showTabs'),
-        toggleItem(s, 'Noten', 'showAbc'),
+        toggleItem(s, t('common.noten'), 'showAbc'),
       ],
     },
     {
-      label: 'Größe',
+      label: t('common.groesse'),
       items: [
-        { label: 'Größer', icon: 'plus', action: () => setViewZoom(zoom + 0.1) },
-        { label: 'Kleiner', action: () => setViewZoom(zoom - 0.1) },
-        { label: 'Originalgröße', disabled: zoom === 1, action: () => setViewZoom(1) },
+        { label: t('preview.groesser'), icon: 'plus', action: () => setViewZoom(zoom + 0.1) },
+        { label: t('preview.kleiner'), action: () => setViewZoom(zoom - 0.1) },
+        { label: t('preview.originalgroesse'), disabled: zoom === 1, action: () => setViewZoom(1) },
       ],
     },
     '-',
     !allBooks && asExpert(await setlistMenu(songsById(current.id))),
     readOnly && current.bookId !== myBook().id && copyMineItem(current),
-    { label: 'Teilen …', icon: 'share', action: shareSong },
-    { label: 'Drucken / PDF', icon: 'print', action: () => printSong({ ...current, chordpro: editor.value }) },
+    { label: t('common.teilen'), icon: 'share', action: shareSong },
+    { label: t('print.druckenPdf'), icon: 'print', action: () => printSong({ ...current, chordpro: editor.value }) },
   ];
 }, { title: () => state.current?.title || '' });

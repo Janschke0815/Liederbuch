@@ -19,6 +19,7 @@
 // tragen supportsAllDrives=true, sonst meldet Google Dateien in geteilten Ablagen als „nicht gefunden“.
 // Rechte, die vom Ordner kommen (inherited), lassen sich nur im Ordner ändern, nicht an der Datei.
 
+import { lang } from '../i18n/index.js';
 import { AuthError, ConflictError, ReadOnlyError } from './sync-engine.js';
 import { loadScript } from './google-auth.js';
 import { toFileJson } from '../formats/file-format.js';
@@ -484,7 +485,7 @@ export class GoogleDriveProvider {
         // Eigene Adresse ausdrücklich angeben: Manche Browser (z. B. Chrome auf Android) melden Google
         // sonst eine andere Herkunft, und der Schlüssel gilt als „ungültig“.
         .setOrigin(location.origin)
-        .setLocale('de')
+        .setLocale(lang)
         .setTitle(fileId ? 'Liederbuch bestätigen' : mine ? 'Liederbuch-Datei wählen' : 'Geteiltes Liederbuch wählen')
         .setCallback((d) => {
           if (d.action === google.picker.Action.PICKED) {
