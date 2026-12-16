@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.9 – 16.12.2026 · Akkorde genau über ihren Harp-Tabs
+
+- Bei **„Harp-Tabs in eigener Zeile“** stehen Akkorde jetzt auch dann genau über ihrem Tab, wenn Akkorde
+  und Tabs **ohne Leerzeichen** hintereinander stehen, etwa `[4][-4][G][5][-5][C][6]`: Bisher landete das
+  alles in einer Spalte – G und C standen beide über der 4. Jetzt bildet jeder Tab eine eigene Stelle, ein
+  Akkord gehört zum Tab direkt danach (G über 5, C über 6).
+- Ebenso über Liedtext (`[4][-4]Wort`) und beim Teilen als Text.
+
 ## 2.15.8 – 16.12.2026 · Akkorde schneller setzen
 
 - **Vorschläge aus der Tonart:** Die Akkord-Auswahl (Antippen im Lied) zeigt neben den Akkorden des Liedes

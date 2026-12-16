@@ -12,7 +12,7 @@ import { chordKey } from '../core/playable.js';
 import { arrangeSong, orderTokens } from '../core/song-order.js';
 import { harpLabel, harpNotes } from '../core/harp.js';
 import { abcChords, abcTempo, abcBodyLines, completeAbc } from '../core/abc.js';
-import { layoutTabChords } from '../core/chordpro.js';
+import { fitsColumn, layoutTabChords } from '../core/chordpro.js';
 
 const DEFAULT_LABELS = { chorus: t('editor.refrain'), bridge: t('shortcuts.bridge'), abc: t('core.abc-import.melodie') };
 
@@ -122,13 +122,15 @@ function renderLyricsLineBody(line, chordName) {
   if (line.chordsOnly && withChordRow) {
     div.classList.add('line--mixed');
     let stacked = [];
+    const flush = () => {
+      if (stacked.length) div.append(markColumn(stacked, chordName));
+      stacked = [];
+    };
     line.segments.forEach((s, i) => {
+      if (s.chord && !fitsColumn(stacked, s)) flush(); // [4][-4]: zwei Stellen, auch ohne Leerzeichen
       if (s.chord) stacked.push(s);
       if (s.chord && !s.text && line.segments[i + 1]?.chord) return; // [C][4]: gleiche Stelle
-      if (stacked.length) {
-        div.append(markColumn(stacked, chordName));
-        stacked = [];
-      }
+      flush();
       if (s.text) div.append(el('span', 'chord-filler', s.text));
     });
     return div;
@@ -152,7 +154,18 @@ function renderLyricsLineBody(line, chordName) {
       return;
     }
     const next = line.segments[i + 1];
-    if (harpLine && !s.text && next?.chord) {
+    // [4][-4]Text: die erste Stelle bekommt keinen Text, steht aber in eigener Spalte
+    if (harpLine && stacked.length && !fitsColumn(stacked, s)) {
+      const seg = el('span', 'seg');
+      if (stacked.some((x) => x.harp)) seg.classList.add('seg--harp');
+      const top = el('span', 'chord-top');
+      if (withChordRow) top.append(markRow('chord-row', stacked.filter((x) => !x.harp), chordName));
+      top.append(markRow('harp-row', stacked.filter((x) => x.harp), chordName));
+      seg.append(top, el('span', 'lyric', '​'));
+      div.append(seg);
+      stacked = [];
+    }
+    if (harpLine && !s.text && next?.chord && fitsColumn([...stacked, s], next)) {
       stacked.push(s);
       return;
     }

@@ -40,6 +40,9 @@ describe('Lied teilen als Text: Intro ohne Text, Harp-Tabs in eigener Zeile', ()
   it('Akkorde über den Tabs an derselben Stelle', () => {
     expect(chordproToText(src, 0, 'auto', { harpLayout: 'split' })).toContain('G      C    G\n4 -4 5 -5 | 6');
   });
+  it('ohne Leerzeichen dazwischen: jeder Tab eine Stelle, Akkord über seinem Tab', () => {
+    expect(chordproToText('[4][-4][G][5][-5][C][6]', 0, 'auto', { harpLayout: 'split' })).toBe('     G    C\n4 -4 5 -5 6\n');
+  });
   it('lässt sich wieder einfügen', () => {
     const back = ugToChordPro(chordproToText(src, 0, 'auto', { harpLayout: 'split' }));
     expect(back).toContain('[G][4] [-4] [5] [C][-5] | [G][6]');

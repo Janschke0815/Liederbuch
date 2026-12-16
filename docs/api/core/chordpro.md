@@ -70,15 +70,20 @@ Akkordzeile über einem Tab als Text (z. B. transponiert).
 
 **Rückgabe:** `string`
 
-### `parseLyricsLine(line)`
+### `fitsColumn(column, mark)`
 
-Eine Textzeile mit [Akkorden] in Segmente zerlegen.
+Gehört ein Akkord bzw. Harp-Tab noch in dieselbe Spalte wie die direkt davor (ohne Text dazwischen)?
+Eine Spalte hat höchstens einen Akkord (Anmerkungen [*…] dürfen dazu) und einen Harp-Tab, der Akkord
+zuerst: [C][4] ist eine Stelle, [4][-4] oder [4][G] sind zwei.
 
 | Parameter | Typ | Bedeutung |
 |---|---|---|
-| `line` | `string` |  |
+| `column` | `{chord: string, harp?: boolean, annotation?: boolean}[]` | bisherige Marken der Spalte |
+| `mark` | `{chord: string, harp?: boolean, annotation?: boolean}` |  |
 
-**Rückgabe:** `{type: 'lyrics', segments: {chord: string|null, annotation: string|null, harp?: string, text: string}[], chordsOnly: boolean}`
+**Rückgabe:** `boolean`
+
+### `parseLyricsLine(line)`
 
 ### `parseChordPro(src)`
 

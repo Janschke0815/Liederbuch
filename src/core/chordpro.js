@@ -109,6 +109,21 @@ export function tabChordText(tokens, name, brackets = false) {
  * @param {string} line
  * @returns {{type: 'lyrics', segments: {chord: string|null, annotation: string|null, harp?: string, text: string}[], chordsOnly: boolean}}
  */
+/**
+ * Gehört ein Akkord bzw. Harp-Tab noch in dieselbe Spalte wie die direkt davor (ohne Text dazwischen)?
+ * Eine Spalte hat höchstens einen Akkord (Anmerkungen [*…] dürfen dazu) und einen Harp-Tab, der Akkord
+ * zuerst: [C][4] ist eine Stelle, [4][-4] oder [4][G] sind zwei.
+ * @param {{chord: string, harp?: boolean, annotation?: boolean}[]} column  bisherige Marken der Spalte
+ * @param {{chord: string, harp?: boolean, annotation?: boolean}} mark
+ * @returns {boolean}
+ */
+export function fitsColumn(column, mark) {
+  if (!column.length) return true;
+  if (column.some((x) => x.harp)) return false; // nach dem Tab beginnt eine neue Stelle
+  if (mark.harp || mark.annotation) return true;
+  return !column.some((x) => !x.annotation);
+}
+
 export function parseLyricsLine(line) {
   const segments = [];
   const re = /\[([^\]]*)\]/g;

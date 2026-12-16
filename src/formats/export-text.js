@@ -2,7 +2,7 @@
 // Nachrichten oder Foren). Reine Funktionen, kein DOM.
 
 import { t } from '../i18n/index.js';
-import { parseChordPro, tabChordText, tabChordTokens } from '../core/chordpro.js';
+import { fitsColumn, parseChordPro, tabChordText, tabChordTokens } from '../core/chordpro.js';
 import { transposeChord, shouldUseFlats, parseChord } from '../core/chords.js';
 import { harpLabel } from '../core/harp.js';
 import { completeAbc } from '../core/abc.js';
@@ -109,6 +109,7 @@ function marksToSplitText(line, map) {
     column = [];
   };
   line.segments.forEach((s, i) => {
+    if (s.chord && !fitsColumn(column, s)) flush(); // [4][-4]: zwei Stellen
     if (s.chord) column.push(s);
     if (s.chord && !s.text && line.segments[i + 1]?.chord) return; // gleiche Stelle
     flush();

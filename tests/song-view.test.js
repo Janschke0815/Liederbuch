@@ -115,6 +115,22 @@ describe('Vorschau: Akkorde über Gitarren-Tabs', () => {
   });
 });
 
+describe('Vorschau: Akkorde und Harp-Tabs direkt hintereinander (ohne Leerzeichen)', () => {
+  const cols = (line) => [...line.querySelectorAll('.seg')].map((s) => [
+    s.querySelector('.chord-row')?.textContent.replace('\u200b', '') ?? '', s.querySelector('.harp-row').textContent.replace('\u200b', ''),
+  ]);
+  it('je Stelle höchstens ein Akkord und ein Tab, Akkord zuerst', () => {
+    const host = render('[4][-4][G][5][-5][C][6]');
+    expect(cols(host.querySelector('.line--mixed'))).toEqual([['', '4'], ['', '-4'], ['G', '5'], ['', '-5'], ['C', '6']]);
+    host.remove();
+  });
+  it('auch über Text: [4][-4]Wort – der erste Tab in eigener Spalte', () => {
+    const host = render('[G][4][-4]Oh my [C][5]darling');
+    expect(cols(host.querySelector('.line--harp'))).toEqual([['G', '4'], ['', '-4'], ['C', '5']]);
+    host.remove();
+  });
+});
+
 describe('Vorschau: Intro ohne Text mit Akkorden und Harp-Tabs', () => {
   const src = '{start_of_part: Intro}\n[G][4] [-4] | [C][5]\n{end_of_part}';
   it('steht in Spalten: Akkord- und Harp-Reihe je Stelle', () => {
