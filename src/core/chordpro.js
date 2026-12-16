@@ -105,11 +105,6 @@ export function tabChordText(tokens, name, brackets = false) {
 }
 
 /**
- * Eine Textzeile mit [Akkorden] in Segmente zerlegen.
- * @param {string} line
- * @returns {{type: 'lyrics', segments: {chord: string|null, annotation: string|null, harp?: string, text: string}[], chordsOnly: boolean}}
- */
-/**
  * Gehört ein Akkord bzw. Harp-Tab noch in dieselbe Spalte wie die direkt davor (ohne Text dazwischen)?
  * Eine Spalte hat höchstens einen Akkord (Anmerkungen [*…] dürfen dazu) und einen Harp-Tab, der Akkord
  * zuerst: [C][4] ist eine Stelle, [4][-4] oder [4][G] sind zwei.
@@ -124,6 +119,11 @@ export function fitsColumn(column, mark) {
   return !column.some((x) => !x.annotation);
 }
 
+/**
+ * Eine Textzeile mit [Akkorden] in Segmente zerlegen.
+ * @param {string} line
+ * @returns {{type: 'lyrics', segments: {chord: string|null, annotation: string|null, harp?: string, text: string}[], chordsOnly: boolean}}
+ */
 export function parseLyricsLine(line) {
   const segments = [];
   const re = /\[([^\]]*)\]/g;

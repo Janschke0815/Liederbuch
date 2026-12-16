@@ -85,6 +85,14 @@ zuerst: [C][4] ist eine Stelle, [4][-4] oder [4][G] sind zwei.
 
 ### `parseLyricsLine(line)`
 
+Eine Textzeile mit [Akkorden] in Segmente zerlegen.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `line` | `string` |  |
+
+**Rückgabe:** `{type: 'lyrics', segments: {chord: string|null, annotation: string|null, harp?: string, text: string}[], chordsOnly: boolean}`
+
 ### `parseChordPro(src)`
 
 ChordPro-Text in das Song-Modell übersetzen (Aufbau siehe Kopf dieser Datei).
