@@ -18,7 +18,7 @@ So geht es:
 ```
 
 **Benutzt:** [`core/harp.js`](../core/harp.md)  
-**Benutzt von:** [`ui/paste.js`](../ui/paste.md)
+**Benutzt von:** [`core/chord-suggest.js`](../core/chord-suggest.md), [`ui/paste.js`](../ui/paste.md)
 
 ## Exportiert
 

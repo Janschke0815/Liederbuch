@@ -7,7 +7,7 @@ Akkorde per Antippen setzen: eine Stelle im sichtbaren Liedtext (Zeile + Spalte)
 Zeile = Nummer der Textzeile (ab 0, wie line.src aus dem Parser), Spalte = Zeichen im sichtbaren Text dieser Zeile, also ohne [Akkorde]. Spalte 3 in „Oh my [C]darling“ ist das „m“; ein Akkord „an Spalte 6“ steht vor dem „d“ von „darling“.
 
 **Benutzt:** [`core/chordpro.js`](chordpro.md), [`core/harp.js`](harp.md)  
-**Benutzt von:** [`ui/abc-tap.js`](../ui/abc-tap.md), [`ui/chord-tap.js`](../ui/chord-tap.md)
+**Benutzt von:** [`core/chord-suggest.js`](chord-suggest.md), [`ui/abc-tap.js`](../ui/abc-tap.md), [`ui/chord-tap.js`](../ui/chord-tap.md)
 
 ## Exportiert
 

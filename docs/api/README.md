@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-128 Module, 569 exportierte Funktionen, Konstanten und Klassen.
+130 Module, 576 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -40,6 +40,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`ui/app-state.js`](ui/app-state.md) | Gemeinsamer Zustand der Oberfläche: welches Liederbuch, seine Datenbanken und das gerade geöffnete Lied. |
 | [`ui/capo-help.js`](ui/capo-help.md) | Capo-Hilfe: schlägt Capo-Lagen vor, in denen das Lied mit möglichst einfachen Griffen klingt wie bisher. |
 | [`ui/chord-filter.js`](ui/chord-filter.md) | „Was kann ich spielen?“ über der Liederliste: Filter nach Griffen, die man kann (optional mit Capo). |
+| [`ui/chord-strip.js`](ui/chord-strip.md) | Akkord-Leiste über dem Texteditor: die Akkorde des Liedes und (heller) Vorschläge aus seiner Tonart. |
 | [`ui/chord-tap.js`](ui/chord-tap.md) | Akkorde per Antippen. |
 | [`ui/context-menus.js`](ui/context-menus.md) | Kontextmenüs (Rechtsklick / langes Drücken) für Lieder in der Liste und für die Vorschau, außerdem Doppelklick (spielen) und Entf (löschen) in der Liste. |
 | [`ui/dom.js`](ui/dom.md) | Kleine Hilfen für die Oberfläche – von allen ui-Modulen gemeinsam genutzt. |
@@ -79,6 +80,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`core/capo.js`](core/capo.md) | Capo-Hilfe: In welchem Bund liegt das Lied mit möglichst einfachen Griffen? |
 | [`core/chord-place.js`](core/chord-place.md) | Akkorde per Antippen setzen: eine Stelle im sichtbaren Liedtext (Zeile + Spalte) wird in den ChordPro-Text übersetzt. |
 | [`core/chord-shapes.js`](core/chord-shapes.md) | Gitarrengriffe (Standardstimmung EADGBE) für Griffbilder und die Capo-Hilfe; Ukulele-Griffe (GCEA) werden aus den Tönen des Akkords gesucht. |
+| [`core/chord-suggest.js`](core/chord-suggest.md) | Akkorde schneller setzen: Vorschläge aus der Tonart des Liedes und Akkorde einer Strophe auf eine andere übertragen. |
 | [`core/chordpro.js`](core/chordpro.md) | ChordPro-Parser: Text -> Song-Modell. |
 | [`core/chords.js`](core/chords.md) | Akkord-Erkennung und Transposition. |
 | [`core/fuzzy.js`](core/fuzzy.md) | Fehlertolerante Suche: findet „Amazng Grase“, „Haleluja“ oder „Bohemien Rapsody“ trotzdem. |

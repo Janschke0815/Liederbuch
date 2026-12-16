@@ -97,7 +97,9 @@ export function syllableStarts(text) {
   return starts.filter((s, i) => {
     const next = starts[i + 1] ?? Infinity;
     const piece = text.slice(s, Math.min(next, text.length)).replace(/[^\p{L}].*$/su, '');
-    return !(i > 0 && /^[^aeiouyäöü]e$/i.test(piece) && /[\p{L}]/u.test(text[s - 1] || ''));
+    const inWord = i > 0 && /[\p{L}]/u.test(text[s - 1] || '');
+    // englisches „-ed“ nach Mitlaut außer t/d ist stumm („lived“, „turned“ – aber „want-ed“)
+    return !(inWord && (/^[^aeiouyäöü]e$/i.test(piece) || /^[^aeiouyäöüdt]ed$/i.test(piece)));
   });
 }
 

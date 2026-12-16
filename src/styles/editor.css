@@ -99,3 +99,15 @@
   .editor-bar .snippets { gap: 2px; }
   .editor-bar .snippets button { min-width: 2rem; padding-inline: .35em; font-size: .8em; }
 }
+
+/* Akkord-Leiste über dem Text (ui/chord-strip.js): eine Zeile, seitwärts wischen, wenn sie nicht passt */
+.chord-strip {
+  display: flex; align-items: center; gap: .25em; padding: .25em .6em; overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--border); flex: none;
+}
+.chord-strip[hidden] { display: none; }
+.chord-strip::-webkit-scrollbar { display: none; }
+.cs-label { color: var(--muted); font-size: .8em; flex: none; }
+.cs-chord { flex: none; min-height: 1.9rem; min-width: 2.4rem; padding: .1em .45em; font-weight: 700; color: var(--accent); font-size: .85em; }
+.cs-chord.cs-suggest { color: var(--muted); font-weight: 600; border-style: dashed; }
+.pane-editor[data-edit='chords'] .chord-strip { display: none; }

@@ -14,7 +14,7 @@ Version der App – bei jeder veröffentlichten Änderung erhöhen (und das Datu
 
 ### `APP_VERSION`
 
-`= '2.15.7'`
+`= '2.15.8'`
 
 Version der App – bei jeder veröffentlichten Änderung erhöhen (und das Datum anpassen).
 Wird in den Einstellungen und als Hinweis am App-Namen angezeigt, damit man sieht, welche
@@ -23,7 +23,7 @@ Hauptversion.Fahrplan-Punkt.Korrektur
 
 ### `APP_DATE`
 
-`= '2026-12-11'`
+`= '2026-12-16'`
 
 ### `versionLabel(version = APP_VERSION, date = APP_DATE)`
 

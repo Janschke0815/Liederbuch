@@ -5,7 +5,7 @@
 Tonart eines Liedes für Liste und Suche („Tonart G“ findet alle Lieder in G – praktisch, um zur Mundharmonika passende Lieder zu finden). Reine Funktionen, kein DOM.
 
 **Benutzt:** [`core/chords.js`](chords.md)  
-**Benutzt von:** [`storage/repository.js`](../storage/repository.md)
+**Benutzt von:** [`core/chord-suggest.js`](chord-suggest.md), [`storage/repository.js`](../storage/repository.md)
 
 ## Exportiert
 

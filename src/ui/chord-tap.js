@@ -15,8 +15,9 @@ import { parseChordPro } from '../core/chordpro.js';
 import { isChord } from '../core/chords.js';
 import {
   chordAt, deleteLine, harpAt, insertLine, mapColumn, markColumns, marksOnly, moveMarkAt, padLine, removeChordAt, removeHarpAt, replaceLineText, setChordAt, setHarpAt,
-  snapColumn, songChords, songHarps, visibleColumns,
+  snapColumn, songHarps, visibleColumns,
 } from '../core/chord-place.js';
+import { QUALITIES, ROOTS, chordSource, copyBlockChords, suggestChords } from '../core/chord-suggest.js';
 import { isHarpTab } from '../core/harp.js';
 import { harpToolsOn } from '../modes.js';
 import { prefs } from '../prefs.js';
@@ -403,6 +404,47 @@ function names() {
   return { show: chordNamer(song, opts), write: chordWriter(song, opts) };
 }
 
+/** Index des Abschnitts, zu dem eine Zeile gehört (für „Akkorde wie …“). */
+const chordSourceTarget = (line) => parseChordPro(editor.value).blocks.findIndex((b) => b.lines.some((l) => l.src === line));
+
+/**
+ * Akkord aus Tasten: Grundton (C … B) antippen, dann die Art (Dur, m, 7 …) – die Art setzt den Akkord.
+ * @param {(name: string) => void} done  bekommt den fertigen Namen (wie angezeigt)
+ */
+function chordBuilder(done) {
+  const box = document.createElement('div');
+  box.className = 'cp-builder';
+  let root = null;
+  const roots = document.createElement('div');
+  roots.className = 'cp-roots';
+  const kinds = document.createElement('div');
+  kinds.className = 'cp-kinds';
+  const pretty = (n) => n.replace('#', '♯').replace(/(?<=^[A-G])b/, '♭');
+  const kindButtons = QUALITIES.map((q) => {
+    const b = Object.assign(document.createElement('button'), {
+      type: 'button', className: 'cp-kind', textContent: q || t('chord-tap.major'), disabled: true,
+    });
+    b.onclick = () => root && done(root + q);
+    return b;
+  });
+  for (const r of ROOTS) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'cp-root', textContent: pretty(r) });
+    b.onclick = () => {
+      root = r;
+      for (const x of roots.children) x.setAttribute('aria-pressed', String(x === b));
+      for (const k of kindButtons) {
+        k.disabled = false;
+        k.textContent = pretty(r) + (k === kindButtons[0] ? '' : QUALITIES[kindButtons.indexOf(k)]);
+      }
+      kindButtons[0].focus();
+    };
+    roots.append(b);
+  }
+  kinds.append(...kindButtons);
+  box.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: t('chord-tap.builderHint') }), roots, kinds);
+  return box;
+}
+
 function apply(newText, msg) {
   const before = editor.value;
   closePick();
@@ -638,14 +680,17 @@ function render() {
   where.append(pre, Object.assign(document.createElement('strong'), { textContent: mid }), post);
   head.append(where, ...arrows(col, text.length, current, t('chord-tap.akkord'), marksOnly(editor.value, src)));
 
+  // Akkorde des Liedes, danach (heller) Vorschläge aus der Tonart – so ist fast jeder Akkord ein Tipp
   const chords = document.createElement('div');
   chords.className = 'cp-chords';
-  for (const c of songChords(editor.value)) {
-    const b = btn(show(c), 'cp-chord', () => apply(setChordAt(editor.value, src, col, c), t('chord-tap.akkordShowGesetzt', { show: show(c) })));
+  const setTo = (c) => apply(setChordAt(editor.value, src, col, c), t('chord-tap.akkordShowGesetzt', { show: show(c) }));
+  const { used, suggested } = suggestChords(editor.value);
+  for (const c of used) {
+    const b = btn(show(c), 'cp-chord', () => setTo(c));
     if (current === c) b.setAttribute('aria-pressed', 'true');
     chords.append(b);
   }
-  if (!chords.children.length) chords.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: t('chord-tap.nochKeineAkkordeIm') }));
+  for (const c of suggested) chords.append(btn(show(c), 'cp-chord cp-suggest', () => setTo(c), t('chord-tap.suggestTitle')));
 
   const foot = document.createElement('div');
   foot.className = 'cp-foot';
@@ -669,10 +714,20 @@ function render() {
     }
     apply(setChordAt(editor.value, src, col, write(name)), t('chord-tap.akkordNameGesetzt', { name }));
   };
+  // „anderer Akkord …“: aus Tasten zusammensetzen (erst Grundton, dann Art) – Tippen nur noch für Exoten
+  const builder = chordBuilder((name) => apply(setChordAt(editor.value, src, col, write(name)), t('chord-tap.akkordNameGesetzt', { name })));
+  builder.hidden = true;
   foot.append(btn(t('chord-tap.andererAkkord'), 'link-btn', () => {
+    builder.hidden = false;
     form.hidden = false;
-    input.focus();
+    builder.querySelector('button')?.focus();
   }));
   if (current) foot.append(btn('entfernen', 'link-btn danger', removeCurrent, t('key.del')));
-  el.replaceChildren(topRow(), head, chords, foot, form);
+  // Abschnitt noch ohne Akkorde, ein früherer derselben Art hat welche: alle auf einmal übernehmen
+  const source = chordSource(editor.value, src);
+  const copy = source && btn(t('chord-tap.chordsLike', { name: source.label || t(`chord-tap.kind.${['verse', 'chorus', 'bridge'].includes(source.kind) ? source.kind : 'none'}`) }), 'cp-copy', () => {
+    const r = copyBlockChords(editor.value, source.from, chordSourceTarget(src));
+    apply(r.text, t('chord-tap.chordsCopied', { count: r.count }));
+  });
+  el.replaceChildren(...[topRow(), head, chords, copy, foot, builder, form].filter(Boolean));
 }

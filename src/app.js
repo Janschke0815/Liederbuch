@@ -58,6 +58,7 @@ import './ui/context-menus.js';
 import './ui/app-keys.js';
 import './ui/toolbar.js';
 import './ui/chord-tap.js';
+import './ui/chord-strip.js';
 import './ui/share-with.js';
 import './ui/selection.js';
 import './ui/harp-from-notes.js';

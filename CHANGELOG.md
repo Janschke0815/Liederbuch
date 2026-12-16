@@ -8,6 +8,20 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.8 – 16.12.2026 · Akkorde schneller setzen
+
+- **Vorschläge aus der Tonart:** Die Akkord-Auswahl (Antippen im Lied) zeigt neben den Akkorden des Liedes
+  gestrichelt die üblichen Akkorde seiner Tonart – bei G etwa D, Em, Am, Bm. Auch in einem neuen Lied ohne
+  Akkorde gibt es so gleich etwas zum Antippen.
+- **Akkord aus Tasten:** „anderer Akkord …“ zeigt Tasten für Grundton (C … B, ♯/♭) und Art (Dur, m, 7, m7,
+  maj7, sus4, sus2, add9, dim, 6) – zwei Tipps statt tippen.
+- **Akkorde wie Strophe 1:** Hat eine Strophe noch keine Akkorde, übernimmt ein Tipp die der vorigen Strophe
+  (bzw. des vorigen Refrains) – Zeile für Zeile an dieselbe Silbe, passend zur Melodie. Mit „Rückgängig“.
+- **Akkord-Leiste im Texteditor:** über dem Text die Akkorde des Liedes und Vorschläge; ein Tipp fügt `[G]`
+  an der Schreibmarke ein – keine Klammern mehr tippen.
+- Silbentrennung genauer: stummes englisches „-ed“ („lived“) zählt nicht als eigene Silbe (auch beim
+  Zusammenführen zweier Fassungen).
+
 ## 2.15.7 – 11.12.2026 · Spanisch, Französisch, Italienisch
 
 - **Drei neue Sprachen:** Español, Français und Italiano – die ganze App mit allen Dialogen, Meldungen und

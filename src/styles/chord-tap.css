@@ -51,6 +51,15 @@
 .cp-chord { min-width: 3rem; min-height: 2.5rem; font-weight: 700; color: var(--accent); }
 .cp-chord[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .cp-foot { display: flex; justify-content: space-between; gap: .5em; }
+/* Vorschläge aus der Tonart: heller als die Akkorde des Liedes */
+.cp-chord.cp-suggest { color: var(--muted); font-weight: 600; border-style: dashed; }
+/* „Akkorde wie Strophe 1“ */
+.cp-copy { align-self: flex-start; color: var(--accent); font-weight: 600; }
+/* Akkord aus Tasten: Grundton, dann Art */
+.cp-builder { display: flex; flex-direction: column; gap: .35em; }
+.cp-roots, .cp-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: .25em; }
+.cp-root, .cp-kind { min-height: 2.3rem; padding: .1em .2em; font-weight: 600; }
+.cp-root[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .cp-custom { display: flex; gap: .4em; }
 .cp-custom input { flex: 1; min-width: 0; font-size: 16px; }
 

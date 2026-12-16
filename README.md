@@ -369,6 +369,14 @@ In der Setlisten-Datei stehen sie in eckigen Klammern (`[Pause]`).
   dort schon steht („über Harp -5“). Ein Tipp in die leere Akkord-Reihe über einem Tab setzt dort einen Akkord.
   **◀ ▶** schieben einen Akkord bzw. Tab eine Stelle weiter; steht dort einer derselben Art, **tauschen** beide
   (nichts geht verloren). Am Anfang bzw. Ende entsteht eine neue Stelle.
+- **Schneller setzen** (2.15.8): Die Auswahl zeigt neben den Akkorden des Liedes **gestrichelt die üblichen
+  Akkorde seiner Tonart** (bei G: D, Em, Am, Bm …). **anderer Akkord …** öffnet **Tasten**: Grundton antippen
+  (C … B, ♯/♭), dann die Art (Dur, m, 7, m7, maj7, sus4 …) – Tippen nur noch für Exoten wie D/F♯.
+- **Akkorde wie Strophe 1:** Hat ein Abschnitt noch keine Akkorde, ein früherer derselben Art (Strophe,
+  Refrain …) aber schon, steht in der Auswahl **„Akkorde wie „Strophe 1“ übernehmen“** – alle auf einmal, Zeile
+  für Zeile an dieselbe Silbe (so passen sie zur Melodie). Vorhandene bleiben; danach kurz prüfen.
+- **Im Texteditor** steht über dem Text eine **Akkord-Leiste** mit denselben Akkorden: ein Tipp fügt `[G]` an
+  der Schreibmarke ein (in leere Klammern `[]` nur den Namen).
 
 Ein Tipp auf ein Wort setzt den Akkord **vor das Wort** (bei „Gas-o-line“ vor die getippte Silbe); steht im
 Wort schon ein Akkord, wird dieser ausgewählt. Ein roter Strich zeigt die Einfügestelle, mit **◀ ▶** rückt
