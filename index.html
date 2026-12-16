@@ -297,17 +297,10 @@
           <label class="meta-wide"><span data-i18n="list.sortBy.title">Titel</span> <input data-meta="title" autocomplete="off"></label>
           <label class="meta-wide"><span data-i18n="list.sortBy.artist">Interpret</span> <input data-meta="artist" autocomplete="off"></label>
           <label><span data-i18n="common.tonart">Tonart</span> <input data-meta="key" list="dl-keys" autocomplete="off" placeholder="z. B. G"></label>
-          <!-- Capo mit „Hilfe“ in der Überschrift; Harp nur bei Liedern mit Mundharmonika-Tabs (ui/song.js) -->
+          <!-- Capo und Harp: Knöpfe, die die jeweilige Hilfe öffnen; Harp nur bei Liedern mit Mundharmonika-Tabs (ui/song.js) -->
           <div class="meta-field">
-            <span class="meta-cap"><label for="meta-capo">Capo</label>
-              <button data-i18n-title="editor.capoHilfeCapoLage" data-i18n="editor.hilfe" type="button" id="btn-capo-help" class="link-btn meta-help" title="Capo-Hilfe: Capo-Lage mit möglichst einfachen Griffen vorschlagen">Hilfe</button></span>
-            <select id="meta-capo" data-meta="capo">
-              <option data-i18n="editor.ohne" value="">ohne</option>
-              <option data-i18n="editor.1Bund" value="1">1. Bund</option><option data-i18n="editor.2Bund" value="2">2. Bund</option><option data-i18n="editor.3Bund" value="3">3. Bund</option>
-              <option data-i18n="editor.4Bund" value="4">4. Bund</option><option data-i18n="editor.5Bund" value="5">5. Bund</option><option data-i18n="editor.6Bund" value="6">6. Bund</option>
-              <option data-i18n="editor.7Bund" value="7">7. Bund</option><option data-i18n="editor.8Bund" value="8">8. Bund</option><option data-i18n="editor.9Bund" value="9">9. Bund</option>
-              <option data-i18n="editor.10Bund" value="10">10. Bund</option><option data-i18n="editor.11Bund" value="11">11. Bund</option>
-            </select>
+            <span class="meta-cap"><span>Capo</span></span>
+            <button data-i18n-title="editor.capoHilfeCapoLage" type="button" id="btn-capo-help" class="meta-harp-btn meta-capo-btn" title="Capo-Hilfe: Capo-Lage mit möglichst einfachen Griffen vorschlagen"></button>
           </div>
           <div class="meta-field" id="meta-harp-field" data-harp-tool hidden>
             <span class="meta-cap"><span>Harp</span></span>
@@ -368,7 +361,7 @@
           <span data-i18n="common.tonart" class="vb-cap">Tonart</span>
           <strong id="key-value">–</strong>
         </div>
-        <span id="capo-chip" class="info-chip" hidden></span>
+        <button type="button" id="capo-chip" class="info-chip capo-chip" hidden></button>
         <button data-i18n-title="preview.harpHilfeTabsAuf" type="button" id="harp-chip" data-harp-tool class="info-chip harp-chip" hidden title="Harp-Hilfe: Tabs auf einer anderen Mundharmonika spielen"></button>
         <div class="vb-field" id="time-field" hidden data-expert>
           <span data-i18n="preview.taktTempo" class="vb-cap">Takt · Tempo</span>
@@ -382,7 +375,6 @@
             <button data-i18n-title="preview.halbtonHoeher" data-i18n-aria="common.halbtonHoeher" id="tr-up" type="button" title="Halbton höher (+)" aria-label="Halbton höher">+</button>
           </div>
         </div>
-        <button data-i18n-title="preview.zurueckZurOriginaltonart" data-i18n="preview.original" id="tr-reset" type="button" class="link-btn" title="Zurück zur Originaltonart" hidden>Original</button>
         <div class="vb-field" id="acc-field" hidden data-expert>
           <span class="vb-cap" id="acc-cap"><span data-i18n="preview.schreibweise" class="cap-long">Schreibweise</span><span class="cap-short" aria-hidden="true">♯/♭</span></span>
           <button data-i18n-title="preview.akkordeMitOderSchreiben" type="button" id="acc-btn" class="acc-btn" aria-pressed="false" aria-describedby="acc-cap"
@@ -1334,10 +1326,21 @@
     <form method="dialog" class="dialog-form">
       <header class="dialog-head">
         <h2 data-i18n="capo.capoHilfe">Capo-Hilfe</h2>
-        <p data-i18n="capo.gleicherKlangAndereGriffe" class="hint" id="capo-intro">Gleicher Klang, andere Griffe: Mit Kapodaster im passenden Bund lassen sich viele Lieder mit offenen Griffen ohne Barré spielen.</p>
+        <p data-i18n="capo.gleicherKlangAndereGriffe" class="hint" id="capo-intro">Gleicher Klang, andere Griffe: Tipp eine Lage an – die Griffe werden umgeschrieben, das Lied klingt wie vorher.</p>
       </header>
       <div class="dialog-body">
-        <ul id="capo-options" class="capo-options"></ul>
+        <section id="capo-now" class="capo-now"></section>
+        <div id="capo-better">
+          <h3 data-i18n="capo-help.einfacher" class="capo-sub">Einfacher spielen</h3>
+          <ul id="capo-options" class="capo-options"></ul>
+        </div>
+        <details id="capo-more" class="capo-more">
+          <summary data-i18n="capo-help.weitere">Weitere Lagen</summary>
+          <ul id="capo-more-list" class="capo-options"></ul>
+        </details>
+        <p data-i18n-html="capo-help.legend" class="capo-legend hint"><span class="capo-chord hard">F</span> = Griff mit Barré</p>
+        <label id="capo-manual" class="harp-key-row capo-manual"><span data-i18n="capo-help.nurEintragen">Capo nur eintragen</span><select id="capo-set"></select></label>
+        <small data-i18n="capo-help.nurEintragenHint" class="hint">Die Griffe bleiben, wie sie sind – z. B. wenn das Lied schon für Capo geschrieben ist. Das Lied klingt dann höher.</small>
       </div>
       <footer class="dialog-foot">
         <button data-i18n="common.schliessen" value="cancel" formnovalidate>Schließen</button>

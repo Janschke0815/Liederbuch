@@ -21,6 +21,7 @@
   border-inline: 1px solid var(--border); font-weight: 600;
 }
 #tr-value.changed { color: var(--accent); }
+.info-chip.capo-chip { border: 0; min-height: 0; cursor: pointer; }
 .info-chip.harp-chip { border: 0; min-height: 0; cursor: pointer; color: var(--harp-color, #1565c0); }
 .info-chip.harp-chip.changed { background: var(--accent-soft); }
 .info-chip {
@@ -30,9 +31,6 @@
 /* Schmale Vorschau-Spalte (auch durch die ziehbaren Trenner): Unwichtigeres zuerst ausblenden */
 @container preview (max-width: 640px) {
   #time-field { display: none; }
-}
-@container preview (max-width: 520px) {
-  #tr-reset { display: none; }
 }
 
 /* ---------- Blatt ---------- */
@@ -83,7 +81,6 @@
   #tr-value { min-width: 2.1em; }
   .info-chip { padding: .2em .5em; }
   #time-chip { display: none !important; }
-  #tr-reset { display: none; }
   #acc-cap .cap-long { display: none; }
   #acc-cap .cap-short { display: inline; }
   /* Blatt randlos */

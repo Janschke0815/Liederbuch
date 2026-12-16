@@ -7,7 +7,7 @@ Gitarrengriffe (Standardstimmung EADGBE) für Griffbilder und die Capo-Hilfe; Uk
 Ein Griff: frets = 6 Werte von tiefer E- bis hoher e-Saite; -1 = nicht anschlagen, 0 = leer. Bekannte offene Griffe stehen in OPEN; alles andere wird aus den verschiebbaren Barré-Formen (E-Form: Grundton auf der 6. Saite, A-Form: auf der 5. Saite) berechnet.
 
 **Benutzt:** [`core/chords.js`](chords.md)  
-**Benutzt von:** [`core/capo.js`](capo.md), [`core/chordpro.js`](chordpro.md), [`core/playable.js`](playable.md), [`render/chord-diagram.js`](../render/chord-diagram.md)
+**Benutzt von:** [`core/capo.js`](capo.md), [`core/chordpro.js`](chordpro.md), [`core/playable.js`](playable.md), [`render/chord-diagram.js`](../render/chord-diagram.md), [`ui/capo-help.js`](../ui/capo-help.md)
 
 ## Exportiert
 

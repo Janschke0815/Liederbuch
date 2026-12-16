@@ -746,7 +746,7 @@ export default {
   'install.adresseKopieren': 'Adresse kopieren',
   // capo
   'capo.capoHilfe': 'Capo-Hilfe',
-  'capo.gleicherKlangAndereGriffe': 'Gleicher Klang, andere Griffe: Mit Kapodaster im passenden Bund lassen sich viele Lieder mit offenen Griffen ohne Barré spielen.',
+  'capo.gleicherKlangAndereGriffe': 'Gleicher Klang, andere Griffe: Tipp eine Lage an – die Griffe werden umgeschrieben, das Lied klingt wie vorher.',
   // harp-help
   'harp-help.harpHilfe': 'Harp-Hilfe',
   'harp-help.keineMundharmonikaInDer': 'Keine Mundharmonika in der passenden Tonart? Spiel die Tabs auf einer, die du hast.',
@@ -1735,4 +1735,21 @@ export default {
   'note.dotted': 'punktierte {name}',
   'omr-review.ganze': 'ganze',
   'omr-review.halbe': 'halbe',
+  // Capo-Hilfe neu
+  'capo-help.soSpielstDu': 'So spielst du jetzt',
+  'capo-help.klingtIn': 'klingt in {key}',
+  'capo-help.einfacher': 'Einfacher spielen',
+  'capo-help.weitere': 'Weitere Lagen',
+  'capo-help.schonEinfach': 'Einfacher geht es nicht – die Griffe sind schon so leicht wie möglich.',
+  'capo-help.empfohlen': 'Empfohlen',
+  'capo-help.barre': { one: '1 Griff mit Barré', other: '{count} Griffe mit Barré' },
+  'capo-help.ohneBarre': 'alle ohne Barré',
+  'capo-help.legend': '<span class="capo-chord hard">F</span> = Griff mit Barré',
+  'capo-help.nurEintragen': 'Capo nur eintragen',
+  'capo-help.nurEintragenHint': 'Die Griffe bleiben, wie sie sind – z. B. wenn das Lied schon für Capo geschrieben ist. Das Lied klingt dann höher.',
+  'capo-help.capoEingetragen': '{capo} eingetragen – Griffe unverändert',
+  'capo-help.chipTitle': 'Kapodaster im {capo}. Bund – tippen für die Capo-Hilfe',
+  'harp-help.capoVerschieben': 'Capo verschieben',
+  'harp-help.capoVerschiebenDetail': 'Gleiche Tabs, gleiche Griffe: {from} → {to}.',
+  'harp-help.capoVerschobenToast': '{capo} – Tabs für die {name}-Harp, Griffe bleiben gleich',
 };

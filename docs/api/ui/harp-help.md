@@ -4,7 +4,7 @@
 
 Harp-Hilfe: Mundharmonika-Tabs auf einer Harp in anderer Tonart spielen (core/harp-transpose.js). Weg A: gleiche Tabs, das Lied wird transponiert. Weg B: gleiche Tonart, die Tabs werden für die eigene Harp umgeschrieben – nur in der Ansicht (pro Lied auf diesem Gerät), auf Wunsch in den Text.
 
-**Benutzt:** [`core/chordpro.js`](../core/chordpro.md), [`core/harp-transpose.js`](../core/harp-transpose.md), [`core/meta-edit.js`](../core/meta-edit.md), [`i18n/index.js`](../i18n/index.md), [`prefs.js`](../prefs.md), [`render/song-view.js`](../render/song-view.md), [`ui/app-state.js`](app-state.md), [`ui/dom.js`](dom.md), [`ui/song.js`](song.md)  
+**Benutzt:** [`core/capo.js`](../core/capo.md), [`core/chordpro.js`](../core/chordpro.md), [`core/harp-transpose.js`](../core/harp-transpose.md), [`core/meta-edit.js`](../core/meta-edit.md), [`i18n/index.js`](../i18n/index.md), [`prefs.js`](../prefs.md), [`render/song-view.js`](../render/song-view.md), [`ui/app-state.js`](app-state.md), [`ui/dom.js`](dom.md), [`ui/song.js`](song.md)  
 **Benutzt von:** [`app.js`](../app.md), [`ui/context-menus.js`](context-menus.md)
 
 ## Exportiert

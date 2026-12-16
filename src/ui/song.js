@@ -173,7 +173,6 @@ export function updateControls() {
   const out = $('#tr-value');
   out.textContent = (tv > 0 ? '+' : '') + tv;
   out.classList.toggle('changed', tv !== 0);
-  $('#tr-reset').hidden = tv === 0;
   const acc = current?.accidentals || 'auto';
   // Schreibweise erst zeigen, wenn transponiert wird oder eine gewählt ist (sonst über Rechtsklick)
   $('#acc-value').textContent = ACC_SHORT[acc];
@@ -255,7 +254,6 @@ for (const ev of ['settingschange', 'knownchordschange']) {
 
 $('#tr-up').onclick = () => setViewOption({ transpose: state.current.transpose + 1 });
 $('#tr-down').onclick = () => setViewOption({ transpose: state.current.transpose - 1 });
-$('#tr-reset').onclick = () => setViewOption({ transpose: 0 });
 // Schreibweise: ein Knopf, jeder Tipp wechselt (automatisch → ♯ → ♭), wie im Spielmodus
 $('#acc-btn').onclick = () => setViewOption({ accidentals: ACC_NEXT[state.current?.accidentals || 'auto'] });
 
@@ -319,7 +317,10 @@ function fillMeta() {
   const capoChip = $('#capo-chip');
   capoChip.hidden = !(capo > 0);
   capoChip.textContent = t('capo-help.capoCapo', { capo: m.capo });
-  capoChip.title = t('song.kapodasterImCapoBund', { capo: m.capo });
+  capoChip.title = t('capo-help.chipTitle', { capo: m.capo });
+  const capoBtn = $('#btn-capo-help');
+  capoBtn.textContent = capo > 0 ? t('capo-help.capoCapo', { capo }) : t('capo-help.ohneCapo');
+  capoBtn.disabled = !current;
   const timeChip = $('#time-chip');
   timeChip.dataset.tempo = m.tempo || '';
   timeChip.dataset.time = m.time || '';

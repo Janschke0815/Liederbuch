@@ -1,6 +1,6 @@
 import { describe, it, expect } from './runner.js';
 import { chordShape, chordType, isEasyChord, parseDefine } from '../src/core/chord-shapes.js';
-import { capoOptions } from '../src/core/capo.js';
+import { capoOptions, moveCapo } from '../src/core/capo.js';
 import { parseChord, noteIndex } from '../src/core/chords.js';
 import { chordDiagram } from '../src/render/chord-diagram.js';
 import { parseChordPro } from '../src/core/chordpro.js';
@@ -109,5 +109,19 @@ describe('Eigene Griffe aus dem Lied ({define:})', () => {
     expect(dots(renderSong(parseChordPro('[G]La la')))).toBe(0);
     // transponiert heißt der Akkord anders – dann der berechnete Griff
     expect(renderSong(song, { transpose: 2 }).querySelector('.chord-diagram').dataset.chord).toBe('A');
+  });
+});
+
+describe('Capo verschieben (Harp-Hilfe)', () => {
+  it('Capo 2, Lied 2 Halbtöne tiefer: ohne Capo', () => {
+    expect(moveCapo(2, -2)).toBe(0);
+  });
+  it('ohne Capo, Lied 3 höher: Capo 3', () => {
+    expect(moveCapo(0, 3)).toBe(3);
+  });
+  it('zu tief: eine Oktave höher, sonst null', () => {
+    expect(moveCapo(1, -3)).toBe(null);
+    expect(moveCapo(1, -3, 11)).toBe(10);
+    expect(moveCapo(8, 5)).toBe(1);
   });
 });

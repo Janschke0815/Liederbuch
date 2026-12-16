@@ -8,6 +8,7 @@ import { setMeta } from '../core/meta-edit.js';
 import {
   HARP_KEYS, harpChoice, harpKeyName, parseHarpKey, rewriteHarpText, songHarp,
 } from '../core/harp-transpose.js';
+import { moveCapo } from '../core/capo.js';
 import { songKey } from '../render/song-view.js';
 import { prefs } from '../prefs.js';
 import { readOnly, state } from './app-state.js';
@@ -87,6 +88,27 @@ function fillOptions() {
         await setViewOption({ transpose: tv + c.shift });
         toast(t('harp-help.liedXShiftTransponiert', { x: c.shift > 0 ? '+' : '', shift: c.shift, name }));
       }, { good: true }));
+    // Capo verschieben: gleiche Tabs und gleiche Griffe, nur der Kapodaster wandert mit
+    const capo = Number(song.meta.capo) || 0;
+    const newCapo = moveCapo(capo, c.shift);
+    if (newCapo !== null && !readOnly) {
+      const lbl = (n) => (n ? t('capo-help.capoCapo', { capo: n }) : t('capo-help.ohneCapo'));
+      const item = option(t('harp-help.capoVerschieben'),
+        t('harp-help.capoVerschiebenDetail', { from: lbl(capo), to: lbl(newCapo) }),
+        t('harp-help.keineBendingsDazu'),
+        () => {
+          dialog.close();
+          setPlayAs(cur.id, '');
+          // die Tabs gehören jetzt zur eigenen Harp ({harp:} gilt fürs untransponierte Lied)
+          let text = setMeta(editor.value, 'capo', newCapo ? String(newCapo) : '');
+          text = setMeta(text, 'harp', harpKeyName(to - tv));
+          setEditorText(text, false);
+          toast(t('harp-help.capoVerschobenToast', { capo: lbl(newCapo), name }));
+        }, { good: true });
+      // Hat das Lied schon einen Capo, ist Verschieben meist der einfachste Weg – dann zuerst
+      if (capo > 0) items.unshift(item);
+      else items.push(item);
+    }
     const r = c.rewrite;
     const octave = { 12: t('harp-help.eineOktaveHoeher'), 24: t('harp-help.zweiOktavenHoeher'), '-12': t('harp-help.eineOktaveTiefer'), '-24': t('harp-help.zweiOktavenTiefer') }[r.octave] || '';
     const current = playAs === to;

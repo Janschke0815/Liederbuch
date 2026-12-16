@@ -131,7 +131,26 @@ kbd { font-family: inherit; font-size: .85em; border: 1px solid var(--border-str
 }
 .capo-options button.current { border-color: var(--accent); background: var(--accent-soft); }
 .capo-options .capo-pos { font-weight: 700; }
-.capo-options .capo-chords { font-family: var(--chord-font, system-ui); color: var(--accent); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capo-options .capo-chords, .capo-now .capo-chords { display: flex; flex-wrap: wrap; gap: .25em; }
+.capo-chord { font-family: var(--chord-font, system-ui); color: var(--accent); font-weight: 600; padding: 0 .3em; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); }
+.capo-chord.hard { color: #b45309; border-color: #f0b46a; background: #fff4e5; }
+.capo-badge { display: block; font-weight: 600; font-size: .72em; color: #3b8c4a; }
+.capo-now { display: flex; flex-direction: column; gap: .4em; padding: .6em .8em; border: 1px solid var(--border); border-radius: var(--radius); background: var(--accent-soft); }
+.capo-now-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em .7em; }
+.capo-now-head .capo-score { margin-left: auto; font-size: .82em; color: var(--muted); }
+.capo-key { color: var(--muted); }
+.capo-sub { font-size: .82em; font-weight: 600; color: var(--muted); margin: .9em 0 .35em; }
+.capo-now .capo-sub { margin: 0; flex-basis: 100%; }
+.capo-more { margin-top: .6em; }
+.capo-more summary { cursor: pointer; color: var(--muted); font-size: .9em; }
+.capo-more .capo-options { margin-top: .4em; }
+.capo-legend { margin: .7em 0 0; font-size: .82em; }
+.capo-manual { margin-top: .9em; padding-top: .7em; border-top: 1px solid var(--border); font-weight: 600; }
+.capo-manual + small { display: block; margin-top: .2em; }
+@media (max-width: 520px) {
+  .capo-options button { grid-template-columns: 1fr auto; }
+  .capo-options .capo-chords { grid-column: 1 / -1; grid-row: 2; }
+}
 .capo-options .capo-score { font-size: .82em; color: var(--muted); white-space: nowrap; }
 .capo-options .easy-all .capo-score { color: #3b8c4a; font-weight: 600; }
 /* Harp-Hilfe (ui/harp-help.js) */

@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.10 – 16.12.2026 · Capo-Hilfe übersichtlicher
+
+- Der Capo-Knopf öffnet jetzt direkt die Capo-Hilfe – in der Liedinfo und oben über der Vorschau („Capo 2“), genau wie bei der Harp.
+- Die Capo-Hilfe ist neu aufgebaut: oben „So spielst du jetzt“ mit Capo, klingender Tonart und deinen Griffen, darunter nur die Lagen, die einfacher sind (die beste als „Empfohlen“). Griffe mit Barré sind farbig markiert, weitere Lagen sind eingeklappt.
+- „Capo nur eintragen“ in der Capo-Hilfe setzt den Capo, ohne die Griffe zu ändern – z. B. wenn ein Lied schon für Capo geschrieben ist.
+- Harp-Hilfe: Neue Möglichkeit „Capo verschieben“. Spielst du auf einer anderen Mundharmonika, bleiben Tabs und Griffe gleich und nur der Capo wandert mit – z. B. von Capo 2 auf ohne Capo.
+- Beim Transponieren erscheint kein „Original“-Knopf mehr neben der Tonart. Zurück zur Originaltonart geht weiter mit Rechtsklick auf die Vorschau → „Originaltonart“ oder mit den Pfeilen.
+
 ## 2.15.9 – 16.12.2026 · Akkorde genau über ihren Harp-Tabs
 
 - Bei **„Harp-Tabs in eigener Zeile“** stehen Akkorde jetzt auch dann genau über ihrem Tab, wenn Akkorde

@@ -21,6 +21,22 @@ export function capoOptions(sounding, { maxCapo = 7 } = {}) {
   return out.sort((a, b) => b.easy - a.easy || a.capo - b.capo);
 }
 
+/**
+ * Neuer Capo, wenn das ganze Lied um `shift` Halbtöne wandern soll, die Griffe aber bleiben
+ * (z. B. für eine andere Mundharmonika). Notfalls eine Oktave tiefer oder höher.
+ * @param {number} capo  bisheriger Capo (0 = ohne)
+ * @param {number} shift  Halbtöne, um die das Lied wandert
+ * @param {number} [maxCapo]  höchster sinnvoller Bund
+ * @returns {number | null}  null: kein sinnvoller Bund
+ */
+export function moveCapo(capo, shift, maxCapo = 9) {
+  for (const d of [shift, shift - 12, shift + 12]) {
+    const n = capo + d;
+    if (n >= 0 && n <= maxCapo) return n;
+  }
+  return null;
+}
+
 // Griffe wie Bb/Eb lesen sich für Gitarristen besser als A#/D#
 function preferFlats(chord, capo) {
   const shifted = transposeChord(chord, -capo, false);

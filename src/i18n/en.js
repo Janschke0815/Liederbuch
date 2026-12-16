@@ -736,7 +736,7 @@ export default {
   'install.adresseKopieren': 'Copy address',
   // capo
   'capo.capoHilfe': 'Capo help',
-  'capo.gleicherKlangAndereGriffe': 'Same sound, different chords: with a capo at the right fret, many songs can be played with open chords and no barre.',
+  'capo.gleicherKlangAndereGriffe': 'Same sound, different chords: tap a position – the chords are rewritten, the song sounds as before.',
   // harp-help
   'harp-help.harpHilfe': 'Harp help',
   'harp-help.keineMundharmonikaInDer': 'No harmonica in the right key? Play the tabs on one you have.',
@@ -1649,4 +1649,21 @@ export default {
   'note.dotted': 'dotted {name}',
   'omr-review.ganze': 'whole',
   'omr-review.halbe': 'half',
+  // Capo-Hilfe neu
+  'capo-help.soSpielstDu': 'How you play it now',
+  'capo-help.klingtIn': 'sounds in {key}',
+  'capo-help.einfacher': 'Easier to play',
+  'capo-help.weitere': 'Other positions',
+  'capo-help.schonEinfach': 'It does not get easier – the chords are already as simple as possible.',
+  'capo-help.empfohlen': 'Recommended',
+  'capo-help.barre': { one: '1 barre chord', other: '{count} barre chords' },
+  'capo-help.ohneBarre': 'no barre chords',
+  'capo-help.legend': '<span class="capo-chord hard">F</span> = barre chord',
+  'capo-help.nurEintragen': 'Just set the capo',
+  'capo-help.nurEintragenHint': 'The chords stay as they are – e.g. if the song is already written for a capo. The song then sounds higher.',
+  'capo-help.capoEingetragen': '{capo} set – chords unchanged',
+  'capo-help.chipTitle': 'Capo on fret {capo} – tap for capo help',
+  'harp-help.capoVerschieben': 'Move the capo',
+  'harp-help.capoVerschiebenDetail': 'Same tabs, same chords: {from} → {to}.',
+  'harp-help.capoVerschobenToast': '{capo} – tabs for the {name} harp, chords stay the same',
 };
