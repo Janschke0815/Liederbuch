@@ -6,7 +6,7 @@
 import { t } from '../i18n/index.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { transposeChord } from '../core/chords.js';
-import { capoOptions } from '../core/capo.js';
+import { capoOptions, moveCapoInText, originalCapo } from '../core/capo.js';
 import { isEasyChord } from '../core/chord-shapes.js';
 import { getMeta, setMeta } from '../core/meta-edit.js';
 import { harpKeyName, parseHarpKey } from '../core/harp-transpose.js';
@@ -32,17 +32,17 @@ function scoreText(o) {
   return hard ? t('capo-help.barre', { count: hard }) : t('capo-help.ohneBarre');
 }
 
-function optionButton(o, capoOld, recommended) {
+function optionButton(o, capoOld, badge) {
   const b = el('button', { type: 'button', disabled: readOnly },
     el('span', { className: 'capo-pos' }, capoLabel(o.capo),
-      recommended ? el('small', { className: 'capo-badge', textContent: t('capo-help.empfohlen') }) : ''),
+      badge ? el('small', { className: 'capo-badge', textContent: badge }) : ''),
     chordChips(o.chords),
     el('span', { className: 'capo-score', textContent: scoreText(o) }));
   if (o.easy === o.total) b.classList.add('easy-all');
   b.onclick = async () => {
     dialog.close();
     const transpose = state.current.transpose + capoOld - o.capo;
-    let text = setMeta(editor.value, 'capo', o.capo ? String(o.capo) : '');
+    let text = moveCapoInText(editor.value, o.capo);
     // {harp:} gilt für das untransponierte Lied – mit der Transposition verschiebt sie sich mit, der Klang bleibt
     const harp = parseHarpKey(getMeta(text, 'harp'));
     if (harp >= 0) text = setMeta(text, 'harp', harpKeyName(harp + o.capo - capoOld));
@@ -54,7 +54,7 @@ function optionButton(o, capoOld, recommended) {
 }
 
 /** Kasten „So spielst du jetzt“: Capo, klingende Tonart, Griffe. */
-function nowBox(song, now, capoOld) {
+function nowBox(song, now, capoOld, orig) {
   const k = songKey(song, { transpose: state.current.transpose, accidentals: state.current.accidentals });
   const sounding = k && (capoOld ? transposeChord(k.key, capoOld) : k.key);
   return [
@@ -64,6 +64,7 @@ function nowBox(song, now, capoOld) {
       sounding ? el('span', { className: 'capo-key', textContent: t('capo-help.klingtIn', { key: sounding }) }) : '',
       el('span', { className: 'capo-score', textContent: scoreText(now) })),
     chordChips(now.chords),
+    orig !== null && orig !== capoOld ? el('span', { className: 'capo-orig', textContent: t('capo-help.urspruenglich', { capo: capoLabel(orig) }) }) : '',
   ];
 }
 
@@ -89,17 +90,25 @@ export function openCapoHelp() {
   const name = chordNamer(song, { transpose: state.current.transpose, accidentals: state.current.accidentals });
   const nowChords = [...new Set(usedChords(song).map(name))];
   const now = { capo: capoOld, chords: nowChords, easy: nowChords.filter(isEasyChord).length, total: nowChords.length };
-  const better = all.filter((o) => o.easy > now.easy).slice(0, 3);
-  const rest = all.filter((o) => o.capo !== capoOld && !better.includes(o)).sort((a, b) => a.capo - b.capo);
-  $('#capo-now').replaceChildren(...nowBox(song, now, capoOld));
+  // Wurde der Capo schon verschoben: der ursprüngliche steht immer zur Wahl
+  const orig = originalCapo(editor.value);
+  const origOpt = orig !== null && orig !== capoOld
+    ? all.find((o) => o.capo === orig) || capoOptions(sounding, { maxCapo: orig }).find((o) => o.capo === orig)
+    : null;
+  const better = all.filter((o) => o.easy > now.easy && o !== origOpt).slice(0, 3);
+  const rest = all.filter((o) => o.capo !== capoOld && o !== origOpt && !better.includes(o)).sort((a, b) => a.capo - b.capo);
+  $('#capo-now').replaceChildren(...nowBox(song, now, capoOld, orig));
   $('#capo-better').hidden = false;
-  $('#capo-options').replaceChildren(...(better.length
-    ? better.map((o, i) => optionButton(o, capoOld, i === 0))
+  const items = better.map((o, i) => optionButton(o, capoOld, i === 0 ? t('capo-help.empfohlen') : ''));
+  if (origOpt) items.push(optionButton(origOpt, capoOld, t('capo-help.original')));
+  $('#capo-better-title').textContent = t(better.length || !origOpt ? 'capo-help.einfacher' : 'capo-help.zurueckOriginal');
+  $('#capo-options').replaceChildren(...(items.length
+    ? items
     : [el('li', { className: 'hh-note', textContent: t('capo-help.schonEinfach') })]));
   const more = $('#capo-more');
   more.hidden = !rest.length;
   more.open = false;
-  $('#capo-more-list').replaceChildren(...rest.map((o) => optionButton(o, capoOld, false)));
+  $('#capo-more-list').replaceChildren(...rest.map((o) => optionButton(o, capoOld, '')));
   dialog.showModal();
 }
 
@@ -109,7 +118,8 @@ capoSel.replaceChildren(new Option(t('editor.ohne'), ''),
 capoSel.onchange = () => {
   if (!state.current || readOnly) return;
   const v = capoSel.value;
-  setEditorText(setMeta(editor.value, 'capo', v), false);
+  // von Hand eingetragen = so steht das Lied; ein gemerkter ursprünglicher Capo gilt nicht mehr
+  setEditorText(setMeta(setMeta(editor.value, 'capo', v), 'capo_original', ''), false);
   dialog.close();
   toast(t('capo-help.capoEingetragen', { capo: capoLabel(Number(v)) }));
 };

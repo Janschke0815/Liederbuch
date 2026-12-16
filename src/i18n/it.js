@@ -1612,4 +1612,8 @@ export default {
   'harp-help.capoVerschieben': 'Sposta il capotasto',
   'harp-help.capoVerschiebenDetail': 'Stesse tab, stessi accordi: {from} → {to}.',
   'harp-help.capoVerschobenToast': '{capo} – tab per l’armonica in {name}, gli accordi restano',
+  'capo-help.urspruenglich': 'in origine {capo}',
+  'capo-help.original': 'Originale',
+  'capo-help.capoHilfe': 'Aiuto capotasto',
+  'capo-help.zurueckOriginal': 'Torna al capotasto originale',
 };

@@ -139,6 +139,7 @@ kbd { font-family: inherit; font-size: .85em; border: 1px solid var(--border-str
 .capo-now-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em .7em; }
 .capo-now-head .capo-score { margin-left: auto; font-size: .82em; color: var(--muted); }
 .capo-key { color: var(--muted); }
+.capo-orig { font-size: .85em; color: var(--muted); }
 .capo-sub { font-size: .82em; font-weight: 600; color: var(--muted); margin: .9em 0 .35em; }
 .capo-now .capo-sub { margin: 0; flex-basis: 100%; }
 .capo-more { margin-top: .6em; }

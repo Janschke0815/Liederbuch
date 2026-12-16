@@ -5,6 +5,7 @@ import { t } from '../i18n/index.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { transposeChord } from '../core/chords.js';
 import { getAllMeta, setMeta, getTags, setTags } from '../core/meta-edit.js';
+import { originalCapo } from '../core/capo.js';
 import { harpView, songHarpTabs } from '../core/harp-transpose.js';
 import { renderSong, songKey } from '../render/song-view.js';
 import { renderScores, stopAbc } from '../render/abc-view.js';
@@ -314,12 +315,18 @@ function fillMeta() {
     m.number && `Nr. ${m.number}`, m.columns === '2' && 'zweispaltig', m.columns === '1' && 'einspaltig',
     m.year && t('song.yearChip', { year: m.year }), m.order && t('song.orderChip', { order: m.order }), m.link && t('song.link'), m.copyright && '©',
   ].filter(Boolean).join(' · ');
+  // verschobener Capo: der ursprüngliche bleibt sichtbar („Capo 5 · ursprünglich Capo 2“)
+  const orig = originalCapo(editor.value);
+  const capoText = capo > 0 ? t('capo-help.capoCapo', { capo }) : t('capo-help.ohneCapo');
+  const origText = orig !== null && orig !== capo
+    ? t('capo-help.urspruenglich', { capo: orig ? t('capo-help.capoCapo', { capo: orig }) : t('capo-help.ohneCapo') })
+    : '';
   const capoChip = $('#capo-chip');
-  capoChip.hidden = !(capo > 0);
-  capoChip.textContent = t('capo-help.capoCapo', { capo: m.capo });
-  capoChip.title = t('capo-help.chipTitle', { capo: m.capo });
+  capoChip.hidden = !(capo > 0) && !origText;
+  capoChip.textContent = [capoText, origText].filter(Boolean).join(' · ');
+  capoChip.title = (capo > 0 ? t('capo-help.chipTitle', { capo }) : t('capo-help.capoHilfe'));
   const capoBtn = $('#btn-capo-help');
-  capoBtn.textContent = capo > 0 ? t('capo-help.capoCapo', { capo }) : t('capo-help.ohneCapo');
+  capoBtn.textContent = [capoText, origText].filter(Boolean).join(' · ');
   capoBtn.disabled = !current;
   const timeChip = $('#time-chip');
   timeChip.dataset.tempo = m.tempo || '';

@@ -1,6 +1,6 @@
 import { describe, it, expect } from './runner.js';
 import { chordShape, chordType, isEasyChord, parseDefine } from '../src/core/chord-shapes.js';
-import { capoOptions, moveCapo } from '../src/core/capo.js';
+import { capoOptions, moveCapo, moveCapoInText, originalCapo } from '../src/core/capo.js';
 import { parseChord, noteIndex } from '../src/core/chords.js';
 import { chordDiagram } from '../src/render/chord-diagram.js';
 import { parseChordPro } from '../src/core/chordpro.js';
@@ -123,5 +123,25 @@ describe('Capo verschieben (Harp-Hilfe)', () => {
     expect(moveCapo(1, -3)).toBe(null);
     expect(moveCapo(1, -3, 11)).toBe(10);
     expect(moveCapo(8, 5)).toBe(1);
+  });
+});
+
+describe('Ursprünglichen Capo merken', () => {
+  it('Capo 2 → ohne: ursprünglich 2 bleibt im Text', () => {
+    const t1 = moveCapoInText('{title: A}\n{capo: 2}\n[G]x', 0);
+    expect(t1).toBe('{title: A}\n{meta: capo_original 2}\n[G]x');
+    expect(originalCapo(t1)).toBe(2);
+  });
+  it('mehrmals verschieben: das erste Original bleibt', () => {
+    const t2 = moveCapoInText(moveCapoInText('{title: A}\n{capo: 2}\n[G]x', 5), 7);
+    expect(originalCapo(t2)).toBe(2);
+  });
+  it('zurück zum Original: Merk-Zeile verschwindet', () => {
+    const t3 = moveCapoInText(moveCapoInText('{title: A}\n{capo: 2}\n[G]x', 0), 2);
+    expect(t3).toBe('{title: A}\n{capo: 2}\n[G]x');
+    expect(originalCapo(t3)).toBe(null);
+  });
+  it('ohne Capo → Capo 3: ursprünglich ohne Capo', () => {
+    expect(originalCapo(moveCapoInText('{title: A}\n[G]x', 3))).toBe(0);
   });
 });

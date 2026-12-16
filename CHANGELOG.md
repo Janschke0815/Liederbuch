@@ -8,6 +8,12 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.11 – 16.12.2026 · Ursprünglicher Capo bleibt erhalten
+
+- Verschiebt die Capo-Hilfe oder die Harp-Hilfe den Capo, merkt sich das Lied den ursprünglichen Capo. Er steht im Capo-Knopf und oben über der Vorschau, z. B. „ohne Capo · ursprünglich Capo 2“.
+- In der Capo-Hilfe steht der ursprüngliche Capo immer zur Wahl (markiert mit „Original“) – ein Tipp, und das Lied ist wieder wie vorher.
+- Im Liedtext steht dafür die Zeile `{meta: capo_original 2}`; sie verschwindet von selbst, sobald man wieder beim ursprünglichen Capo ist.
+
 ## 2.15.10 – 16.12.2026 · Capo-Hilfe übersichtlicher
 
 - Der Capo-Knopf öffnet jetzt direkt die Capo-Hilfe – in der Liedinfo und oben über der Vorschau („Capo 2“), genau wie bei der Harp.

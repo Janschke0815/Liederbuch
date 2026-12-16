@@ -18,10 +18,11 @@ const NAMES = {
   copyright: ['copyright'], // Urheberrecht, z. B. „© 1965 Musikverlag“ – steht klein unter dem Lied
 };
 // Diese Felder stehen als {meta: name wert} im Text
-const META_SUB = new Set(['number', 'link', 'order']);
+// capo_original: Capo, den das Lied hatte, bevor die Capo-Hilfe ihn verschoben hat (core/capo.js)
+const META_SUB = new Set(['number', 'link', 'order', 'capo_original']);
 
 // Reihenfolge, in der neue Angaben im Kopf einsortiert werden
-const ORDER = ['title', 'subtitle', 'st', 't', 'number', 'artist', 'year', 'key', 'capo', 'harp', 'time', 'tempo', 'duration', 'columns', 'col', 'order', 'link', 'copyright', 'tag'];
+const ORDER = ['title', 'subtitle', 'st', 't', 'number', 'artist', 'year', 'key', 'capo', 'capo_original', 'harp', 'time', 'tempo', 'duration', 'columns', 'col', 'order', 'link', 'copyright', 'tag'];
 
 const directiveRe = (names) => new RegExp(String.raw`^\s*\{\s*(?:${names.join('|')})\s*(?::\s*([^}]*?))?\s*\}\s*$`, 'i');
 const metaRe = (name) => new RegExp(String.raw`^\s*\{\s*meta\s*:\s*${name}(?:\s+([^}]*?))?\s*\}\s*$`, 'i');

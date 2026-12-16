@@ -1752,4 +1752,8 @@ export default {
   'harp-help.capoVerschieben': 'Capo verschieben',
   'harp-help.capoVerschiebenDetail': 'Gleiche Tabs, gleiche Griffe: {from} → {to}.',
   'harp-help.capoVerschobenToast': '{capo} – Tabs für die {name}-Harp, Griffe bleiben gleich',
+  'capo-help.urspruenglich': 'ursprünglich {capo}',
+  'capo-help.original': 'Original',
+  'capo-help.capoHilfe': 'Capo-Hilfe',
+  'capo-help.zurueckOriginal': 'Zurück zum ursprünglichen Capo',
 };

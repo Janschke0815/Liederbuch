@@ -2,6 +2,7 @@
 
 import { transposeChord } from './chords.js';
 import { isEasyChord } from './chord-shapes.js';
+import { getMeta, setMeta } from './meta-edit.js';
 
 /**
  * Capo-Lagen vorschlagen, in denen das Lied gleich klingt, aber mit möglichst einfachen Griffen.
@@ -35,6 +36,32 @@ export function moveCapo(capo, shift, maxCapo = 9) {
     if (n >= 0 && n <= maxCapo) return n;
   }
   return null;
+}
+
+/**
+ * Ursprünglicher Capo des Liedes – vor dem ersten Verschieben durch Capo- oder Harp-Hilfe
+ * ({meta: capo_original 2}; 0 = ohne Capo).
+ * @param {string} text  ChordPro-Text
+ * @returns {number | null}  null: Capo wurde nie verschoben
+ */
+export function originalCapo(text) {
+  const v = getMeta(text, 'capo_original');
+  return v === '' ? null : Number(v) || 0;
+}
+
+/**
+ * Capo im Text verschieben und dabei den ursprünglichen Capo merken, damit die Angabe nicht verloren geht.
+ * Ist man wieder beim Original, verschwindet die Merk-Zeile.
+ * @param {string} text  ChordPro-Text
+ * @param {number} capo  neuer Capo (0 = ohne)
+ * @returns {string}
+ */
+export function moveCapoInText(text, capo) {
+  const now = Number(getMeta(text, 'capo')) || 0;
+  const orig = originalCapo(text) ?? now;
+  let out = setMeta(text, 'capo', capo ? String(capo) : '');
+  out = setMeta(out, 'capo_original', capo === orig ? '' : String(orig));
+  return out;
 }
 
 // Griffe wie Bb/Eb lesen sich für Gitarristen besser als A#/D#

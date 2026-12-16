@@ -4,8 +4,8 @@
 
 Capo-Hilfe: In welchem Bund liegt das Lied mit möglichst einfachen Griffen?
 
-**Benutzt:** [`core/chord-shapes.js`](chord-shapes.md), [`core/chords.js`](chords.md)  
-**Benutzt von:** [`ui/capo-help.js`](../ui/capo-help.md), [`ui/harp-help.js`](../ui/harp-help.md)
+**Benutzt:** [`core/chord-shapes.js`](chord-shapes.md), [`core/chords.js`](chords.md), [`core/meta-edit.js`](meta-edit.md)  
+**Benutzt von:** [`ui/capo-help.js`](../ui/capo-help.md), [`ui/harp-help.js`](../ui/harp-help.md), [`ui/song.js`](../ui/song.md)
 
 ## Exportiert
 
@@ -32,6 +32,29 @@ Neuer Capo, wenn das ganze Lied um `shift` Halbtöne wandern soll, die Griffe ab
 | `[maxCapo]` | `number` | höchster sinnvoller Bund |
 
 **Rückgabe:** `number | null` null: kein sinnvoller Bund
+
+### `originalCapo(text)`
+
+Ursprünglicher Capo des Liedes – vor dem ersten Verschieben durch Capo- oder Harp-Hilfe
+({meta: capo_original 2}; 0 = ohne Capo).
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | ChordPro-Text |
+
+**Rückgabe:** `number | null` null: Capo wurde nie verschoben
+
+### `moveCapoInText(text, capo)`
+
+Capo im Text verschieben und dabei den ursprünglichen Capo merken, damit die Angabe nicht verloren geht.
+Ist man wieder beim Original, verschwindet die Merk-Zeile.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | ChordPro-Text |
+| `capo` | `number` | neuer Capo (0 = ohne) |
+
+**Rückgabe:** `string`
 
 ## Intern
 

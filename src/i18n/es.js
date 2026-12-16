@@ -1612,4 +1612,8 @@ export default {
   'harp-help.capoVerschieben': 'Mover la cejilla',
   'harp-help.capoVerschiebenDetail': 'Mismas tabs, mismos acordes: {from} → {to}.',
   'harp-help.capoVerschobenToast': '{capo} – tabs para la armónica en {name}, los acordes no cambian',
+  'capo-help.urspruenglich': 'originalmente {capo}',
+  'capo-help.original': 'Original',
+  'capo-help.capoHilfe': 'Ayuda de cejilla',
+  'capo-help.zurueckOriginal': 'Volver a la cejilla original',
 };

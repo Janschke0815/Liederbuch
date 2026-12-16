@@ -1666,4 +1666,8 @@ export default {
   'harp-help.capoVerschieben': 'Move the capo',
   'harp-help.capoVerschiebenDetail': 'Same tabs, same chords: {from} → {to}.',
   'harp-help.capoVerschobenToast': '{capo} – tabs for the {name} harp, chords stay the same',
+  'capo-help.urspruenglich': 'originally {capo}',
+  'capo-help.original': 'Original',
+  'capo-help.capoHilfe': 'Capo help',
+  'capo-help.zurueckOriginal': 'Back to the original capo',
 };

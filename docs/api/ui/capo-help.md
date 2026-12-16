@@ -19,5 +19,5 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 
 - `chordChips(chords)` – Griffe als Kästchen, Barré-Griffe hervorgehoben.
 - `scoreText(o)` – „alle ohne Barré“ bzw. „2 Griffe mit Barré“.
-- `optionButton(o, capoOld, recommended)`
-- `nowBox(song, now, capoOld)` – Kasten „So spielst du jetzt“: Capo, klingende Tonart, Griffe.
+- `optionButton(o, capoOld, badge)`
+- `nowBox(song, now, capoOld, orig)` – Kasten „So spielst du jetzt“: Capo, klingende Tonart, Griffe.

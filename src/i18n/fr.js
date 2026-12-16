@@ -1612,4 +1612,8 @@ export default {
   'harp-help.capoVerschieben': 'Déplacer le capodastre',
   'harp-help.capoVerschiebenDetail': 'Mêmes tabs, mêmes accords : {from} → {to}.',
   'harp-help.capoVerschobenToast': '{capo} – tabs pour l’harmonica en {name}, les accords restent',
+  'capo-help.urspruenglich': 'à l’origine {capo}',
+  'capo-help.original': 'Original',
+  'capo-help.capoHilfe': 'Aide capodastre',
+  'capo-help.zurueckOriginal': 'Revenir au capodastre d’origine',
 };
