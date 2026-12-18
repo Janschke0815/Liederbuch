@@ -2,7 +2,7 @@
 // Reine Funktionen, kein DOM.
 
 import { isChord } from '../core/chords.js';
-import { isHarpNote } from '../core/harp.js';
+import { isHarpNote, harpTag } from '../core/harp.js';
 import { harpTokens, isHarpRow } from './harp-import.js';
 import { splitRepeat, formatRepeat } from '../core/repeat.js';
 
@@ -113,11 +113,12 @@ function escapeLyrics(text) {
 }
 
 /** Klammer für ein Token: Harp-Töne sind schon fertig geschrieben, sonst Akkord oder Anmerkung. */
-const marker = (t) => (t.harp ? `[${t.text}]` : chordMarker(t.text));
+const marker = (t) => (t.harp ? harpTag(t.text) : chordMarker(t.text));
 
 function chordMarker(text) {
   const inner = stripParens(text);
-  return isChord(inner) || isHarpNote(inner) ? `[${inner}]` : `[*${text}]`;
+  if (isChord(inner)) return `[${inner}]`;
+  return isHarpNote(inner) ? harpTag(inner) : `[*${text}]`;
 }
 
 /**
@@ -229,16 +230,16 @@ export function marksOnlyLine(chordLine, harpLine) {
   }
   return items
     .sort((a, b) => a.col - b.col)
-    .map((x) => x.filler ?? `${x.chord ? `[${x.chord}]` : ''}${x.harp ? `[${x.harp}]` : ''}`)
+    .map((x) => x.filler ?? `${x.chord ? `[${x.chord}]` : ''}${x.harp ? harpTag(x.harp) : ''}`)
     .join(' ');
 }
 
 /** Reine Akkordzeile -> ChordPro, Füllzeichen (|, x2) bleiben als Text. */
 export function chordOnlyLine(chordLine) {
   const harp = harpTokens(chordLine);
-  if (harp) return harp.map((t) => `[${t.text}]`).join(' ');
+  if (harp) return harp.map((t) => harpTag(t.text)).join(' ');
   return tokenize(chordLine)
-    .map((t) => (tokenIsChord(t.text) || isHarpNote(t.text) ? `[${stripParens(t.text)}]` : t.text))
+    .map((t) => (tokenIsChord(t.text) ? `[${stripParens(t.text)}]` : isHarpNote(t.text) ? harpTag(stripParens(t.text)) : t.text))
     .join(' ');
 }
 

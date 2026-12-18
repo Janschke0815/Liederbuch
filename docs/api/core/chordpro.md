@@ -18,7 +18,7 @@ Line:
 ```text
   { type: 'lyrics', segments: [{ chord, annotation, harp?, text }], chordsOnly, harpOnly?, src }
     src: Nummer der Zeile im Text (ab 0) – zum Setzen von Akkorden per Antippen (chord-place.js)
-    harp: Mundharmonika-Tab wie [-4] statt Akkord (siehe harp.js)
+    harp: Mundharmonika-Tab wie [*-4] (ältere Form [-4]) statt Akkord; chord = Tab ohne Stern (harp.js)
   { type: 'comment', text, style: 'normal'|'italic'|'box' }
   { type: 'tab', text, chords? }   – Zeile in Tab/Grid-Block, unverändert; besteht sie nur aus Akkorden
                                      (z. B. „G       C“ über dem Tab), stehen sie in chords (tabChordTokens)

@@ -336,7 +336,7 @@ describe('Einfügen: Akkordzeile über einem Tab', () => {
 
 describe('Einfügen: Akkord- und Harp-Zeile ohne Text (Intro)', () => {
   it('wird eine Zeile, Akkord und Ton untereinander an derselben Stelle', () => {
-    expect(marksOnlyLine('G      C    D', '4 -4 5 -5 6 -6')).toBe('[G][4] [-4] [5] [C][-5] [6] [D][-6]');
-    expect(ugToChordPro('[Intro]\nG      C\n4 -4 5 -5 | 6\n\n[Verse]\nC\nOh my')).toContain('{start_of_part: Intro}\n[G][4] [-4] [5] [C][-5] | [6]');
+    expect(marksOnlyLine('G      C    D', '4 -4 5 -5 6 -6')).toBe('[G][*4] [*-4] [*5] [C][*-5] [*6] [D][*-6]');
+    expect(ugToChordPro('[Intro]\nG      C\n4 -4 5 -5 | 6\n\n[Verse]\nC\nOh my')).toContain('{start_of_part: Intro}\n[G][*4] [*-4] [*5] [C][*-5] | [*6]');
   });
 });

@@ -609,7 +609,7 @@ export default {
   'syntax.jederAkkordAuchMit': 'any chord, also with a bass note; gets transposed',
   'syntax.zeileNurMitAkkorden': 'Line with chords only (e.g. intro), bar lines stay',
   'syntax.anmerkungUeberDemText': 'Annotation above the lyrics, italic, not transposed',
-  'syntax.mundharmonikaTabsBlasenZiehen': 'Harmonica tabs: blow, draw, bend, overblow, several',
+  'syntax.mundharmonikaTabsBlasenZiehen': 'Harmonica tabs: blow, draw, bend, overblow, several holes – with * as a ChordPro annotation (without * works too)',
   'syntax.zeileMitAmAnfang': 'Line starting with <code>#</code>: only visible in the editor',
   'syntax.abschnitte': 'Sections',
   'syntax.stropheKurzSovEov': 'Verse – short <code>{sov}</code> / <code>{eov}</code>',

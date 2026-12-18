@@ -6,7 +6,7 @@
 // „an Spalte 6“ steht vor dem „d“ von „darling“.
 
 import { parseChordPro } from './chordpro.js';
-import { isHarpTab } from './harp.js';
+import { isHarpTab, harpTabText, harpTag } from './harp.js';
 
 const BRACKET = /\[([^\]]*)\]/g;
 
@@ -100,7 +100,8 @@ function harpBracket(raw, from, to) {
   BRACKET.lastIndex = from;
   let m;
   while ((m = BRACKET.exec(raw)) && m.index < to) {
-    if (isHarpTab(m[1].trim())) return { start: m.index, end: m.index + m[0].length, harp: m[1].trim() };
+    const harp = harpTabText(m[1]);
+    if (harp !== null) return { start: m.index, end: m.index + m[0].length, harp };
   }
   return null;
 }
@@ -130,7 +131,7 @@ export function setHarpAt(text, line, col, harp) {
   if (raw === undefined) return text;
   const { from, to } = slot(raw, col);
   const old = harpBracket(raw, from, to);
-  const tag = `[${harp.trim()}]`;
+  const tag = harpTag(harp); // [*-4]: Anmerkung nach ChordPro-Standard
   lines[line] = old ? raw.slice(0, old.start) + tag + raw.slice(old.end) : raw.slice(0, to) + tag + raw.slice(to);
   return lines.join('\n');
 }

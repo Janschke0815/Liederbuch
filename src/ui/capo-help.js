@@ -43,7 +43,7 @@ function optionButton(o, capoOld, badge) {
     dialog.close();
     const transpose = state.current.transpose + capoOld - o.capo;
     let text = moveCapoInText(editor.value, o.capo);
-    // {harp:} gilt für das untransponierte Lied – mit der Transposition verschiebt sie sich mit, der Klang bleibt
+    // {meta: harp} gilt für das untransponierte Lied – mit der Transposition verschiebt sie sich mit, der Klang bleibt
     const harp = parseHarpKey(getMeta(text, 'harp'));
     if (harp >= 0) text = setMeta(text, 'harp', harpKeyName(harp + o.capo - capoOld));
     setEditorText(text, false);

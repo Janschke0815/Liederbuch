@@ -1,7 +1,7 @@
 // Harp-Hilfe: Mundharmonika-Tabs auf einer Harp in einer anderen Tonart spielen.
 // Reine Funktionen, kein DOM.
 //
-// {harp: C} im Lied sagt, für welche Harp die Tabs geschrieben sind – so, wie das Lied mit dem Capo
+// {meta: harp C} (ältere Form {harp: C}) im Lied sagt, für welche Harp die Tabs geschrieben sind – so, wie das Lied mit dem Capo
 // aus dem Text klingt (ohne Transponieren). Wird das Lied transponiert, braucht man für dieselben Tabs
 // eine Harp in der verschobenen Tonart. Fehlt die Angabe, wird sie aus Tonart und Tabs geschätzt.
 //
@@ -9,7 +9,7 @@
 //   A  gleiche Tabs, das ganze Lied wandert mit (Akkorde werden transponiert)
 //   B  gleiche Tonart, die Tabs werden für die eigene Harp umgeschrieben (evtl. mit Bendings)
 
-import { harpNotes } from './harp.js';
+import { harpNotes, harpTag } from './harp.js';
 import { HARP_KEYS, harpHoleFor, harpTabMidi } from './harp-melody.js';
 import { parseChord } from './chords.js';
 
@@ -72,7 +72,7 @@ function soundingTonic(song) {
 }
 
 /**
- * Für welche Harp sind die Tabs geschrieben? Erst {harp:}, sonst geschätzt: Die Töne der Tabs sollen
+ * Für welche Harp sind die Tabs geschrieben? Erst {meta: harp} bzw. {harp:}, sonst geschätzt: Die Töne der Tabs sollen
  * zur Tonart des Liedes passen und der letzte Ton möglichst der Grundton sein. Bei Gleichstand gewinnt
  * die übliche Lage: 2. Lage (Harp eine Quarte über dem Lied, z. B. G-Lied auf C-Harp), dann 1. Lage;
  * bei Moll die 3. Lage (Harp einen Ganzton tiefer). Ohne Tonart: C-Harp.
@@ -200,7 +200,7 @@ export function rewriteHarpText(text, map) {
       if (!notes) return all;
       const out = notes.map((n) => (map.has(n) ? map.get(n) : n)).filter(Boolean);
       if (!out.length) return '[*?]';
-      return out.length > 1 ? `[(${out.join(' ')})]` : `[${out[0]}]`;
+      return harpTag(out.length > 1 ? `(${out.join(' ')})` : out[0]);
     });
   }).join('\n');
 }

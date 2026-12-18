@@ -19,7 +19,7 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 
 - `describe(r)` – Weg B als Kurztext: „alles ohne Bending“, „2 Bendings, 1 Ton fehlt“.
 - `setPlayAs(id, name)` – Eigene Harp für ein Lied merken (leer = Tabs wie geschrieben).
-- `fixWrittenHarp(song)` – Geschätzte Harp beim ersten Anwenden als {harp:} in den Text schreiben – dann bleibt sie fest.
+- `fixWrittenHarp(song)` – Geschätzte Harp beim ersten Anwenden als {meta: harp} in den Text schreiben – dann bleibt sie fest.
 - `option(title, detail, score, onclick, { current = false, good = false, disabled = false } = {})`
 - `fillOptions()`
 - `fillTo(from, selected)` – „Ich spiele auf“: eigene Harps zuerst, die passende ist markiert.

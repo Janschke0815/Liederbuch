@@ -1,5 +1,5 @@
 import { describe, it, expect } from './runner.js';
-import { isHarpNote, isHarpTab, isHarpLine } from '../src/core/harp.js';
+import { isHarpNote, isHarpTab, isHarpLine, harpTag, harpTabText, harpLabel } from '../src/core/harp.js';
 import { parseChordPro, parseLyricsLine } from '../src/core/chordpro.js';
 import { renderSong, usedChords } from '../src/render/song-view.js';
 import { ugToChordPro } from '../src/formats/ug-import.js';
@@ -15,6 +15,15 @@ describe('Mundharmonika: Schreibweise', () => {
   it('mehrere Töne in einer Klammer', () => {
     expect(isHarpTab('4 -4 5')).toBe(true);
     expect(isHarpTab('4 C')).toBe(false);
+  });
+
+  it('ChordPro-Standard: Tab als Anmerkung [*-4], ältere Form [-4] geht auch', () => {
+    expect(harpTag('-4')).toBe('[*-4]');
+    expect(harpTag('*-4')).toBe('[*-4]');
+    expect(harpTag('(7 8)')).toBe('[*(7 8)]');
+    expect([isHarpTab('*-4'), isHarpTab('* -4'), isHarpTab('*Riff'), isHarpTab('*?')]).toEqual([true, true, false, false]);
+    expect([harpTabText('*-4'), harpTabText('-4'), harpTabText('*Rit.')]).toEqual(['-4', '-4', null]);
+    expect(harpLabel('*7 8')).toBe('(7 8)');
   });
 
   it('ganze Zeilen nur mit Zieh-/Biegeton oder ab drei Tönen (nicht "1 2")', () => {
@@ -34,6 +43,16 @@ describe('Mundharmonika: im Lied', () => {
     expect(parseLyricsLine('[C] [-4]').harpOnly).toBe(undefined);
   });
 
+  it('Parser: [*-4] ist ein Tab (ohne Stern), [*Riff] bleibt Anmerkung, [*?] fehlender Ton', () => {
+    const l = parseLyricsLine('[C][*-4]Oh [*Riff]Su[*?]sa[-5]nna');
+    expect(l.segments.map((s) => [s.chord, Boolean(s.harp), s.annotation])).toEqual([
+      ['C', false, false], ['-4', true, false], ['Riff', false, true], ['?', false, true], ['-5', true, false],
+    ]);
+    expect(parseLyricsLine('[*4] [*-4] [*5]').harpOnly).toBe(true);
+    const html = renderSong(parseChordPro('[C][*-4]Oh [*(7 8)]my'));
+    expect([...html.querySelectorAll('.chord.harp')].map((e) => e.textContent)).toEqual(['-4', '(7 8)']);
+  });
+
   it('Tabs zählen nicht als Akkorde und werden nicht transponiert', () => {
     const text = '{title: T}\n{key: C}\n[C]Oh [-4]Su[G]sanna\n[4] [-4] [5]';
     expect(usedChords(parseChordPro(text))).toEqual(['C', 'G']);
@@ -48,8 +67,8 @@ describe('Mundharmonika: im Lied', () => {
   it('Einfügen: Tab-Zeile über dem Text wird zu Klammern an der richtigen Silbe', () => {
     const out = ugToChordPro('4    -4   5\nOh Susanna don\'t\n\n-4 -5 -6 -4 -5 -6');
     // Spalten: 4 über "O", -4 über "s" (Spalte 5), 5 über dem Leerzeichen vor "don't"
-    expect(out).toContain("[4]Oh Su[-4]sanna [5]don't");
-    expect(out).toContain('[-4] [-5] [-6] [-4] [-5] [-6]');
+    expect(out).toContain("[*4]Oh Su[*-4]sanna [*5]don't");
+    expect(out).toContain('[*-4] [*-5] [*-6] [*-4] [*-5] [*-6]');
     expect(out).notToContain('start_of_tab');
   });
 });
@@ -126,15 +145,15 @@ describe('Mundharmonika: eine oder zwei Zeilen', () => {
 
   it('Einfügen: Akkord-, Harp- und Textzeile werden eine Zeile (auch Harp oben)', () => {
     const a = ugToChordPro('C        G\n4  -4    5\nOh my darling');
-    expect(a).toContain('[C][4]Oh [-4]my dar[G][5]ling');
+    expect(a).toContain('[C][*4]Oh [*-4]my dar[G][*5]ling');
     const b = ugToChordPro('4  -4    5\nC        G\nOh my darling');
-    expect(b).toContain('[C][4]Oh [-4]my dar[G][5]ling');
+    expect(b).toContain('[C][*4]Oh [*-4]my dar[G][*5]ling');
   });
 
   it('Teilen als Text: eigene Harp-Zeile bei "zwei Zeilen", und das lässt sich wieder einfügen', () => {
     const split = chordproToText(SONG, 0, 'auto', { harpLayout: 'split' });
     expect(split).toContain('C        G\n4     -4\nOh my darling'); // G über "ling" (Spalte 9)
-    expect(ugToChordPro(split)).toContain('[C][4]Oh my [-4]dar[G]ling');
+    expect(ugToChordPro(split)).toContain('[C][*4]Oh my [*-4]dar[G]ling');
     const inline = chordproToText(SONG, 0, 'auto');
     expect(inline).notToContain('\n4     -4\n');
   });

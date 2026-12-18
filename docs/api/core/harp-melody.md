@@ -4,6 +4,7 @@
 
 Melodie (ABC-Notation) → Mundharmonika-Tabs für eine diatonische 10-Kanal-Harp (Richter-Stimmung). Reine Funktionen, kein DOM: Töne und Silben aus dem ABC-Text lesen, jedem Ton einen Kanal geben (blasen/ziehen zuerst, dann Bending, dann Overblow), die passende Harp-Tonart vorschlagen und das Ergebnis als ChordPro-Zeilen mit Tabs über den Silben schreiben (Schreibweise wie in harp.js).
 
+**Benutzt:** [`core/harp.js`](harp.md)  
 **Benutzt von:** [`core/harp-transpose.js`](harp-transpose.md), [`ui/harp-from-notes.js`](../ui/harp-from-notes.md)
 
 ## Exportiert

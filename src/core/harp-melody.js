@@ -3,6 +3,8 @@
 // (blasen/ziehen zuerst, dann Bending, dann Overblow), die passende Harp-Tonart vorschlagen und
 // das Ergebnis als ChordPro-Zeilen mit Tabs über den Silben schreiben (Schreibweise wie in harp.js).
 
+import { harpTag } from './harp.js';
+
 const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const FIFTHS = { F: -1, C: 0, G: 1, D: 2, A: 3, E: 4, B: 5 };
 const MODES = { maj: 0, ion: 0, min: -3, m: -3, aeo: -3, dor: -2, phr: -4, lyd: 1, mix: -1, loc: -5 };
@@ -304,7 +306,7 @@ export function harpTabsFromAbc(abc, harpKey, transpose = 0, { chords = false } 
   const tab = (h, line, i) => {
     const c = chords ? line.chords?.[i] : null;
     if (c) chordCount++;
-    return `${c ? `[${c}]` : ''}${h ? `[${h.tab}]` : '[*?]'}`;
+    return `${c ? `[${c}]` : ''}${h ? harpTag(h.tab) : '[*?]'}`;
   };
   const out = r.lines.map((line, li) => {
     const holes = r.holes[li];

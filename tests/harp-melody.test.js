@@ -57,7 +57,7 @@ describe('Harp aus Noten: Kanäle', () => {
   it('„Alle meine Entchen“ auf der C-Harp: eine Oktave höher, ohne Bending, Tabs über den Silben', () => {
     const r = harpTabsFromAbc(ENTCHEN, 0);
     expect([r.octave, r.bends, r.missing, r.count]).toEqual([12, 0, 0, 11]);
-    expect(r.text).toBe('[4]Al[-4]le [5]mei[-5]ne [6]Ent[6]chen [-6]schwim[-6]men [-6]auf [-6]dem [6]See,');
+    expect(r.text).toBe('[*4]Al[*-4]le [*5]mei[*-5]ne [*6]Ent[*6]chen [*-6]schwim[*-6]men [*-6]auf [*-6]dem [*6]See,');
   });
 
   it('transponiert angezeigt: gleiche Tabs auf der Harp in der neuen Tonart', () => {
@@ -66,7 +66,7 @@ describe('Harp aus Noten: Kanäle', () => {
 
   it('ohne Liedtext: eine Tab-Zeile je Notenzeile; fehlende Töne als [*?]', () => {
     const r = harpTabsFromAbc('K:C\nc d e f |\nC,, D,, |', 0);
-    expect(r.text.split('\n')[0]).toBe('[4] [-4] [5] [-5]');
+    expect(r.text.split('\n')[0]).toBe('[*4] [*-4] [*5] [*-5]');
     expect(r.text.split('\n')[1]).toBe('[*?] [*?]');
     expect(r.missing).toBe(2);
   });
@@ -75,11 +75,11 @@ describe('Harp aus Noten: Kanäle', () => {
     expect(harpTabsFromAbc(ENTCHEN, 0).chords).toBe(0);
     const r = harpTabsFromAbc(ENTCHEN, 0, 0, { chords: true });
     expect(r.chords).toBe(4);
-    expect(r.text).toBe('[C][4]Al[-4]le [5]mei[-5]ne [G][6]Ent[6]chen [F][-6]schwim[-6]men [-6]auf [-6]dem [C][6]See,');
+    expect(r.text).toBe('[C][*4]Al[*-4]le [*5]mei[*-5]ne [G][*6]Ent[*6]chen [F][*-6]schwim[*-6]men [*-6]auf [*-6]dem [C][*6]See,');
     // Anmerkungen ("^leise") sind keine Akkorde; Akkord vor einer Pause gilt für den nächsten Ton
-    expect(harpTabsFromAbc('K:C\n"^leise"c "G"z d e |', 0, 0, { chords: true }).text).toBe('[4] [G][-4] [5]');
+    expect(harpTabsFromAbc('K:C\n"^leise"c "G"z d e |', 0, 0, { chords: true }).text).toBe('[*4] [G][*-4] [*5]');
     // Akkorde in der Tonart der Noten – transponiert wird beim Anzeigen
-    expect(harpTabsFromAbc(ENTCHEN, 2, 2, { chords: true }).text.startsWith('[C][4]')).toBe(true);
+    expect(harpTabsFromAbc(ENTCHEN, 2, 2, { chords: true }).text.startsWith('[C][*4]')).toBe(true);
     const line = parseChordPro(r.text).blocks[0].lines[0];
     expect(line.segments.filter((s) => s.chord && !s.harp).map((s) => s.chord)).toEqual(['C', 'G', 'F', 'C']);
   });

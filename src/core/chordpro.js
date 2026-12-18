@@ -8,7 +8,7 @@
 // Line:
 //   { type: 'lyrics', segments: [{ chord, annotation, harp?, text }], chordsOnly, harpOnly?, src }
 //     src: Nummer der Zeile im Text (ab 0) – zum Setzen von Akkorden per Antippen (chord-place.js)
-//     harp: Mundharmonika-Tab wie [-4] statt Akkord (siehe harp.js)
+//     harp: Mundharmonika-Tab wie [*-4] (ältere Form [-4]) statt Akkord; chord = Tab ohne Stern (harp.js)
 //   { type: 'comment', text, style: 'normal'|'italic'|'box' }
 //   { type: 'tab', text, chords? }   – Zeile in Tab/Grid-Block, unverändert; besteht sie nur aus Akkorden
 //                                      (z. B. „G       C“ über dem Tab), stehen sie in chords (tabChordTokens)
@@ -18,7 +18,7 @@
 //   { type: 'empty' } | { type: 'new-page' } | { type: 'column-break' }
 
 import { parseDefine } from './chord-shapes.js';
-import { isHarpTab } from './harp.js';
+import { harpTabText } from './harp.js';
 import { isChord } from './chords.js';
 
 const ALIASES = {
@@ -32,7 +32,7 @@ const ALIASES = {
 const MULTI_META = new Set(['subtitle', 'artist', 'composer', 'lyricist', 'arranger', 'tag']);
 const SINGLE_META = new Set([
   'title', 'sorttitle', 'album', 'year', 'key', 'capo', 'tempo', 'time', 'duration', 'copyright', 'columns',
-  'harp', // Harp-Tonart, für die die Mundharmonika-Tabs geschrieben sind (core/harp-transpose.js)
+  'harp', // ältere Form {harp: C}; heute {meta: harp C} – Harp-Tonart der Tabs (core/harp-transpose.js)
 ]);
 
 const VERBATIM_KINDS = new Set(['tab', 'grid', 'abc']);
@@ -137,10 +137,11 @@ export function parseLyricsLine(line) {
   while ((m = re.exec(line))) {
     flush(line.slice(last, m.index));
     const raw = m[1].trim();
-    pending = raw.startsWith('*')
-      ? { chord: raw.slice(1), annotation: true }
-      : isHarpTab(raw)
-        ? { chord: raw, annotation: false, harp: true } // Mundharmonika-Tab, kein Akkord
+    const tab = harpTabText(raw);
+    pending = tab !== null
+      ? { chord: tab, annotation: false, harp: true } // Mundharmonika-Tab [*-4] bzw. [-4], kein Akkord
+      : raw.startsWith('*')
+        ? { chord: raw.slice(1), annotation: true }
         : { chord: raw, annotation: false };
     last = re.lastIndex;
   }

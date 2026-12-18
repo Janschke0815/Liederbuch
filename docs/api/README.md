@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-130 Module, 580 exportierte Funktionen, Konstanten und Klassen.
+130 Module, 582 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -86,7 +86,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`core/fuzzy.js`](core/fuzzy.md) | Fehlertolerante Suche: findet „Amazng Grase“, „Haleluja“ oder „Bohemien Rapsody“ trotzdem. |
 | [`core/harp-melody.js`](core/harp-melody.md) | Melodie (ABC-Notation) → Mundharmonika-Tabs für eine diatonische 10-Kanal-Harp (Richter-Stimmung). |
 | [`core/harp-transpose.js`](core/harp-transpose.md) | Harp-Hilfe: Mundharmonika-Tabs auf einer Harp in einer anderen Tonart spielen. |
-| [`core/harp.js`](core/harp.md) | Mundharmonika-Tabs (Harp-Tabs): Kanalnummern über dem Text, wie Akkorde in eckigen Klammern. |
+| [`core/harp.js`](core/harp.md) | Mundharmonika-Tabs (Harp-Tabs): Kanalnummern über dem Text, als ChordPro-Anmerkung in eckigen Klammern. |
 | [`core/meta-edit.js`](core/meta-edit.md) | Kopfangaben ({title:}, {capo:}, {time:} …) direkt im ChordPro-Text lesen und setzen. |
 | [`core/modes.js`](core/modes.md) | Einfache Ansicht oder Expertenmodus, Mundharmonika-Werkzeuge an oder aus: Startwerte beim ersten Start einer Version, die das kennt. |
 | [`core/musicxml.js`](core/musicxml.md) | MusicXML → ABC: Noten aus MuseScore, Sibelius, Finale, Notenscan-Apps oder Downloads (musescore.com, IMSLP …) als Notenabschnitt ins Lied holen. |

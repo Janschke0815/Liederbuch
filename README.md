@@ -589,16 +589,19 @@ Capo und Transposition so, dass der Klang gleich bleibt.
 
 ## Mundharmonika- und Gitarren-Tabs
 
-Mundharmonika-Töne stehen wie Akkorde in eckigen Klammern über der Silbe und erscheinen in einer
+Mundharmonika-Töne stehen wie Akkorde in eckigen Klammern über der Silbe, mit einem `*` davor – so sind sie
+nach ChordPro-Standard eine *Anmerkung* und kein Akkord, und andere ChordPro-Programme zeigen sie einfach über
+dem Text. Die ältere Schreibweise ohne Stern (`[-4]`) versteht die App weiter; neu gesetzte Tabs bekommen den
+Stern. In der App erscheinen sie in einer
 eigenen Farbe – Standard Blau, das sich auch bei Rot-Grün-Schwäche gut von roten Akkorden abhebt
 (einstellbar unter *Einstellungen → Akkorde & Harp-Tabs*). Angezeigt werden sie, sobald der Schalter
 **Mundharmonika** an ist (*Einstellungen → App* oder „So geht's los“ → *Mit Mundharmonika starten*):
 
-    I [C][4]come from [5]Ala[6]bama with my [G][-5]banjo
-    [4] [-4] [5] [6] [6] [-6] [6] [5]
+    I [C][*4]come from [*5]Ala[*6]bama with my [G][*-5]banjo
+    [*4] [*-4] [*5] [*6] [*6] [*-6] [*6] [*5]
 
 `4` blasen, `-4` ziehen (`+4` geht auch), `-3'` `-3''` oder `-3b` Bending, `6o` Overblow,
-`[7 8]` (auch `[(7 8)]`, `[7,8]`, `[7+8]`) mehrere Löcher gleichzeitig – angezeigt als **(7 8)**;
+`[*7 8]` (auch `[*(7 8)]`, `[*7,8]`, `[*7+8]`) mehrere Löcher gleichzeitig – angezeigt als **(7 8)**;
 Kanäle 1–16. Sie werden nie transponiert und zählen
 nicht als Akkorde (keine Griffbilder). Beim **Einfügen** wird eine Zeile wie `4  -4  5` über dem
 Text automatisch erkannt – auch zusammen mit einer Akkordzeile darüber oder darunter:
@@ -608,7 +611,7 @@ Text automatisch erkannt – auch zusammen mit einer Akkordzeile darüber oder d
     Oh my darling, oh my darling, oh my darling Clementine
 
 Auch die Schreibweise von **harptabs.com** wird verstanden: `-6-6` (Töne ohne Leerzeichen),
-`7,8`, `4+5` oder `(7 8)` (zwei Löcher zugleich) und `-3"` (ganzer Ton gebogen -> `[-3'']`).
+`7,8`, `4+5` oder `(7 8)` (zwei Löcher zugleich) und `-3"` (ganzer Ton gebogen -> `[*-3'']`).
 Dort stehen die Zahlen oft eine Spalte neben dem Silbenanfang – sie rücken auf den Wortanfang;
 bei Wörtern mit Bindestrich („Gas-o-line“) auf den Silbenanfang. Ein „Intro:“ oder „Solo:“ endet
 an der Leerzeile, wenn danach Liedtext kommt; „Key: C Major (… Harp)“ wird ein Hinweis. Das
@@ -624,7 +627,7 @@ dem Schema einer passenden Strophe dazu: gleiche Abschnittsart (Strophe/Refrain)
 (Silben grob nach Vokalen geschätzt – bitte im Editor prüfen). Verrutschte Spalten aus dem kopierten Text werden
 dabei gerichtet: Akkorde rasten auf den Anfang ihrer Silbe ein (über einem Leerzeichen: nächstes Wort), Harp-Tabs
 bekommen der Reihe nach je eine eigene Silbe. Tipp: Mit *Harp-Tabs in eigener Zeile* bleiben die Wörter zusammen. Ein Intro nur mit Tabs kommt an seiner Stelle mit,
-Capo, Tonart und `{harp:}` aus beiden. Nur mit Mundharmonika sichtbar; Logik: `src/formats/merge-versions.js`.
+Capo, Tonart und `{meta: harp …}` aus beiden. Nur mit Mundharmonika sichtbar; Logik: `src/formats/merge-versions.js`.
 
 **Eine oder zwei Zeilen:** Unter *Einstellungen → Anzeigen → Akkorde und Harp-Tabs* (oder per
 Rechtsklick auf die Vorschau → *Anzeigen → Harp-Tabs in eigener Zeile*) wählst du, ob Akkord und
@@ -636,14 +639,14 @@ Auch **Zeilen ohne Text**, z. B. ein Intro für Gitarre und Mundharmonika, stehe
 was an derselben Stelle steht, untereinander:
 
     {start_of_part: Intro}
-    [G][4] [-4] [5] [C][-5] | [G][6]        →     G      C    G
-    {end_of_part}                                 4 -4 5 -5 | 6
+    [G][*4] [*-4] [*5] [C][*-5] | [G][*6]   →   G      C    G
+    {end_of_part}                               4 -4 5 -5 | 6
 
 Beim Einfügen wird aus einer Akkord- und einer Harp-Zeile ohne Text darunter wieder eine solche Zeile.
 
 **Harp-Hilfe – andere Mundharmonika:** Hat ein Lied Tabs, steht über der Vorschau „Harp C“ – die Harp,
 auf der die Tabs gerade passen (auch im Feld *Harp* der Liedinfo und per Rechtsklick auf die Vorschau).
-Für welche Harp die Tabs geschrieben sind, sagt `{harp: C}` im Lied; fehlt die Angabe, schätzt die App sie
+Für welche Harp die Tabs geschrieben sind, sagt `{meta: harp C}` im Lied (ältere Form `{harp: C}` geht auch); fehlt die Angabe, schätzt die App sie
 aus Tonart und Tabs (meist 2. Lage, z. B. G-Lied auf der C-Harp) – im Dialog lässt sie sich korrigieren.
 Unter *Meine Harps* kreuzt du an, welche du hast. Für die gewählte Harp gibt es zwei Wege:
 
@@ -725,7 +728,7 @@ dabei, ob alles ohne Bending geht oder wie viele Bendings, Overblows oder fehlen
 zeigt das Ergebnis. „Einfügen“ schreibt es als eigenen Abschnitt hinter die Noten, z. B.
 
     {start_of_part: Melodie (C-Harp)}
-    [4]Al[-4]le [5]mei[-5]ne [6]Ent[6]chen [-6]schwim[-6]men [-6]auf [-6]dem [6]See,
+    [*4]Al[*-4]le [*5]mei[*-5]ne [*6]Ent[*6]chen [*-6]schwim[*-6]men [*-6]auf [*-6]dem [*6]See,
     {end_of_part}
 
 Die Tabs stehen über den Silben der ersten `w:`-Zeile; ohne Liedtext wird es eine reine Tab-Zeile je
@@ -733,7 +736,7 @@ Notenzeile. Liegt die Melodie zu hoch oder zu tief für die Harp, wird sie um Ok
 Dialog). Töne, die es auf der gewählten Harp nicht gibt, erscheinen als „?“. Ist das Lied gerade
 transponiert, gilt die Empfehlung für die neue Tonart. Rückgängig geht wie gewohnt im Editor.
 Mit **Akkorde mitnehmen** (nur da, wenn über den Noten Akkorde stehen) kommen die Akkorde mit – über
-dem Tab des Tons, über dem sie in den Noten stehen: `[C][4]Al[-4]le … [G][6]Ent…`. Sie werden wie alle
+dem Tab des Tons, über dem sie in den Noten stehen: `[C][*4]Al[*-4]le … [G][*6]Ent…`. Sie werden wie alle
 Akkorde transponiert, die Tabs nicht.
 
 Ausblenden: **Einstellungen → Anzeigen → Noten**, per Rechtsklick auf die Vorschau → *Anzeigen* oder im

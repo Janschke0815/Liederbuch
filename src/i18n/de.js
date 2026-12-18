@@ -619,7 +619,7 @@ export default {
   'syntax.jederAkkordAuchMit': 'jeder Akkord, auch mit Bassnote; wird transponiert',
   'syntax.zeileNurMitAkkorden': 'Zeile nur mit Akkorden (z. B. Intro), Taktstriche bleiben',
   'syntax.anmerkungUeberDemText': 'Anmerkung über dem Text, kursiv, wird nicht transponiert',
-  'syntax.mundharmonikaTabsBlasenZiehen': 'Mundharmonika-Tabs: blasen, ziehen, Bending, Overblow, mehrere',
+  'syntax.mundharmonikaTabsBlasenZiehen': 'Mundharmonika-Tabs: blasen, ziehen, Bending, Overblow, mehrere Löcher – mit * als Anmerkung nach ChordPro-Standard (ohne * geht auch)',
   'syntax.zeileMitAmAnfang': 'Zeile mit <code>#</code> am Anfang: nur im Editor sichtbar',
   'syntax.abschnitte': 'Abschnitte',
   'syntax.stropheKurzSovEov': 'Strophe – kurz <code>{sov}</code> / <code>{eov}</code>',

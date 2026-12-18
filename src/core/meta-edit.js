@@ -6,7 +6,7 @@ const NAMES = {
   artist: ['artist'],
   key: ['key'],
   capo: ['capo'],
-  harp: ['harp'], // Harp-Tonart der Mundharmonika-Tabs, z. B. C
+  harp: ['harp'], // Harp-Tonart der Mundharmonika-Tabs, z. B. C – als {meta: harp C}, ältere Form {harp: C}
   time: ['time'],
   tempo: ['tempo'],
   duration: ['duration'], // Liedlänge, z. B. 3:20 – danach richtet sich das Scrollen im Spielmodus
@@ -19,15 +19,25 @@ const NAMES = {
 };
 // Diese Felder stehen als {meta: name wert} im Text
 // capo_original: Capo, den das Lied hatte, bevor die Capo-Hilfe ihn verschoben hat (core/capo.js)
-const META_SUB = new Set(['number', 'link', 'order', 'capo_original']);
+// harp: kein Standard-Befehl – geschrieben als {meta: harp C}, gelesen auch die ältere Form {harp: C} (NAMES)
+const META_SUB = new Set(['number', 'link', 'order', 'capo_original', 'harp']);
 
 // Reihenfolge, in der neue Angaben im Kopf einsortiert werden
 const ORDER = ['title', 'subtitle', 'st', 't', 'number', 'artist', 'year', 'key', 'capo', 'capo_original', 'harp', 'time', 'tempo', 'duration', 'columns', 'col', 'order', 'link', 'copyright', 'tag'];
 
 const directiveRe = (names) => new RegExp(String.raw`^\s*\{\s*(?:${names.join('|')})\s*(?::\s*([^}]*?))?\s*\}\s*$`, 'i');
 const metaRe = (name) => new RegExp(String.raw`^\s*\{\s*meta\s*:\s*${name}(?:\s+([^}]*?))?\s*\}\s*$`, 'i');
+/** {meta: name wert} oder ältere Form {name: wert} – der Wert steht immer in Gruppe 1. */
+const metaOrOldRe = (name, old) => {
+  const a = metaRe(name);
+  const b = directiveRe(old);
+  return { exec: (line) => a.exec(line) || b.exec(line), test: (line) => a.test(line) || b.test(line) };
+};
 /** Zeile einer Angabe erkennen: {name: wert} bzw. {meta: name wert}. */
-const fieldRe = (field) => (META_SUB.has(field) ? metaRe(field) : directiveRe(NAMES[field] || [field]));
+const fieldRe = (field) => {
+  if (!META_SUB.has(field)) return directiveRe(NAMES[field] || [field]);
+  return NAMES[field]?.length ? metaOrOldRe(field, NAMES[field]) : metaRe(field);
+};
 /** Name einer Kopfzeile für die Reihenfolge (bei {meta: …} der Name dahinter). */
 const lineName = (line) => {
   const m = /^\s*\{\s*meta\s*:\s*([a-z_]+)/i.exec(line);

@@ -45,6 +45,6 @@ describe('Lied teilen als Text: Intro ohne Text, Harp-Tabs in eigener Zeile', ()
   });
   it('lässt sich wieder einfügen', () => {
     const back = ugToChordPro(chordproToText(src, 0, 'auto', { harpLayout: 'split' }));
-    expect(back).toContain('[G][4] [-4] [5] [C][-5] | [G][6]');
+    expect(back).toContain('[G][*4] [*-4] [*5] [C][*-5] | [G][*6]');
   });
 });

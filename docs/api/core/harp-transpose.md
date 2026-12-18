@@ -5,7 +5,7 @@
 Harp-Hilfe: Mundharmonika-Tabs auf einer Harp in einer anderen Tonart spielen. Reine Funktionen, kein DOM.
 
 ```text
-{harp: C} im Lied sagt, für welche Harp die Tabs geschrieben sind – so, wie das Lied mit dem Capo
+{meta: harp C} (ältere Form {harp: C}) im Lied sagt, für welche Harp die Tabs geschrieben sind – so, wie das Lied mit dem Capo
 ```
 
 aus dem Text klingt (ohne Transponieren). Wird das Lied transponiert, braucht man für dieselben Tabs eine Harp in der verschobenen Tonart. Fehlt die Angabe, wird sie aus Tonart und Tabs geschätzt.
@@ -44,7 +44,7 @@ Alle einzelnen Töne der Mundharmonika-Tabs im Lied, in Reihenfolge.
 
 ### `writtenHarp(song)`
 
-Für welche Harp sind die Tabs geschrieben? Erst {harp:}, sonst geschätzt: Die Töne der Tabs sollen
+Für welche Harp sind die Tabs geschrieben? Erst {meta: harp} bzw. {harp:}, sonst geschätzt: Die Töne der Tabs sollen
 zur Tonart des Liedes passen und der letzte Ton möglichst der Grundton sein. Bei Gleichstand gewinnt
 die übliche Lage: 2. Lage (Harp eine Quarte über dem Lied, z. B. G-Lied auf C-Harp), dann 1. Lage;
 bei Moll die 3. Lage (Harp einen Ganzton tiefer). Ohne Tonart: C-Harp.

@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.13 – 18.12.2026 · Harp-Tabs nach ChordPro-Standard
+
+- Mundharmonika-Tabs stehen jetzt mit einem Stern in der Klammer: `[*-4]` statt `[-4]`. Nach ChordPro-Standard ist das eine *Anmerkung* und kein Akkord – andere ChordPro-Programme zeigen die Tabs so einfach über dem Text, statt sie als falsche Akkorde zu melden.
+- Alles, was Tabs schreibt, nutzt die neue Form: Tabs setzen und verschieben im Akkord-Modus, Einfügen (auch von harptabs.com), Melodie als Harp-Tabs und Tabs für eine andere Harp umschreiben.
+- Die Harp, für die die Tabs geschrieben sind, steht jetzt als `{meta: harp C}` im Lied – so sieht der Standard eigene Angaben vor.
+- Ältere Lieder funktionieren weiter: `[-4]` und `{harp: C}` werden wie bisher gelesen. Was du änderst, bekommt die neue Schreibweise.
+- Die Syntax-Übersicht zeigt die neue Schreibweise.
+
 ## 2.15.12 – 18.12.2026 · Weitere Teile einfügen
 
 - Neuer Knopf **„Teil …“** über dem Editor (neben Strophe, Refrain, Bridge): ein Menü mit Intro, Pre-Chorus, Post-Chorus, Zwischenspiel, Solo, Outro und Ending. Ein Tipp fügt den Teil ein, der Cursor steht gleich in der leeren Zeile. Markierter Text kommt in den Teil hinein.

@@ -574,7 +574,7 @@ export default {
   'syntax.jederAkkordAuchMit': 'tout accord, aussi avec basse ; transposé',
   'syntax.zeileNurMitAkkorden': 'Ligne d’accords seulement (p. ex. intro), les barres restent',
   'syntax.anmerkungUeberDemText': 'Annotation au-dessus des paroles, en italique, non transposée',
-  'syntax.mundharmonikaTabsBlasenZiehen': 'Tabs d’harmonica : souffler, aspirer, bend, overblow, plusieurs',
+  'syntax.mundharmonikaTabsBlasenZiehen': 'Tabs d’harmonica : souffler, aspirer, bend, overblow, plusieurs trous – avec * comme annotation ChordPro (sans * fonctionne aussi)',
   'syntax.zeileMitAmAnfang': 'Ligne commençant par <code>#</code> : visible seulement dans l’éditeur',
   'syntax.abschnitte': 'Sections',
   'syntax.stropheKurzSovEov': 'Couplet – en bref <code>{sov}</code> / <code>{eov}</code>',

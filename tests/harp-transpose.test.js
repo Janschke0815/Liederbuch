@@ -4,7 +4,7 @@ import {
   harpShift, harpView, parseHarpKey, rewriteHarpTabs, rewriteHarpText, songHarp, songHarpTabs, writtenHarp,
 } from '../src/core/harp-transpose.js';
 import { parseChordPro } from '../src/core/chordpro.js';
-import { setMeta } from '../src/core/meta-edit.js';
+import { setMeta, getMeta } from '../src/core/meta-edit.js';
 
 describe('Harp-Hilfe: Töne und Tonarten', () => {
   it('Tab -> Ton, auch +4, -3b, andere Harps', () => {
@@ -41,8 +41,15 @@ describe('Harp-Hilfe: Für welche Harp sind die Tabs?', () => {
     expect(writtenHarp(parseChordPro('{key: E}\n{capo: 3}\n[4]Al[-4]le [5]mei[4]ne')).key).toBe(7);
   });
 
-  it('{harp:} steht im Kopf hinter dem Capo', () => {
-    expect(setMeta('{title: A}\n{capo: 2}\n{time: 4/4}\n\nx', 'harp', 'C')).toBe('{title: A}\n{capo: 2}\n{harp: C}\n{time: 4/4}\n\nx');
+  it('{meta: harp} steht im Kopf hinter dem Capo', () => {
+    expect(setMeta('{title: A}\n{capo: 2}\n{time: 4/4}\n\nx', 'harp', 'C')).toBe('{title: A}\n{capo: 2}\n{meta: harp C}\n{time: 4/4}\n\nx');
+  });
+  it('ältere Form {harp: C} wird gelesen und beim Ändern zu {meta: harp …}', () => {
+    expect(getMeta('{title: A}\n{harp: C}\n\nx', 'harp')).toBe('C');
+    expect(getMeta('{title: A}\n{meta: harp D}\n\nx', 'harp')).toBe('D');
+    expect(setMeta('{title: A}\n{harp: C}\n\nx', 'harp', 'G')).toBe('{title: A}\n{meta: harp G}\n\nx');
+    expect(setMeta('{title: A}\n{harp: C}\n\nx', 'harp', '')).toBe('{title: A}\n\nx');
+    expect(parseChordPro('{meta: harp D}\nx').meta.harp).toBe('D');
   });
 });
 
@@ -74,7 +81,7 @@ describe('Harp-Hilfe: Tabs umschreiben (gleicher Klang)', () => {
     expect(v.harp).toBe('G');
     expect(harpView(song, 0, 'C')).toEqual({ harp: 'C', map: null });
     expect(harpView(song, 0, '')).toEqual({ harp: 'C', map: null });
-    expect(rewriteHarpText(text, v.map)).toBe('{harp: C}\n[G]Text [6]la [(-9 -10)]x\n{start_of_abc}\n[4]\n{end_of_abc}');
+    expect(rewriteHarpText(text, v.map)).toBe('{harp: C}\n[G]Text [*6]la [*(-9 -10)]x\n{start_of_abc}\n[4]\n{end_of_abc}');
     expect(rewriteHarpText('[4]', new Map([['4', null]]))).toBe('[*?]');
   });
 });

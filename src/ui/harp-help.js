@@ -41,7 +41,7 @@ function setPlayAs(id, name) {
   prefs.set('harpPlayAs', map);
 }
 
-/** Geschätzte Harp beim ersten Anwenden als {harp:} in den Text schreiben – dann bleibt sie fest. */
+/** Geschätzte Harp beim ersten Anwenden als {meta: harp} in den Text schreiben – dann bleibt sie fest. */
 function fixWrittenHarp(song) {
   const h = songHarp(song, state.current.transpose);
   if (h?.guessed && !readOnly) setEditorText(setMeta(editor.value, 'harp', harpKeyName(h.written)), false);
@@ -99,7 +99,7 @@ function fillOptions() {
         () => {
           dialog.close();
           setPlayAs(cur.id, '');
-          // die Tabs gehören jetzt zur eigenen Harp ({harp:} gilt fürs untransponierte Lied)
+          // die Tabs gehören jetzt zur eigenen Harp ({meta: harp} gilt fürs untransponierte Lied)
           let text = moveCapoInText(editor.value, newCapo);
           text = setMeta(text, 'harp', harpKeyName(to - tv));
           setEditorText(text, false);
@@ -198,7 +198,7 @@ export function openHarpHelp() {
   dialog.showModal();
 }
 
-// „Tabs sind für“ korrigiert die geschätzte bzw. angegebene Harp: als {harp:} in den Text
+// „Tabs sind für“ korrigiert die geschätzte bzw. angegebene Harp: als {meta: harp} in den Text
 fromSel.onchange = () => {
   const tv = state.current.transpose || 0;
   setEditorText(setMeta(editor.value, 'harp', harpKeyName(Number(fromSel.value) - tv)), false);
