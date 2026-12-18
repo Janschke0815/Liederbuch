@@ -1756,4 +1756,9 @@ export default {
   'capo-help.original': 'Original',
   'capo-help.capoHilfe': 'Capo-Hilfe',
   'capo-help.zurueckOriginal': 'Zurück zum ursprünglichen Capo',
+  'snippets.part': 'Teil …',
+  'snippets.partTitle': 'Weiteren Teil einfügen: Intro, Pre-Chorus, Solo, Ending … oder eigener Name',
+  'snippets.partMenuTitle': 'Teil einfügen',
+  'snippets.partOwn': 'Eigener Name …',
+  'snippets.partName': 'Teil',
 };

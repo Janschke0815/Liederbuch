@@ -1616,4 +1616,9 @@ export default {
   'capo-help.original': 'Originale',
   'capo-help.capoHilfe': 'Aiuto capotasto',
   'capo-help.zurueckOriginal': 'Torna al capotasto originale',
+  'snippets.part': 'Parte …',
+  'snippets.partTitle': 'Inserisci un’altra parte: intro, pre-ritornello, assolo, finale … o un nome tuo',
+  'snippets.partMenuTitle': 'Inserisci parte',
+  'snippets.partOwn': 'Nome personalizzato …',
+  'snippets.partName': 'Parte',
 };

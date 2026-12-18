@@ -14,7 +14,7 @@ Eintrag: { label, icon?, hint?, action?, disabled?, danger?, checked?, items? (U
 ```
 
 **Benutzt:** [`modes.js`](modes.md)  
-**Benutzt von:** [`books-ui.js`](books-ui.md), [`print-ui.js`](print-ui.md), [`setlist-ui.js`](setlist-ui.md), [`ui/context-menus.js`](ui/context-menus.md), [`ui/selection.js`](ui/selection.md), [`ui/toolbar.js`](ui/toolbar.md)
+**Benutzt von:** [`books-ui.js`](books-ui.md), [`print-ui.js`](print-ui.md), [`setlist-ui.js`](setlist-ui.md), [`ui/context-menus.js`](ui/context-menus.md), [`ui/selection.js`](ui/selection.md), [`ui/snippets.js`](ui/snippets.md), [`ui/toolbar.js`](ui/toolbar.md)
 
 ## Exportiert
 

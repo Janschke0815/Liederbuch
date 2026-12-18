@@ -1616,4 +1616,9 @@ export default {
   'capo-help.original': 'Original',
   'capo-help.capoHilfe': 'Ayuda de cejilla',
   'capo-help.zurueckOriginal': 'Volver a la cejilla original',
+  'snippets.part': 'Parte …',
+  'snippets.partTitle': 'Insertar otra parte: intro, pre-estribillo, solo, final … o un nombre propio',
+  'snippets.partMenuTitle': 'Insertar parte',
+  'snippets.partOwn': 'Nombre propio …',
+  'snippets.partName': 'Parte',
 };

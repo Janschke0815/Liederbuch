@@ -1616,4 +1616,9 @@ export default {
   'capo-help.original': 'Original',
   'capo-help.capoHilfe': 'Aide capodastre',
   'capo-help.zurueckOriginal': 'Revenir au capodastre d’origine',
+  'snippets.part': 'Partie …',
+  'snippets.partTitle': 'Insérer une autre partie : intro, pré-refrain, solo, fin … ou un nom à vous',
+  'snippets.partMenuTitle': 'Insérer une partie',
+  'snippets.partOwn': 'Nom personnalisé …',
+  'snippets.partName': 'Partie',
 };

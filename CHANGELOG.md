@@ -8,6 +8,12 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.12 – 18.12.2026 · Weitere Teile einfügen
+
+- Neuer Knopf **„Teil …“** über dem Editor (neben Strophe, Refrain, Bridge): ein Menü mit Intro, Pre-Chorus, Post-Chorus, Zwischenspiel, Solo, Outro und Ending. Ein Tipp fügt den Teil ein, der Cursor steht gleich in der leeren Zeile. Markierter Text kommt in den Teil hinein.
+- **„Eigener Name …“** fügt einen Teil mit dem Namen „Teil“ ein; der Name ist markiert, du tippst einfach drüber.
+- Im Text steht dafür `{start_of_part: Pre-Chorus}` … `{end_of_part}` – ChordPro-Standard.
+
 ## 2.15.11 – 16.12.2026 · Ursprünglicher Capo bleibt erhalten
 
 - Verschiebt die Capo-Hilfe oder die Harp-Hilfe den Capo, merkt sich das Lied den ursprünglichen Capo. Er steht im Capo-Knopf und oben über der Vorschau, z. B. „ohne Capo · ursprünglich Capo 2“.

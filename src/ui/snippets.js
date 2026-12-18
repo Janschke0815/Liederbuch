@@ -3,6 +3,7 @@
 
 import { t } from '../i18n/index.js';
 import { abcSkeleton } from '../core/abc.js';
+import { showMenu } from '../context-menu.js';
 import { parseChordPro } from '../core/chordpro.js';
 import { bumpRepeat } from '../core/repeat.js';
 import { state } from './app-state.js';
@@ -65,7 +66,42 @@ function insertRepeat() {
   return insertText(next, next.length);
 }
 
-function insertSnippet(kind) {
+/** Gängige weitere Teile; „eigener Name“ fügt „Teil“ markiert ein, zum Überschreiben. */
+const PARTS = () => ['Intro', 'Pre-Chorus', 'Post-Chorus', t('content.interlude'), 'Solo', 'Outro', 'Ending'];
+
+/**
+ * Weiteren Teil als {start_of_part: Name} … {end_of_part} einfügen (markierter Text kommt hinein).
+ * @param {string} [name]  ohne Namen: Platzhalter, markiert zum Überschreiben
+ */
+function insertPart(name) {
+  const sel = editor.value.slice(editor.selectionStart, editor.selectionEnd);
+  const nl = lineStart();
+  const label = name || t('snippets.partName');
+  const open = `${nl}{start_of_part: `;
+  const head = `${open}${label}}\n`;
+  const body = sel.replace(/\n$/, '');
+  if (name) insertText(`${head}${body}\n{end_of_part}\n`, head.length, head.length + body.length);
+  else insertText(`${head}${body}\n{end_of_part}\n`, open.length, open.length + label.length);
+}
+
+/** Menü unter dem Knopf „Teil …“. */
+function partMenu(button) {
+  // Auswahl im Textfeld merken – das Menü nimmt den Fokus
+  const [a, b] = [editor.selectionStart, editor.selectionEnd];
+  const restore = () => {
+    editor.focus();
+    editor.setSelectionRange(a, b);
+  };
+  const r = button.getBoundingClientRect();
+  showMenu([
+    ...PARTS().map((name) => ({ label: name, action: () => { restore(); insertPart(name); } })),
+    '-',
+    { label: t('snippets.partOwn'), action: () => { restore(); insertPart(''); } },
+  ], { x: r.left, y: r.bottom + 2, title: t('snippets.partMenuTitle') });
+}
+
+function insertSnippet(kind, button) {
+  if (kind === 'part') return button ? partMenu(button) : insertPart('');
   const sel = editor.value.slice(editor.selectionStart, editor.selectionEnd);
   if (kind === 'chord') {
     const name = sel.trim();
@@ -103,7 +139,7 @@ function insertSnippet(kind) {
 
 $('.snippets').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-snippet]');
-  if (b && state.current) insertSnippet(b.dataset.snippet);
+  if (b && state.current) insertSnippet(b.dataset.snippet, b);
 });
 
 // Tastenkürzel (SHORTCUTS.editor) – nur wenn das Textfeld den Fokus hat
