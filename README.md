@@ -591,8 +591,8 @@ Capo und Transposition so, dass der Klang gleich bleibt.
 
 Mundharmonika-Töne stehen wie Akkorde in eckigen Klammern über der Silbe, mit einem `*` davor – so sind sie
 nach ChordPro-Standard eine *Anmerkung* und kein Akkord, und andere ChordPro-Programme zeigen sie einfach über
-dem Text. Die ältere Schreibweise ohne Stern (`[-4]`) versteht die App weiter; neu gesetzte Tabs bekommen den
-Stern. In der App erscheinen sie in einer
+dem Text. Die ältere Schreibweise ohne Stern (`[-4]`, `{harp: C}`) versteht die App weiter und stellt
+gespeicherte Lieder beim Start darauf um (`src/storage/upgrade.js`). In der App erscheinen sie in einer
 eigenen Farbe – Standard Blau, das sich auch bei Rot-Grün-Schwäche gut von roten Akkorden abhebt
 (einstellbar unter *Einstellungen → Akkorde & Harp-Tabs*). Angezeigt werden sie, sobald der Schalter
 **Mundharmonika** an ist (*Einstellungen → App* oder „So geht's los“ → *Mit Mundharmonika starten*):

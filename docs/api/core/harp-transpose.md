@@ -18,7 +18,7 @@ Zwei Wege, wenn man diese Harp nicht hat:
 ```
 
 **Benutzt:** [`core/chords.js`](chords.md), [`core/harp-melody.js`](harp-melody.md), [`core/harp.js`](harp.md)  
-**Benutzt von:** [`play-mode.js`](../play-mode.md), [`ui/capo-help.js`](../ui/capo-help.md), [`ui/harp-help.js`](../ui/harp-help.md), [`ui/song.js`](../ui/song.md)
+**Benutzt von:** [`play-mode.js`](../play-mode.md), [`storage/upgrade.js`](../storage/upgrade.md), [`ui/capo-help.js`](../ui/capo-help.md), [`ui/harp-help.js`](../ui/harp-help.md), [`ui/song.js`](../ui/song.md)
 
 ## Exportiert
 
@@ -116,6 +116,18 @@ Notenabschnitte bleiben unberührt). Töne ohne Entsprechung werden zu [*?].
 |---|---|---|
 | `text` | `string` |  |
 | `map` | `Map<string, string\|null>` | aus rewriteHarpTabs |
+
+**Rückgabe:** `string`
+
+### `upgradeHarpSyntax(text)`
+
+Ältere Schreibweise auf den ChordPro-Standard umstellen: Harp-Tabs ohne Stern ([-4], [7 8]) werden zu
+Anmerkungen ([*-4], [*7 8]), {harp: C} wird {meta: harp C}. Tab-, Raster- und Notenabschnitte, andere
+Direktiven und #-Zeilen bleiben, wie sie sind. Gleich bleibt der Text, wenn es nichts umzustellen gibt.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `text` | `string` | ChordPro-Text |
 
 **Rückgabe:** `string`
 

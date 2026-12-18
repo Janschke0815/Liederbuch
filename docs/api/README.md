@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-130 Module, 582 exportierte Funktionen, Konstanten und Klassen.
+131 Module, 585 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -153,6 +153,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`storage/repository.js`](storage/repository.md) | Lieder verwalten: anlegen, ändern, löschen, suchen, Export/Import. |
 | [`storage/setlists.js`](storage/setlists.md) | Setlisten: geordnete Auswahl von Liedern, z. |
 | [`storage/stores.js`](storage/stores.md) | Speicher-Backends. |
+| [`storage/upgrade.js`](storage/upgrade.md) | Gespeicherte Lieder beim Start auf neuere Schreibweisen umstellen. |
 
 ## `src/sync/` – Abgleich mit Google Drive und WebDAV
 

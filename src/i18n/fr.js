@@ -785,6 +785,10 @@ export default {
   'play.zurueckblaettern': 'Page précédente',
   'play.weiterblaetternOderRechtsTippen': 'Page suivante (ou toucher à droite / glisser vers la gauche)',
   'play.weiterblaettern': 'Page suivante',
+  'app.harpSyntaxUpgraded': {
+    one: 'Tabs d’harmonica d’un chant passés à la notation ChordPro ([*-4]).',
+    other: 'Tabs d’harmonica de {count} chants passés à la notation ChordPro ([*-4]).',
+  },
   'app.nameLiederbuch': '{name} – Liederbuch',
   'app.liederbuchVersiontext': 'Liederbuch {versionText}',
   'books-ui.nameNurLesen': '{name} (lecture seule)',

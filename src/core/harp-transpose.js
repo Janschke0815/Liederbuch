@@ -9,7 +9,7 @@
 //   A  gleiche Tabs, das ganze Lied wandert mit (Akkorde werden transponiert)
 //   B  gleiche Tonart, die Tabs werden für die eigene Harp umgeschrieben (evtl. mit Bendings)
 
-import { harpNotes, harpTag } from './harp.js';
+import { harpNotes, harpTag, isHarpTab } from './harp.js';
 import { HARP_KEYS, harpHoleFor, harpTabMidi } from './harp-melody.js';
 import { parseChord } from './chords.js';
 
@@ -202,5 +202,27 @@ export function rewriteHarpText(text, map) {
       if (!out.length) return '[*?]';
       return harpTag(out.length > 1 ? `(${out.join(' ')})` : out[0]);
     });
+  }).join('\n');
+}
+
+const OLD_HARP_KEY = /^(\s*)\{\s*harp\s*:\s*([^}]*?)\s*\}\s*$/i;
+
+/**
+ * Ältere Schreibweise auf den ChordPro-Standard umstellen: Harp-Tabs ohne Stern ([-4], [7 8]) werden zu
+ * Anmerkungen ([*-4], [*7 8]), {harp: C} wird {meta: harp C}. Tab-, Raster- und Notenabschnitte, andere
+ * Direktiven und #-Zeilen bleiben, wie sie sind. Gleich bleibt der Text, wenn es nichts umzustellen gibt.
+ * @param {string} text  ChordPro-Text
+ * @returns {string}
+ */
+export function upgradeHarpSyntax(text) {
+  let verbatim = false;
+  return String(text).split('\n').map((line) => {
+    if (VERBATIM_START.test(line)) verbatim = true;
+    else if (VERBATIM_END.test(line)) verbatim = false;
+    if (verbatim || /^\s*#/.test(line)) return line;
+    const key = OLD_HARP_KEY.exec(line);
+    if (key) return key[2] ? `${key[1]}{meta: harp ${key[2]}}` : line;
+    if (/^\s*\{/.test(line)) return line;
+    return line.replace(/\[([^\]*][^\]]*)\]/g, (all, inner) => (isHarpTab(inner) ? harpTag(inner) : all));
   }).join('\n');
 }

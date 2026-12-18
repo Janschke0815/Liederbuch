@@ -8,6 +8,12 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.14 – 18.12.2026 · Alte Lieder auf die neue Harp-Schreibweise umgestellt
+
+- Beim Start stellt die App deine gespeicherten Lieder auf die ChordPro-Schreibweise um: Harp-Tabs werden von `[-4]` zu `[*-4]`, die Harp-Angabe von `{harp: C}` zu `{meta: harp C}`. Ein kurzer Hinweis sagt, wie viele Lieder umgestellt wurden.
+- Nur Lieder, in denen sich etwas ändert, werden gespeichert – mit Cloud-Sync kommen sie so auch auf deine anderen Geräte. Lieder, die später noch in alter Form dazukommen (z. B. von einem Gerät mit älterer App), werden beim nächsten Start umgestellt.
+- Gitarren-Tabs, Noten, `#`-Zeilen und abonnierte Liederbücher bleiben unverändert.
+
 ## 2.15.13 – 18.12.2026 · Harp-Tabs nach ChordPro-Standard
 
 - Mundharmonika-Tabs stehen jetzt mit einem Stern in der Klammer: `[*-4]` statt `[-4]`. Nach ChordPro-Standard ist das eine *Anmerkung* und kein Akkord – andere ChordPro-Programme zeigen die Tabs so einfach über dem Text, statt sie als falsche Akkorde zu melden.

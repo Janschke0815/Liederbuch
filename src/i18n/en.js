@@ -837,6 +837,10 @@ export default {
   'play.weiterblaettern': 'Page forward',
 
   // ---------- Stage 3: texts from the code ----------
+  'app.harpSyntaxUpgraded': {
+    one: 'Harmonica tabs in one song switched to ChordPro notation ([*-4]).',
+    other: 'Harmonica tabs in {count} songs switched to ChordPro notation ([*-4]).',
+  },
   'app.nameLiederbuch': '{name} – Liederbuch',
   'app.liederbuchVersiontext': 'Liederbuch {versionText}',
   'books-ui.nameNurLesen': '{name} (read only)',

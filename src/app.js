@@ -25,6 +25,7 @@ import { prefs } from './prefs.js';
 import { isSampleSong, SAMPLE_SONG } from './sample.js';
 import { slimSetlist } from './storage/setlists.js';
 import { splitAllBooksId } from './storage/all-books.js';
+import { upgradeSongs } from './storage/upgrade.js';
 import { APP_DATE, APP_VERSION } from './version.js';
 import { setupPlayMode } from './play-mode.js';
 import { setupPrint } from './print-ui.js';
@@ -159,6 +160,9 @@ async function chooseModes(songs) {
 }
 
 async function start() {
+  // ältere Schreibweisen (z. B. Harp-Tabs ohne Stern) in den eigenen Liedern umstellen – nicht in Abos
+  const upgraded = readOnly ? 0 : await upgradeSongs(repo).catch(() => 0);
+  if (upgraded) toast(t('app.harpSyntaxUpgraded', { count: upgraded }));
   let songs = await repo.list();
   await chooseModes(songs);
   // Beispiellied nur im persönlichen Liederbuch beim allerersten Start – weitere Bücher bleiben leer

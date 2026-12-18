@@ -848,6 +848,10 @@ export default {
 
   // ---------- Stufe 3: Texte aus dem Code ----------
   // app
+  'app.harpSyntaxUpgraded': {
+    one: 'Harp-Tabs in einem Lied auf die ChordPro-Schreibweise umgestellt ([*-4]).',
+    other: 'Harp-Tabs in {count} Liedern auf die ChordPro-Schreibweise umgestellt ([*-4]).',
+  },
   'app.nameLiederbuch': '{name} – Liederbuch',
   'app.liederbuchVersiontext': 'Liederbuch {versionText}',
   // books-ui

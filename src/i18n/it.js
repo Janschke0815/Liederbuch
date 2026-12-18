@@ -785,6 +785,10 @@ export default {
   'play.zurueckblaettern': 'Pagina precedente',
   'play.weiterblaetternOderRechtsTippen': 'Pagina successiva (o tocca a destra / scorri a sinistra)',
   'play.weiterblaettern': 'Pagina successiva',
+  'app.harpSyntaxUpgraded': {
+    one: 'Tab di armonica di una canzone convertiti nella notazione ChordPro ([*-4]).',
+    other: 'Tab di armonica di {count} canzoni convertiti nella notazione ChordPro ([*-4]).',
+  },
   'app.nameLiederbuch': '{name} – Liederbuch',
   'app.liederbuchVersiontext': 'Liederbuch {versionText}',
   'books-ui.nameNurLesen': '{name} (sola lettura)',
