@@ -16,7 +16,8 @@ import { activeBook, listBooks } from '../books.js';
 import { openAllBooksStore } from '../storage/all-books.js';
 import { SongRepository } from '../storage/repository.js';
 import { SetlistRepository } from '../storage/setlists.js';
-import { createMemoryStore, openIdbStore } from '../storage/stores.js';
+import { createMemoryStore, openIdbStore, openVersionsStore } from '../storage/stores.js';
+import { SongVersions } from '../sync/song-versions.js';
 
 /** Persönliches, eigenes, gemeinsames oder abonniertes Liederbuch – oder ALL („Alle Liederbücher“). */
 export const book = activeBook();
@@ -24,6 +25,8 @@ export const book = activeBook();
 export const allBooks = Boolean(book.all);
 export const repo = new SongRepository(allBooks ? await openAllBooksStore(listBooks()) : await openIdbStore(book.dbName));
 export const sets = new SetlistRepository(allBooks ? createMemoryStore() : await openIdbStore(book.dbName, 'setlists'));
+/** Frühere Fassungen der Lieder (vom Abgleich ersetzt) und der zuletzt abgeglichene Stand. */
+export const versions = new SongVersions(async () => (allBooks ? createMemoryStore() : openVersionsStore(book.dbName)));
 // Lieder liegen im Speicher (SongRepository): wer zurück in die App kommt, könnte sie in einem anderen Tab
 // geändert haben – dann beim nächsten Lesen frisch aus der Datenbank
 document.addEventListener('visibilitychange', () => {

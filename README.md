@@ -464,6 +464,8 @@ keine Sicherung gemacht wurde und sich seitdem etwas geändert hat (bzw. noch ni
 - **Notiz** (Liedinfo → Notiz): privater Hinweis zum Lied, sichtbar in Vorschau und Spielmodus,
   nicht im Druck; wird mit gesichert und synchronisiert.
 - **Papierkorb** (Menü): gelöschte Lieder wiederherstellen oder endgültig löschen.
+- **Frühere Fassungen** (Rechtsklick auf ein Lied oder im Papierkorb): Lieder zurückholen, die der Abgleich durch die
+  Fassung eines anderen Geräts ersetzt hat – bis zu 20 je Lied, nur auf diesem Gerät.
 
 ## Einstellungen
 

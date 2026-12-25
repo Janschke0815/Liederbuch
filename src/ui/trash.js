@@ -1,7 +1,7 @@
 // Papierkorb: gelöschte Lieder wiederherstellen oder endgültig löschen.
 
 import { lang, t } from '../i18n/index.js';
-import { repo } from './app-state.js';
+import { repo, versions } from './app-state.js';
 import { $, el, closeOnBackdrop, toast } from './dom.js';
 import { flushSave, openSong } from './song.js';
 
@@ -24,6 +24,7 @@ async function render() {
     purge.onclick = async () => {
       if (!confirm(t('trash.xEndgueltigLoeschenDas', { x: s.title || t('list.untitled') }))) return;
       await repo.purge(s.id);
+      await versions.forget(s.id);
       render();
     };
     return el('li', {}, name, restore, purge);
@@ -50,7 +51,10 @@ $('#btn-trash').onclick = async () => {
 $('#trash-empty').onclick = async () => {
   const items = await repo.trash();
   if (!confirm(t('trash.lengthXEndgueltigLoeschen', { x: t('list.count.songs', { count: items.length }) }))) return;
-  for (const s of items) await repo.purge(s.id);
+  for (const s of items) {
+    await repo.purge(s.id);
+    await versions.forget(s.id);
+  }
   render();
   toast(t('trash.papierkorbGeleert'));
 };

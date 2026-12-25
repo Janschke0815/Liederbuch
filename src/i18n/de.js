@@ -1765,4 +1765,17 @@ export default {
   'snippets.partMenuTitle': 'Teil einfügen',
   'snippets.partOwn': 'Eigener Name …',
   'snippets.partName': 'Teil',
+  // versions (frühere Fassungen)
+  'versions.menu': 'Frühere Fassungen …',
+  'versions.menuTitle': 'Lieder ansehen und zurückholen, die der Abgleich durch eine andere Fassung ersetzt hat',
+  'versions.title': 'Frühere Fassungen',
+  'versions.hint': 'Ersetzt der Abgleich ein Lied durch die Fassung eines anderen Geräts, bleibt die vorige hier auf diesem Gerät. Antippen zeigt den Text; markierte Zeilen sind im jetzigen Lied anders.',
+  'versions.from': 'Stand {time}',
+  'versions.replaced': 'ersetzt {time}',
+  'versions.conflict': 'gleichzeitig geändert, ersetzt {time}',
+  'versions.empty': 'Noch keine früheren Fassungen.',
+  'versions.restored': 'Frühere Fassung von „{title}“ wiederhergestellt',
+  'versions.toastOne': '„{title}“ wurde auch auf einem anderen Gerät geändert. Die neuere Fassung gilt, die andere ist aufgehoben.',
+  'versions.toastMany': { one: '{count} Lied wurde auch auf einem anderen Gerät geändert. Die neuere Fassung gilt, die andere ist aufgehoben.', other: '{count} Lieder wurden auch auf einem anderen Gerät geändert. Die neueren Fassungen gelten, die anderen sind aufgehoben.' },
+  'versions.show': 'Ansehen',
 };

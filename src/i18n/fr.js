@@ -1625,4 +1625,17 @@ export default {
   'snippets.partMenuTitle': 'Insérer une partie',
   'snippets.partOwn': 'Nom personnalisé …',
   'snippets.partName': 'Partie',
+  // versions (frühere Fassungen)
+  'versions.menu': 'Versions précédentes …',
+  'versions.menuTitle': 'Voir et restaurer les chansons que la synchronisation a remplacées par une autre version',
+  'versions.title': 'Versions précédentes',
+  'versions.hint': 'Quand la synchronisation remplace une chanson par la version d’un autre appareil, la précédente reste sur cet appareil. Touchez pour voir le texte ; les lignes surlignées diffèrent de la chanson actuelle.',
+  'versions.from': 'Version du {time}',
+  'versions.replaced': 'remplacée le {time}',
+  'versions.conflict': 'modifiée en même temps, remplacée le {time}',
+  'versions.empty': 'Pas encore de versions précédentes.',
+  'versions.restored': 'Version précédente de « {title} » restaurée',
+  'versions.toastOne': '« {title} » a aussi été modifiée sur un autre appareil. La version la plus récente est utilisée, l’autre est conservée.',
+  'versions.toastMany': { one: '{count} chanson a aussi été modifiée sur un autre appareil. La version la plus récente est utilisée, l’autre est conservée.', other: '{count} chansons ont aussi été modifiées sur un autre appareil. Les versions les plus récentes sont utilisées, les autres sont conservées.' },
+  'versions.show': 'Voir',
 };

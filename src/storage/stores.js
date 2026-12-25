@@ -21,6 +21,18 @@ export function openIdbStore(dbName = 'liederbuch', storeName = 'songs') {
   });
 }
 
+/** Eigene Datenbank für gemeinsamen Stand und frühere Fassungen (sync/song-versions.js) – das Lieder-Schema bleibt so unverändert. */
+const versionsDb = (dbName) => `${dbName}-fassungen`;
+
+/** Speicher für frühere Fassungen eines Liederbuchs. */
+export const openVersionsStore = (dbName) => openIdbStore(versionsDb(dbName), 'versions');
+
+/** Alle Datenbanken eines Liederbuchs auf diesem Gerät löschen (Lieder, Setlisten, frühere Fassungen). */
+export function deleteBookData(dbName) {
+  indexedDB.deleteDatabase(dbName);
+  indexedDB.deleteDatabase(versionsDb(dbName));
+}
+
 function wrapIdb(db, name) {
   // Andere Tabs mit neuerer Version nicht blockieren
   db.onversionchange = () => db.close();

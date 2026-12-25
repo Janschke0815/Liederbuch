@@ -8,6 +8,17 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.16 – 25.12.2026 · Sicherer Abgleich mit früheren Fassungen
+
+- **Frühere Fassungen:** Ersetzt der Abgleich ein Lied durch die Fassung eines anderen Geräts, bleibt die vorige auf
+  diesem Gerät (bis zu 20 je Lied). Zu finden per Rechtsklick bzw. langem Drücken auf das Lied oder im Papierkorb unter
+  **„Frühere Fassungen …“** – mit Text, markierten Unterschieden und „Wiederherstellen“.
+- **Gleichzeitig geändert:** Haben zwei Leute dasselbe Lied geändert, gilt weiter die neuere Fassung. Die App meldet es
+  jetzt, und die andere Fassung ist aufgehoben.
+- **Sicherer als nur nach Uhrzeit:** Jedes Gerät merkt sich je Lied den zuletzt abgeglichenen Stand. Hat hier niemand
+  etwas geändert, gewinnt die Änderung der anderen auch dann, wenn die hiesige Fassung ein späteres Datum trägt.
+- Die Datei in der Cloud bleibt unverändert; Geräte mit älterer Version können weiter mitmachen.
+
 ## 2.15.15 – 25.12.2026 · Wichtig: Altes Gerät überschreibt keine neueren Lieder mehr
 
 - **Fehler behoben:** Seit 2.15.14 stellt die App beim Start ältere Lieder mit Harp-Tabs auf die neue Schreibweise um. Dabei

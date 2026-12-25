@@ -1625,4 +1625,17 @@ export default {
   'snippets.partMenuTitle': 'Inserisci parte',
   'snippets.partOwn': 'Nome personalizzato …',
   'snippets.partName': 'Parte',
+  // versions (frühere Fassungen)
+  'versions.menu': 'Versioni precedenti …',
+  'versions.menuTitle': 'Vedi e ripristina le canzoni che la sincronizzazione ha sostituito con un’altra versione',
+  'versions.title': 'Versioni precedenti',
+  'versions.hint': 'Quando la sincronizzazione sostituisce una canzone con la versione di un altro dispositivo, quella precedente resta su questo. Tocca per vedere il testo; le righe evidenziate sono diverse nella canzone attuale.',
+  'versions.from': 'Versione del {time}',
+  'versions.replaced': 'sostituita il {time}',
+  'versions.conflict': 'modificata nello stesso momento, sostituita il {time}',
+  'versions.empty': 'Ancora nessuna versione precedente.',
+  'versions.restored': 'Versione precedente di «{title}» ripristinata',
+  'versions.toastOne': '«{title}» è stata modificata anche su un altro dispositivo. Vale la versione più recente, l’altra è conservata.',
+  'versions.toastMany': { one: '{count} canzone è stata modificata anche su un altro dispositivo. Vale la versione più recente, l’altra è conservata.', other: '{count} canzoni sono state modificate anche su un altro dispositivo. Valgono le versioni più recenti, le altre sono conservate.' },
+  'versions.show': 'Vedi',
 };

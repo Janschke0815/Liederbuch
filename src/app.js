@@ -14,7 +14,7 @@
 //   ui/files.js         Dateien öffnen, ZIP-Sicherung
 //   ui/abo.js, ui/publish.js   Liederbuch abonnieren bzw. für eine Gruppe veröffentlichen
 //   ui/all-books.js     Gesamtansicht „Alle Liederbücher“ (Leiste, Lied im eigenen Buch öffnen)
-//   ui/trash.js, share.js, capo-help.js, harp-help.js, context-menus.js
+//   ui/trash.js, versions.js, share.js, capo-help.js, harp-help.js, context-menus.js
 //   ui/app-keys.js, ui/shortcuts.js   Tastenkürzel
 //   ui/modes-ui.js      Expertenmodus und Mundharmonika an/aus (Logik: modes.js, core/modes.js)
 //   play-mode.js, print-ui.js, setlist-ui.js, settings-ui.js, sync-ui.js (+ books-ui.js)   größere Bereiche
@@ -33,7 +33,7 @@ import { setupSetlists } from './setlist-ui.js';
 import { setupSettings } from './settings-ui.js';
 import { setupSync } from './sync-ui.js';
 import { setupLive } from './live-ui.js';
-import { book, readOnly, repo, sets, state, services } from './ui/app-state.js';
+import { book, readOnly, repo, sets, state, services, versions } from './ui/app-state.js';
 import { $, closeOnBackdrop, isMobile, toast } from './ui/dom.js';
 import { flushSave, openSong, preview } from './ui/song.js';
 import { listedSongs, refreshList } from './ui/list.js';
@@ -52,6 +52,7 @@ import './ui/add-songs.js';
 import { chooseFiles, saveBackup } from './ui/files.js';
 import { backupDue } from './core/backup-reminder.js';
 import './ui/trash.js';
+import { showConflict } from './ui/versions.js';
 import './ui/share.js';
 import './ui/capo-help.js';
 import './ui/harp-help.js';
@@ -117,6 +118,8 @@ services.setlists = setupSetlists({
 services.sync = setupSync({
   repo,
   extra: [{ key: 'setlists', repo: sets, slim: slimSetlist }],
+  versions,
+  onConflict: showConflict,
   book,
   toast,
   beforeSync: flushSave,

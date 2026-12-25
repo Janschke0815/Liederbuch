@@ -1279,8 +1279,23 @@
       </div>
       <footer class="dialog-foot">
         <button data-i18n="trash.papierkorbLeeren" type="button" id="trash-empty" class="danger">Papierkorb leeren</button>
+        <button data-i18n-title="versions.menuTitle" data-i18n="versions.menu" type="button" id="trash-versions" title="Lieder ansehen und zurückholen, die der Abgleich durch eine andere Fassung ersetzt hat">Frühere Fassungen …</button>
         <span class="spacer"></span>
         <button data-i18n-title="trash.alleLiederAusDem" data-i18n="trash.alleWiederherstellen" type="button" id="trash-restore-all" title="Alle Lieder aus dem Papierkorb zurückholen – auch auf deinen anderen Geräten">Alle wiederherstellen</button>
+        <button data-i18n="common.schliessen" value="cancel" formnovalidate>Schließen</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="versions-dialog" class="capo-dialog">
+    <form method="dialog" class="dialog-form">
+      <header class="dialog-head">
+        <h2 data-i18n="versions.title">Frühere Fassungen</h2>
+        <p data-i18n="versions.hint" class="hint">Ersetzt der Abgleich ein Lied durch die Fassung eines anderen Geräts, bleibt die vorige hier auf diesem Gerät. Antippen zeigt den Text; markierte Zeilen sind im jetzigen Lied anders.</p>
+      </header>
+      <div id="versions-body" class="dialog-body"></div>
+      <footer class="dialog-foot">
+        <span class="spacer"></span>
         <button data-i18n="common.schliessen" value="cancel" formnovalidate>Schließen</button>
       </footer>
     </form>

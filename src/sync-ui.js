@@ -28,19 +28,20 @@ import { BookNameStore, driveFileName, slimName } from './sync/book-name.js';
 import { connectedVia, syncKindOf, webdavOf } from './sync/book-settings.js';
 import { clearInvite, fetchInvites, normalizeEmail, postInvite } from './sync/invite-box.js';
 import { prefs } from './prefs.js';
+import { deleteBookData } from './storage/stores.js';
 
 const TITLES = Object.fromEntries(['off', 'idle', 'syncing', 'offline', 'auth', 'error'].map((s) => [s, t(`sync.state.${s}`)]));
 
 const fmtTime = (d) => d?.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 /**
  * Cloud-Dialog und Abgleich einrichten (Google Drive, Dropbox oder WebDAV, gemeinsame Liederbücher).
- * @param {{repo, book, beforeSync: () => Promise<void>, beforeConnect?: () => Promise<void>,
+ * @param {{repo, book, versions?: object, onConflict?: (ids: string[]) => void, beforeSync: () => Promise<void>, beforeConnect?: () => Promise<void>,
  *          beforeSwitch: () => Promise<void>, toast: Function,
  *          leaveAbo?: (entry: object) => Promise<boolean>, refreshAbo?: (o: {quiet: boolean}) => Promise<void>,
  *          openSubscribe?: () => void}} opts
  *   leaveAbo/refreshAbo/openSubscribe: Abo beenden, aktualisieren, hinzufügen (aus ui/abo.js)
  */
-export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, beforeSwitch, toast, leaveAbo, refreshAbo, openSubscribe }) {
+export function setupSync({ repo, extra = [], versions = null, onConflict, book, beforeSync, beforeConnect, beforeSwitch, toast, leaveAbo, refreshAbo, openSubscribe }) {
   // Ein Dialog „Liederbücher“: oben die Liste (books-ui.js), darunter Abgleich und Teilen des geöffneten Buchs
   const dlg = $('#books-dialog');
   const booksDlg = dlg;
@@ -90,8 +91,9 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
         : driveFor(book);
     // Der Name des Buchs gleicht mit ab (book-name.js) – Umbenennen gilt auf allen Geräten
     const collections = [...extra, { key: 'book', repo: nameStore, slim: slimName }];
-    engine = new SyncEngine(repo, provider, { beforeSync, extra: collections, readOnly: Boolean(book.readOnly) });
+    engine = new SyncEngine(repo, provider, { beforeSync, extra: collections, readOnly: Boolean(book.readOnly), versions });
     engine.addEventListener('status', render);
+    engine.addEventListener('conflict', (e) => onConflict?.(e.detail));
     engine.addEventListener('status', () => {
       if (engine.state === 'error' && engine.error instanceof ReadOnlyError) markRole('reader');
       if (engine.state === 'idle' && book.shared && !roleChecked) checkRole();
@@ -925,7 +927,7 @@ export function setupSync({ repo, extra = [], book, beforeSync, beforeConnect, b
       : t('sync-ui.dieAnderenMitgliederBehalten');
     if (!(await askConfirm(t('sync-ui.nameAufDiesemGeraet', { name: book.name }), { text, ok: t('books-ui.entfernen2'), danger: true }))) return;
     removeBook(book.id);
-    indexedDB.deleteDatabase(book.dbName);
+    deleteBookData(book.dbName);
     await switchTo(homeBook().id);
   }
 

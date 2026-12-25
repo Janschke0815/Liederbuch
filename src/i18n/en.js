@@ -1679,4 +1679,17 @@ export default {
   'snippets.partMenuTitle': 'Insert part',
   'snippets.partOwn': 'Own name …',
   'snippets.partName': 'Part',
+  // versions (frühere Fassungen)
+  'versions.menu': 'Earlier versions …',
+  'versions.menuTitle': 'View and restore songs that syncing replaced with another version',
+  'versions.title': 'Earlier versions',
+  'versions.hint': 'When syncing replaces a song with the version from another device, the previous one stays on this device. Tap to see the text; highlighted lines differ from the current song.',
+  'versions.from': 'As of {time}',
+  'versions.replaced': 'replaced {time}',
+  'versions.conflict': 'edited at the same time, replaced {time}',
+  'versions.empty': 'No earlier versions yet.',
+  'versions.restored': 'Earlier version of “{title}” restored',
+  'versions.toastOne': '“{title}” was also edited on another device. The newer version is used, the other one is kept.',
+  'versions.toastMany': { one: '{count} song was also edited on another device. The newer version is used, the other one is kept.', other: '{count} songs were also edited on another device. The newer versions are used, the others are kept.' },
+  'versions.show': 'View',
 };

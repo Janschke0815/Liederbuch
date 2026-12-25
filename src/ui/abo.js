@@ -8,7 +8,7 @@ import { parseAboLink } from '../formats/abo.js';
 import { prefs } from '../prefs.js';
 import { SongRepository } from '../storage/repository.js';
 import { SetlistRepository } from '../storage/setlists.js';
-import { openIdbStore } from '../storage/stores.js';
+import { deleteBookData, openIdbStore } from '../storage/stores.js';
 import { fetchAbo, LoginNeeded } from '../sync/abo-client.js';
 import { book, readOnly, repo, sets, services } from './app-state.js';
 import { $, askConfirm, toast } from './dom.js';
@@ -166,7 +166,7 @@ export async function leaveAbo(entry = book) {
   const st = prefs.get('aboState');
   delete st[entry.id];
   prefs.set('aboState', st);
-  indexedDB.deleteDatabase(entry.dbName);
+  deleteBookData(entry.dbName);
   if (entry.id === book.id) {
     setActiveBook(homeBook().id);
     location.reload();

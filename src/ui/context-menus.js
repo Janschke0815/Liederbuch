@@ -5,7 +5,7 @@ import { t } from '../i18n/index.js';
 import { attachContextMenu } from '../context-menu.js';
 import { loadSettings, saveSettings } from '../settings/settings.js';
 import { listBooks, myBook } from '../books.js';
-import { allBooks, book, readOnly, repo, state } from './app-state.js';
+import { allBooks, book, readOnly, repo, state, versions } from './app-state.js';
 import { $, isMobile, toast } from './dom.js';
 import { isKnownChord, setKnownChord } from './chord-filter.js';
 import { listEl } from './list.js';
@@ -16,6 +16,7 @@ import { copySongsTo, deleteSong, duplicateSong, editSong, playSong, printSong, 
 import { openCapoHelp } from './capo-help.js';
 import { openHarpHelp } from './harp-help.js';
 import { shareSong } from './share.js';
+import { openVersions } from './versions.js';
 import { setView } from './view.js';
 import { asExpert } from '../modes.js';
 import { openInBookItem } from './all-books.js';
@@ -62,6 +63,7 @@ attachContextMenu(listEl, '.song-item', async (btn) => {
     otherBookItem(song),
     { label: t('common.teilen'), icon: 'share', action: async () => { await openSong(id); shareSong(); } },
     { label: t('print.druckenPdf'), icon: 'print', action: () => printSong(song) },
+    (await versions.list(id)).length > 0 && { label: t('versions.menu'), action: () => openVersions([id]) },
     '-',
     { label: t('common.delete'), icon: 'trash', danger: true, hint: t('key.del'), action: () => deleteSong(id) },
   ];

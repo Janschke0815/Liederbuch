@@ -171,6 +171,16 @@ kbd { font-family: inherit; font-size: .85em; border: 1px solid var(--border-str
   .hh-options button { grid-template-columns: 1fr auto; }
   .hh-options .capo-chords { grid-column: 1 / -1; grid-row: 2; }
 }
+/* Frühere Fassungen (ui/versions.js) */
+.version-song + .version-song { margin-top: 1em; }
+.version-song h3 { margin: 0 0 .35em; font-size: 1em; }
+.version-song h3 small { font-weight: 400; color: var(--muted); }
+.version-song details { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: .35em; }
+.version-song summary { display: flex; align-items: center; gap: .6em; padding: .5em .8em; cursor: pointer; }
+.version-when { flex: 1; min-width: 0; font-weight: 600; }
+.version-when small { display: block; font-weight: 400; color: var(--muted); }
+.version-text { margin: 0; padding: .6em .8em; max-height: 40vh; overflow: auto; border-top: 1px solid var(--border); font-size: .85em; white-space: pre-wrap; }
+.version-diff { background: var(--accent-soft); }
 /* Teilen */
 .share-body { display: flex; flex-direction: column; gap: .5em; }
 .share-body button { justify-content: flex-start; min-height: 2.8rem; padding-inline: 1em; }

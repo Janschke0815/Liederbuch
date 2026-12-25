@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-131 Module, 585 exportierte Funktionen, Konstanten und Klassen.
+133 Module, 593 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -67,6 +67,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`ui/song.js`](ui/song.md) | Das geöffnete Lied: öffnen, automatisch speichern, Vorschau, Transponieren und die Liedinfo (Titel, Capo, Takt … über dem Editor). |
 | [`ui/toolbar.js`](ui/toolbar.md) | Kopfleiste: angeheftete Aktionen beschriftet neben dem Menü „⋯“ (breiter Bildschirm). |
 | [`ui/trash.js`](ui/trash.md) | Papierkorb: gelöschte Lieder wiederherstellen oder endgültig löschen. |
+| [`ui/versions.js`](ui/versions.md) | Frühere Fassungen: Was der Abgleich an einem Lied ersetzt hat, ansehen und zurückholen (sync/song-versions.js). |
 | [`ui/view.js`](ui/view.md) | Aufteilung des Bildschirms: Handy-Reiter (Lieder / Bearbeiten / Ansehen), Editor ausblenden, Menü „⋯“ am Handy. |
 
 ## `src/core/` – Reine Musik- und Textlogik (ohne Bildschirm, gut testbar)
@@ -167,6 +168,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`sync/google-auth.js`](sync/google-auth.md) | Anmeldung bei Google (OAuth 2) – ganz im Browser, ohne eigenen Server. |
 | [`sync/google-drive.js`](sync/google-drive.md) | Speicherschicht Google Drive: jedes Liederbuch ist eine JSON-Datei in Drive (Format liederbuch-sync). |
 | [`sync/invite-box.js`](sync/invite-box.md) | Einladungs-Briefkasten: Wer jemanden zu einem gemeinsamen Liederbuch (Google Drive) einlädt, legt zusätzlich eine kleine Nachricht auf den Vermittlungs-Servern des Live-Modus ab. |
+| [`sync/song-versions.js`](sync/song-versions.md) | Gemeinsamer Stand und frühere Fassungen der Lieder – nur auf diesem Gerät, in einer eigenen kleinen Datenbank je Liederbuch. |
 | [`sync/sync-engine.js`](sync/sync-engine.md) | Abgleich der lokalen Datenbank mit einer gemeinsamen Datei in der Cloud. |
 | [`sync/webdav-client.js`](sync/webdav-client.md) | WebDAV über HTTP: Anmeldung, Ordnerliste (PROPFIND), Dateien lesen, schreiben, löschen. |
 | [`sync/webdav.js`](sync/webdav.md) | Cloud-Anbieter WebDAV (z. |

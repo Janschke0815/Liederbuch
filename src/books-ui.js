@@ -9,7 +9,7 @@ import {
 } from './books.js';
 import { prefs } from './prefs.js';
 import { SongRepository } from './storage/repository.js';
-import { openIdbStore } from './storage/stores.js';
+import { deleteBookData, openIdbStore } from './storage/stores.js';
 import { rememberRename } from './sync/book-name.js';
 import { connectedVia, syncKindOf, webdavOf } from './sync/book-settings.js';
 import { showMenu } from './context-menu.js';
@@ -257,7 +257,7 @@ export function setupBooks({ book, repo, toast, beforeSync, beforeSwitch, leaveA
     if (!ok) return;
     if (b.id === book.id) cloud.stop();
     removeBook(b.id);
-    indexedDB.deleteDatabase(b.dbName);
+    deleteBookData(b.dbName);
     if (b.id === book.id) return switchTo(homeBook().id);
     refresh();
     toast(t('books-ui.nameEntfernt', { name: b.name }));
@@ -278,7 +278,7 @@ export function setupBooks({ book, repo, toast, beforeSync, beforeSwitch, leaveA
     if (!ok) return;
     if (b.id === book.id) cloud.stop();
     if (!removePersonal()) return;
-    indexedDB.deleteDatabase(b.dbName);
+    deleteBookData(b.dbName);
     if (b.id === book.id) return switchTo(homeBook().id);
     refresh();
     toast(t('books-ui.nameEntfernt', { name: b.name }));
