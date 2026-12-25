@@ -375,6 +375,28 @@ export class SongRepository extends EventTarget {
     });
   }
 
+  /**
+   * Text automatisch umschreiben (neue Schreibweise beim Start) – keine Bearbeitung durch den Nutzer.
+   * Der Zeitstempel rückt deshalb nur um 1 ms weiter und nicht auf jetzt: Sonst gälte die alte Fassung
+   * eines lange nicht benutzten Geräts als die neueste und überschriebe beim Abgleich alle anderen.
+   * @param {string} id
+   * @param {(chordpro: string) => string} rewrite  liefert denselben Text, wenn nichts zu tun ist
+   * @returns {Promise<boolean>}  true: Text hat sich geändert
+   */
+  rewriteText(id, rewrite) {
+    return this.#serial(async () => {
+      const old = await this.get(id);
+      if (!old) return false;
+      const chordpro = rewrite(old.chordpro);
+      if (chordpro === old.chordpro) return false;
+      const time = Date.parse(old.updatedAt) || 0;
+      const rec = { ...old, chordpro, ...deriveSummary(chordpro), updatedAt: new Date(time + 1).toISOString() };
+      await this.store.put(rec);
+      this.#changed({ id, listChanged: listFieldsChanged(old, rec) });
+      return true;
+    });
+  }
+
   /** Löscht weich: Datensatz bleibt als Grabstein für einen späteren Sync erhalten. */
   remove(id) {
     return this.#serial(async () => {

@@ -145,6 +145,19 @@ Neues Lied anlegen.
 
 Ändert chordpro, transpose und/oder accidentals.
 
+#### `rewriteText(id, rewrite)`
+
+Text automatisch umschreiben (neue Schreibweise beim Start) – keine Bearbeitung durch den Nutzer.
+Der Zeitstempel rückt deshalb nur um 1 ms weiter und nicht auf jetzt: Sonst gälte die alte Fassung
+eines lange nicht benutzten Geräts als die neueste und überschriebe beim Abgleich alle anderen.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `id` | `string` |  |
+| `rewrite` | `(chordpro: string) => string` | liefert denselben Text, wenn nichts zu tun ist |
+
+**Rückgabe:** `Promise<boolean>` true: Text hat sich geändert
+
 #### `remove(id)`
 
 Löscht weich: Datensatz bleibt als Grabstein für einen späteren Sync erhalten.

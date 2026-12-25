@@ -8,6 +8,13 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.15 – 25.12.2026 · Wichtig: Altes Gerät überschreibt keine neueren Lieder mehr
+
+- **Fehler behoben:** Seit 2.15.14 stellt die App beim Start ältere Lieder mit Harp-Tabs auf die neue Schreibweise um. Dabei
+  galten diese Lieder als „gerade bearbeitet“. Öffnete man das Liederbuch auf einem lange nicht benutzten Gerät, überschrieb
+  dessen alte Fassung beim Abgleich die neueren Änderungen der anderen und holte gelöschte Lieder zurück.
+- Das Umstellen zählt jetzt nicht mehr als Bearbeitung: Die zuletzt wirklich bearbeitete Fassung gewinnt.
+
 ## 2.15.14 – 18.12.2026 · Alte Lieder auf die neue Harp-Schreibweise umgestellt
 
 - Beim Start stellt die App deine gespeicherten Lieder auf die ChordPro-Schreibweise um: Harp-Tabs werden von `[-4]` zu `[*-4]`, die Harp-Angabe von `{harp: C}` zu `{meta: harp C}`. Ein kurzer Hinweis sagt, wie viele Lieder umgestellt wurden.

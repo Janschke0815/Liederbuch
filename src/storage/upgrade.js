@@ -1,6 +1,7 @@
 // Gespeicherte Lieder beim Start auf neuere Schreibweisen umstellen. Läuft bei jedem Start, kostet aber
 // kaum etwas: Ein Lied wird nur geschrieben, wenn sich sein Text wirklich ändert (dann gleicht der Sync
-// es auch auf die anderen Geräte ab). Lieder, die später von einem Gerät mit älterer App kommen, werden
+// es auch auf die anderen Geräte ab). Wichtig: Das zählt nicht als Bearbeitung – eine spätere Änderung von
+// einem anderen Gerät gewinnt weiterhin (rewriteText in repository.js). Lieder, die später von einem Gerät mit älterer App kommen, werden
 // beim nächsten Start umgestellt.
 
 import { upgradeHarpSyntax } from '../core/harp-transpose.js';
@@ -20,16 +21,14 @@ export function upgradeSongText(chordpro) {
 
 /**
  * Alle Lieder eines Liederbuchs umstellen, deren Text sich dabei ändert (gelöschte bleiben, wie sie sind).
- * @param {{list: () => Promise<{id: string, chordpro: string}[]>, update: (id: string, changes: object) => Promise<object>}} repo
+ * @param {{list: () => Promise<{id: string, chordpro: string}[]>, rewriteText: (id: string, rewrite: (chordpro: string) => string) => Promise<boolean>}} repo
  * @returns {Promise<number>}  Anzahl umgestellter Lieder
  */
 export async function upgradeSongs(repo) {
   let count = 0;
   for (const song of await repo.list()) {
-    const text = upgradeSongText(song.chordpro);
-    if (text === song.chordpro) continue;
-    await repo.update(song.id, { chordpro: text });
-    count++;
+    if (upgradeSongText(song.chordpro) === song.chordpro) continue;
+    if (await repo.rewriteText(song.id, upgradeSongText)) count++;
   }
   return count;
 }
