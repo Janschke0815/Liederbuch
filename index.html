@@ -1295,8 +1295,28 @@
       </header>
       <div id="versions-body" class="dialog-body"></div>
       <footer class="dialog-foot">
+        <button data-i18n-title="restore.openTitle" data-i18n="restore.open" type="button" id="versions-file" title="In Google Drive über die Versionsverwaltung eine ältere Version der Liederbuch-Datei herunterladen und hier öffnen">Aus Datei …</button>
         <span class="spacer"></span>
         <button data-i18n="common.schliessen" value="cancel" formnovalidate>Schließen</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="restore-dialog" class="capo-dialog">
+    <form method="dialog" class="dialog-form">
+      <header class="dialog-head">
+        <h2 data-i18n="restore.title">Lieder zurückholen</h2>
+        <p id="restore-summary" class="hint"></p>
+        <p data-i18n="restore.foreign" id="restore-foreign" class="restore-warn" hidden>Diese Datei gehört offenbar zu einem anderen Liederbuch: Kein Lied darin kommt hier vor.</p>
+      </header>
+      <div class="dialog-body">
+        <label id="restore-all-row" class="check restore-all"><input type="checkbox" id="restore-all"> <span data-i18n="restore.all">Alle auswählen</span></label>
+        <div id="restore-list"></div>
+      </div>
+      <footer class="dialog-foot">
+        <button type="button" id="restore-ok" class="primary"></button>
+        <span class="spacer"></span>
+        <button data-i18n="common.abbrechen" value="cancel" formnovalidate>Abbrechen</button>
       </footer>
     </form>
   </dialog>

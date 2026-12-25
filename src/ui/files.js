@@ -15,6 +15,8 @@ import { addSongs } from './add-songs.js';
 import { takeUgLink } from './paste.js';
 import { importScans, isScanFile } from './scan-import.js';
 import { flushSave, openSong } from './song.js';
+import { openRestoreFile } from './restore-file.js';
+import { isSyncFile } from '../formats/sync-file.js';
 import { prefs } from '../prefs.js';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -108,6 +110,7 @@ export async function importFiles(files) {
   const songFiles = []; // einzelne Lieder aus ChordPro-/Textdateien – zusammen auf Doppel prüfen
   const messages = [];
   const report = emptyReport();
+  let syncFile = null; // Abgleich-Datei (z. B. ältere Version aus Drive): Auswahl zum Zurückholen
   for (const file of files) {
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
@@ -118,11 +121,20 @@ export async function importFiles(files) {
         continue;
       }
       const parsed = parseImportFile(file.name, new TextDecoder().decode(bytes));
-      if (parsed.kind === 'backup') messages.push(await importBackup(file.name, parsed.data));
+      if (parsed.kind === 'backup' && isSyncFile(parsed.data)) syncFile = { name: file.name, data: parsed.data };
+      else if (parsed.kind === 'backup') messages.push(await importBackup(file.name, parsed.data));
       // {transpose}, {x_notiz} … werden zu Einstellungen des Liedes
       else for (const cp of parsed.songs) songFiles.push(fileToSong(cp));
     } catch (err) {
       messages.push(`${file.name}: ${err.message}`);
+    }
+  }
+  if (syncFile) {
+    try {
+      await openRestoreFile(syncFile.name, syncFile.data);
+      if (files.length === 1) return;
+    } catch (err) {
+      messages.push(`${syncFile.name}: ${err.message}`);
     }
   }
   const added = songFiles.length ? await addSongs(songFiles) : null; // öffnet das erste neue Lied

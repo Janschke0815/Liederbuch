@@ -15,7 +15,7 @@ Ein Anbieter (Provider) braucht nur:
 ```
 
 **Benutzt:** [`i18n/index.js`](../i18n/index.md), [`storage/repository.js`](../storage/repository.md), [`sync/song-versions.js`](song-versions.md)  
-**Benutzt von:** [`sync-ui.js`](../sync-ui.md), [`sync/abo-client.js`](abo-client.md), [`sync/dropbox.js`](dropbox.md), [`sync/google-auth.js`](google-auth.md), [`sync/google-drive.js`](google-drive.md), [`sync/webdav-client.js`](webdav-client.md), [`sync/webdav.js`](webdav.md)
+**Benutzt von:** [`formats/sync-file.js`](../formats/sync-file.md), [`sync-ui.js`](../sync-ui.md), [`sync/abo-client.js`](abo-client.md), [`sync/dropbox.js`](dropbox.md), [`sync/google-auth.js`](google-auth.md), [`sync/google-drive.js`](google-drive.md), [`sync/webdav-client.js`](webdav-client.md), [`sync/webdav.js`](webdav.md)
 
 ## Exportiert
 

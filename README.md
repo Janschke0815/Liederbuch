@@ -466,6 +466,9 @@ keine Sicherung gemacht wurde und sich seitdem etwas geändert hat (bzw. noch ni
 - **Papierkorb** (Menü): gelöschte Lieder wiederherstellen oder endgültig löschen.
 - **Frühere Fassungen** (Rechtsklick auf ein Lied oder im Papierkorb): Lieder zurückholen, die der Abgleich durch die
   Fassung eines anderen Geräts ersetzt hat – bis zu 20 je Lied, nur auf diesem Gerät.
+- **Lieder aus Google Drive zurückholen:** in Drive Rechtsklick auf die Liederbuch-Datei → Versionen verwalten, eine
+  ältere Version herunterladen und in der App mit *Datei öffnen …* wählen. Die App zeigt, was darin anders ist, und holt
+  die ausgewählten Lieder zurück. Die Datei nicht selbst wieder in Drive hochladen – der Abgleich würde sie überschreiben.
 
 ## Einstellungen
 

@@ -9,28 +9,42 @@ import { $, closeOnBackdrop, el, toast } from './dom.js';
 import { flushSave, openSong } from './song.js';
 
 const dialog = $('#versions-dialog');
-const fmtTime = (iso) => new Date(iso).toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+/** Datum und Uhrzeit kurz, z. B. „25. Dez., 18:09“. */
+export const fmtTime = (iso) => new Date(iso).toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 let shownIds = null; // null: alle Lieder
 
-/** Liedtext der Fassung; Zeilen, die im jetzigen Lied so nicht stehen, sind markiert. */
-function versionText(v, now) {
+/**
+ * Liedtext der Fassung; Zeilen, die im jetzigen Lied so nicht stehen, sind markiert.
+ * @param {{chordpro: string}} v
+ * @param {string} now  jetziger Liedtext
+ * @returns {HTMLElement}
+ */
+export function versionText(v, now) {
   const have = new Set(String(now || '').split('\n').map((l) => l.trim()));
   return el('pre', { className: 'version-text' }, ...v.chordpro.trimEnd().split('\n').map((line) =>
     el('span', { className: line.trim() && !have.has(line.trim()) ? 'version-diff' : '', textContent: `${line}\n` })));
 }
 
-/** Fassung zurückholen; die jetzige wird vorher selbst aufgehoben. */
-async function restore(id, v) {
-  await flushSave();
+/**
+ * Lied auf eine andere Fassung setzen; die jetzige wird vorher selbst aufgehoben. Gelöschte kommen dabei zurück.
+ * @param {string} id
+ * @param {{chordpro: string, transpose: number, accidentals: string, note: string}} v
+ */
+export async function applyVersion(id, v) {
   const now = (await repo.allRecords()).find((r) => r.id === id);
   if (!now) return;
   await versions.add([{ record: now, keep: true }]);
   if (now.deletedAt) await repo.restore(id);
-  const { chordpro, transpose, accidentals, note } = v;
+  const { chordpro, transpose = 0, accidentals = 'auto', note = '' } = v;
   await repo.update(id, { chordpro, transpose, accidentals, note });
+}
+
+async function restore(id, v) {
+  await flushSave();
+  await applyVersion(id, v);
   await openSong(id);
   await render();
-  toast(t('versions.restored', { title: deriveSummary(chordpro).title || t('list.untitled') }));
+  toast(t('versions.restored', { title: deriveSummary(v.chordpro).title || t('list.untitled') }));
 }
 
 async function render() {
@@ -83,5 +97,10 @@ export async function showConflict(ids) {
 $('#trash-versions').onclick = () => {
   $('#trash-dialog').close();
   openVersions();
+};
+// Ältere Version aus Google Drive öffnen (ui/files.js erkennt sie und fragt, was zurück soll)
+$('#versions-file').onclick = () => {
+  dialog.close();
+  $('#file-input').click();
 };
 closeOnBackdrop(dialog);

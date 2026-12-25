@@ -8,6 +8,15 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.17 – 25.12.2026 · Lieder aus einer älteren Drive-Datei zurückholen
+
+- **Lieder zurückholen:** Öffnet man eine ältere Version der Liederbuch-Datei aus Google Drive (mit „Datei öffnen …“, per
+  Hineinziehen oder unter „Frühere Fassungen …“ → „Aus Datei …“), zeigt die App, welche Lieder darin anders sind als jetzt.
+  Einzelne oder alle auswählen und zurückholen – auch gelöschte, und solche, die ungewollt wieder aufgetaucht sind, kommen
+  in den Papierkorb.
+- Vor dem Zurückholen lässt sich der Text ansehen, mit markierten Unterschieden. Was ersetzt wird, steht danach unter
+  „Frühere Fassungen“. Lieder, die erst später dazukamen, bleiben unberührt.
+
 ## 2.15.16 – 25.12.2026 · Sicherer Abgleich mit früheren Fassungen
 
 - **Frühere Fassungen:** Ersetzt der Abgleich ein Lied durch die Fassung eines anderen Geräts, bleibt die vorige auf

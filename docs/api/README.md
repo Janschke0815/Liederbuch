@@ -4,7 +4,7 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-133 Module, 593 exportierte Funktionen, Konstanten und Klassen.
+135 Module, 599 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
@@ -57,6 +57,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`ui/paste.js`](ui/paste.md) | Text einfügen: Akkorde-über-Text (z. |
 | [`ui/preview-tools.js`](ui/preview-tools.md) | Werkzeuge an der Vorschau: Vergrößern/Verkleinern und Metronom (Klick auf Takt/Tempo). |
 | [`ui/publish.js`](ui/publish.md) | „Für eine Gruppe veröffentlichen“: Lieder (alle, nach Tag oder aus einer Setliste) als Abo-Datei in den Sync-Ordner (WebDAV) legen oder herunterladen, und den Einladungslink zum Weitergeben zeigen. |
+| [`ui/restore-file.js`](ui/restore-file.md) | Lieder aus einer Abgleich-Datei zurückholen, z. |
 | [`ui/scan-import.js`](ui/scan-import.md) | Lied aus Bild oder PDF: Text lesen, zu „Akkorde über dem Text“ setzen und im Einfügen-Dialog zeigen – dort prüft und korrigiert man, bevor das Lied angelegt wird. |
 | [`ui/selection.js`](ui/selection.md) | Mehrfachauswahl in der Liederliste: Leiste unten (Anzahl, Alle, Aktionen, Löschen) und die Aktionen für alle ausgewählten Lieder – löschen (mit Rückgängig), in ein anderes Liederbuch kopieren, zu einer Setliste hinzufügen (song-actions.js). |
 | [`ui/share-with.js`](ui/share-with.md) | „Mit anderen teilen“: ein Einstieg, der zuerst fragt, ob die anderen mitbearbeiten (gemeinsames Liederbuch über Google Drive) oder nur lesen sollen (Abo) – und dann in den passenden bestehenden Ablauf führt (Cloud-Dialog „Mitglieder“, „Neues Liederbuch“, „Veröffentlichen …“). |
@@ -118,6 +119,7 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | [`formats/page-layout.js`](formats/page-layout.md) | Text mit Positionen (aus einem PDF oder der Texterkennung eines Fotos) -> „Akkorde über dem Text“. |
 | [`formats/paste-import.js`](formats/paste-import.md) | Eingefügter Text (z. |
 | [`formats/song-files.js`](formats/song-files.md) | Hilfen für „eine Datei pro Lied“ auf einem WebDAV-Server: Dateinamen aus Titel und Interpret, Prüfsummen zum Erkennen von Änderungen, Ordnerliste (PROPFIND) lesen. |
+| [`formats/sync-file.js`](formats/sync-file.md) | Abgleich-Datei eines Liederbuchs (Format liederbuch-sync, z. |
 | [`formats/ug-bookmarklet.js`](formats/ug-bookmarklet.md) | Lesezeichen „Ins Liederbuch“ (Bookmarklet): läuft auf der Ultimate-Guitar-Seite, die man gerade selbst ansieht, liest Titel, Interpret, Capo, Tonart, Stimmung, Tempo und den Liedtext aus und öffnet das Liederbuch mit dem Einfügen-Dialog (Daten in der Adresse hinter #ug=, sie gehen an keinen Server). |
 | [`formats/ug-import.js`](formats/ug-import.md) | Import: "Akkorde über dem Text" (z. |
 | [`formats/zip.js`](formats/zip.md) | Kleines ZIP-Modul ohne fremde Bibliothek. |

@@ -181,6 +181,16 @@ kbd { font-family: inherit; font-size: .85em; border: 1px solid var(--border-str
 .version-when small { display: block; font-weight: 400; color: var(--muted); }
 .version-text { margin: 0; padding: .6em .8em; max-height: 40vh; overflow: auto; border-top: 1px solid var(--border); font-size: .85em; white-space: pre-wrap; }
 .version-diff { background: var(--accent-soft); }
+/* Lieder aus einer Abgleich-Datei zurückholen (ui/restore-file.js) */
+.restore-all { margin-bottom: .6em; }
+.restore-row { display: flex; align-items: flex-start; gap: .6em; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: .35em; padding: .5em .8em; }
+.restore-row > input { flex: none; margin-top: .25em; }
+.restore-row details { flex: 1; min-width: 0; }
+.restore-row summary { cursor: pointer; }
+.restore-row .version-when { font-weight: 600; }
+.restore-row .version-text { margin-top: .5em; }
+.restore-gone { margin: .6em 0 0; font-size: .85em; color: var(--muted); }
+.restore-warn { margin: .4em 0 0; color: var(--accent); font-weight: 600; }
 /* Teilen */
 .share-body { display: flex; flex-direction: column; gap: .5em; }
 .share-body button { justify-content: flex-start; min-height: 2.8rem; padding-inline: 1em; }

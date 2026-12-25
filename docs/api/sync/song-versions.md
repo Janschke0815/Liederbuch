@@ -14,7 +14,7 @@ Je Lied ein Eintrag: { id, base, versions }
 ```
 
 **Benutzt:** [`storage/repository.js`](../storage/repository.md), [`storage/upgrade.js`](../storage/upgrade.md)  
-**Benutzt von:** [`sync/sync-engine.js`](sync-engine.md), [`ui/app-state.js`](../ui/app-state.md), [`ui/versions.js`](../ui/versions.md)
+**Benutzt von:** [`formats/sync-file.js`](../formats/sync-file.md), [`sync/sync-engine.js`](sync-engine.md), [`ui/app-state.js`](../ui/app-state.md), [`ui/versions.js`](../ui/versions.md)
 
 ## Exportiert
 
