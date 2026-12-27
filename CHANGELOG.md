@@ -8,6 +8,13 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.15.18 – 27.12.2026 · Live-Link auch bei lokal laufender App
+
+- **Live-Modus:** Läuft die App nur auf dem eigenen Rechner oder im Heimnetz (z. B. `localhost`), führen QR-Code und
+  Link jetzt zur öffentlichen App – so können andere auch mit mobilen Daten mitsingen. Bisher zeigte der Link auf
+  `localhost` und ging nur am selben Gerät. (GitHub-Meldung 2)
+- Dasselbe gilt für Abo-Links und Einladungslinks zu einem Liederbuch in Google Drive.
+
 ## 2.15.17 – 25.12.2026 · Lieder aus einer älteren Drive-Datei zurückholen
 
 - **Lieder zurückholen:** Öffnet man eine ältere Version der Liederbuch-Datei aus Google Drive (mit „Datei öffnen …“, per

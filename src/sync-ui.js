@@ -11,6 +11,7 @@
 // Einstellungen und Anmeldungen des geöffneten Buchs liegen unter bookKey(book, …); abgeglichen
 // wird nur das geöffnete Liederbuch.
 
+import { shareUrl } from './core/share-url.js';
 import { lang, t } from './i18n/index.js';
 import { SyncEngine, ReadOnlyError, SYNC_FORMAT } from './sync/sync-engine.js';
 import { GoogleAuth, googleRedirectUri, prefersRedirect } from './sync/google-auth.js';
@@ -437,7 +438,7 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
   }
   $('#abo-state-copy').onclick = async () => {
     const s = prefs.get('aboPublished')[book.id];
-    const link = s?.url ? aboLink(location.origin + location.pathname.replace(/index\.html$/, ''), s.url) : '';
+    const link = s?.url ? aboLink(shareUrl(), s.url) : '';
     if (!link) return;
     try {
       await navigator.clipboard.writeText(link);
@@ -632,7 +633,7 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
   // ---------- Einladung per Link öffnen (#drive=<Datei-ID>) ----------
 
   /** Link aus der Einladungs-Mail: <App>#drive=<Datei-ID> */
-  const inviteLink = (fileId) => `${location.origin}${location.pathname}#drive=${encodeURIComponent(fileId)}`;
+  const inviteLink = (fileId) => `${shareUrl()}#drive=${encodeURIComponent(fileId)}`;
 
   function checkDriveHash() {
     const m = /^#drive=([^&]+)/.exec(location.hash);

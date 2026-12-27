@@ -12,6 +12,7 @@ import { cleanFileName } from '../formats/song-files.js';
 import { bookKey } from '../books.js';
 import { prefs } from '../prefs.js';
 import { webdavFileUrl } from '../sync/webdav.js';
+import { shareUrl } from '../core/share-url.js';
 import { WebdavClient } from '../sync/webdav-client.js';
 import { book, readOnly, repo, sets } from './app-state.js';
 import { $, $$, download, toast } from './dom.js';
@@ -20,7 +21,6 @@ import { flushSave } from './song.js';
 const AUTO_DELAY_MS = 20 * 1000; // nach der letzten Änderung so lange warten, dann veröffentlichen
 
 const dialog = $('#publish-dialog');
-const appUrl = () => location.origin + location.pathname.replace(/index\.html$/, '');
 const radio = (name) => $(`input[name="${name}"]:checked`).value;
 /**
  * WebDAV-Zugang des geöffneten Liederbuchs – nur, wenn es gerade darüber abgleicht (keine alte,
@@ -79,7 +79,7 @@ let filePart = '';
 /** Adresse aus dem Namen vorschlagen: …/abo/<Name>-<Zufall>.json */
 function suggestedUrl() {
   const slug = cleanFileName($('#pub-name').value).replace(/\s+/g, '-') || t('list.sortBy.book');
-  return `${appUrl()}abo/${slug}-${filePart}.json`;
+  return `${shareUrl()}abo/${slug}-${filePart}.json`;
 }
 
 async function update() {
@@ -96,7 +96,7 @@ async function update() {
 }
 
 function showResult(s) {
-  $('#pub-link').value = aboLink(appUrl(), s.url);
+  $('#pub-link').value = aboLink(shareUrl(), s.url);
   $('#pub-share').hidden = !navigator.share;
   $('#pub-when').textContent = s.publishedAt
     ? t('publish.zuletztVeroeffentlichtFmttimeX', { fmtTime: fmtTime(s.publishedAt), x: s.auto ? t('publish.wirdAutomatischAktualisiert') : '' })

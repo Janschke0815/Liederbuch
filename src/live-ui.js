@@ -10,6 +10,7 @@ import { t } from './i18n/index.js';
 import { LiveRoom } from './live/live.js';
 import { newCode, normalizeCode, formatCode } from './live/live-crypto.js';
 import { parseChordPro } from './core/chordpro.js';
+import { shareUrl } from './core/share-url.js';
 import { readOnly, repo, services, state } from './ui/app-state.js';
 import { $, closeOnBackdrop, toast } from './ui/dom.js';
 
@@ -22,7 +23,7 @@ export function setupLive() {
   let offset = 0; // eigene Zusatz-Tonart als Mitsinger
   let lastSong = null; // zuletzt empfangene Lied-Nachricht (Mitsinger)
 
-  const joinLink = (code) => `${location.href.split('#')[0]}#live=${code}`;
+  const joinLink = (code) => `${shareUrl()}#live=${code}`;
 
   function showSection(which) {
     for (const id of ['live-start', 'live-leading', 'live-waiting']) $(`#${id}`).hidden = id !== which;

@@ -328,7 +328,8 @@ richtigen Tonart. Menü **⋯ → Live-Modus**.
   bzw. *Teilen* schickt den Beitritts-Link z. B. in den Gruppen-Chat. Danach geht jedes Lied, das du öffnest
   oder im Spielmodus zeigst, an alle – auch Änderungen am Text und die Tonart (bei Setlisten deren Tonart).
   Oben zeigt **LIVE · 3**, dass es läuft und wie viele mitsingen; ein Tipp darauf öffnet Code und QR-Code
-  wieder. Lädt man die Seite neu, läuft der Raum mit demselben Code weiter.
+  wieder. Lädt man die Seite neu, läuft der Raum mit demselben Code weiter. Läuft die App nur lokal
+  (`localhost`, Heimnetz), führt der Link zur öffentlichen App; der Raum ist derselbe.
 - **Mitsingen:** QR-Code mit der Handy-Kamera scannen (öffnet die App und tritt bei) oder den Code unter
   ⋯ → Live-Modus eingeben. Ein eigenes Liederbuch oder Konto braucht man nicht – das Lied wird mitgeschickt
   und erscheint im Spielmodus. Dort: **−/+** transponiert zusätzlich nur für dich (z. B. mit Capo),
