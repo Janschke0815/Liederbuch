@@ -26,10 +26,10 @@
   <p class="meta">Liederbuch – Gitarren-Liederbuch im Browser · Stand: 23.11.2026</p>
 
   <div class="box">
-    <strong>Kurz gesagt:</strong> Das Liederbuch hat keinen eigenen Server, keine Werbung, keine Tracker und
+    <strong>Kurz gesagt:</strong> Das Liederbuch braucht kein Konto, hat keine Werbung, keine Tracker und
     keine Statistik. Deine Lieder liegen auf deinem Gerät – und, wenn du es einschaltest, in deinem eigenen
-    Speicher bei Google Drive, Dropbox oder auf deinem WebDAV-Server. Im Live-Modus gehen Lieder verschlüsselt
-    über öffentliche Vermittlungs-Server. Der Betreiber der App bekommt deine Daten nie zu sehen.
+    Speicher bei Google Drive, Dropbox, auf deinem WebDAV-Server oder verschlüsselt beim
+    Direkt-Abgleich (Relay von Evolu). Im Live-Modus gehen Lieder verschlüsselt über öffentliche Vermittlungs-Server. Der Betreiber der App kann deine Lieder nie lesen.
   </div>
 
   <h2>1. Verantwortlich</h2>
@@ -84,6 +84,17 @@
   <p><strong>Abos:</strong> Abonnierst du ein Liederbuch, lädt die App die Abo-Datei von der Adresse, die du
     angibst.</p>
 
+  <h2>4a. Direkt-Abgleich (freiwillig)</h2>
+  <p><strong>Mit 12 Wörtern:</strong> Der Abgleich läuft über das öffentliche Relay von Evolu
+    (<code>free.evoluhq.com</code>). Es erhält deine Daten nur verschlüsselt, sieht aber IP-Adresse und Zeitpunkte. Eine
+    Löschung dort kann die App nicht auslösen.</p>
+  <p><strong>Mit Name und Passwort</strong> (nur, wenn ein Kontoserver eingerichtet ist): Legst du ein Konto an, speichert der Server, dessen Adresse eingetragen ist: deinen
+    Anmeldenamen, den Zeitpunkt der Anlage, Prüfwerte zum Passwort (nicht das Passwort selbst), einen verschlüsselten
+    Schlüssel und deine Lieder, Setlisten und Namen der Liederbücher in verschlüsselter Form. Er sieht außerdem deine
+    IP-Adresse und wann dein Gerät abgleicht, kann die Inhalte aber nicht lesen. Verantwortlich ist der Betreiber dieses
+    Servers. Unter <em>Cloud → Konto löschen</em> entfernst du Konto und Daten vom Server.</p>
+  <p>Auf deinem Gerät speichert die App den Anmeldenamen, die Serveradresse und die 12 Wörter, bis du dich abmeldest.</p>
+
   <h2 id="live">5. Live-Modus (freiwillig)</h2>
   <p>Im Live-Modus schickt ein Gerät (Vorsinger) das gerade gezeigte Lied – Liedtext, Akkorde und Tonart – an
     die Geräte der Mitsinger. Dafür verbinden sich alle Geräte mit öffentlichen Vermittlungs-Servern (MQTT) von
@@ -114,7 +125,7 @@
     dort kannst du sie einsehen, ändern und löschen. Bei Fragen: siehe Kontakt unter 1.</p>
 
   <h2 lang="en">Summary in English</h2>
-  <p lang="en">Liederbuch is a browser app without its own server, ads, trackers or analytics. Songs are stored
+  <p lang="en">Liederbuch is a browser app that needs no account and has no ads, trackers or analytics. Songs are stored
     on your device and, if you choose, in your own Google Drive, Dropbox or WebDAV storage. With Google Drive
     the app uses the <code>drive.file</code> scope only, to sync your songbook files between your devices and to
     share a songbook when you invite someone. Data flows directly between your browser and Google; the

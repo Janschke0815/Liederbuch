@@ -4,12 +4,13 @@ Automatisch erzeugt aus den Kommentaren im Quelltext – **nicht von Hand bearbe
 Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusammenhängt, steht in
 [../architektur.md](../architektur.md).
 
-136 Module, 602 exportierte Funktionen, Konstanten und Klassen.
+140 Module, 619 exportierte Funktionen, Konstanten und Klassen.
 
 ## `src/` – Einstieg und größere Bereiche der Oberfläche
 
 | Modul | Inhalt |
 |---|---|
+| [`account-ui.js`](account-ui.md) | „Direkt-Abgleich“ (im Code: Konto, account) im Cloud-Dialog: anmelden mit 12 Wörtern, abmelden. |
 | [`app.js`](app.md) | Einstieg der App: steckt die Teile der Oberfläche zusammen und öffnet das erste Lied. |
 | [`books-ui.js`](books-ui.md) | Liederbücher: Auswahl in der Kopfleiste (mit Optionen per Rechtsklick), Dialog „Liederbücher“ (Liste, Umbenennen, Entfernen, Abo-Angaben) und „Neues Liederbuch“. |
 | [`books.js`](books.md) | Mehrere Liederbücher auf einem Gerät. |
@@ -164,10 +165,13 @@ Kommentare ändern und `python tools/make-docs.py` ausführen. Wie alles zusamme
 | Modul | Inhalt |
 |---|---|
 | [`sync/abo-client.js`](sync/abo-client.md) | Abo-Datei vom Server laden – mit Anmeldung, falls der Ordner geschützt ist, und nur, wenn sie sich seit dem letzten Mal geändert hat (ETag). |
+| [`sync/account-provider.js`](sync/account-provider.md) | Speicherort „Direkt-Abgleich“ für die Sync-Engine: Jeder Datensatz (Lied, Setliste, Buchname) ist eine Zeile in der verschlüsselten Evolu-Datenbank des Kontos. |
+| [`sync/account.js`](sync/account.md) | Eigenes Konto für die App: Anmelden mit Name und Passwort am Kontoserver (Ordner server/), ohne dass der Server Passwort oder Lieder erfährt. |
 | [`sync/book-name.js`](sync/book-name.md) | Name eines Liederbuchs mit abgleichen. |
 | [`sync/book-settings.js`](sync/book-settings.md) | Wo ein Liederbuch abgeglichen wird: die gespeicherten Einstellungen je Buch (Schlüssel über bookKey, siehe books.js). |
 | [`sync/config.js`](sync/config.md) | Google-Zugangsdaten für Google Drive (Einrichtung: docs/google-einrichtung.md). |
 | [`sync/dropbox.js`](sync/dropbox.md) | Cloud-Anbieter Dropbox: jedes Liederbuch ist eine JSON-Datei im App-Ordner (Dropbox → Apps → <Name der Dropbox-App> → Liederbuch.json, weitere Bücher „Liederbuch – Name.json“). |
+| [`sync/evolu-db.js`](sync/evolu-db.md) | Verbindung zu Evolu (https://evolu.dev): verschlüsselte Datenbank im Browser, die sich über ein Relay mit den anderen Geräten abgleicht. |
 | [`sync/google-auth.js`](sync/google-auth.md) | Anmeldung bei Google (OAuth 2) – ganz im Browser, ohne eigenen Server. |
 | [`sync/google-drive.js`](sync/google-drive.md) | Speicherschicht Google Drive: jedes Liederbuch ist eine JSON-Datei in Drive (Format liederbuch-sync). |
 | [`sync/invite-box.js`](sync/invite-box.md) | Einladungs-Briefkasten: Wer jemanden zu einem gemeinsamen Liederbuch (Google Drive) einlädt, legt zusätzlich eine kleine Nachricht auf den Vermittlungs-Servern des Live-Modus ab. |

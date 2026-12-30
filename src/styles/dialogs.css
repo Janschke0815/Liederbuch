@@ -270,7 +270,9 @@ kbd { display: inline-block; min-width: 1.4em; padding: .05em .4em; border: 1px 
   .sync-dialog .dialog-foot { flex-wrap: nowrap; gap: .3em; }
   .foot-link { white-space: nowrap; padding-inline: .2em; }
   #sync-provider .lbl-wide { display: none; } /* „WebDAV“ reicht – Nextcloud steht in der Einrichtung */
-  #sync-provider button { white-space: nowrap; padding-inline: .55em; font-size: .9em; }
+  /* bis zu vier Speicherorte: zwei je Zeile */
+  #sync-provider { flex-wrap: wrap; }
+  #sync-provider button { flex: 1 1 40%; white-space: nowrap; padding-block: .55em; padding-inline: .55em; font-size: .9em; }
   .sync-dialog .dialog-foot { padding-inline: .7em; }
   .sync-dialog .dialog-foot #btn-books .icon { display: none; }
 }

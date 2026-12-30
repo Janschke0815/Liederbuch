@@ -2,8 +2,8 @@
 // Wird in den Einstellungen und als Hinweis am App-Namen angezeigt, damit man sieht, welche
 // Fassung gerade läuft (z. B. auf der NAS oder nach einem Update am Handy).
 //   Hauptversion.Fahrplan-Punkt.Korrektur
-export const APP_VERSION = '2.15.18';
-export const APP_DATE = '2026-12-27';
+export const APP_VERSION = '2.16.0';
+export const APP_DATE = '2026-12-30';
 
 /** "1.13.0 vom 16.11.2026" */
 export function versionLabel(version = APP_VERSION, date = APP_DATE) {

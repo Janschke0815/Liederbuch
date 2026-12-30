@@ -144,7 +144,7 @@ Die **myQNAPcloud**-Adresse muss auf deinen Anschluss zeigen (*myQNAPcloud → D
 
 ## 6. In der App verbinden
 
-**Cloud → Speicherort „WebDAV / Nextcloud“:**
+**Cloud → Abgleichen über „WebDAV / Nextcloud“:**
 
 - Ordner-Adresse: `https://DEIN-NAS.myqnapcloud.com/Liederbuch/`
 - Benutzername / App-Passwort: der Benutzer aus Schritt 1

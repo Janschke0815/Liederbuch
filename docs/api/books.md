@@ -19,7 +19,7 @@ Mehrere Liederbücher auf einem Gerät. Jedes hat eine eigene lokale Datenbank.
 ```
 
 **Benutzt:** [`i18n/index.js`](i18n/index.md)  
-**Benutzt von:** [`app.js`](app.md), [`books-ui.js`](books-ui.md), [`sync-ui.js`](sync-ui.md), [`sync/book-name.js`](sync/book-name.md), [`sync/book-settings.js`](sync/book-settings.md), [`ui/abo.js`](ui/abo.md), [`ui/add-songs.js`](ui/add-songs.md), [`ui/all-books.js`](ui/all-books.md), [`ui/app-state.js`](ui/app-state.md), [`ui/context-menus.js`](ui/context-menus.md), [`ui/files.js`](ui/files.md), [`ui/publish.js`](ui/publish.md), [`ui/selection.js`](ui/selection.md), [`ui/song-actions.js`](ui/song-actions.md)
+**Benutzt von:** [`account-ui.js`](account-ui.md), [`app.js`](app.md), [`books-ui.js`](books-ui.md), [`sync-ui.js`](sync-ui.md), [`sync/book-name.js`](sync/book-name.md), [`sync/book-settings.js`](sync/book-settings.md), [`ui/abo.js`](ui/abo.md), [`ui/add-songs.js`](ui/add-songs.md), [`ui/all-books.js`](ui/all-books.md), [`ui/app-state.js`](ui/app-state.md), [`ui/context-menus.js`](ui/context-menus.md), [`ui/files.js`](ui/files.md), [`ui/publish.js`](ui/publish.md), [`ui/selection.js`](ui/selection.md), [`ui/song-actions.js`](ui/song-actions.md)
 
 ## Exportiert
 
@@ -151,6 +151,16 @@ die Anmeldung des persönlichen Liederbuchs).
 |---|---|---|
 | `file` | `{fileId: string, name: string, shared?: boolean, readOnly?: boolean}` | readOnly: geteilt, nur lesen |
 | `auth` | `{token?: string\|null, account?: string\|null, global?: boolean}` |  |
+
+**Rückgabe:** `object` das neue Buch
+
+### `adoptAccountBook({ key, name }, storage = localStorage)`
+
+Liederbuch aus dem eigenen Konto auf diesem Gerät eintragen, gleich mit dem Konto verbunden.
+
+| Parameter | Typ | Bedeutung |
+|---|---|---|
+| `entry` | `{key: string, name: string}` | aus AccountProvider.listBooks() |
 
 **Rückgabe:** `object` das neue Buch
 

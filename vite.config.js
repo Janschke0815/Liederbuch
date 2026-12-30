@@ -61,6 +61,9 @@ export default defineConfig({
   plugins: [listLazyFiles(), ocrFiles()],
   // relative Pfade: dist/ läuft so unter jeder Adresse (GitHub Pages /Liederbuch/, NAS, eigener Server)
   base: './',
+  // Evolu (Konto) startet eigene Worker und lädt SQLite als WebAssembly – beides verträgt kein Vorbündeln
+  optimizeDeps: { exclude: ['@evolu/web', '@evolu/common', '@evolu/sqlite-wasm'], include: ['@evolu/common > kysely'] },
+  worker: { format: 'es' },
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
   // abcjs (Noten) ist gut 500 kB groß, wird aber nur bei Bedarf geladen – keine Warnung dafür

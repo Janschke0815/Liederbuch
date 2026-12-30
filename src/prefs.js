@@ -43,6 +43,10 @@ export const PREFS = {
   draft: { key: 'draft', def: '' }, // Entwurf aus der allerersten Version der App
   // Gemeinsame Liederbücher
   invitesDeclined: { key: 'invitesDeclined', def: [] }, // abgelehnte Einladungen (Datei-IDs, sync/invite-box.js)
+  // Eigenes Konto (sync/account.js): { name, server, words } – gilt für alle Liederbücher; name und server leer = nur 12 Wörter
+  account: { key: 'account', def: {} },
+  accountServer: { key: 'accountServer', def: '' }, // zuletzt eingetragene Adresse des Kontoservers
+  accountOffered: { key: 'accountOffered', def: [] }, // Liederbücher im Konto, die dieses Gerät schon angeboten hat
   // Druck
   printOrder: { key: 'printOrder', def: [] }, // eigene Reihenfolge der Lieder im Druck (IDs; leer = alphabetisch)
   // Sicherung

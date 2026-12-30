@@ -1,0 +1,20 @@
+# Kontoserver der Liederbuch-App (Anleitung: docs/konto-server.md). Dieser Ordner wird in den Container eingebunden.
+# Nach außen gehört immer ein Proxy mit HTTPS davor (Caddy) – der Browser verlangt eine verschlüsselte Verbindung.
+services:
+  konto:
+    image: node:24-slim
+    container_name: liederbuch-konto
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm ci --omit=dev && exec node index.js"
+    ports:
+      - "4100:4100"
+    environment:
+      DATA_DIR: /data
+      TRUST_PROXY: "1"
+      ALLOWED_ORIGINS: "https://janschke0815.github.io"
+      SIGNUP_CODE: "${SIGNUP_CODE:?Bitte in der Datei .env einen Einladungscode festlegen}"
+      MAX_ACCOUNT_MB: "50"
+    volumes:
+      - ./:/app
+      - ./data:/data

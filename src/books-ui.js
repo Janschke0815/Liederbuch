@@ -36,6 +36,7 @@ function whereOf(b) {
     }
     return `WebDAV${host ? ` (${host})` : ''}`;
   }
+  if (k === 'account') return t('account.title');
   return k === 'dropbox' ? t('books-ui.dropbox') : t('books-ui.googleDriveX', { x: account ? ` · ${account}` : '' });
 }
 

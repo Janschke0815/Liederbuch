@@ -63,10 +63,17 @@ body[data-readonly='all'] #books-dialog .sync-body > :not(#books-section) { disp
 }
 .sync-provider-row { display: flex; align-items: center; gap: .7em; flex-wrap: wrap; }
 .sync-provider-row .segmented button { padding-inline: .9em; }
+.account-links { display: flex; flex-wrap: wrap; gap: .3em 1.1em; }
+#account-who, #account-hint, #account-steps p { margin: 0; }
+#account-steps { display: grid; gap: .5em; }
+#account-steps[hidden] { display: none; }
+#account-submit, #account-new-words { justify-self: start; align-self: flex-start; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; }
 @media (max-width: 520px) {
   .field-row { grid-template-columns: 1fr; }
-  /* drei Speicherorte: ganze Breite, Beschriftung darf umbrechen */
+  #account-mode { display: flex; }
+  #account-mode button { flex: 1 1 auto; padding-inline: .4em; font-size: .88em; white-space: normal; line-height: 1.2; }
+  /* Speicherorte: ganze Breite, Beschriftung darf umbrechen */
   .sync-provider-row .segmented { display: flex; width: 100%; }
   .sync-provider-row .segmented button { flex: 1 1 auto; padding-inline: .4em; white-space: normal; line-height: 1.2; } /* Breite nach Text: „Google Drive“ braucht mehr als „Dropbox“ */
 }

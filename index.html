@@ -1103,6 +1103,7 @@
                 <select id="book-new-kind">
                   <option data-i18n="books.nurAufDiesemGeraet" value="local">Nur auf diesem Gerät (später wählbar)</option>
                   <option value="gdrive">Google Drive</option>
+                  <option data-i18n="account.title" value="account">Direkt-Abgleich</option>
                   <option value="dropbox">Dropbox</option>
                   <option data-i18n="books.webdavNextcloud" value="webdav">WebDAV / Nextcloud</option>
                 </select>
@@ -1129,11 +1130,77 @@
             </div>
             <div id="sync-config" class="cloud-sub">
               <div class="sync-provider-row" id="sync-provider-row">
-                <span data-i18n="common.speicherort" class="hint">Speicherort</span>
-                <div data-i18n-aria="common.speicherort" class="segmented" role="radiogroup" aria-label="Speicherort" id="sync-provider">
+                <span data-i18n="account.via" class="hint">Abgleichen über</span>
+                <div data-i18n-aria="account.via" class="segmented" role="radiogroup" aria-label="Abgleichen über" id="sync-provider">
                   <button type="button" role="radio" data-value="gdrive">Google Drive</button>
+                  <button type="button" role="radio" data-value="account" data-i18n="account.title">Direkt-Abgleich</button>
                   <button type="button" role="radio" data-value="dropbox">Dropbox</button>
                   <button type="button" role="radio" data-value="webdav" data-expert><span>WebDAV<span data-i18n="books.nextcloud" class="lbl-wide"> / Nextcloud</span></span></button>
+                </div>
+              </div>
+
+              <!-- Eigenes Konto (account-ui.js); der Knopf unter den Feldern ersetzt „Verbinden“ oben, bis man angemeldet ist -->
+              <div id="account-setup" class="cloud-sub" hidden>
+                <div id="account-out" class="cloud-sub">
+                  <div data-i18n-aria="account.title" class="segmented" role="radiogroup" aria-label="Direkt-Abgleich" id="account-mode">
+                    <button data-i18n="header.cloud.login" type="button" role="radio" data-value="login">Anmelden</button>
+                    <button data-i18n="account.register" type="button" role="radio" data-value="register">Konto anlegen</button>
+                    <button data-i18n="account.withoutServer" type="button" role="radio" data-value="words">Ohne Server</button>
+                  </div>
+                  <p id="account-hint" class="hint"></p>
+                  <div id="account-steps" hidden>
+                    <p data-i18n-html="account.steps"><b>Erstes Gerät:</b> 12 Wörter erzeugen, aufschreiben, verbinden.<br><b>Weitere Geräte:</b> dieselben 12 Wörter eingeben.</p>
+                    <p data-i18n="account.backup" class="hint">Der Zwischenserver kann alte Daten löschen. Mach ab und zu eine Sicherung.</p>
+                  </div>
+                  <button data-i18n="account.newWords" type="button" id="account-new-words" hidden>Neue 12 Wörter erzeugen</button>
+                  <label class="field" id="account-server-row"><span data-i18n="account.server">Adresse des Kontoservers</span>
+                    <input id="account-server" type="url" placeholder="https://konto.example.de" autocomplete="off" spellcheck="false">
+                  </label>
+                  <label class="field" id="account-name-row"><span data-i18n="common.name">Name</span>
+                    <input id="account-name" autocomplete="username" autocapitalize="none" spellcheck="false">
+                  </label>
+                  <label class="field" id="account-words-row" hidden><span data-i18n="account.words">12 Wörter</span>
+                    <textarea id="account-words" rows="2" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+                  </label>
+                  <div class="field-row">
+                    <label class="field" id="account-pass-row"><span data-i18n="account.password">Passwort</span>
+                      <input id="account-pass" type="password" autocomplete="current-password">
+                    </label>
+                    <label class="field" id="account-pass2-row" hidden><span data-i18n="account.repeat">Passwort wiederholen</span>
+                      <input id="account-pass2" type="password" autocomplete="new-password">
+                    </label>
+                  </div>
+                  <label class="field" id="account-code-row" hidden><span data-i18n="account.code">Einladungscode (falls nötig)</span>
+                    <input id="account-code" autocomplete="off" spellcheck="false">
+                  </label>
+                  <button type="button" id="account-submit" class="primary"></button>
+                  <div class="account-links">
+                    <button data-i18n="account.forgot" type="button" id="account-forgot" class="link-btn">Passwort vergessen?</button>
+                  </div>
+                </div>
+                <div id="account-in" class="cloud-sub" hidden>
+                  <p id="account-who"></p>
+                  <div class="account-links">
+                    <button data-i18n="account.showWords" type="button" id="account-show-words" class="link-btn">12 Wörter anzeigen</button>
+                    <button data-i18n="account.changePassword" type="button" id="account-change-password" class="link-btn">Passwort ändern</button>
+                    <button data-i18n="account.signOut" type="button" id="account-signout" class="link-btn">Abmelden</button>
+                    <button data-i18n="account.delete" type="button" id="account-delete" class="link-btn danger">Konto löschen</button>
+                  </div>
+                  <div id="account-change" class="cloud-sub" hidden>
+                    <p id="account-change-text" class="hint"></p>
+                    <label class="field"><span data-i18n="account.oldPassword">Jetziges Passwort</span>
+                      <input id="account-old" type="password" autocomplete="current-password">
+                    </label>
+                    <div class="field-row" id="account-new-row">
+                      <label class="field"><span data-i18n="account.newPassword">Neues Passwort</span>
+                        <input id="account-new" type="password" autocomplete="new-password">
+                      </label>
+                      <label class="field"><span data-i18n="account.repeat">Passwort wiederholen</span>
+                        <input id="account-new2" type="password" autocomplete="new-password">
+                      </label>
+                    </div>
+                    <div class="row-end"><button type="button" id="account-change-ok" class="primary"></button></div>
+                  </div>
                 </div>
               </div>
 
@@ -1180,6 +1247,7 @@
 
               <div class="cloud-buttons">
                 <button data-i18n="books.gespeicherteAdresseUndZugangsdat" type="button" id="webdav-forget" class="link-btn danger" hidden>Gespeicherte Adresse und Zugangsdaten löschen</button>
+                <button data-i18n="books.wiederVerbinden" type="button" id="sync-reconnect" class="primary" hidden>Wieder verbinden</button>
                 <button data-i18n="books.trennen" type="button" id="sync-disconnect" class="link-btn danger">Trennen …</button>
               </div>
               <details class="sync-setup more-info">

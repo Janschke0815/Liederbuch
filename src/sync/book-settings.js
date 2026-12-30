@@ -5,13 +5,13 @@ import { bookKey } from '../books.js';
 
 /**
  * Speicherort eines Liederbuchs. Geteilte Liederbücher laufen immer über Google Drive, alle anderen
- * wahlweise über Dropbox oder WebDAV.
+ * wahlweise über Dropbox, WebDAV oder das eigene Konto (account).
  * @param {object} b  Liederbuch (aus listBooks())
- * @returns {'gdrive'|'dropbox'|'webdav'}
+ * @returns {'gdrive'|'dropbox'|'webdav'|'account'}
  */
 export function syncKindOf(b, storage = localStorage) {
   const k = storage.getItem(bookKey(b, 'sync.kind'));
-  return b.shared || !['webdav', 'dropbox'].includes(k) ? 'gdrive' : k;
+  return b.shared || !['webdav', 'dropbox', 'account'].includes(k) ? 'gdrive' : k;
 }
 
 /**
@@ -26,5 +26,5 @@ export function webdavOf(b, storage = localStorage) {
   };
 }
 
-/** Womit das Buch zuletzt verbunden wurde ('gdrive', 'dropbox', 'webdav') oder null. */
+/** Womit das Buch zuletzt verbunden wurde ('gdrive', 'dropbox', 'webdav', 'account') oder null. */
 export const connectedVia = (b, storage = localStorage) => storage.getItem(bookKey(b, 'sync.provider'));

@@ -39,7 +39,7 @@ flowchart TD
 | Logik | `src/core/` | ChordPro lesen, Akkorde transponieren, Capo, Harp-Tabs, Wiederholungen, Liedinfo im Text ändern, Sortieren, Spielmodus-Rechnungen, Textfunktionen |
 | Dateiformate | `src/formats/` | `.cho`-Dateien und Dateinamen, ZIP, Sicherung, Import von Text und Ultimate Guitar, Export als Text |
 | Speicher | `src/storage/` | Lieder und Setlisten in IndexedDB; weiches Löschen (Papierkorb), Export/Import |
-| Abgleich | `src/sync/` | Sync-Engine (zusammenführen), Anbieter Google Drive, Dropbox und WebDAV, Google-Anmeldung |
+| Abgleich | `src/sync/` | Sync-Engine (zusammenführen), Anbieter Google Drive, eigenes Konto, Dropbox und WebDAV, Anmeldungen |
 | Live-Modus | `src/live/`, `src/live-ui.js` | kleiner MQTT-Client (WebSocket), Raum-Code und AES-GCM-Verschlüsselung, Live-Raum über zwei öffentliche Server; Dialog und Mitsinger-Ansicht im Spielmodus |
 | Darstellung | `src/render/`, `src/print/`, `src/settings/` | Lied -> HTML, Griffbilder, Seitenumbruch für den Druck, Darstellungs-Einstellungen |
 | Oberfläche | `src/app.js`, `src/ui/`, `src/*-ui.js`, `src/play-mode.js` | alles, was man sieht und anklickt |
@@ -97,6 +97,14 @@ geändert (`ConflictError`), liest sie neu und versucht es noch einmal.
 |---|---|---|
 | Google Drive (`google-drive.js`, Anmeldung `google-auth.js`) | eine JSON-Datei pro Liederbuch | Teilen über Drive-Freigaben (lesen/bearbeiten); Google setzt die Rechte durch, mit Leserechten gleicht die Engine nur ab (`readOnly`) |
 | WebDAV (`webdav.js`, `webdav-client.js`) | `Lieder/*.cho`, `Setlisten/*.txt`, `Liederbuch.json` nur als Hinweis | Dateien auch direkt auf dem Server bearbeitbar; jedes Gerät merkt sich, welche Dateien es gesehen hat, und erkennt so Umbenennen und Löschen |
+| Direkt-Abgleich (im Code „Konto“: `account-provider.js`, Anmeldung `account.js`, Evolu `evolu-db.js`) | eine Zeile je Datensatz in einer verschlüsselten Evolu-Datenbank, alle Bücher eines Kontos zusammen | Abgleich über das Relay des Kontoservers (`server/`) oder das kostenlose von Evolu; meldet Änderungen sofort |
+
+**Direkt-Abgleich:** Alles hängt an 12 Wörtern, aus denen Evolu die Schlüssel ableitet. Ohne Kontoserver (Standard) gibt man
+sie auf jedem Gerät ein. Erst mit `ACCOUNT_SERVER` zeigt die App auch Name und Passwort: Aus dem Passwort entstehen im
+Browser (PBKDF2, HKDF) ein Nachweis für den Server und ein Schlüssel, mit dem die 12 Wörter verschlüsselt beim Server
+liegen – er kann weder sie noch die Lieder lesen. `server/accounts.js` verwaltet die Konten, `server/app.js` HTTP und die
+Weiterleitung an das Relay, `server/index.js` startet beides. Die Lieder bleiben in der IndexedDB der App; Evolu ist nur
+der Transportweg und wird erst bei Benutzung geladen.
 
 ## Mehrere Liederbücher
 

@@ -18,9 +18,11 @@ import { GoogleAuth, googleRedirectUri, prefersRedirect } from './sync/google-au
 import { GoogleDriveProvider, driveLocationUrl } from './sync/google-drive.js';
 import { WebDavProvider, webdavUrlProblem } from './sync/webdav.js';
 import { DropboxProvider, dropboxRedirectUri } from './sync/dropbox.js';
+import { AccountProvider, accountBookKey } from './sync/account-provider.js';
+import { setupAccount } from './account-ui.js';
 import { GOOGLE_CLIENT_ID, GOOGLE_API_KEY, GOOGLE_APP_ID, DROPBOX_APP_KEY, GOOGLE_REDIRECT_URIS } from './sync/config.js';
 import {
-  listBooks, addSharedBook, removeBook, driveBookName, bookKey, unknownDriveBooks, adoptDriveBook, homeBook, myBook,
+  listBooks, addSharedBook, removeBook, driveBookName, bookKey, unknownDriveBooks, adoptDriveBook, adoptAccountBook, homeBook, myBook,
 } from './books.js';
 import { setupBooks } from './books-ui.js';
 import { $, askConfirm, askText, el, textButton, textSpan } from './ui/dom.js';
@@ -35,7 +37,7 @@ const TITLES = Object.fromEntries(['off', 'idle', 'syncing', 'offline', 'auth', 
 
 const fmtTime = (d) => d?.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 /**
- * Cloud-Dialog und Abgleich einrichten (Google Drive, Dropbox oder WebDAV, gemeinsame Liederbücher).
+ * Cloud-Dialog und Abgleich einrichten (Google Drive, eigenes Konto, Dropbox oder WebDAV, gemeinsame Liederbücher).
  * @param {{repo, book, versions?: object, onConflict?: (ids: string[]) => void, beforeSync: () => Promise<void>, beforeConnect?: () => Promise<void>,
  *          beforeSwitch: () => Promise<void>, toast: Function,
  *          leaveAbo?: (entry: object) => Promise<boolean>, refreshAbo?: (o: {quiet: boolean}) => Promise<void>,
@@ -65,7 +67,18 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
   const kind = () => syncKindOf(book);
   const connectedFlag = () => connectedVia(book) === kind();
   const webdav = () => webdavOf(book);
-  const configured = () => ({ webdav: Boolean(webdav().url), dropbox: Boolean(appKey()) })[kind()] ?? Boolean(clientId());
+  const account = setupAccount({
+    toast,
+    onChange: () => engine?.sync(),
+    onSignOut: () => {
+      if (kind() === 'account') engine?.stop();
+    },
+    reload: async () => {
+      await beforeSwitch?.(); // Ungespeichertes sichern
+      location.reload();
+    },
+  });
+  const configured = () => ({ webdav: Boolean(webdav().url), dropbox: Boolean(appKey()), account: account.signedIn })[kind()] ?? Boolean(clientId());
 
   let provider = null;
   let engine = null;
@@ -89,7 +102,9 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
       ? new WebDavProvider(webdav())
       : k === 'dropbox'
         ? new DropboxProvider({ appKey: appKey(), tokenKey: K('dropbox.token'), ...(book.own ? { path: book.file } : {}) })
-        : driveFor(book);
+        : k === 'account'
+          ? new AccountProvider({ open: account.open, bookKey: accountBookKey(book) })
+          : driveFor(book);
     // Der Name des Buchs gleicht mit ab (book-name.js) – Umbenennen gilt auf allen Geräten
     const collections = [...extra, { key: 'book', repo: nameStore, slim: slimName }];
     engine = new SyncEngine(repo, provider, { beforeSync, extra: collections, readOnly: Boolean(book.readOnly), versions });
@@ -99,6 +114,7 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
       if (engine.state === 'error' && engine.error instanceof ReadOnlyError) markRole('reader');
       if (engine.state === 'idle' && book.shared && !roleChecked) checkRole();
       if (engine.state === 'idle' && !lookedForBooks) offerDriveBooks();
+      if (engine.state === 'idle' && kind() === 'account') offerAccountBooks();
       // Google Drive: Datei heißt wie das Buch („Liederbuch – DPSG Liederbuch.json“)
       if (engine.state === 'idle' && provider.ensureName) {
         provider.ensureName(driveFileName(book, book.name)).catch((err) => console.warn('Drive-Datei umbenennen:', err));
@@ -144,6 +160,37 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
     });
     // erst nach einer Weile als angeboten merken (eine andere Meldung kann diese verdrängen)
     setTimeout(() => localStorage.setItem(OFFERED, JSON.stringify([...offered, ...fresh.map((f) => f.fileId)])), 12000);
+  }
+
+  let accountBooksOffered = false; // einmal je Start
+
+  /** Nach dem Abgleich: Liederbücher im eigenen Konto anbieten, die dieses Gerät noch nicht hat (je Buch einmal). */
+  async function offerAccountBooks() {
+    if (accountBooksOffered) return;
+    accountBooksOffered = true;
+    await new Promise((r) => setTimeout(r, 4000)); // nach der Meldung „verbunden“
+    if (!account.signedIn) return;
+    try {
+      const here = new Set(listBooks().filter((b) => connectedVia(b) === 'account').map(accountBookKey));
+      const offered = prefs.get('accountOffered');
+      const fresh = (await provider.listBooks()).filter((b) => !here.has(b.key) && !offered.includes(b.key))
+        .map((b) => ({ ...b, name: b.name || (b.key === 'personal' ? t('books.personalName') : driveBookName(b.key)) }));
+      if (!fresh.length) return;
+      const names = fresh.map((b) => `„${b.name}“`).join(', ');
+      toast(t('account.moreBooks', { names }), {
+        action: t('books-ui.hinzufuegen'),
+        ms: 12000,
+        onAction: () => {
+          fresh.forEach((b) => adoptAccountBook(b));
+          books.refresh();
+          toast(t('sync-ui.namesHinzugefuegtObenIn', { names }), { ms: 6000 });
+        },
+      });
+      // erst nach einer Weile als angeboten merken (eine andere Meldung kann diese verdrängen)
+      setTimeout(() => prefs.set('accountOffered', [...offered, ...fresh.map((b) => b.key)]), 12000);
+    } catch (err) {
+      console.warn('Liederbücher im Konto suchen:', err);
+    }
   }
 
   /** Eigene Liederbuch-Dateien im Google-Konto des geöffneten Buchs, die dieses Gerät nicht kennt. */
@@ -258,13 +305,16 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
 
   // ---------- Status ----------
 
+  let disconnected = ''; // Speicherort, der eben getrennt wurde (bis zum Neuladen „Wieder verbinden“ anbieten)
+
   function render() {
     const state = engine?.state || 'off';
     const dav = kind() === 'webdav';
     const dbx = kind() === 'dropbox';
-    const gd = !dav && !dbx;
-    const account = gd ? auth?.account : '';
-    const where = dav ? `WebDAV (${provider.host})` : dbx ? t('books-ui.dropbox') : t('books-ui.googleDriveX', { x: account ? ` · ${account}` : '' });
+    const acc = kind() === 'account';
+    const gd = !dav && !dbx && !acc;
+    const googleAccount = gd ? auth?.account : '';
+    const where = acc ? `${t('account.title')}${account.label ? ` · ${account.label}` : ''}` : dav ? `WebDAV (${provider.host})` : dbx ? t('books-ui.dropbox') : t('books-ui.googleDriveX', { x: googleAccount ? ` · ${googleAccount}` : '' });
     let text = '';
     if (state === 'idle') text = t('sync-ui.whereZuletztAbgeglichenFmttime', { where, fmtTime: fmtTime(engine.lastSync) });
     else if (state === 'syncing') text = where;
@@ -272,12 +322,13 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
     else if (state === 'auth') {
       text = dav
         ? t('sync-ui.xZugangsdatenPruefenUnd', { x: engine.error?.message || t('sync-ui.anmeldungFehlgeschlagen') })
-        : t('sync-ui.dieXAnmeldungX2', { x: dbx ? t('books-ui.dropbox') : t('sync-ui.google'), x2: account ? ` (${account})` : '' });
+        : t('sync-ui.dieXAnmeldungX2', { x: dbx ? t('books-ui.dropbox') : t('sync-ui.google'), x2: googleAccount ? ` (${googleAccount})` : '' });
     } else if (state === 'error') text = engine.error?.message || '';
     else if (book.abo) text = t('sync-ui.abonniertesLiederbuchWirdUeber');
     else if (book.all) text = t('sync-ui.alleLiederbuecherZusammenAbgegli');
     else if (book.readOnly) text = t('sync-ui.gemeinsamesLiederbuchNurLesen');
     else if (book.shared) text = t('sync-ui.diesesGemeinsameLiederbuchBrauch');
+    else if (acc) text = account.signedIn ? t('account.connectBook') : t('account.intro');
     else if (dav) text = t('sync-ui.adresseUndZugangsdatenEintragen');
     else if (dbx) text = appKey() ? t('sync-ui.mitDropboxVerbindenUm') : t('sync-ui.zuerstDieDropboxEinrichtung');
     else text = clientId() ? t('sync-ui.mitGoogleAnmeldenUm') : t('sync-ui.zuerstDieGoogleEinrichtung');
@@ -294,9 +345,11 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
     const connected = state !== 'off';
     const usable = connected && state !== 'auth';
     $('#sync-disconnect').hidden = !connected;
+    // an derselben Stelle wie „Trennen“ – der Knopf oben ist am Handy oft aus dem Bild gescrollt
+    $('#sync-reconnect').hidden = connected || !(acc ? account.signedIn : disconnected === kind());
     $('#sync-now').hidden = !usable;
-    $('#sync-connect').hidden = usable;
-    $('#sync-connect').textContent = state === 'auth' ? t('sync-ui.neuAnmelden') : gd ? t('sync-ui.mitGoogleAnmelden') : t('books.verbinden');
+    $('#sync-connect').hidden = usable || (acc && !account.signedIn); // dann steht der Knopf unter den Feldern
+    $('#sync-connect').textContent = state === 'auth' ? t('sync-ui.neuAnmelden') : gd ? t('sync-ui.mitGoogleAnmelden') : acc ? account.action : t('books.verbinden');
     // Abo: wird nie mit der Cloud abgeglichen – keine Einstellungen zum Abgleich zeigen
     $('#sync-config').hidden = Boolean(book.abo);
     $('#sync-card').classList.toggle('muted', Boolean(book.abo));
@@ -315,8 +368,11 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
     $('#webdav-setup').hidden = !dav;
     $('#sync-setup').hidden = !gd || googleBuiltIn;
     $('#dropbox-setup').hidden = !dbx;
+    $('#account-setup').hidden = !acc;
+    account.render();
     $('#sync-foot-hint').textContent = `${dav ? t('sync-ui.dieAppLegtLieder')
       : dbx ? t('sync-ui.dieAppSiehtIn')
+        : acc ? t('account.foot')
         : t('sync-ui.dieAppSiehtIn2')} `
       + t('sync-ui.abgeglichenWerdenLiederSetlisten')
       + t('sync-ui.gespeichertWirdImmerZuerst');
@@ -496,6 +552,7 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
     }
     if (kind() === 'webdav') return connectWebdav();
     if (kind() === 'dropbox') return connectDropbox();
+    if (kind() === 'account') return connectAccount();
     saveSetup();
     if (!clientId()) {
       $('#sync-setup').open = true;
@@ -823,6 +880,21 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
     return true;
   }
 
+  /** Mit dem eigenen Konto anmelden (falls nötig) und dieses Liederbuch darüber abgleichen. */
+  async function connectAccount() {
+    if (!(await account.submit())) return false;
+    const first = !connectedFlag();
+    localStorage.setItem(K('sync.provider'), 'account');
+    if (first) await beforeConnect?.();
+    if (engine.state === 'off') engine.start();
+    else await engine.sync();
+    if (first) toast(t('account.connected'));
+    return true;
+  }
+  account.onMode(() => render());
+  $('#account-submit').onclick = () => connect();
+  $('#sync-reconnect').onclick = () => connect();
+
   /** Dropbox-App-Schlüssel übernehmen (neu bauen, wenn er sich geändert hat). */
   function saveDropbox() {
     const v = $('#dropbox-app-key').value.trim();
@@ -900,11 +972,12 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
   };
 
   $('#sync-disconnect').onclick = async () => {
-    const where = { webdav: 'WebDAV', dropbox: t('books-ui.dropbox') }[kind()] || t('sync-ui.googleDrive');
+    const where = { webdav: 'WebDAV', dropbox: t('books-ui.dropbox'), account: t('account.title') }[kind()] || t('sync-ui.googleDrive');
     if (!(await askConfirm(t('sync-ui.vonWhereTrennen', { where }), {
       text: t('sync-ui.nameWirdDannNicht', { name: book.name }),
       ok: t('sync-ui.trennen'), danger: true,
     }))) return;
+    if (kind() !== 'webdav') disconnected = kind(); // WebDAV braucht erst wieder das Passwort
     provider.signOut();
     engine.stop();
     localStorage.removeItem(K('sync.provider'));
@@ -1012,6 +1085,7 @@ export function setupSync({ repo, extra = [], versions = null, onConflict, book,
     $('#sync-setup').open = !clientId();
     $('#dropbox-app-key').value = appKey();
     $('#dropbox-setup').open = !appKey();
+    account.prepare();
     const w = webdav();
     $('#webdav-url').value = w.url;
     $('#webdav-user').value = w.user;

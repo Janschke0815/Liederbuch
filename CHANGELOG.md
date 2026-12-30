@@ -8,6 +8,24 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.16.0 – 30.12.2026 · Direkt-Abgleich mit 12 Wörtern
+
+- **Direkt-Abgleich:** gleicht deine Geräte ohne Google oder Dropbox ab (Cloud → Abgleichen über). Die App erzeugt
+  12 Wörter; wer sie auf einem weiteren Gerät eingibt, hat dort dieselben Lieder und Setlisten. Änderungen kommen in
+  wenigen Sekunden an, und die Geräte müssen nicht gleichzeitig an sein.
+- **Wörter gut aufschreiben:** Sie sind die ganze Anmeldung. Wer sie kennt, kann die Lieder lesen; verlorene Wörter kann
+  niemand wiederherstellen.
+- **Verschlüsselt und ohne eigenen Server:** Die Lieder werden schon auf dem Gerät verschlüsselt (mit
+  [Evolu](https://evolu.dev)) und über das kostenlose Relay von Evolu übertragen. Es ist zum Testen gedacht und kann alte
+  Daten löschen, deshalb zusätzlich sichern.
+- Weitere Liederbücher von deinen anderen Geräten bietet die App auf einem neuen Gerät zum Hinzufügen an.
+- **Für später vorbereitet:** Anmeldung mit Name und Passwort. Sie erscheint erst, wenn ein eigener Kontoserver eingetragen
+  ist ([Anleitung](docs/konto-server.md)).
+- **Wieder verbinden:** Nach „Trennen …“ steht an derselben Stelle ein Knopf, der den Abgleich wieder einschaltet (außer bei
+  WebDAV, dort ist erst wieder das Passwort nötig).
+- **Behoben (alle Speicherorte):** Lieder, die per Abgleich dazukommen, erscheinen sofort in der Liste, auch wenn gerade
+  ein anderes Lied geöffnet ist. Das Beispiellied verschwindet beim Verbinden auch aus dem Editor.
+
 ## 2.15.18 – 27.12.2026 · Live-Link auch bei lokal laufender App
 
 - **Live-Modus:** Läuft die App nur auf dem eigenen Rechner oder im Heimnetz (z. B. `localhost`), führen QR-Code und

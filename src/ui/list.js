@@ -231,6 +231,8 @@ repo.addEventListener('change', (e) => {
   const quiet = e.detail?.listChanged === false && !search.value && !chordFilterActive() && sortSelect.value !== 'updated';
   if (!quiet) refreshList();
 });
+// Vom Abgleich: neue, geänderte oder gelöschte Lieder sofort zeigen (auch wenn gerade ein anderes Lied offen ist)
+repo.addEventListener('remote-change', refreshList);
 onChordFilterChange(refreshList);
 // Anderes Lied geöffnet: nur die Markierung umsetzen (steht es nicht in der Liste, doch neu zeichnen)
 addEventListener('songopened', () => {

@@ -912,7 +912,7 @@ die Google-Anmeldung des jeweiligen Kontos, und die App bekommt nur die Berechti
 
 ### Dropbox
 
-Jedes Liederbuch kann in Dropbox liegen: **Cloud → Abgleich → Speicherort „Dropbox“**, dann
+Jedes Liederbuch kann in Dropbox liegen: **Cloud → Abgleichen über „Dropbox“**, dann
 **Verbinden**. Die Seite führt kurz zu Dropbox (dort anmelden und erlauben) und kommt zurück.
 Danach bleibt die Verbindung bestehen – anders als bei Google ist kein erneutes Anmelden nötig.
 Die Daten liegen als `Liederbuch.json` (weitere Bücher `Liederbuch – <Name>.json`) im App-Ordner
@@ -936,7 +936,7 @@ Dropbox-Konto nutzen; jeder hat dann seine eigene Datei im eigenen App-Ordner.
 ### WebDAV (Nextcloud, ownCloud, Synology …)
 
 Statt Google Drive kann das persönliche Liederbuch auch auf einem eigenen WebDAV-Server liegen:
-**Cloud → Speicherort „WebDAV / Nextcloud“**, dann Ordner-Adresse, Benutzername und Passwort
+**Cloud → Abgleichen über „WebDAV / Nextcloud“**, dann Ordner-Adresse, Benutzername und Passwort
 eintragen und **Verbinden**. Fehlt der Ordner, wird er angelegt.
 
 Gespeichert wird wie beim Programm ChordPro selbst – **nur Textdateien, keine Datenbank-Datei**:
@@ -1153,3 +1153,6 @@ Einheitliche Schreibweise: `.editorconfig` und `.prettierrc.json` (z. B. `npx pr
     aus Cloud, Speicher und Dateiformaten. 2.15.4: englische Datenschutzerklärung (`public/privacy.html`).
     2.15.7: Spanisch, Französisch, Italienisch; Sprachen außer Deutsch werden nachgeladen (App wird nicht größer).
     Offen: Übersetzungen gegenlesen lassen
+37. ✅ Direkt-Abgleich (2.16): Anmeldung mit 12 Wörtern, Ende-zu-Ende verschlüsselter Abgleich mit Evolu über dessen
+    kostenloses Relay. Name und Passwort sind fertig gebaut, aber ausgeblendet, bis in `src/sync/config.js` ein Kontoserver
+    steht (`server/`, Anleitung `docs/konto-server.md`). Offen: Liederbücher zwischen Konten teilen

@@ -110,7 +110,7 @@ eintragen kann (praktisch zum Ausprobieren, z. B. mit einem eigenen Projekt für
 
 ## So wird es benutzt
 
-- **Eigene Geräte abgleichen:** *Cloud → Abgleich → Speicherort Google Drive → Mit Google anmelden.*
+- **Eigene Geräte abgleichen:** *Cloud → Abgleichen über Google Drive → Mit Google anmelden.*
   Beim ersten Mal wandern die Lieder dieses Geräts in die Datei `Liederbuch.json` in deinem Drive; liegt
   dort schon eine, wird zusammengeführt (pro Lied gewinnt die neuere Fassung, nichts geht verloren).
   Eine Sicherungsdatei vorher wie gewohnt mit *Datei öffnen* einlesen.

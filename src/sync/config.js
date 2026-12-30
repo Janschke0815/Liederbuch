@@ -16,3 +16,10 @@ export const GOOGLE_REDIRECT_URIS = [];
 // Dropbox (siehe README, „Dropbox einrichten“): App-Schlüssel einer Dropbox-App mit Zugriff „App folder“.
 // Ebenfalls nicht geheim; alternativ im Cloud-Dialog unter „Dropbox-Einrichtung“ pro Gerät eintragen.
 export const DROPBOX_APP_KEY = '';
+
+// Eigenes Konto: Leer melden sich alle nur mit 12 Wörtern an (über FREE_RELAY). Steht hier die Adresse eines
+// Kontoservers (docs/konto-server.md), z. B. 'https://konto.example.de', bietet die App zusätzlich Name + Passwort an.
+export const ACCOUNT_SERVER = '';
+// Kostenloses Relay von Evolu, wenn kein Kontoserver genutzt wird (Anmeldung dann nur mit 12 Wörtern). Laut Evolu
+// zum Testen gedacht, alte Daten können dort gelöscht werden – die Lieder liegen immer auch auf den Geräten.
+export const FREE_RELAY = 'wss://free.evoluhq.com/';

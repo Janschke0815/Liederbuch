@@ -28,10 +28,11 @@
     <a href="datenschutz.html" hreflang="de">German version</a> applies.</p>
 
   <div class="box">
-    <strong>In short:</strong> Liederbuch has no server of its own, no ads, no trackers and no analytics.
+    <strong>In short:</strong> Liederbuch needs no account and has no ads, no trackers and no analytics.
     Your songs stay on your device – and, if you switch it on, in your own storage at Google Drive, Dropbox
-    or on your WebDAV server. In live mode, songs travel encrypted via public relay servers. The operator of
-    the app never sees your data.
+    on your WebDAV server or, encrypted, with direct sync (Evolu’s relay). In live mode, songs travel encrypted via
+    public relay servers. The operator of
+    the app can never read your songs.
   </div>
 
   <h2>1. Controller</h2>
@@ -81,6 +82,16 @@
     operator is responsible for the data there.</p>
   <p><strong>Subscriptions:</strong> when you subscribe to a songbook, the app loads the subscription file
     from the address you give.</p>
+
+  <h2>4a. Direct sync (optional)</h2>
+  <p><strong>With 12 words:</strong> Syncing uses Evolu’s public relay (<code>free.evoluhq.com</code>). It
+    receives your data in encrypted form only, but sees your IP address and times. The app cannot trigger deletion there.</p>
+  <p><strong>With name and password</strong> (only if an account server has been set up): If you create an account, the server whose address is entered stores your sign-in name,
+    the time of creation, check values for the password (not the password itself), an encrypted key, and your songs,
+    setlists and songbook names in encrypted form. It also sees your IP address and when your device syncs, but cannot read
+    the contents. The operator of that server is responsible. <em>Cloud → Delete account</em> removes the account and its
+    data from the server.</p>
+  <p>On your device the app stores the sign-in name, the server address and the 12 words until you sign out.</p>
 
   <h2 id="live">5. Live mode (optional)</h2>
   <p>In live mode, one device (the leader) sends the song currently shown – lyrics, chords and key – to the

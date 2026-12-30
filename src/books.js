@@ -258,6 +258,22 @@ export function adoptDriveBook({ fileId, name, shared = false, readOnly = false 
   return book;
 }
 
+/**
+ * Liederbuch aus dem eigenen Konto auf diesem Gerät eintragen, gleich mit dem Konto verbunden.
+ * @param {{key: string, name: string}} entry  aus AccountProvider.listBooks()
+ * @returns {object} das neue Buch
+ */
+export function adoptAccountBook({ key, name }, storage = localStorage) {
+  const book = addBook({ name: name || bookNameFromFile(key) }, storage);
+  const list = read(storage);
+  list.find((b) => b.id === book.id).file = key; // Kennung im Konto, auf allen Geräten gleich
+  storage.setItem(KEY, JSON.stringify(list));
+  book.file = key;
+  storage.setItem(bookKey(book, 'sync.kind'), 'account');
+  storage.setItem(bookKey(book, 'sync.provider'), 'account');
+  return book;
+}
+
 /** Einstellungen, die bookKey pro Liederbuch trennt. */
 export const BOOK_KEYS = Object.freeze([
   'sync.kind', 'sync.provider', 'webdav.url', 'webdav.user', 'webdav.pass',

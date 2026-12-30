@@ -132,6 +132,7 @@ services.sync = setupSync({
     const all = await repo.list();
     if (all.length && all.every((s) => isSampleSong(s.chordpro) && s.createdAt === s.updatedAt)) {
       for (const s of all) await repo.remove(s.id);
+      await openSong(); // nicht im Editor stehen lassen – das erste Lied vom Abgleich öffnet sich dann von selbst
     }
   },
 });
