@@ -168,6 +168,61 @@ describe('WebDAV: nur ChordPro-Dateien, keine Daten-JSON', () => {
     expect(srv.log).toEqual(['PROPFIND ' + DIR, 'PROPFIND ' + SETS, 'GET ' + GUARD]);
   });
 
+  it('App neu gestartet: unveränderte Lieder werden nicht noch einmal geladen, nur Geändertes', async () => {
+    const srv = davServer();
+    const A = device('a');
+    // von Hand angeordnete Datei: kommt so an, wird aber nicht umgeschrieben
+    srv.put(DIR + 'Von Hand.cho', '{transpose: 2}\r\n{title: Von Hand}\r\n[C]la');
+    const one = await A.songs.create('{title: Eins}\n[C]eins');
+    await A.songs.update(one.id, { transpose: 3, note: 'Capo 1\n\nleise' });
+    await A.songs.create('{title: Zwei}\n[C]zwei');
+    await sync(A, srv).sync();
+    const before = JSON.stringify(await A.songs.allRecords());
+    const songRequests = () => srv.log.filter((l) => /\.cho$/.test(l));
+
+    srv.log.length = 0;
+    const e = sync(A, srv); // neuer Anbieter ohne Zwischenspeicher = App neu gestartet
+    await e.sync();
+    expect(e.state).toBe('idle');
+    expect(songRequests()).toEqual([]);
+    expect(JSON.stringify(await A.songs.allRecords())).toBe(before);
+
+    srv.put(DIR + 'Zwei.cho', '{title: Zwei}\r\n[C]zwei, auf dem Server geändert');
+    await A.songs.update(one.id, { chordpro: '{title: Eins}\n[C]hier geändert' });
+    srv.log.length = 0;
+    await sync(A, srv).sync();
+    expect(songRequests().sort()).toEqual([`GET ${DIR}Eins.cho`, `GET ${DIR}Zwei.cho`, `PUT ${DIR}Eins.cho`]);
+    expect((await A.songs.list({ query: 'zwei' }))[0].chordpro).toContain('auf dem Server geändert');
+    expect(body(srv, DIR + 'Eins.cho')).toContain('hier geändert');
+  });
+
+  it('viele Dateien: höchstens sechs gleichzeitig, alle kommen an; ein Fehler bricht ab, ohne etwas zu löschen', async () => {
+    const srv = davServer();
+    for (let i = 0; i < 20; i++) srv.put(`${DIR}Lied ${i}.cho`, `{title: Lied ${i}}\r\n[C]la ${i}`);
+    let running = 0;
+    let most = 0;
+    let broken = '';
+    const slow = { ...srv, fetch: async (url, opts) => {
+      if (opts.method !== 'GET' || !/\.cho$/.test(url)) return srv.fetch(url, opts);
+      most = Math.max(most, ++running);
+      await new Promise((r) => setTimeout(r, 2));
+      running--;
+      return broken && decodeURIComponent(url).includes(broken) ? new Response(null, { status: 500 }) : srv.fetch(url, opts);
+    } };
+    const A = device('a');
+    broken = 'Lied 7.cho';
+    const warn = console.warn;
+    console.warn = () => {};
+    const failed = sync(A, slow);
+    await failed.sync();
+    console.warn = warn;
+    expect([failed.state, (await titles(A)).length, filesIn(srv, DIR).length]).toEqual(['error', 0, 20]);
+    broken = '';
+    await sync(A, slow).sync();
+    expect((await titles(A)).length).toBe(20);
+    expect(most).toBe(6);
+  });
+
   it('Name des Buchs steht in der Hinweisdatei und kommt auf dem anderen Gerät an (2.3.10)', async () => {
     const { BookNameStore, slimName } = await import('../src/sync/book-name.js');
     const srv = davServer();

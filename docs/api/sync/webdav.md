@@ -88,3 +88,9 @@ Alle Lieder und Setlisten aus den Dateien lesen.
 Zusammengeführte Lieder und Setlisten als Dateien schreiben (nur Geändertes; umbenennen, löschen).
 
 **Rückgabe:** `Promise<string>` neue Signatur der Ordnerlisten
+
+## Intern
+
+Nicht exportiert – nur innerhalb des Moduls benutzt.
+
+- `async forAll(items, fn)` – fn für alle Einträge ausführen, höchstens PARALLEL gleichzeitig; ein Fehler bricht ab, sobald Laufendes fertig ist.

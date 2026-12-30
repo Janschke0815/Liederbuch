@@ -8,6 +8,12 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.16.2 – 30.12.2026 · WebDAV: schneller nach dem Start
+
+- **WebDAV/Nextcloud:** Beim Start lädt die App nicht mehr alle Lieder neu vom Server, sondern nur die, die sich geändert
+  haben. Bei großen Liederbüchern ist der Abgleich dadurch sofort fertig statt nach vielen Sekunden.
+- **Neues Gerät:** Die Lieder kommen schneller an, weil mehrere Dateien gleichzeitig geladen werden.
+
 ## 2.16.1 – 30.12.2026 · Fenster öffnen schneller
 
 - **Lieder mit Noten:** Einstellungen öffnen und schließen zeichnet die Noten nicht mehr jedes Mal neu, sondern nur, wenn

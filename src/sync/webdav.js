@@ -71,6 +71,27 @@ const after = (tv, candidate) => {
   return iso(Math.max(min, c || 0, 0) || Date.now());
 };
 
+/** So viele Dateien gleichzeitig laden – mehr überfordert kleine Server (NAS). */
+const PARALLEL = 6;
+
+/** fn für alle Einträge ausführen, höchstens PARALLEL gleichzeitig; ein Fehler bricht ab, sobald Laufendes fertig ist. */
+async function forAll(items, fn) {
+  const queue = [...items];
+  const worker = async () => {
+    while (queue.length) {
+      try {
+        await fn(queue.shift());
+      } catch (err) {
+        queue.length = 0;
+        throw err;
+      }
+    }
+  };
+  const done = await Promise.allSettled(Array.from({ length: PARALLEL }, worker));
+  const failed = done.find((d) => d.status === 'rejected');
+  if (failed) throw failed.reason;
+}
+
 const emptyState = () => ({ songs: {}, setlists: {} });
 
 /** Cloud-Anbieter WebDAV: Lieder als .cho-Dateien, Setlisten als .txt (Aufbau siehe Kopf dieser Datei). */
@@ -238,6 +259,22 @@ export class WebDavProvider {
     return { songs: out, setlists: index.setlists || [] };
   }
 
+  /**
+   * Dateien, die seit dem letzten Abgleich gleich geblieben sind und deren Lied auch hier unverändert ist:
+   * Das eigene Lied hat denselben Inhalt, die Datei muss nicht geladen werden (sonst nach jedem Start alle).
+   * @returns {Promise<Map<string, object>>} Dateiname -> eigener Datensatz
+   */
+  async #unchangedFiles(names, songs, state, localById) {
+    const out = new Map();
+    for (const name of names) {
+      const st = state.songs[name];
+      const r = st?.hash && st.etag && st.etag === songs.get(name).etag ? localById.get(st.id) : null;
+      if (!r || r.deletedAt || typeof r.chordpro !== 'string') continue;
+      if ((await hashText(normalizeText(songToFile(r)))) === st.hash) out.set(name, r);
+    }
+    return out;
+  }
+
   /** Normales Format: nur Dateien. */
   async #readFiles(songs, sets, state) {
     const local = this.local?.songs || [];
@@ -252,16 +289,24 @@ export class WebDavProvider {
     for (const [name, st] of missing) if (st.body) missingByBody.set(st.body, name);
 
     const names = [...songs.keys()].filter((n) => SONG_FILE.test(n)).sort();
+    const unchanged = await this.#unchangedFiles(names, songs, state, localById);
+    const texts = new Map();
+    await forAll(names.filter((n) => !unchanged.has(n)), async (name) => {
+      texts.set(name, await this.#text(this.#songUrl(name), songs.get(name).etag));
+    });
     for (const name of names) {
       const f = songs.get(name);
-      const text = await this.#text(this.#songUrl(name), f.etag);
+      const own = unchanged.get(name);
+      const text = own ? '' : texts.get(name);
       if (text == null) continue;
-      const parsed = fileToSong(withTitle(text, name));
+      const parsed = own
+        ? { chordpro: own.chordpro, transpose: own.transpose, accidentals: own.accidentals, note: own.note }
+        : fileToSong(withTitle(text, name));
       // Prüfsumme der Form, in der die App die Datei schreiben würde: So wird eine von Hand
       // gepflegte Datei (anders angeordnet, ohne {title:}) erst neu geschrieben, wenn sich das
       // Lied in der App wirklich ändert.
-      const hash = await hashText(normalizeText(songToFile({ ...parsed })));
-      const body = await hashText(songBody(parsed.chordpro));
+      const hash = own ? state.songs[name].hash : await hashText(normalizeText(songToFile({ ...parsed })));
+      const body = (own && state.songs[name].body) || await hashText(songBody(parsed.chordpro));
       let st = state.songs[name];
       let id = st?.id;
       if (!id && missingByBody.has(body)) {
@@ -305,9 +350,13 @@ export class WebDavProvider {
     const setRecords = [];
     const localSets = this.local?.setlists || [];
     const idOf = (file) => nameToId.get(lower(file)) || idForFile(file);
-    for (const name of [...sets.keys()].filter((n) => n.toLowerCase().endsWith(SETLIST_EXT)).sort()) {
+    const setNames = [...sets.keys()].filter((n) => n.toLowerCase().endsWith(SETLIST_EXT)).sort();
+    await forAll(setNames, async (name) => {
+      texts.set(SETLIST_DIR + name, await this.#text(this.#setUrl(name), sets.get(name).etag));
+    });
+    for (const name of setNames) {
       const f = sets.get(name);
-      const text = await this.#text(this.#setUrl(name), f.etag);
+      const text = texts.get(SETLIST_DIR + name);
       if (text == null) continue;
       const parsed = fileToSetlist(text, name, idOf);
       const st = state.setlists[name];
