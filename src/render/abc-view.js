@@ -54,17 +54,25 @@ function viewOptions(score) {
     lyrics: book?.dataset.abcLyrics !== 'hide',
   };
 }
-const keyOf = (score, width, o) => `${width}|${o.size}|${o.lyrics}|${score.dataset.transpose}|${score.dataset.chords}|${getComputedStyle(score).font}|${score.dataset.abc}`;
+/** Alles, wovon das gezeichnete Bild abhängt – gleicher Schlüssel, gleiches Bild. */
+function keyOf(score, width, o) {
+  const cs = getComputedStyle(score);
+  return [width, o.size, o.lyrics, score.dataset.transpose, score.dataset.chords, cs.font,
+    cs.getPropertyValue('--chord-font'), cs.getPropertyValue('--chord-size'), score.dataset.abc].join('|');
+}
 
 function draw(abcjs, score) {
   const width = Math.max(200, Math.round(score.clientWidth || 600));
   score.dataset.width = String(width);
   const opts = viewOptions(score);
   const key = keyOf(score, width, opts);
+  if (score.drawnKey === key && score.tune && score.firstChild) return; // steht schon genau so da
+  score.drawnKey = null; // erst merken, wenn das Zeichnen geklappt hat
   const hit = recent.get(key);
   if (hit && !hit.nodes.some((n) => n.isConnected)) {
     score.replaceChildren(...hit.nodes);
     score.tune = hit.tune;
+    score.drawnKey = key;
     return;
   }
   const scale = SCALE * opts.size;
@@ -120,8 +128,27 @@ function draw(abcjs, score) {
   }
   score.replaceChildren(...nodes);
   score.tune = tune;
+  score.drawnKey = key;
   recent.set(key, { nodes, tune });
   if (recent.size > 12) recent.delete(recent.keys().next().value);
+}
+
+const REDRAW_MS = 120;
+
+/**
+ * Noten nach geänderten Einstellungen neu zeichnen, kurz gewartet: Beim Ziehen eines Schiebereglers kommen
+ * viele Änderungen, gezeichnet wird erst, wenn er ruht. Unsichtbare Noten (Dialog zu, Handy-Reiter) sind erst
+ * dran, wenn sie wieder zu sehen sind – das meldet der ResizeObserver.
+ */
+function redrawSoon(abcjs, book) {
+  clearTimeout(book.abcRedraw);
+  book.abcRedraw = setTimeout(() => {
+    for (const s of book.querySelectorAll('.abc-score')) {
+      if (!s.tune) continue;
+      if (s.clientWidth || !s.observer) draw(abcjs, s);
+      else s.stale = true;
+    }
+  }, REDRAW_MS);
 }
 
 /**
@@ -154,14 +181,14 @@ export async function renderScores(root, { follow = true } = {}) {
     const book = score.closest('.songbook');
     if (book && !book.abcListening) {
       book.abcListening = true;
-      book.addEventListener('songbooksettings', () => {
-        for (const s of book.querySelectorAll('.abc-score')) if (s.tune) draw(abcjs, s);
-      });
+      book.addEventListener('songbooksettings', () => redrawSoon(abcjs, book));
     }
     if (!score.observer) {
       score.observer = new ResizeObserver(() => {
         if (!score.isConnected || !score.clientWidth) return;
-        if (Math.abs(score.clientWidth - Number(score.dataset.width)) > 24) draw(abcjs, score);
+        if (!score.stale && Math.abs(score.clientWidth - Number(score.dataset.width)) <= 24) return;
+        score.stale = false;
+        draw(abcjs, score);
       });
       score.observer.observe(score);
     }

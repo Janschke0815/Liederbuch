@@ -33,6 +33,8 @@ Nicht exportiert – nur innerhalb des Moduls benutzt.
 - `fontOf(family, sizePx, bold = false)` – Schrift für abcjs aus dem CSS (Liedtext- bzw. Akkordschrift der Einstellungen).
 - `cssPx(value, fallback)` – CSS-Größe („10.5pt“, „14px“, „1.1em“) in Pixel.
 - `viewOptions(score)` – Einstellungen aus Einstellungen → Noten (settings.js setzt sie auf das .songbook-Element).
+- `keyOf(score, width, o)` – Alles, wovon das gezeichnete Bild abhängt – gleicher Schlüssel, gleiches Bild.
 - `draw(abcjs, score)`
+- `redrawSoon(abcjs, book)` – Noten nach geänderten Einstellungen neu zeichnen, kurz gewartet: Beim Ziehen eines Schiebereglers kommen
 - `addPlayButton(abcjs, score)` – ▶ am Abschnittsnamen: Melodie abspielen, die gerade klingende Note markieren.
 - `async play(abcjs, score, btn)`

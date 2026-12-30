@@ -24,12 +24,16 @@
   font-size: .72em; font-weight: 700; letter-spacing: .08em; color: var(--muted);
   background: var(--surface-2);
 }
+/* Zeilen außerhalb des Bildschirms überspringt der Browser: Sonst rechnet er bei jedem Fenster, das auf- oder
+   zugeht, die ganze Liste neu (bei 1000 Liedern gut 0,3 s). Höhe geschätzt, bis eine Zeile zu sehen war. */
+.song-row { content-visibility: auto; contain-intrinsic-height: auto 3.5em; }
 .song-item {
   display: flex; align-items: center; gap: .5em;
   width: calc(100% - .8em); margin: 0 .4em; min-height: 0;
   text-align: left; border: 0; border-radius: var(--radius); background: transparent;
   padding: .45em .7em;
 }
+.song-row .song-item:focus-visible { outline-offset: -2px; } /* außen würde der Rahmen an der Zeile abgeschnitten */
 .song-item:hover:not(:disabled) { background: var(--hover); }
 .song-item.active { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
 .song-item-title { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }

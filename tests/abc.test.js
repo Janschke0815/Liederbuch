@@ -138,6 +138,9 @@ describe('Noten (ABC): Export', () => {
 });
 
 describe('Noten (ABC): Einstellungen', () => {
+  /** Neu gezeichnet wird kurz verzögert (abc-view.js, REDRAW_MS). */
+  const redrawn = () => new Promise((r) => setTimeout(r, 300));
+
   it('Standardwerte und Grenzen (Größe in 5-%-Schritten, Tempo 40–220)', async () => {
     const { sanitize } = await import('../src/settings/settings.js');
     const d = sanitize({});
@@ -166,8 +169,48 @@ describe('Noten (ABC): Einstellungen', () => {
     await renderScores(box);
     expect(box.querySelectorAll('.abcjs-lyric').length > 0).toBe(true);
     applySettings(box, { abcLyrics: false });
+    await redrawn();
     expect(box.querySelectorAll('.abcjs-lyric').length).toBe(0);
     expect(box.querySelectorAll('.abc-score svg').length > 0).toBe(true);
+    box.remove();
+  });
+
+  it('neu gezeichnet wird nur, wenn sich an den Noten etwas ändert', async () => {
+    const { applySettings } = await import('../src/settings/settings.js');
+    const box = document.createElement('div');
+    box.className = 'songbook';
+    box.style.width = '600px';
+    document.body.append(box);
+    applySettings(box, {});
+    box.append(renderSong(parseChordPro(SONG)));
+    await renderScores(box);
+    const svg = () => box.querySelector('.abc-score svg');
+    const first = svg();
+    applySettings(box, {}); // wie beim Öffnen und Schließen der Einstellungen
+    await redrawn();
+    expect(svg() === first).toBe(true);
+    applySettings(box, { chordSize: 20 });
+    await redrawn();
+    expect(svg() === first).toBe(false);
+    box.remove();
+  });
+
+  it('unsichtbare Noten: geänderte Einstellung wirkt, sobald sie zu sehen sind', async () => {
+    const { applySettings } = await import('../src/settings/settings.js');
+    const box = document.createElement('div');
+    box.className = 'songbook';
+    box.style.width = '600px';
+    document.body.append(box);
+    applySettings(box, {});
+    box.append(renderSong(parseChordPro(SONG)));
+    await renderScores(box);
+    box.style.display = 'none';
+    applySettings(box, { abcLyrics: false });
+    await redrawn();
+    expect(box.querySelectorAll('.abcjs-lyric').length > 0).toBe(true);
+    box.style.display = '';
+    await redrawn();
+    expect(box.querySelectorAll('.abcjs-lyric').length).toBe(0);
     box.remove();
   });
 

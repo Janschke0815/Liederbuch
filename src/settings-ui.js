@@ -66,6 +66,7 @@ function fillSelect(sel, entries) {
 export function setupSettings({ targets }) {
   const dlg = $('#settings-dialog');
   const sample = $('#st-sample');
+  const sampleBox = $('.settings-sample');
   let saved = loadSettings();
   let draft = { ...saved };
 
@@ -78,6 +79,21 @@ export function setupSettings({ targets }) {
   }
   fillSelect($('#st-chorusStyle'), Object.keys(CHORUS_STYLES).map((k) => [k, t(`chorusStyle.${k}`)]));
   let sampleDrawn = false; // Noten im Muster erst zeichnen, wenn der Dialog offen ist (abcjs nur bei Bedarf)
+
+  /**
+   * Noten im Muster zeichnen, wenn es zu sehen ist – erst nachdem das Fenster offen ist und der Browser Zeit
+   * hat: abcjs zu laden und zu zeichnen dauert spürbar und hielte sonst das Fenster auf.
+   */
+  function drawSample() {
+    const wanted = () => dlg.open && !sampleDrawn && !sampleBox.classList.contains('collapsed');
+    if (!wanted()) return;
+    const idle = globalThis.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+    requestAnimationFrame(() => idle(() => {
+      if (!wanted()) return;
+      sampleDrawn = true;
+      renderScores(sample);
+    }, { timeout: 1000 }));
+  }
 
   // Auswahllisten mit wenigen Werten als Knopfgruppe (die Liste bleibt versteckt die Quelle)
   for (const sel of dlg.querySelectorAll('select[data-segmented]')) {
@@ -151,12 +167,12 @@ export function setupSettings({ targets }) {
   }
 
   // Muster einklappbar (am Handy nimmt es sonst viel Platz über den Reglern weg)
-  const sampleBox = $('.settings-sample');
   const sampleToggle = $('#st-sample-toggle');
   function setSampleHidden(hidden) {
     sampleBox.classList.toggle('collapsed', hidden);
     sampleToggle.setAttribute('aria-expanded', String(!hidden));
     prefs.set('settingsSampleHidden', hidden);
+    drawSample();
   }
   sampleToggle.onclick = () => setSampleHidden(!sampleBox.classList.contains('collapsed'));
   setSampleHidden(prefs.get('settingsSampleHidden'));
@@ -201,7 +217,7 @@ export function setupSettings({ targets }) {
       sampleKey = key;
       sample.replaceChildren(renderSong(parseChordPro(SAMPLE), { diagrams: diagramOptions(s) }));
       sampleDrawn = false;
-      if (dlg.open) renderScores(sample).then(() => (sampleDrawn = true));
+      drawSample();
     }
     applySettings(sample, s);
     for (const el of targets()) applySettings(el, s);
@@ -260,7 +276,7 @@ export function setupSettings({ targets }) {
     applyAll(saved);
     dlg.returnValue = '';
     dlg.showModal();
-    if (!sampleDrawn) renderScores(sample).then(() => (sampleDrawn = true));
+    drawSample();
     showSection(section); // am Handy: zuletzt gewählter Bereich
     fields.scrollTop = 0;
     fields.dispatchEvent(new Event('scroll'));

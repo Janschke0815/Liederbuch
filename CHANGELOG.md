@@ -8,6 +8,14 @@ Ab 2.0 (Umstellung auf Vite) zählt der mittlere Teil die Fahrplan-Punkte seit 2
 
 ---
 
+## 2.16.1 – 30.12.2026 · Fenster öffnen schneller
+
+- **Lieder mit Noten:** Einstellungen öffnen und schließen zeichnet die Noten nicht mehr jedes Mal neu, sondern nur, wenn
+  sich an ihnen etwas ändert. Auch die Schieberegler laufen flüssiger; die Noten ziehen nach, sobald der Regler ruht.
+- **Große Liederbücher:** Fenster gehen schneller auf und zu, weil der Browser nur noch die sichtbaren Zeilen der
+  Liederliste berechnet.
+- **Einstellungen beim ersten Öffnen:** Das Fenster ist sofort da, die Noten im Muster folgen kurz danach.
+
 ## 2.16.0 – 30.12.2026 · Direkt-Abgleich mit 12 Wörtern
 
 - **Direkt-Abgleich:** gleicht deine Geräte ohne Google oder Dropbox ab (Cloud → Abgleichen über). Die App erzeugt

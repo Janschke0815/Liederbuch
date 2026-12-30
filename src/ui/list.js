@@ -151,7 +151,7 @@ function songButton(s) {
     box.title = t('list.tags.title', { tags: s.tags.join(', ') });
     btn.append(box);
   }
-  return el('li', {}, btn);
+  return el('li', { className: 'song-row' }, btn);
 }
 
 function emptyText() {
